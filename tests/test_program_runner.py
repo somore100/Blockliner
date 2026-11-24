@@ -96,6 +96,10 @@ def main():
         raised = "Settings" in str(e)
     check("no Python found: a clear message, not a crash", raised)
 
+    check("output window title says what ran", R.run_title("Main Menu", 1) == "Program Output - Main Menu (1 node)"
+          and R.run_title("A\nB", 2) == "Program Output - A B (2 nodes)" and R.run_title(" ", 3) == "Program Output - untitled (3 nodes)"
+          and R.run_title("x" * 50, 4) == "Program Output - " + "x" * 37 + "... (4 nodes)")
+
     print("ALL OK" if not FAILURES else f"{len(FAILURES)} FAILED")
     sys.exit(1 if FAILURES else 0)
 

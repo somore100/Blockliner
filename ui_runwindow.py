@@ -35,7 +35,7 @@ class RunView:
         self.tried = []                     # packages already installed (or refused) during this Run
         self._install = None
         self.win = tk.Toplevel(app)
-        self.win.title("Program Output")
+        self.win.title(self._title())
         self.win.geometry("760x540")
         self.win.configure(bg=DARK_BG)
         self.win.protocol("WM_DELETE_WINDOW", self.close)
@@ -73,6 +73,13 @@ class RunView:
         self.text.tag_config("typed", foreground="#9cdcfe")
         self.text.tag_config("note", foreground="#888888")
         self.begin()
+
+    def _title(self):
+        try:
+            tab = self.app.tabs[self.app.active_tab_index]
+            return program_runner.run_title(tab.get("title"), len(self.app.all_function_nodes(tab)))
+        except (AttributeError, IndexError, KeyError, TypeError):
+            return "Program Output"
 
     def _button(self, parent, label, command, bg=DARK_BG):
         return tk.Button(parent, text=label, command=command, bg=bg, fg="white", relief=tk.FLAT, cursor="hand2",

@@ -25,6 +25,14 @@ GRACE_SECONDS = 1.5                      # between "please stop" and "stop now"
 _ACTIVE = set()
 
 
+def run_title(tab_title, nodes):
+    """Title of the output window: what is being run (the whole open file, all its nodes)."""
+    name = " ".join(str(tab_title or "").split()) or "untitled"
+    if len(name) > 40:
+        name = name[:37] + "..."
+    return f"Program Output - {name} ({nodes} node{'s' if nodes != 1 else ''})"
+
+
 class RunnerError(Exception):
     """The program could not be started; the message says what to do."""
 

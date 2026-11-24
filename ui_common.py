@@ -177,6 +177,8 @@ DEFAULT_SETTINGS = {
     # The one-time "modifying raw code" warning has been shown.
     "code_edit_warned": False,
     "python_command": "python3",
+    # A run that dies on a missing package: "ask" before installing it, "always" install, or "never".
+    "auto_install_deps": "ask",
     "cpp_compiler": "g++",
     "terminal_command": "gnome-terminal --",
     "category_colors": {},

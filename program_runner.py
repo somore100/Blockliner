@@ -56,8 +56,9 @@ def find_python(command):
 
 
 class ProgramRun:
-    def __init__(self, source, python_command="python3", cwd=None, queue_size=2000):
+    def __init__(self, source, python_command="python3", cwd=None, queue_size=2000, exe=None):
         self.source = source
+        self.exe = exe                                    # a ready python command (the packages environment), or None
         self.python_command = python_command
         self.cwd = cwd if cwd and os.path.isdir(cwd) else None
         self.events = queue.Queue(maxsize=queue_size)     # bounded: a program that floods us waits instead of eating memory
@@ -71,7 +72,7 @@ class ProgramRun:
 
     # ---- starting ------------------------------------------------------------------
     def start(self):
-        exe = find_python(self.python_command)
+        exe = self.exe or find_python(self.python_command)
         if exe is None:
             raise RunnerError(f"Blockliner could not find Python ('{self.python_command}').\n"
                               "Set the Python command in Settings (for example python3, python or the full path).")

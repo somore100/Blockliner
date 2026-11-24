@@ -4,12 +4,20 @@ import os
 import tkinter as tk
 from tkinter import messagebox
 
+import app_paths
+import dep_install
 import program_runner
 from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
 TICK_MS = 40
 CHARS_PER_TICK = 20000                  # a flood of output is drawn in slices so the window stays usable
 KEEP_CHARS = 400000                     # the oldest output is dropped beyond this
+MAX_INSTALLS = 6                        # packages one press of Run may install before it stops asking
+INSTALL_MODES = [("ask", "Ask me first"), ("always", "Install automatically"), ("never", "Never")]
+
+
+def env_folder():
+    return os.path.join(app_paths.data_root(), "run_env")
 
 
 class RunView:
@@ -23,6 +31,9 @@ class RunView:
         self.run = None
         self.status_text = ""
         self.job = None
+        self.err_text = ""
+        self.tried = []                     # packages already installed (or refused) during this Run
+        self._install = None
         self.win = tk.Toplevel(app)
         self.win.title("Program Output")
         self.win.geometry("760x540")
@@ -68,15 +79,20 @@ class RunView:
                          activebackground="#555555", activeforeground="white", font=("Segoe UI", 9), padx=10, pady=2)
 
     # ---- the run -----------------------------------------------------------------------
-    def begin(self):
+    def begin(self, retry=False):
         code = self.get_code()
-        self._clear()
+        if retry:
+            self._add("\n— running again —\n", "note")
+        else:
+            self._clear()
+            self.tried = []
+        self.err_text = ""
         self.got_output = False
         if not code:
             self._add("Nothing to run: generate some code first.\n", "note")
             self._state(False, "")
             return
-        self.run = program_runner.ProgramRun(code, self.python_command, cwd=self.cwd)
+        self.run = program_runner.ProgramRun(code, self.python_command, cwd=self.cwd, exe=dep_install.env_python(env_folder()))
         try:
             self.run.start()
         except program_runner.RunnerError as e:
@@ -132,6 +148,8 @@ class RunView:
             if kind == "end":
                 ended = payload
                 break
+            if kind == "err":
+                self.err_text = (self.err_text + payload)[-20000:]
             self._add(payload, "err" if kind == "err" else "")
             self.got_output = True
             budget -= len(payload)
@@ -154,6 +172,62 @@ class RunView:
         run.cleanup()
         self.run = None
         self._state(False, label)
+        if code != 0 and not run.stopped:
+            self.offer_install()
+
+    # ---- missing packages ----------------------------------------------------------------
+    def offer_install(self):
+        """The program died on `No module named 'x'`: install x (asking first, by default) and run again."""
+        module = dep_install.missing_module(self.err_text)
+        if not module or module in self.tried or len(self.tried) >= MAX_INSTALLS:
+            return False
+        package, why = dep_install.package_for(module)
+        if package is None:
+            self._add(f"\nℹ {why}\n", "note")
+            return False
+        mode = self.app.settings.get("auto_install_deps", "ask")
+        if mode == "never":
+            self._add(f"\nℹ The package '{package}' is missing. Install it with  pip install {package}  "
+                      "(or let Blockliner do it: Settings > Running code).\n", "note")
+            return False
+        if mode != "always" and not messagebox.askyesno(
+                "Install a package?",
+                f"The program needs '{package}', which isn't installed.\n\nInstall it now into Blockliner's own "
+                "environment (your system Python is left alone), then run again?", parent=self.win):
+            self.tried.append(module)
+            return False
+        self.tried.append(module)
+        self._add(f"\n⬇ Installing {package}…\n", "note")
+        self._state(False, f"Installing {package}…")
+        self.again_btn.config(state=tk.DISABLED)
+        result = []
+        base = program_runner.find_python(self.python_command)
+
+        def work():
+            if base is None:
+                result.append((False, None, "Python was not found."))
+            else:
+                result.append(dep_install.install(base, env_folder(), package))
+        import threading
+        threading.Thread(target=work, daemon=True).start()
+        self._install = (result, package)
+        self.win.after(150, self._install_tick)
+        return True
+
+    def _install_tick(self):
+        if not self.win.winfo_exists() or self._install is None:
+            return
+        result, package = self._install
+        if not result:
+            self.win.after(150, self._install_tick)
+            return
+        self._install = None
+        ok, _where, message = result[0]
+        self._add(("✓ " if ok else "❌ ") + message + "\n", "note" if ok else "err")
+        if ok:
+            self.begin(retry=True)
+        else:
+            self._state(False, "Install failed")
 
     def _state(self, running, label):
         self.status_text = label

@@ -705,7 +705,16 @@ class PaletteMixin:
             row, textvariable=python_cmd_var, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT,
             highlightthickness=1, highlightbackground=DARK_BORDER, width=22
         ).pack(side=tk.LEFT, ipady=3)
-        add_help("Command used to run generated Python code (e.g. 'python3' or 'python').")
+        add_help("Command used to run generated Python code (e.g. 'python3' or 'python'). If it is not found, python, python3 and py are tried.")
+
+        # --- missing packages ---
+        import ui_runwindow
+        row = add_row("Missing packages:")
+        install_labels = dict(ui_runwindow.INSTALL_MODES)
+        install_var = tk.StringVar(value=install_labels.get(self.settings.get("auto_install_deps", "ask"), install_labels["ask"]))
+        ttk.Combobox(row, textvariable=install_var, values=list(install_labels.values()), state="readonly", width=22).pack(side=tk.LEFT)
+        add_help("When a run stops on a missing Python package: ask before installing it, install it automatically, or just say what to install. "
+                 "Packages go into Blockliner's own virtual environment, never your system Python.")
 
         # --- C++ compiler ---
         row = add_row("C++ compiler:")
@@ -1021,6 +1030,7 @@ class PaletteMixin:
             self.apply_keybinds()
             self.settings["default_language"] = lang_var.get()
             self.settings["python_command"] = python_cmd_var.get().strip() or "python3"
+            self.settings["auto_install_deps"] = next((k for k, v in install_labels.items() if v == install_var.get()), "ask")
             self.settings["cpp_compiler"] = cpp_var.get().strip() or "g++"
             self.settings["terminal_command"] = terminal_var.get().strip() or "gnome-terminal --"
             self.settings["confirm_delete"] = confirm_var.get()

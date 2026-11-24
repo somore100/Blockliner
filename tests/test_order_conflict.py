@@ -91,10 +91,11 @@ def main():
     # small screen: dialog is capped, but Save must stay visible and unsqueezed
     dlg.destroy(); app.update()
     real_sh = tk.Toplevel.winfo_screenheight
-    tk.Toplevel.winfo_screenheight = lambda self: 600
+    tk.Toplevel.winfo_screenheight = lambda self: 400
     try:
         dlg, combos, save = open_dialog(); dlg.update_idletasks()
-        check("small screen: dialog capped to screen height - 80", dlg.winfo_height() == 520)
+        check("small screen: dialog capped to screen height - 80", dlg.winfo_height() == 320)
+        [w for w in walk(dlg) if isinstance(w, tk.Button) and w.cget("text") == "Shortcuts"][0].invoke(); dlg.update()   # paged: the tall page
         cv = [w for w in walk(dlg) if isinstance(w, tk.Canvas)][0]
         sb = [w for w in walk(dlg) if isinstance(w, ui_palette.ttk.Scrollbar)][0]
         check("small screen: body scrolls (scrollbar shown, content taller than view)", sb.winfo_ismapped() and cv.yview()[1] < 1.0)

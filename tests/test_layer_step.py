@@ -82,6 +82,7 @@ def main():
         for c in w.winfo_children():
             yield c; yield from walk(c)
     btns = [w for w in walk(dlg) if isinstance(w, tk.Button)]
+    [b for b in btns if str(b.cget("text")) == "Shortcuts"][0].invoke(); dlg.update()      # the dialog is paged
     by_text = {str(b.cget("text")): b for b in btns}
     check("dialog lists Up and Down rows", "Up" in by_text and "Down" in by_text)
     save_btn = [b for b in btns if "Save" in str(b.cget("text"))][0]
@@ -91,6 +92,7 @@ def main():
     def press(btn, keysym, state=0):
         btn.invoke(); dlg.update()
         check("capture prompt shown", "Press keys" in str(btn.cget("text")))
+        dlg.focus_force(); btn.focus_force(); dlg.update()      # a generated key press goes to the focused widget
         btn.event_generate("<KeyPress>", keysym=keysym, state=state); dlg.update()
 
     up_btn = by_text["Up"]

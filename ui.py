@@ -264,10 +264,23 @@ class BlocklinerUI(UIImportMixin, ChangesMixin, TabsMixin, ImportMixin, PaletteM
                 and block_zoom.wheel_action(self.settings.get("block_zoom_wheel"), bool(getattr(event, "state", 0) & 0x4)) == "zoom":
             self.zoom_blocks(-step)       # Blocks layer: wheel up = bigger
             return
+        if canvas is self.workspace_canvas and self.view_mode == "node":
+            self._clamp_block_scrollregion()       # Blocks layer: nothing above the first block to scroll to
         if normalize_mode(self.settings.get("scroll_mode", "smooth")) == "rigid":
             self._rigid_scroll(canvas, step)
         else:
             canvas.yview_scroll(step, "units")
+
+    def _clamp_block_scrollregion(self):
+        """The canvas is shared with the panning layers, which stretch its scroll area up and to the left; the Blocks
+        layer's content starts at 0, 0, so the area is cut back to the content before the wheel scrolls."""
+        c = self.workspace_canvas
+        try:
+            box = c.bbox("all")
+            if box:
+                c.configure(scrollregion=(0, 0, box[2], box[3]))
+        except tk.TclError:
+            pass
 
     def _snap_targets(self, canvas):
         """Top y (canvas coordinates) of every item rigid mode can snap to:

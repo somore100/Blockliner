@@ -856,7 +856,7 @@ class LayersMixin:
             content_h = self.workspace_frame.winfo_reqheight()
         except tk.TclError:
             return
-        top = bool(getattr(self, "_reset_block_view", False)) or y0 >= content_h or y0 + h <= 0
+        top = bool(getattr(self, "_reset_block_view", False)) or y0 < -4 or y0 >= content_h or y0 + h <= 0
         self._reset_block_view = False
         if x0 != 0 or top:
             self._set_view_origin(0, 0 if top else y0)

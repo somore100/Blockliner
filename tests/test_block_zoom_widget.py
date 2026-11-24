@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import block_zoom
 from ui import BlocklinerUI
 from ui_widgets import BlockWidget
 
@@ -64,12 +65,17 @@ def main():
         check("Ctrl+wheel up zooms in", app.block_scale > 1.0)
         check("the blocks were drawn bigger", first_block_height(app) > h0)
         check("the scroll position is kept", abs(app.workspace_canvas.yview()[0] - before) < 0.05)
-        for _ in range(6):
+        for _ in range(20):
             wheel(app, up=True, state=CTRL)
-        check("zoom stops at 200%", app.block_scale == 2.0)
-        for _ in range(9):
+        check("zoom stops at the largest step", app.block_scale == block_zoom.STEPS[-1])
+        for _ in range(40):
             wheel(app, up=False, state=CTRL)
-        check("zoom out stops at 60%", app.block_scale == 0.6 and first_block_height(app) < h0)
+        check("zoom out stops at the smallest step", app.block_scale == block_zoom.STEPS[0] and first_block_height(app) < h0)
+
+        c = app.workspace_canvas                         # a panned Nodes layer leaves a scroll area above the blocks
+        c.configure(scrollregion=(-300, -900, 900, 900))
+        wheel(app, up=True, state=0)
+        check("the Blocks layer has nothing to scroll to above its first block", float(str(c.cget("scrollregion")).split()[1]) == 0.0)
 
         app.settings["block_zoom_wheel"] = "wheel"
         app.block_scale = 1.0

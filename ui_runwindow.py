@@ -13,7 +13,7 @@ TICK_MS = 40
 CHARS_PER_TICK = 20000                  # a flood of output is drawn in slices so the window stays usable
 KEEP_CHARS = 400000                     # the oldest output is dropped beyond this
 MAX_INSTALLS = 6                        # packages one press of Run may install before it stops asking
-INSTALL_MODES = [("ask", "Ask me first"), ("always", "Install automatically"), ("never", "Never")]
+INSTALL_MODES = [("ask", "Ask first"), ("always", "Install automatically"), ("never", "Never")]
 
 
 def env_folder():

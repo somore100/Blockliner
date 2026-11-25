@@ -222,12 +222,12 @@ def main():
         check("stale node id gives an empty menu, no crash", entries(app.build_node_menu("zzz")) == [])
 
         stub_ask("Zed")
-        m.invoke(3)
+        m.invoke(4)
         check("menu Rename entry runs the rename", alpha["name"] == "Zed")
         m.nametowidget(m.entrycget(8, "menu")).invoke(0)
         check("menu Move-to entry moves the node", alpha in folder["child_nodes"])
         stub_yes(True)
-        app.build_node_menu("b1").invoke(9)
+        app.build_node_menu("b1").invoke(10)
         check("menu Delete entry deletes (after confirm)", find_node_by_id(tab["nodes"], "b1") is None)
         opened = []
         real_open = app.open_node

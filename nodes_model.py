@@ -2,6 +2,11 @@
 
 
 
+def is_protected(node):
+    """True for a node the user can't rename, delete, reorder or move: locked (made by the app) or frozen (by the user)."""
+    return bool(node.get("locked") or node.get("frozen"))
+
+
 def make_node(name, node_id=None, blocks=None, category=None,
               kind="function", child_nodes=None, locked=False, node_type_id=None,
               order=None):

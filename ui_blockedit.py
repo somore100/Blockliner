@@ -67,6 +67,8 @@ class BlockEditMixin:
         if node.get("ui") and not ui_node.is_detached(node):
             messagebox.showinfo("Group into node", "This node's blocks come from the UI designer, so they can't be split out.")
             return
+        if self.frozen_block():
+            return
         kept, taken, tail = block_split.split_blocks(self.project_blocks, picked)
         if not taken:
             return
@@ -89,6 +91,8 @@ class BlockEditMixin:
         """Add a block to the workspace, or into a container block's
         body if container_list is given. insert_at: absolute index to insert
         at instead of appending (palette drop)."""
+        if self.frozen_block():
+            return
         if container_list is None and self.behaviour_active():
             # the window's own list is generated; new blocks go into the chosen event's function
             container_list, insert_at = self.behaviour_target_list(), None
@@ -346,6 +350,8 @@ class BlockEditMixin:
     def delete_block(self, index, container_list=None):
         """Delete a block from the workspace, or from a container
         block's body if container_list is given."""
+        if self.frozen_block():
+            return
         target = container_list if container_list is not None else self.project_blocks
         if 0 <= index < len(target):
             block_id, _ = target[index]
@@ -361,6 +367,8 @@ class BlockEditMixin:
     
     def edit_block(self, index, container_list=None):
         """Edit an existing block, in the workspace or inside a container's body."""
+        if self.frozen_block():
+            return
         target = container_list if container_list is not None else self.project_blocks
         if 0 <= index < len(target):
             block_id, params = target[index]
@@ -370,6 +378,8 @@ class BlockEditMixin:
     
     def move_block_up(self, index, container_list=None):
         """Move block up in sequence, within its own list (workspace or container body)."""
+        if self.frozen_block():
+            return
         target = container_list if container_list is not None else self.project_blocks
         if index > 0:
             target[index], target[index-1] = target[index-1], target[index]
@@ -380,6 +390,8 @@ class BlockEditMixin:
     
     def move_block_down(self, index, container_list=None):
         """Move block down in sequence, within its own list (workspace or container body)."""
+        if self.frozen_block():
+            return
         target = container_list if container_list is not None else self.project_blocks
         if index < len(target) - 1:
             target[index], target[index+1] = target[index+1], target[index]

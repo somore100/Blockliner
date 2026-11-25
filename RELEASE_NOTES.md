@@ -1,4 +1,6 @@
 ## Next
+- Freeze a node (right-click > Freeze): its blocks, code view, name, order and place can't be changed or deleted, and file/AI updates skip it, until you choose Unfreeze and type its exact name. Saved in project files and the portable metadata.
+
 - Running code now follows a "run" recipe in each language pack's manifest (python, c, cpp, rust, go, javascript, java): tries python3/python/py, g++/clang++ etc., compiles first when needed, and says what to install when a tool is missing. Export & Run shows the same command.
 
 

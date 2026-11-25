@@ -72,6 +72,8 @@ class ChangesMixin:
                 return self.generate_code_for_node(node, lang)
 
         def locked(node):
+            if node.get("frozen"):
+                return "it is frozen (unfreeze it first)"
             return "it is a window layout node (change it in the designer)" if ui_node.is_ui_node(node) else ""
         return change_import.plan(tab["nodes"], ops, code_of, locked)
 

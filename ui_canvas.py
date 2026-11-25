@@ -408,7 +408,7 @@ class CanvasMixin:
         header.pack_propagate(False)
         name_label = tk.Label(
             header, text="" if gray else
-            ("\u2298 " if ignored else "") + ("\u23ed " if skipped else "") + f"{icon} {node['name']}",
+            ("\u2744 " if node.get("frozen") else "") + ("\u2298 " if ignored else "") + ("\u23ed " if skipped else "") + f"{icon} {node['name']}",
             bg=box_color, fg=text_fg,
             font=self._zfont(10, "bold"), anchor="w", cursor="fleur"
         )
@@ -486,7 +486,7 @@ class CanvasMixin:
             info = tk.Frame(body, bg=BLOCK_BG)
             info.pack(side=tk.LEFT)
             tk.Label(
-                info, text=label_text + ("  \u00b7  ignored" if ignored else "") + ("  \u00b7  skipped" if skipped else ""),
+                info, text=label_text + ("  \u00b7  ignored" if ignored else "") + ("  \u00b7  skipped" if skipped else "") + ("  \u00b7  frozen" if node.get("frozen") else ""),
                 bg=BLOCK_BG, fg="#888888", font=self._zfont(9), anchor="w"
             ).pack(anchor="w")
             # The id is NOT the run order (the \u25b6N badge in the header is);

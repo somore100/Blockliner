@@ -433,7 +433,7 @@ class MenusMixin:
         menu = self._new_menu(self)
         if node is None:
             return menu
-        locked = bool(node.get("locked"))
+        locked = bool(node.get("locked") or node.get("frozen"))
         off = tk.DISABLED if locked else tk.NORMAL
         menu.add_command(label="Open", command=lambda: self.open_node(node_id))
         if node_id in self.selected_nodes() and len(self.selected_function_nodes()) >= 2:
@@ -455,6 +455,9 @@ class MenusMixin:
             menu.add_command(
                 label=("Stop skipping" if all_skip else "Skip") + (f" ({len(sel)} selected)" if multi else ""),
                 command=lambda: self.toggle_skip_node(node_id))
+        if node.get("kind", "function") == "function":
+            menu.add_command(label="Unfreeze\u2026" if node.get("frozen") else "Freeze (protect from edits)",
+                             command=lambda: self.toggle_freeze_node(node_id))
         menu.add_command(label="Rename\u2026", state=off,
                          command=lambda: self.rename_node_dialog(node_id))
         if node.get("kind", "function") == "function":

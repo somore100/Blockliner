@@ -249,6 +249,10 @@ class NodeOpsMixin:
             new_blocks, _matched, _raw = self.import_code_to_blocks(code)
         if new_blocks == node.get("blocks", []):
             return
+        if node.get("frozen"):
+            self.show_change_bar(f"'{node['name']}' is frozen - unfreeze it to edit its code.", undo=False)
+            self.after_idle(self.refresh_workspace)
+            return
 
         def _apply():
             if getattr(self, "_node_code_committing", False):
@@ -311,8 +315,8 @@ class NodeOpsMixin:
         resolve by exact name, so a duplicate would silently rewire)."""
         new_name = (new_name or "").strip()
         old = node["name"]
-        if node.get("locked"):
-            return False, "This node is locked and can't be renamed.", 0
+        if nodes_model.is_protected(node):
+            return False, "This node is locked or frozen and can't be renamed.", 0
         if not new_name:
             return False, "The name can't be empty.", 0
         if new_name == old:
@@ -365,8 +369,8 @@ class NodeOpsMixin:
         """Remove a node (and anything nested in it). Calls that pointed
         at it stay in the code and simply become unresolved."""
         subtree = self._subtree(node)
-        if any(n.get("locked") for n in subtree):
-            return False, "This node is locked and can't be deleted.", 0
+        if any(nodes_model.is_protected(n) for n in subtree):
+            return False, "This node is locked or frozen and can't be deleted.", 0
         gone = {id(n) for n in subtree}
         if not any(id(n) not in gone for n in self.all_function_nodes(tab)):
             return False, "A file needs at least one node - this is the last one.", 0
@@ -477,8 +481,8 @@ class NodeOpsMixin:
         (outlined red, generated last) until the user numbers it."""
         if node.get("kind", "function") != "function":
             return False, "Only function nodes have an execution order.", None
-        if node.get("locked"):
-            return False, "This node is locked - its order can't change.", None
+        if nodes_model.is_protected(node):
+            return False, "This node is locked or frozen - its order can't change.", None
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             return False, "The order must be a whole number, 1 or higher.", None
         normalize_orders(tab["nodes"])
@@ -488,7 +492,7 @@ class NodeOpsMixin:
         holder = next((n for n in function_nodes_in_tree_order(tab["nodes"])
                        if n is not node and n.get("order") == value), None)
         if holder is not None:
-            if holder.get("locked"):
+            if nodes_model.is_protected(holder):
                 return False, f"{value} belongs to the locked node '{holder['name']}'.", None
             if on_conflict is None:
                 return False, f"{value} is already used by '{holder['name']}'.", holder
@@ -503,7 +507,7 @@ class NodeOpsMixin:
         node = find_node_by_id(tab["nodes"], node_id)
         if node is None or node.get("kind", "function") != "function":
             return
-        if node.get("locked"):
+        if nodes_model.is_protected(node):
             messagebox.showinfo("Execution order", "This node is locked - its order is fixed.")
             return
         normalize_orders(tab["nodes"])
@@ -594,13 +598,44 @@ class NodeOpsMixin:
         if typed:
             self.show_change_bar(f"Renamed. Calls typed as text still use the old name, check: {', '.join(typed)}.")
 
+    def frozen_block(self, container=None):
+        """True (after telling the user) when the open node is frozen, so a block edit must not go ahead."""
+        try:
+            node = self.get_active_node()
+        except Exception:
+            return False
+        if node is not None and node.get("frozen"):
+            messagebox.showinfo("Frozen", f"'{node['name']}' is frozen, so its blocks can't be changed.\n\n"
+                                "Right-click the node > Unfreeze to edit it.")
+            return True
+        return False
+
+    def toggle_freeze_node(self, node_id):
+        """Right-click > Freeze / Unfreeze. Unfreezing asks for the node's exact name, so it can't happen by a stray click."""
+        tab = self.tabs[self.active_tab_index]
+        node = find_node_by_id(tab["nodes"], node_id)
+        if node is None or node.get("kind", "function") != "function":
+            return
+        if not node.get("frozen"):
+            node["frozen"] = True
+        else:
+            typed = simpledialog.askstring("Unfreeze", f"Type the node's name to unfreeze it:\n{node['name']}", parent=self)
+            if typed is None:
+                return
+            if typed.strip() != node["name"]:
+                messagebox.showinfo("Unfreeze", "That isn't the node's name, so it stays frozen.")
+                return
+            node.pop("frozen", None)
+        self.mark_active_tab_dirty()
+        self.refresh_workspace()
+
     def delete_node_dialog(self, node_id):
         tab = self.tabs[self.active_tab_index]
         node = find_node_by_id(tab["nodes"], node_id)
         if node is None:
             return
-        if node.get("locked"):
-            messagebox.showwarning("Can't delete", "This node is locked and can't be deleted.")
+        if nodes_model.is_protected(node):
+            messagebox.showwarning("Can't delete", "This node is locked or frozen and can't be deleted.")
             return
         text = f"Delete '{node['name']}'?"
         inner = len(self._subtree(node)) - 1

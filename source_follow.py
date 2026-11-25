@@ -117,7 +117,7 @@ def carry_layout(old_nodes, new_nodes, old_codes=None, new_codes=None):
         src = pairs.get(id(n))
         if src is None:
             continue
-        for key in ("canvas_x", "canvas_y", "locked"):
+        for key in ("canvas_x", "canvas_y", "locked", "frozen"):
             if key in src:
                 n[key] = src[key]
         n.pop("_auto_pos", None)

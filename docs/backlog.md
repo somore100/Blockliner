@@ -258,4 +258,4 @@ Sketch:
 ## Freeze lines / protected code (idea)
 Lock a range of lines (or a node) so Replace / Delete / paste-over can't change it by accident; an edit would need an explicit
 "unlock" or the exact node name typed. Likely a `frozen` flag per node in the metadata (portable format), shown with a lock icon,
-rather than comment tricks. Not built yet.
+rather than comment tricks. Whole-node freezing is built (right-click > Freeze); freezing a line range inside a node is not.

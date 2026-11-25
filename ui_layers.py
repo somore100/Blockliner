@@ -621,6 +621,8 @@ class LayersMixin:
         `insert_at` (None = the very end), the same convention as
         drop_target. Returns False for a no-op (same place / bad index).
         Moving down compensates for the removal of the source first."""
+        if self.frozen_block():
+            return False
         blocks = self.project_blocks
         n = len(blocks)
         if not (0 <= src < n):

@@ -428,6 +428,8 @@ class ImportMixin:
             messagebox.showwarning("No Code", "Type or paste some code into the box first!")
             return
 
+        if self.frozen_block():
+            return
         self.offer_detected_language(remaining)
 
         if self.project_blocks:

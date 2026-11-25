@@ -128,6 +128,9 @@ class CodeSyncMixin:
                     continue
                 if code_sync.same_code(old.get(node_id, ""), code):
                     continue
+                if node.get("frozen"):
+                    plan["frozen"].append(node.get("name") or node_id)
+                    continue
                 if skipped and (node.get("skipped") or
                                 strip_skipped_calls(node.get("blocks", []), skipped) != node.get("blocks", [])):
                     # shown as ## comments: reading them back would turn real
@@ -168,6 +171,9 @@ class CodeSyncMixin:
             node = next(iter(function_nodes_in_tree_order(tab["nodes"])), None)
         if node is None:
             return None
+        if node.get("frozen"):
+            return {"status": "ok", "tab": tab, "lang": lang, "nodes": [], "adds": [], "hunks": [],
+                    "missing": [], "frozen": [node.get("name") or node["id"]]}
         with self._language_scope(lang):
             new_blocks = self.import_code_to_blocks(typed)[0]
         old_blocks = node.get("blocks", [])

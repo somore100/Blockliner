@@ -89,6 +89,8 @@ def _node_from_json(raw, seen_ids, notes):
         node["ignored"] = True
     if raw.get("skipped") is True:
         node["skipped"] = True
+    if raw.get("frozen") is True:
+        node["frozen"] = True
     pc = node_ports.clean_port_colors(raw.get("port_colors"))
     if pc:
         node["port_colors"] = pc

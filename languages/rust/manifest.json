@@ -4,5 +4,35 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "rust.png",
-  "comment_token": "//"
+  "comment_token": "//",
+  "run": {
+    "install": "Install Rust (https://rustup.rs/).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "rustc"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}",
+          "-o",
+          "{exe}"
+        ],
+        "label": "Compiling"
+      },
+      {
+        "tools": [
+          [
+            "{exe}"
+          ]
+        ],
+        "argv": [
+          "{tool}"
+        ],
+        "start": true
+      }
+    ]
+  }
 }

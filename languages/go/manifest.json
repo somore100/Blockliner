@@ -4,5 +4,23 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "go.png",
-  "comment_token": "//"
+  "comment_token": "//",
+  "run": {
+    "install": "Install Go (https://go.dev/dl/).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "go"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "run",
+          "{file}"
+        ],
+        "start": true
+      }
+    ]
+  }
 }

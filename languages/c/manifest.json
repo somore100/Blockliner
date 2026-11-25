@@ -4,5 +4,41 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "c.png",
-  "comment_token": "//"
+  "comment_token": "//",
+  "run": {
+    "install": "Install a C compiler (Fedora: sudo dnf install gcc; Debian/Ubuntu: sudo apt install gcc; macOS: xcode-select --install; Windows: MinGW).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "gcc"
+          ],
+          [
+            "cc"
+          ],
+          [
+            "clang"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}",
+          "-o",
+          "{exe}"
+        ],
+        "label": "Compiling"
+      },
+      {
+        "tools": [
+          [
+            "{exe}"
+          ]
+        ],
+        "argv": [
+          "{tool}"
+        ],
+        "start": true
+      }
+    ]
+  }
 }

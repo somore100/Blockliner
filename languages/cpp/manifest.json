@@ -4,5 +4,39 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "cpp.png",
-  "comment_token": "//"
+  "comment_token": "//",
+  "run": {
+    "install": "Install a C++ compiler (Fedora: sudo dnf install gcc-c++; Debian/Ubuntu: sudo apt install g++; macOS: xcode-select --install; Windows: MinGW).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "g++"
+          ],
+          [
+            "clang++"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}",
+          "-o",
+          "{exe}"
+        ],
+        "label": "Compiling"
+      },
+      {
+        "tools": [
+          [
+            "{exe}"
+          ]
+        ],
+        "argv": [
+          "{tool}"
+        ],
+        "start": true
+      }
+    ],
+    "setting": "cpp_compiler"
+  }
 }

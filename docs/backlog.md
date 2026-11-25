@@ -254,3 +254,8 @@ Sketch:
 - **Export choices**: export with node markers + metadata (Blockliner file), with markers only, or plain code only.
 - **Follow mode shows top-level parts only**: a followed file's nodes line up with its top-level code (that is what write-back needs), so a class stays one node and the UI-designer offer is not made. Import (Paste Code as Nodes / Open Code File) splits classes into methods and offers the designer.
 - **Block conversion of `App().run()`**: becomes a "Call Function" named `App` with args `).run(`; works, reads badly.
+
+## Freeze lines / protected code (idea)
+Lock a range of lines (or a node) so Replace / Delete / paste-over can't change it by accident; an edit would need an explicit
+"unlock" or the exact node name typed. Likely a `frozen` flag per node in the metadata (portable format), shown with a lock icon,
+rather than comment tricks. Not built yet.

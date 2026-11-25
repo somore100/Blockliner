@@ -4,5 +4,23 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "csharp.png",
-  "comment_token": "//"
+  "comment_token": "//",
+  "run": {
+    "filename": "Program.cs",
+    "install": "C# needs a project; install the .NET SDK (https://dotnet.microsoft.com/download) and run it with `dotnet run` in a project folder.",
+    "steps": [
+      {
+        "tools": [
+          [
+            "dotnet-script"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}"
+        ],
+        "start": true
+      }
+    ]
+  }
 }

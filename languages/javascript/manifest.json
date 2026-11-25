@@ -4,5 +4,25 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "javascript.png",
-  "comment_token": "//"
+  "comment_token": "//",
+  "run": {
+    "install": "Install Node.js (https://nodejs.org/).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "node"
+          ],
+          [
+            "nodejs"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}"
+        ],
+        "start": true
+      }
+    ]
+  }
 }

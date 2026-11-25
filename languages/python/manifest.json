@@ -4,5 +4,29 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "python.png",
-  "comment_token": "#"
+  "comment_token": "#",
+  "run": {
+    "setting": "python_command",
+    "install": "Install Python 3 (https://www.python.org/downloads/ or your package manager).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "python3"
+          ],
+          [
+            "python"
+          ],
+          [
+            "py"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}"
+        ],
+        "start": true
+      }
+    ]
+  }
 }

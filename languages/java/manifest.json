@@ -4,5 +4,37 @@
   "author": "Blockliner",
   "kind": "code",
   "icon": "java.png",
-  "comment_token": "//"
+  "comment_token": "//",
+  "run": {
+    "filename": "{class}.java",
+    "install": "Install a JDK (Fedora: sudo dnf install java-latest-openjdk-devel; Debian/Ubuntu: sudo apt install default-jdk).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "javac"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}"
+        ],
+        "label": "Compiling"
+      },
+      {
+        "tools": [
+          [
+            "java"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "-cp",
+          "{dir}",
+          "{name}"
+        ],
+        "start": true
+      }
+    ]
+  }
 }

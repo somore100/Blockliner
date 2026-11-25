@@ -725,97 +725,55 @@ class CodegenMixin:
             folder = self.__dict__["_run_folder"] = export_helpers.private_folder()
         return folder
 
+    def run_recipe_for(self, lang):
+        """The language pack's validated "run" recipe (see run_recipe.py), or None."""
+        import run_recipe
+        from engine.loader import load_language_pack
+        try:
+            manifest, _ = load_language_pack(os.path.join(self.languages_path, lang), verbose=False)
+        except Exception:
+            manifest = None
+        return run_recipe.clean((manifest or {}).get("run"))
+
     def run_in_terminal(self):
-        """Run code in external terminal"""
+        """Run code in an external terminal, following the language pack's run recipe."""
+        import run_recipe
         code = self.get_clean_code()
         if not code or code.startswith("# No code"):
             messagebox.showwarning("No Code", "Generate some code first!")
             return
-        
         lang = self.lang_var.get()
-        
+        recipe = self.run_recipe_for(lang)
+        if recipe is None:
+            messagebox.showinfo("Not Supported", f"Terminal execution for {lang} is not yet supported.")
+            return
         try:
-            if lang == "python":
-                # Create temp Python file
-                temp_file = os.path.join(self.run_folder(), "blockliner_script.py")
-                export_helpers.write_text(temp_file, code)
-                
-                # Run in terminal based on OS
-                if os.name == 'nt':  # Windows
-                    subprocess.Popen(['cmd', '/K', self.settings.get("python_command", "python"), temp_file])
-                else:  # macOS/Linux
-                    term_cmd = self.settings.get("terminal_command", "gnome-terminal --").split()
-                    py_cmd = self.settings.get("python_command", "python3")
-                    subprocess.Popen(term_cmd + [py_cmd, temp_file])
-                
-                messagebox.showinfo("Running", "Python script is running in terminal!")
-            
-            elif lang == "cpp":
-                # Create temp C++ file
-                temp_cpp = os.path.join(self.run_folder(), "blockliner_script.cpp")
-                temp_exe = os.path.join(self.run_folder(), "blockliner_script.exe")
-                export_helpers.write_text(temp_cpp, code)
-                
-                # Compile C++ code
-                messagebox.showinfo("Compiling", "Compiling C++ code...\nThis may take a moment.")
-                
-                if os.name == 'nt':  # Windows
-                    # Try configured compiler (default g++/MinGW)
-                    compile_result = subprocess.run(
-                        [self.settings.get("cpp_compiler", "g++"), temp_cpp, '-o', temp_exe],
-                        capture_output=True,
-                        text=True
-                    )
-                    
-                    if compile_result.returncode != 0:
-                        messagebox.showerror(
-                            "Compilation Error",
-                            f"Failed to compile C++ code:\n\n{compile_result.stderr}\n\n" +
-                            "Make sure MinGW (g++) is installed and in your PATH."
-                        )
+            ext = export_helpers.file_ending(lang, LANGUAGE_EXTENSIONS)
+            folder = self.run_folder()
+            preferred = self.settings.get(recipe["setting"]) if recipe.get("setting") else None
+            plan = run_recipe.plan(recipe, code, folder, ext, preferred)
+            if plan.missing:
+                messagebox.showerror("Tool Not Found", plan.missing)
+                return
+            export_helpers.write_text(os.path.join(folder, plan.filename), code)
+            for argv, label, start in plan.steps:
+                if not start:
+                    done = subprocess.run(argv, capture_output=True, text=True, cwd=folder)
+                    if done.returncode != 0:
+                        messagebox.showerror(label or "Build Error",
+                                             f"{label or 'Step'} failed:\n\n{done.stderr or done.stdout}")
                         return
-                    
-                    # Run compiled program
-                    subprocess.Popen(['cmd', '/K', temp_exe])
-                    messagebox.showinfo("Running", "C++ program is running in terminal!")
-                
-                else:  # macOS/Linux
-                    compile_result = subprocess.run(
-                        [self.settings.get("cpp_compiler", "g++"), temp_cpp, '-o', temp_exe],
-                        capture_output=True,
-                        text=True
-                    )
-                    
-                    if compile_result.returncode != 0:
-                        messagebox.showerror(
-                            "Compilation Error",
-                            f"Failed to compile C++ code:\n\n{compile_result.stderr}"
-                        )
-                        return
-                    
-                    term_cmd = self.settings.get("terminal_command", "gnome-terminal --").split()
-                    subprocess.Popen(term_cmd + [temp_exe])
-                    messagebox.showinfo("Running", "C++ program is running in terminal!")
-            
-            else:
-                messagebox.showinfo("Not Supported", f"Terminal execution for {lang} is not yet supported.")
-        
+                elif os.name == "nt":
+                    subprocess.Popen(["cmd", "/K"] + argv, cwd=folder)
+                else:
+                    term = self.settings.get("terminal_command", "gnome-terminal --").split()
+                    subprocess.Popen(term + argv, cwd=folder)
+            messagebox.showinfo("Running", f"{lang.title()} program is running in terminal!")
         except FileNotFoundError as e:
-            if lang == "cpp":
-                messagebox.showerror(
-                    "Compiler Not Found",
-                    "C++ compiler (g++) not found!\n\n" +
-                    "Please install:\n" +
-                    "• Windows: MinGW (https://www.mingw-w64.org/)\n" +
-                    "• macOS: Xcode Command Line Tools\n" +
-                    "• Linux: sudo apt-get install g++\n\n" +
-                    "Then add to your system PATH."
-                )
-            else:
-                messagebox.showerror("Error", f"Could not open terminal:\n{e}")
+            messagebox.showerror("Error", f"Could not open terminal:\n{e}")
         except Exception as e:
             messagebox.showerror("Error", f"Could not run code:\n{e}")
-    
+
     def open_in_vscode(self):
         """Open generated code in VS Code"""
         code = self.get_clean_code()
@@ -876,19 +834,11 @@ class CodegenMixin:
             try:
                 export_helpers.write_text(filename, export_helpers.header(self.get_comment_token(lang), lang) + code)
                 
-                # Provide run instructions
-                run_instructions = {
-                    "python": f"python {os.path.basename(filename)}",
-                    "cpp": f"g++ {os.path.basename(filename)} -o output && ./output",
-                    "c": f"gcc {os.path.basename(filename)} -o output && ./output",
-                    "javascript": f"node {os.path.basename(filename)}",
-                    "rust": f"rustc {os.path.basename(filename)} && ./output",
-                    "go": f"go run {os.path.basename(filename)}",
-                    "java": f"javac {os.path.basename(filename)} && java {os.path.splitext(os.path.basename(filename))[0]}",
-                }
-                
-                instruction = run_instructions.get(lang, f"Run with appropriate compiler/interpreter")
-                
+                import run_recipe
+                recipe = self.run_recipe_for(lang)
+                instruction = (run_recipe.describe(recipe, os.path.basename(filename)) if recipe
+                               else "Run with appropriate compiler/interpreter")
+
                 messagebox.showinfo(
                     "Exported!",
                     f"Code exported to:\n{filename}\n\nTo run:\n{instruction}"

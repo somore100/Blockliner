@@ -1,6 +1,6 @@
 # Open a hand-written UI in the designer
 
-**Open as nodes / Open Code File** offers it when Python code builds a window with tkinter or customtkinter; the
+**Open as nodes / Import Code File** offers it when Python code builds a window with tkinter or customtkinter; the
 *Open as UI window* button in the Import Code dialog does it directly. The code opens in a new tab:
 
 - the **window** becomes one UI node (`app_window`) in the UI designer, in the place it had in the code;

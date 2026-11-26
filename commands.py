@@ -84,7 +84,7 @@ class CommandRegistry:
         named = {c.menu for c in self._commands if c.menu}
         return list(MENU_ORDER) + sorted(named - set(MENU_ORDER))
 
-    def search(self, query, limit=30):
+    def search(self, query, limit=60):
         """Enabled commands matching `query`, best first (all of them, in menu
         order, for an empty query)."""
         scored = []

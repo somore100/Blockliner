@@ -85,6 +85,22 @@ def main():
     p2 = export("embedded", "e.py")
     check("embedded export: metadata inside, no sidecar", P.META_START_TAG in open(p2).read() and not os.path.exists(P.sidecar_path(p2)))
 
+    def export_as(form, name):
+        path = os.path.join(tmp, name)
+        ui_codegen.filedialog.asksaveasfilename = lambda **k: path
+        app.settings["save_format"] = "sidecar"; app.settings["show_markers"] = False   # the explicit form beats Settings
+        app.export_code(form)
+        return path
+    pp = export_as("plain", "plain.py"); tp = open(pp).read()
+    check("export plain: no markers, no metadata, no sidecar", "$$$blockliner" not in tp and not os.path.exists(P.sidecar_path(pp)))
+    pm = export_as("markers", "mk.py"); tm = open(pm).read()
+    check("export markers: node markers but no metadata, no sidecar",
+          "$$$blockliner:node:ab12cd34$$$ start" in tm and P.META_START_TAG not in tm and not os.path.exists(P.sidecar_path(pm)))
+    pf = export_as("full", "full.py"); tf = open(pf).read()
+    check("export full: markers and metadata inside", "$$$blockliner:node:ab12cd34$$$ start" in tf and P.META_START_TAG in tf)
+    check("the three forms hold the same code", P.strip_portable(tm).strip() == tp.strip() == P.strip_portable(tf).strip())
+    app.settings["show_markers"] = True
+
     def reopen(code, sidecar_text, title):
         ui_import_picked = None
         notes = app.load_portable_text(code, title=title, sidecar_text=sidecar_text)

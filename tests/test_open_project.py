@@ -73,7 +73,7 @@ def main():
     _wrap = portable.wrap_with_markers
     portable.wrap_with_markers = lambda chunks, token="#": (tokens.append(token), _wrap(chunks, token))[1]
     messagebox.askyesno = lambda *a, **k: answers.append(a[0]) or True
-    check("File menu has Open Project", any(l == "Open Project..." for t, es in app.topbar_menu_spec() for l, _ in [e for e in es if e]))
+    check("File menu has Open Project", any(l == "Open Project Folder..." for t, es in app.topbar_menu_spec() for l, _ in [e for e in es if e]))
     n0 = len(app.tabs)
     dlg = app.open_project_dialog(folder=root); app.update()
     btns = [b for b in widgets(dlg, tk.Button)]

@@ -676,9 +676,24 @@ class CodegenMixin:
                 messagebox.showerror("Load Error", f"Failed to load: {e}")
 
 
-    def export_code(self):
-        """Export generated code to file"""
-        code = self.code_text.get(1.0, tk.END).strip()
+    EXPORT_FORMS = ("plain", "markers", "full")
+
+    def export_text_for(self, form):
+        """The text to export: "plain" (no Blockliner data), "markers" (node marker lines, no layout) or "full"
+        (markers plus the layout/metadata block, so it reopens as the same nodes)."""
+        self.sync_active_tab_state()
+        tab = self.tabs[self.active_tab_index]
+        lang = tab["language"]
+        with self._language_scope(lang):
+            if form == "plain":
+                return portable.strip_portable(self.generate_code_for_tab(tab, lang)).strip()
+            return self.generate_portable_for_tab(tab, lang, embed_meta=(form == "full")).strip()
+
+    def export_code(self, form=None):
+        """Export generated code to file. `form` = "plain" / "markers" / "full" picks the shape;
+        None follows the Settings (show markers, save format)."""
+        code = (self.export_text_for(form) if form in self.EXPORT_FORMS
+                else self.code_text.get(1.0, tk.END).strip())
         if not code or code.startswith("# No code"):
             messagebox.showinfo("Nothing to Export", "Generate some code first!")
             return
@@ -696,7 +711,10 @@ class CodegenMixin:
                 with open(filename, 'w', encoding='utf-8') as f:
                     f.write(code)
                 note = ""
-                if not self.show_markers_setting():
+                if form in self.EXPORT_FORMS:
+                    note = {"plain": "\n(plain code, no node data)", "markers": "\n(node markers only, no layout data)",
+                            "full": "\n(with node markers and layout data)"}[form]
+                elif not self.show_markers_setting():
                     note = "\n(markers hidden - exported plain code, no node data)"
                 elif not self.embed_meta_setting():
                     note = self.write_sidecar_for_active_tab(filename, lang)

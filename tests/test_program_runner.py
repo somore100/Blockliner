@@ -38,6 +38,18 @@ def main():
     check("output arrives and the run ends with code 0", out.split() == ["hello", "there"] and err == "" and end == 0)
     check("the temp folder is removed afterwards", (r.cleanup(), r.folder is None)[1])
 
+    files = {"helper.py": "def hi():\n    return 'from helper'\n", "pkg/util.py": "VALUE = 7\n",
+             "main.py": "from helper import hi\nfrom pkg import util\nprint(hi(), util.VALUE)\nimport helper\nraise SystemExit(3)\n"}
+    r = R.ProgramRun(files["main.py"], PY, files=files, entry="main.py").start()
+    out, err, end = collect(r)
+    check("a project: files import each other and the entry starts", out.strip() == "from helper 7" and end == 3)
+    r.cleanup()
+    files["main.py"] = "import helper\nhelper.nothing()\n"
+    r = R.ProgramRun(files["main.py"], PY, files=files, entry="main.py").start()
+    out, err, end = collect(r)
+    check("a project's traceback names its own file, not the temp folder", "main.py" in err and "blockliner_run_" not in err and end == 1)
+    r.cleanup()
+
     r = R.ProgramRun("import time\nprint('first', flush=True)\ntime.sleep(30)\nprint('never')", PY).start()
     out, err, end = collect(r, stop_on=lambda o, e: "first" in o)
     check("output shows while the program is still running", "first" in out and r.running)

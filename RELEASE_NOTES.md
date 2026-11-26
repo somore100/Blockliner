@@ -1,4 +1,6 @@
 ## Next
+- Run > Run Whole Project: every Python file of the open project is written side by side (under its tab name, followed files keep their folder), so `import helper` works between them, and the file you are looking at starts. Tracebacks name the project's own files. "Run in Blockliner" still runs just the open file.
+
 - Files saved with node data now remember a fingerprint of each node's code. When you open such a file after editing it elsewhere, Blockliner tells you which nodes were edited outside (the file's code is used, as before). Whitespace-only changes don't count; older files without fingerprints open silently.
 
 - File menu regrouped: Save / Open (Blockliner file, project folder) / Import (code file, pasted code, workflow, AI changes) / Follow / Export. "Load" is now "Open Blockliner File..." and "Open Code File" is "Import Code File...". Export has three explicit forms: plain code, with node markers, or with markers and layout data ("Export Code..." still follows Settings).

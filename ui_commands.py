@@ -36,6 +36,7 @@ CORE = [
     ("file.export_full", "Export with Markers and Layout...", "File", 5, lambda a: a.export_code("full"), "", "write source file markers metadata nodes positions"),
     ("file.clean", "Clean Project...", "File", 6, lambda a: a.clean_project(), "", "tidy remove unused"),
     ("run.run", "Run in Blockliner", "Run", 0, lambda a: a.run_code(), "", "execute start"),
+    ("run.project", "Run Whole Project", "Run", 0, lambda a: a.run_project(), "", "execute all files imports project start"),
     ("run.terminal", "Run in Terminal", "Run", 0, lambda a: a.run_in_terminal(), "", "execute shell"),
     ("run.vscode", "Open in VS Code", "Run", 0, lambda a: a.open_in_vscode(), "", "editor"),
     ("run.export_run", "Export & Run...", "Run", 1, lambda a: a.export_and_run(), "", "execute file"),

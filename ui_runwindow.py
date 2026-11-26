@@ -23,9 +23,10 @@ def env_folder():
 class RunView:
     """One output window and the run behind it."""
 
-    def __init__(self, app, get_code, python_command, cwd=None):
+    def __init__(self, app, get_code, python_command, cwd=None, get_project=None):
         self.app = app
         self.get_code = get_code
+        self.get_project = get_project      # whole-project run: () -> (files, entry), or None for one file
         self.python_command = python_command
         self.cwd = cwd
         self.run = None
@@ -75,6 +76,10 @@ class RunView:
         self.begin()
 
     def _title(self):
+        if self.get_project is not None:
+            files, entry = self.get_project()
+            if files:
+                return program_runner.project_title(entry, len(files))
         try:
             tab = self.app.tabs[self.app.active_tab_index]
             return program_runner.run_title(tab.get("title"), len(self.app.all_function_nodes(tab)))
@@ -87,7 +92,8 @@ class RunView:
 
     # ---- the run -----------------------------------------------------------------------
     def begin(self, retry=False):
-        code = self.get_code()
+        files, entry = self.get_project() if self.get_project is not None else (None, None)
+        code = files[entry] if files else (self.get_code() if self.get_code else "")
         if retry:
             self._add("\n— running again —\n", "note")
         else:
@@ -99,7 +105,8 @@ class RunView:
             self._add("Nothing to run: generate some code first.\n", "note")
             self._state(False, "")
             return
-        self.run = program_runner.ProgramRun(code, self.python_command, cwd=self.cwd, exe=dep_install.env_python(env_folder()))
+        self.run = program_runner.ProgramRun(code, self.python_command, cwd=self.cwd, exe=dep_install.env_python(env_folder()),
+                                             files=files, entry=entry)
         try:
             self.run.start()
         except program_runner.RunnerError as e:
@@ -288,5 +295,30 @@ class RunWindowMixin:
         except (AttributeError, IndexError, KeyError, TypeError):
             folder = None
         view = RunView(self, fresh, self.settings.get("python_command", "python3"), cwd=folder)
+        self.__dict__.setdefault("_run_views", []).append(view)
+        return view
+
+    def project_run_files(self):
+        """({path: code}, entry) of the open project's Python files, from the current blocks."""
+        import portable
+        import project_files
+        self.sync_active_tab_state()
+        infos = []
+        for tab in self.tabs:
+            code = ""
+            if tab.get("language") == "python":
+                with self._language_scope("python"):
+                    code = portable.strip_portable(self.generate_code_for_tab(tab, "python")).strip()
+            infos.append({"title": tab.get("title"), "followed": tab.get("followed"), "language": tab.get("language"), "code": code})
+        files, entry, _notes = project_files.plan(infos, self.active_tab_index)
+        return files, entry
+
+    def run_project(self):
+        """Run > Run Whole Project: every Python file of the project side by side, the open one starts."""
+        files, entry = self.project_run_files()
+        if not files:
+            messagebox.showwarning("No Code", "No Python file in this project has code yet.")
+            return None
+        view = RunView(self, None, self.settings.get("python_command", "python3"), cwd=None, get_project=self.project_run_files)
         self.__dict__.setdefault("_run_views", []).append(view)
         return view

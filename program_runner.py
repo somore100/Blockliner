@@ -33,6 +33,10 @@ def run_title(tab_title, nodes):
     return f"Program Output - {name} ({nodes} node{'s' if nodes != 1 else ''})"
 
 
+def project_title(entry, count):
+    return f"Program Output - project, {count} file{'s' if count != 1 else ''}, starting {entry}"
+
+
 class RunnerError(Exception):
     """The program could not be started; the message says what to do."""
 
@@ -64,8 +68,10 @@ def find_python(command):
 
 
 class ProgramRun:
-    def __init__(self, source, python_command="python3", cwd=None, queue_size=2000, exe=None):
+    def __init__(self, source, python_command="python3", cwd=None, queue_size=2000, exe=None, files=None, entry=None):
         self.source = source
+        self.files = files                                # {relative path: code} for a whole project; `entry` starts it
+        self.entry = entry
         self.exe = exe                                    # a ready python command (the packages environment), or None
         self.python_command = python_command
         self.cwd = cwd if cwd and os.path.isdir(cwd) else None
@@ -85,9 +91,17 @@ class ProgramRun:
             raise RunnerError(f"Blockliner could not find Python ('{self.python_command}').\n"
                               "Set the Python command in Settings (for example python3, python or the full path).")
         self.folder = tempfile.mkdtemp(prefix="blockliner_run_")
-        self.path = os.path.join(self.folder, "blockliner_program.py")
-        with open(self.path, "w", encoding="utf-8") as f:
-            f.write(self.source)
+        if self.files and self.entry in self.files:
+            for rel, text in self.files.items():
+                target = os.path.join(self.folder, *rel.split("/"))
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "w", encoding="utf-8") as f:
+                    f.write(text)
+            self.path = os.path.join(self.folder, *self.entry.split("/"))
+        else:
+            self.path = os.path.join(self.folder, "blockliner_program.py")
+            with open(self.path, "w", encoding="utf-8") as f:
+                f.write(self.source)
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
         kwargs = {}
         if os.name == "nt":
@@ -127,7 +141,10 @@ class ProgramRun:
                     break
                 text = decoder.decode(data)
                 if text and self.path:
-                    text = text.replace(self.path, PROGRAM_NAME)
+                    if self.files:                            # a project: tracebacks name the project's own files
+                        text = text.replace(self.folder + os.sep, "") if self.folder else text
+                    else:
+                        text = text.replace(self.path, PROGRAM_NAME)
                 if text and not self._put((kind, text)):
                     break
         except (OSError, ValueError):

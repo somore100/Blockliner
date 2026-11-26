@@ -259,3 +259,6 @@ Sketch:
 Lock a range of lines (or a node) so Replace / Delete / paste-over can't change it by accident; an edit would need an explicit
 "unlock" or the exact node name typed. Likely a `frozen` flag per node in the metadata (portable format), shown with a lock icon,
 rather than comment tricks. Whole-node freezing is built (right-click > Freeze); freezing a line range inside a node is not.
+
+## Per-node code hash (done: detection)
+Metadata entries carry `hash` (portable.code_hash of the node's code between its markers). rebuild_nodes reports nodes whose code no longer matches. Not done: a per-node version number for external clients, and offering a choice (keep file / keep Blockliner) instead of just reporting.

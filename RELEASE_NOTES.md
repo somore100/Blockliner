@@ -1,4 +1,6 @@
 ## Next
+- Files saved with node data now remember a fingerprint of each node's code. When you open such a file after editing it elsewhere, Blockliner tells you which nodes were edited outside (the file's code is used, as before). Whitespace-only changes don't count; older files without fingerprints open silently.
+
 - File menu regrouped: Save / Open (Blockliner file, project folder) / Import (code file, pasted code, workflow, AI changes) / Follow / Export. "Load" is now "Open Blockliner File..." and "Open Code File" is "Import Code File...". Export has three explicit forms: plain code, with node markers, or with markers and layout data ("Export Code..." still follows Settings).
 
 - Freeze a node (right-click > Freeze): its blocks, code view, name, order and place can't be changed or deleted, and file/AI updates skip it, until you choose Unfreeze and type its exact name. Saved in project files and the portable metadata.

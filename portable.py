@@ -19,6 +19,7 @@ Only the literal tag text is ever matched, never the surrounding comment
 characters, so parsing works whatever comment style a language uses. Nothing
 in here raises on bad input - problems become diagnostics strings.
 """
+import hashlib
 import json
 import re
 
@@ -58,11 +59,19 @@ def node_marker_lines(node_id, token):
 
 # --- metadata --------------------------------------------------------------
 
-def build_metadata(nodes, language, active_node_id=None):
+def code_hash(code):
+    """A short fingerprint of a node's code. Blank edges, trailing spaces and line-end style don't count, so only a
+    real change of the code makes it differ."""
+    text = "\n".join(line.rstrip() for line in (code or "").replace("\r\n", "\n").strip().split("\n"))
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
+def build_metadata(nodes, language, active_node_id=None, hashes=None):
     """Portable state for a node tree (list of UI node dicts, with
     child_nodes). Positions that are only loader fallbacks (`_auto_pos`
     still equal to the current position) are left out, so a fallback is
-    never promoted to real layout data."""
+    never promoted to real layout data. `hashes` ({node id: code_hash}) records what each node's code was when this
+    was written, so a later read can tell which nodes were edited outside Blockliner."""
     entries = {}
     # A node with no order key sits at its tree position (see
     # nodes_model.sorted_function_nodes), so write that as its order:
@@ -86,6 +95,8 @@ def build_metadata(nodes, language, active_node_id=None):
                 entry[ui_node.UI_KEY] = node[ui_node.UI_KEY]
                 if ui_node.is_detached(node):
                     entry[ui_node.DETACHED_KEY] = True
+            if hashes and hashes.get(node["id"]):
+                entry["hash"] = hashes[node["id"]]
             if "order" in node:
                 entry["order"] = node["order"]
             elif id(node) in tree_rank:
@@ -360,6 +371,10 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
         flat[node_id] = new_node(node_id, entry)
         if flat[node_id]["kind"] == "function" and node_id not in code_by_id:
             diagnostics.append(f"node '{node_id}' ({flat[node_id]['name']}) has no markers in the file - restored empty")
+        elif (flat[node_id]["kind"] == "function" and isinstance(entry, dict) and isinstance(entry.get("hash"), str)
+              and entry["hash"] != code_hash(code_by_id[node_id])):
+            diagnostics.append(f"node '{node_id}' ({flat[node_id]['name']}) was edited outside Blockliner - "
+                               "its code was taken from the file")
 
     # markers the metadata doesn't know about: flat extra function nodes
     for node_id in file_order:

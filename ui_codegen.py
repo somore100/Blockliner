@@ -213,16 +213,7 @@ class CodegenMixin:
         indent = self.WRAPPER_INDENT.get(lang, "")
         token = self.get_comment_token(lang)
 
-        chunks = []
-        skipped = skipped_names(nodes)
-        for node in sorted_function_nodes(nodes):
-            code = ""
-            for block_code in self.render_block_list(self._node_blocks_for_gen(node, skipped, lang), lang):
-                if indent:
-                    block_code = indent + block_code.replace("\n", "\n" + indent).rstrip() + "\n"
-                code += block_code
-            start, end = portable.node_marker_lines(node["id"], token)
-            chunks.append((start, code, end, indent))
+        chunks, hashes = self._portable_chunks(nodes, lang, indent, token)
 
         # head/tail = the wrapper text generate_code_for_tab puts around the
         # bodies; verified, so a mismatch can only ever mean "stay plain".
@@ -233,9 +224,29 @@ class CodegenMixin:
         head = clean[:len(clean) - len(body) - len(tail)]
         meta_block = ""
         if embed_meta:
-            meta = portable.build_metadata(nodes, lang, tab.get("active_node_id"))
+            meta = portable.build_metadata(nodes, lang, tab.get("active_node_id"), hashes)
             meta_block = portable.render_meta_block(meta, token)
         return portable.assemble(head, chunks, tail, meta_block)
+
+    def _portable_chunks(self, nodes, lang, indent, token):
+        """([(start marker, code, end marker, indent)], {node id: code_hash}) in execution order. The hash is of the
+        code as a reader sees it between the markers (wrapper indent removed)."""
+        chunks, hashes = [], {}
+        skipped = skipped_names(nodes)
+        for node in sorted_function_nodes(nodes):
+            code = ""
+            for block_code in self.render_block_list(self._node_blocks_for_gen(node, skipped, lang), lang):
+                if indent:
+                    block_code = indent + block_code.replace("\n", "\n" + indent).rstrip() + "\n"
+                code += block_code
+            start, end = portable.node_marker_lines(node["id"], token)
+            chunks.append((start, code, end, indent))
+            hashes[node["id"]] = portable.code_hash(portable.dedent_code(code, indent))
+        return chunks, hashes
+
+    def node_hashes_for_tab(self, tab, lang):
+        return self._portable_chunks(tab.get("nodes") or [], lang, self.WRAPPER_INDENT.get(lang, ""),
+                                     self.get_comment_token(lang))[1]
 
     # --- code panel options: safe mode + show markers ---------------------
 
@@ -730,7 +741,9 @@ class CodegenMixin:
         side = portable.sidecar_path(code_path)
         if tab is None or not tab.get("nodes"):
             return ""
-        meta = portable.build_metadata(tab["nodes"], lang, tab.get("active_node_id"))
+        with self._language_scope(lang):
+            hashes = self.node_hashes_for_tab(tab, lang)
+        meta = portable.build_metadata(tab["nodes"], lang, tab.get("active_node_id"), hashes)
         with open(side, "w", encoding="utf-8") as f:
             f.write(portable.render_sidecar(meta))
         return f"\n{side}"

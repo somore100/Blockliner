@@ -100,6 +100,13 @@ def main():
     check("export full: markers and metadata inside", "$$$blockliner:node:ab12cd34$$$ start" in tf and P.META_START_TAG in tf)
     check("the three forms hold the same code", P.strip_portable(tm).strip() == tp.strip() == P.strip_portable(tf).strip())
     app.settings["show_markers"] = True
+    # a node edited outside is reported when the file is read back; an untouched one is not
+    _n, _a, notes0 = app.nodes_from_portable_text(tf, "python")
+    check("full export read back: no 'edited outside' notes", not any("edited outside" in x for x in notes0))
+    first_body = tf.split("$$$blockliner:node:ab12cd34$$$ start")[1].split("$$$blockliner:node:ab12cd34$$$ end")[0]
+    edited = tf.replace(first_body, first_body.rstrip("\n") + "\n# changed elsewhere\n", 1)
+    _n, _a, notes1 = app.nodes_from_portable_text(edited, "python")
+    check("an edited node is reported", sum("edited outside" in x and "ab12cd34" in x for x in notes1) == 1)
 
     def reopen(code, sidecar_text, title):
         ui_import_picked = None

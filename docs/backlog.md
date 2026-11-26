@@ -262,3 +262,6 @@ rather than comment tricks. Whole-node freezing is built (right-click > Freeze);
 
 ## Per-node code hash (done: detection)
 Metadata entries carry `hash` (portable.code_hash of the node's code between its markers). rebuild_nodes reports nodes whose code no longer matches. Not done: a per-node version number for external clients, and offering a choice (keep file / keep Blockliner) instead of just reporting.
+
+## Requirements: not done
+The list is Python/pip only. Other languages' install steps (npm install, cargo fetch, go mod download) can become a recipe step in the language manifest (see run_recipe.py) but nothing uses it yet. Versions are only pinned if typed; "Find in code" never guesses them.

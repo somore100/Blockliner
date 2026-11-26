@@ -20,6 +20,8 @@ import sys
 
 _NO_MODULE = re.compile(r"(?:ModuleNotFoundError|ImportError): No module named '([A-Za-z0-9_.]+)'")
 _SAFE_PACKAGE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$")
+_VER = r"[<>=!~]=?[A-Za-z0-9.*+!_-]+"
+_SAFE_REQUIREMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,60}(\[[A-Za-z0-9,_-]+\])?(" + _VER + r"(," + _VER + r")*)?$")
 
 STDLIB = frozenset(getattr(sys, "stdlib_module_names", ())) or frozenset(
     "os sys re json math time random datetime collections itertools functools threading subprocess socket sqlite3 tkinter "
@@ -130,7 +132,7 @@ def _remember(env, package):
 
 def install(base, env, package, run=_run):
     """Install `package` as described above. Returns (ok, where, message): where is "env" or "user" on success."""
-    if not _SAFE_PACKAGE.match(package or ""):
+    if not _SAFE_REQUIREMENT.match(package or ""):
         return False, None, f"'{package}' is not a name pip can install."
     py, note = ensure_env(base, env, run)
     if py is not None:
@@ -147,3 +149,37 @@ def install(base, env, package, run=_run):
                              "Install the venv package (Debian/Ubuntu: sudo apt install python3-venv) and run again, "
                              f"or install it yourself, e.g. with pipx or your system's package manager.")
     return False, None, f"Could not install {package} ({note}).\n" + "\n".join(out.strip().splitlines()[-6:])
+
+
+def is_installed(py, spec, run=_run):
+    """True when `spec` is a plain package name (no version limits) that `py` already has."""
+    name = re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]*", spec or "")
+    if not name or name.group(0) != spec:
+        return False                       # a version limit: let pip decide (it is quick when satisfied)
+    code, _out = run(list(py) + ["-c", "import importlib.metadata as m, sys; m.version(sys.argv[1])", spec], 60)
+    return code == 0
+
+
+def missing(base, env, specs, run=_run):
+    """The requirements that still need installing: a plain name the Python doesn't have, or a version-limited entry
+    Blockliner hasn't installed itself (recorded in its environment)."""
+    py = env_python(env) or list(base)
+    recorded = set(installed(env))
+    return [s for s in specs if s not in recorded and not is_installed(py, s, run)]
+
+
+def ensure_all(base, env, specs, run=_run, progress=None):
+    """Make sure every requirement is installed (the environment is used if it exists, else `base`).
+    Returns [(spec, ok, message)]; `progress(spec)` is called before each install. Stops being clever on failure:
+    the rest still gets tried, the caller shows what failed."""
+    results = []
+    for spec in specs:
+        py = env_python(env) or list(base)
+        if spec in installed(env) or is_installed(py, spec, run):
+            results.append((spec, True, f"{spec} is already installed."))
+            continue
+        if progress:
+            progress(spec)
+        ok, _where, message = install(base, env, spec, run)
+        results.append((spec, ok, message))
+    return results

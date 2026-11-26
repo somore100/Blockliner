@@ -59,7 +59,7 @@ class AutosaveMixin:
             if not rid:
                 rid = ws["recovery_id"] = uuid.uuid4().hex[:16]
             try:
-                text = project_file.dumps_workspace(ws["files"], ws["active_index"], ws.get("groups"))
+                text = project_file.dumps_workspace(ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"))
             except Exception:
                 continue
             if self._recovery_texts.get(rid) == text:
@@ -133,6 +133,7 @@ class AutosaveMixin:
             if not fl.get("title"):
                 fl["title"] = snap["title"] if len(files) == 1 else f"File {i + 1}"
         self.new_workspace(files=files, title=snap["title"], filepath=snap["filepath"], active_index=active,
-                           groups=project_file.parse_workspace_groups(snap["project"]))
+                           groups=project_file.parse_workspace_groups(snap["project"]),
+                           requirements=project_file.parse_workspace_requirements(snap["project"]))
         self.refresh_tab_bar()
         return True

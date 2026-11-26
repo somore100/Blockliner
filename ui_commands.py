@@ -37,6 +37,7 @@ CORE = [
     ("file.clean", "Clean Project...", "File", 6, lambda a: a.clean_project(), "", "tidy remove unused"),
     ("run.run", "Run in Blockliner", "Run", 0, lambda a: a.run_code(), "", "execute start"),
     ("run.project", "Run Whole Project", "Run", 0, lambda a: a.run_project(), "", "execute all files imports project start"),
+    ("run.requirements", "Project Requirements...", "Run", 0, lambda a: a.requirements_dialog(), "", "packages pip install dependencies requirements.txt libraries"),
     ("run.terminal", "Run in Terminal", "Run", 0, lambda a: a.run_in_terminal(), "", "execute shell"),
     ("run.vscode", "Open in VS Code", "Run", 0, lambda a: a.open_in_vscode(), "", "editor"),
     ("run.export_run", "Export & Run...", "Run", 1, lambda a: a.export_and_run(), "", "execute file"),

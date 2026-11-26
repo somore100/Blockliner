@@ -13,6 +13,7 @@ import json
 import re
 
 import groups_model
+import requirements as requirements_mod
 import node_ports
 import ui_node
 import doc_types
@@ -170,7 +171,7 @@ def dumps(language, nodes, active_node_id):
 WORKSPACE_VERSION = 3
 
 
-def build_workspace_data(files, active_index, groups=None):
+def build_workspace_data(files, active_index, groups=None, requirements=None):
     """files: list of file dicts (title, language, nodes, active_node_id,
     optional canvas_x/canvas_y). Each file is saved like a version-2 project."""
     out = []
@@ -193,6 +194,9 @@ def build_workspace_data(files, active_index, groups=None):
             "active_file": active_index, "files": out}
     if groups:
         data["groups"] = groups_model.normalize_groups(groups)   # Files-layer groups
+    reqs = requirements_mod.clean(requirements)
+    if reqs:
+        data["requirements"] = reqs                              # packages the project needs
     return data
 
 
@@ -238,5 +242,10 @@ def parse_workspace_groups(data):
     return groups_model.normalize_groups(data.get("groups")) if isinstance(data, dict) else []
 
 
-def dumps_workspace(files, active_index, groups=None):
-    return json.dumps(build_workspace_data(files, active_index, groups), indent=2)
+def parse_workspace_requirements(data):
+    """The packages a saved workspace needs ([] if none/damaged)."""
+    return requirements_mod.clean(data.get("requirements")) if isinstance(data, dict) else []
+
+
+def dumps_workspace(files, active_index, groups=None, requirements=None):
+    return json.dumps(build_workspace_data(files, active_index, groups, requirements), indent=2)

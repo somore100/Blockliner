@@ -91,12 +91,14 @@ class RunView:
                          activebackground="#555555", activeforeground="white", font=("Segoe UI", 9), padx=10, pady=2)
 
     # ---- the run -----------------------------------------------------------------------
-    def begin(self, retry=False):
+    def begin(self, retry=False, skip_reqs=False):
+        if not retry and not skip_reqs and self.check_requirements():
+            return                          # the project's packages are being looked at; begin() comes back
         files, entry = self.get_project() if self.get_project is not None else (None, None)
         code = files[entry] if files else (self.get_code() if self.get_code else "")
         if retry:
             self._add("\n— running again —\n", "note")
-        else:
+        elif not skip_reqs:                 # (after the requirements check the log is kept and `tried` was reset)
             self._clear()
             self.tried = []
         self.err_text = ""
@@ -189,6 +191,61 @@ class RunView:
         if code != 0 and not run.stopped:
             self.offer_install()
 
+    # ---- the project's requirement list ---------------------------------------------------
+    def check_requirements(self):
+        """Before a run: install what the project's list needs and Python lacks (asking first, by default).
+        True when that is under way (begin() is called again when it ends)."""
+        try:
+            specs = self.app.project_requirements()
+        except AttributeError:
+            return False
+        mode = self.app.settings.get("auto_install_deps", "ask")
+        base = program_runner.find_python(self.python_command)
+        if not specs or base is None or mode == "never":
+            return False
+        self._clear()
+        self.tried = []
+        self._add("Checking the project's requirements…\n", "note")
+        self._state(False, "Checking packages…")
+        self.again_btn.config(state=tk.DISABLED)
+        result = []
+        import threading
+        threading.Thread(target=lambda: result.append(dep_install.missing(base, env_folder(), specs)), daemon=True).start()
+        self._install = (result, "requirements-check")
+        self.win.after(100, self._requirements_tick, base, mode)
+        return True
+
+    def _requirements_tick(self, base, mode):
+        if not self.win.winfo_exists() or self._install is None:
+            return
+        result, kind = self._install
+        if not result:
+            self.win.after(100, self._requirements_tick, base, mode)
+            return
+        self._install = None
+        if kind == "requirements-check":
+            todo = result[0]
+            if not todo:
+                self.begin(skip_reqs=True)
+                return
+            if mode != "always" and not messagebox.askyesno(
+                    "Install the project's packages?",
+                    "This project needs: " + ", ".join(todo) + "\n\nInstall them now into Blockliner's own "
+                    "environment (your system Python is left alone), then run?", parent=self.win):
+                self.begin(skip_reqs=True)
+                return
+            self._add("⬇ Installing " + ", ".join(todo) + "…\n", "note")
+            self._state(False, "Installing packages…")
+            out = []
+            import threading
+            threading.Thread(target=lambda: out.append(dep_install.ensure_all(base, env_folder(), todo)), daemon=True).start()
+            self._install = (out, "requirements-install")
+            self.win.after(150, self._requirements_tick, base, mode)
+            return
+        for spec, ok, message in result[0]:
+            self._add(("✓ " if ok else "❌ ") + message + "\n", "note" if ok else "err")
+        self.begin(skip_reqs=True)
+
     # ---- missing packages ----------------------------------------------------------------
     def offer_install(self):
         """The program died on `No module named 'x'`: install x (asking first, by default) and run again."""
@@ -239,6 +296,11 @@ class RunView:
         ok, _where, message = result[0]
         self._add(("✓ " if ok else "❌ ") + message + "\n", "note" if ok else "err")
         if ok:
+            try:
+                if self.app.add_project_requirement(package):
+                    self._add(f"  ({package} was added to the project's requirements.)\n", "note")
+            except AttributeError:
+                pass
             self.begin(retry=True)
         else:
             self._state(False, "Install failed")

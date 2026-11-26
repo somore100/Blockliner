@@ -1,4 +1,6 @@
 ## Next
+- Run > Project Requirements...: a list of the packages the project needs, saved with it. Run installs what is missing (asking first by default, see Settings > Running code) into Blockliner's own environment before it starts; "Find in code" fills the list from the files' imports, and it can be exported as requirements.txt. A package installed because a program asked for it is added to the list.
+
 - Run > Run Whole Project: every Python file of the open project is written side by side (under its tab name, followed files keep their folder), so `import helper` works between them, and the file you are looking at starts. Tracebacks name the project's own files. "Run in Blockliner" still runs just the open file.
 
 - Files saved with node data now remember a fingerprint of each node's code. When you open such a file after editing it elsewhere, Blockliner tells you which nodes were edited outside (the file's code is used, as before). Whitespace-only changes don't count; older files without fingerprints open silently.

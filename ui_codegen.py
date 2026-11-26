@@ -621,7 +621,7 @@ class CodegenMixin:
         try:
             self.sync_active_tab_state()
             ws = self.workspaces[self.active_ws_index]
-            text = project_file.dumps_workspace(ws["files"], ws["active_index"], ws.get("groups"))
+            text = project_file.dumps_workspace(ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"))
             safe_write.write_text_atomic(filepath, text, keep_backup=True)
 
             ws["filepath"] = filepath
@@ -673,12 +673,14 @@ class CodegenMixin:
                 if blank:
                     ws.update({"files": files, "active_index": active_index,
                                "title": stem, "filepath": filename,
-                               "groups": project_file.parse_workspace_groups(project_data)})
+                               "groups": project_file.parse_workspace_groups(project_data),
+                               "requirements": project_file.parse_workspace_requirements(project_data)})
                     self._show_active_file("files")
                 else:
                     self.new_workspace(files=files, title=stem, filepath=filename,
                                        active_index=active_index,
-                                       groups=project_file.parse_workspace_groups(project_data))
+                                       groups=project_file.parse_workspace_groups(project_data),
+                                       requirements=project_file.parse_workspace_requirements(project_data))
                 msg = f"Project loaded from:\n{filename}"
                 if notes:
                     msg += "\n\n" + "\n".join(sorted(set(notes)))

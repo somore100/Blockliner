@@ -36,6 +36,7 @@ def main():
     def run(code, mode):
         app.settings["auto_install_deps"] = mode
         del asked[:], installs[:]
+        app.set_project_requirements([])        # (an install adds to the project's list; each case starts without one)
         v = ui_runwindow.RunView(app, lambda: code, app.settings["python_command"])
         wait(app, lambda: v.run is None and v._install is None and v.status_text not in ("", "Running…") and not v.status_text.startswith("Installing"))
         return v
@@ -45,6 +46,7 @@ def main():
         check("it asks, then installs the package", len(asked) == 1 and installs == ["blockliner_missing_pkg"])
         out = v.contents()
         check("and runs again (the fake changed nothing, so it fails again but is not asked twice)", out.count("running again") == 1 and len(asked) == 1)
+        check("the package joins the project's requirements", app.project_requirements() == ["blockliner_missing_pkg"] and "added to the project's requirements" in out)
         v.close()
 
         v = run("import blockliner_missing_pkg\n", "always")

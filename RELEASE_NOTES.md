@@ -1,4 +1,6 @@
 ## Next
+- Fix a syntax mistake for you: when a run dies on a SyntaxError that is a mechanical one (a doubled or stray `:`, a missing `:` after if/for/def/else..., `=` instead of `==` in an if, an extra or unclosed bracket, tabs mixed with spaces), Blockliner finds the node that owns the line, shows before/after and asks. Yes applies it as one Undo step and runs again. It only offers a repair that makes the program compile (or gets past that line); frozen nodes and anything it is unsure of are left alone. Whole-project runs are not covered yet.
+
 - Run > Project Requirements...: a list of the packages the project needs, saved with it. Run installs what is missing (asking first by default, see Settings > Running code) into Blockliner's own environment before it starts; "Find in code" fills the list from the files' imports, and it can be exported as requirements.txt. A package installed because a program asked for it is added to the list.
 
 - Run > Run Whole Project: every Python file of the open project is written side by side (under its tab name, followed files keep their folder), so `import helper` works between them, and the file you are looking at starts. Tracebacks name the project's own files. "Run in Blockliner" still runs just the open file.

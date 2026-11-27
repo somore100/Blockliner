@@ -103,6 +103,7 @@ class RunView:
             self.tried = []
         self.err_text = ""
         self.got_output = False
+        self.ran_code = None if files else code
         if not code:
             self._add("Nothing to run: generate some code first.\n", "note")
             self._state(False, "")
@@ -189,7 +190,34 @@ class RunView:
         self.run = None
         self._state(False, label)
         if code != 0 and not run.stopped:
-            self.offer_install()
+            if not self.offer_install():
+                self.offer_syntax_fix()
+
+    # ---- a plain syntax mistake ------------------------------------------------------------
+    def offer_syntax_fix(self):
+        """The program died on a SyntaxError: when the mistake is a mechanical one, show before/after and ask."""
+        if "SyntaxError" not in self.err_text and "IndentationError" not in self.err_text and "TabError" not in self.err_text:
+            return False
+        if not getattr(self, "ran_code", None) or not hasattr(self.app, "plan_syntax_fix"):
+            return False
+        plan, why_not = self.app.plan_syntax_fix(self.ran_code)
+        if plan is None:
+            if why_not:
+                self._add(f"\nℹ {why_not}\n", "note")
+            return False
+        fix = plan["fix"]
+        if not messagebox.askyesno(
+                "Fix the syntax error?",
+                f"Line {plan['line_in_node']} of '{plan['name']}' has {fix.why}:\n\n"
+                f"  - {fix.old.strip()}\n  + {fix.new.strip()}\n\n"
+                + ("That should make the program compile. " if fix.clean else "That moves past this error (another one remains). ")
+                + "Fix it and run again?\n(One Undo step.)", parent=self.win):
+            return False
+        if not self.app.apply_syntax_fix(plan):
+            self._add("\nℹ The fix could not be put into the blocks cleanly, so nothing was changed.\n", "note")
+            return False
+        self.begin(retry=True)
+        return True
 
     # ---- the project's requirement list ---------------------------------------------------
     def check_requirements(self):

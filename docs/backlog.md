@@ -265,3 +265,17 @@ Metadata entries carry `hash` (portable.code_hash of the node's code between its
 
 ## Requirements: not done
 The list is Python/pip only. Other languages' install steps (npm install, cargo fetch, go mod download) can become a recipe step in the language manifest (see run_recipe.py) but nothing uses it yet. Versions are only pinned if typed; "Find in code" never guesses them.
+
+## Offer to fix a syntax error (built, single-file runs)
+When a run dies with `SyntaxError ... line N` (or the Python check fails), find the node that owns line N (the node markers give each
+node's line range), look at the line and, for a short list of mechanical mistakes, offer a fix: show before/after, apply only on Yes,
+one Undo step. Candidates: stray or doubled `:`, missing `:` after if/for/while/def/class/else, an extra closing bracket, a missing closing
+bracket at the end of a line, `=` where `==` was meant inside `if`, tabs mixed with spaces. Anything else stays a plain message.
+Fix goes through the same path as Apply AI Changes (code to blocks, frozen nodes refused). Not built.
+
+## Conflict choice on open (dropped: nothing to choose from)
+Metadata only stores a hash of the old code, not the code, so "keep Blockliner's version" has no version to keep. Followed files already
+have the keep/take/save-copy dialog. Revisit only if we start keeping the previous code (autosave copy) next to the file.
+
+## Found by an outside stress test (Opus review, not yet fixed)
+F1 approving an AI edit overwrites a change made on disk meanwhile; F2 AI edits to a non-active followed file are never written; F3 Undo of an AI edit does not reach the followed file; F4 closing discards edits still waiting to be written (small, do first); F5 write-back resets file mode to 0600 and replaces symlinks (small); F6 merge pairs loose top-level statements by position; F7 the extension/MCP edit API skips freeze/duplicate-name/call-site rules; F8 multi-line strings change when their node is edited; F9 a newer-format project opens silently and loses keys on save; F10 'Save mine as a copy' then Cancel drops the edit; F11 a crashing extension freezes the UI for 5 s. Each needs a regression test. Verify each before fixing: the report's repro scripts were in a temp folder.

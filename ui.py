@@ -25,6 +25,7 @@ from ui_canvas import CanvasMixin
 from ui_codegen import CodegenMixin
 from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
+from ui_syntaxfix import SyntaxFixMixin
 from ui_codesync import CodeSyncMixin
 from ui_linecheck import LineCheckMixin
 from ui_libraries import LibrariesMixin
@@ -77,7 +78,7 @@ def _small_logo(path, size=64):
         return None
 
 
-class BlocklinerUI(UIImportMixin, ChangesMixin, TabsMixin, ImportMixin, PaletteMixin, CustomBlocksMixin, BlockEditMixin, LayersMixin, NodeOpsMixin, MenusMixin, CanvasMixin, CodegenMixin, RunWindowMixin, RequirementsMixin, CodeSyncMixin, LineCheckMixin, LibrariesMixin, ImportManagerMixin, ExtensionsMixin, ProjectUndoMixin, ControlMixin, CommandsMixin, DepotMixin, NodeTemplatesMixin, TopBarMixin, CanvasViewMixin, GroupsMixin, MultiOpenMixin, OpenProjectMixin, FollowMixin, PresenceMixin, UINodeMixin, NodeWidgetsMixin, WidgetBoxMixin, CullMixin, DesignerMixin, TourMixin, StructureMixin, AutosaveMixin, ZoomPreviewMixin, tk.Tk):
+class BlocklinerUI(UIImportMixin, ChangesMixin, TabsMixin, ImportMixin, PaletteMixin, CustomBlocksMixin, BlockEditMixin, LayersMixin, NodeOpsMixin, MenusMixin, CanvasMixin, CodegenMixin, RunWindowMixin, RequirementsMixin, SyntaxFixMixin, CodeSyncMixin, LineCheckMixin, LibrariesMixin, ImportManagerMixin, ExtensionsMixin, ProjectUndoMixin, ControlMixin, CommandsMixin, DepotMixin, NodeTemplatesMixin, TopBarMixin, CanvasViewMixin, GroupsMixin, MultiOpenMixin, OpenProjectMixin, FollowMixin, PresenceMixin, UINodeMixin, NodeWidgetsMixin, WidgetBoxMixin, CullMixin, DesignerMixin, TourMixin, StructureMixin, AutosaveMixin, ZoomPreviewMixin, tk.Tk):
     def set_app_icon(self):
         """Our logo in the title bar of every window instead of the default Tk feather."""
         import os

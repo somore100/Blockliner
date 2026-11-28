@@ -40,7 +40,7 @@ def write_snapshot(folder, rid, project_text, title, filepath, now=None):
     """Store one project's current text. project_text is the project file text (project_file.dumps_workspace)."""
     data = {"blockliner_recovery": VERSION, "id": rid, "title": title or "Untitled", "filepath": filepath or None,
             "saved_at": time.time() if now is None else now, "project": json.loads(project_text)}
-    write_text_atomic(_path(folder, rid), json.dumps(data))
+    write_text_atomic(_path(folder, rid), json.dumps(data), new_mode=0o600)
 
 
 def remove(folder, rid):

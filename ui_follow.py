@@ -217,8 +217,9 @@ class FollowMixin:
             print(f"follow write-back: {exc}")
 
     def follow_flush(self):
-        """Write now every edit that is still waiting for its short delay. With "only on request" nothing is written
-        by itself: the user is asked once about the edits that are still waiting."""
+        """Write now every edit that is still waiting. With "only on request" nothing is written by itself, so the user
+        is asked once about the edits that are waiting. Returns the titles of the followed files whose edits are
+        STILL not in the file afterwards (the user said no, or the write was refused)."""
         if self.follow_sync_manual():
             waiting = self.follow_waiting_tabs()
             if waiting and messagebox.askyesno(
@@ -227,11 +228,14 @@ class FollowMixin:
                     "Write them into the files now?"):
                 for tab in waiting:
                     self.follow_write_back(tab)
-            return
-        for tab in list(getattr(self, "tabs", [])):
-            if tab.get("follow_job") is not None:
-                self._follow_cancel_write(tab)
-                self._follow_write_job(tab)
+        else:
+            for tab in list(getattr(self, "tabs", [])):
+                if tab.get("follow_job") is not None:
+                    self._follow_cancel_write(tab)
+                    self._follow_write_job(tab)
+            for tab in self.follow_waiting_tabs():      # an edit that never got a timer
+                self.follow_write_back(tab)
+        return [t.get("title", "?") for t in self.follow_waiting_tabs()]
 
     def _follow_arm(self, tab, rel, info):
         """Remember how a followed file looked when it was read (its chunks, what each node generates, its line ends),
@@ -239,6 +243,9 @@ class FollowMixin:
         lang = info["language"]
         state = {"writable": False, "why": "", "chunks": [], "baseline": {}, "names": {}, "eol": "\n", "bom": False}
         tab["follow_state"] = state
+        if os.path.islink(info["path"]):
+            state["why"] = "it is a link (writing would replace the link with a copy)"
+            return state
         src, why = source_writeback.read_source(info["path"])
         if src is None:
             state["why"] = why

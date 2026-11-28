@@ -1,4 +1,6 @@
 ## Next
+- Fixed: closing Blockliner no longer throws away edits to followed files that were still waiting to be written (it writes them, or asks in "only on request" mode and then checks before closing). Writing back keeps a file's permissions (an executable script stays executable), and a symlinked file is now read-only instead of being replaced by a copy.
+
 - Fix a syntax mistake for you: when a run dies on a SyntaxError that is a mechanical one (a doubled or stray `:`, a missing `:` after if/for/def/else..., `=` instead of `==` in an if, an extra or unclosed bracket, tabs mixed with spaces), Blockliner finds the node that owns the line, shows before/after and asks. Yes applies it as one Undo step and runs again. It only offers a repair that makes the program compile (or gets past that line); frozen nodes and anything it is unsure of are left alone. Whole-project runs are not covered yet.
 
 - Run > Project Requirements...: a list of the packages the project needs, saved with it. Run installs what is missing (asking first by default, see Settings > Running code) into Blockliner's own environment before it starts; "Find in code" fills the list from the files' imports, and it can be exported as requirements.txt. A package installed because a program asked for it is added to the list.

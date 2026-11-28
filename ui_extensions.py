@@ -50,6 +50,11 @@ class ExtensionsMixin:
 
     def _ext_close(self):
         unsaved = self.unsaved_workspace_titles()
+        if hasattr(self, "follow_flush"):
+            try:
+                unsaved = unsaved + [t + " (not written to its file)" for t in self.follow_flush()]
+            except Exception:
+                pass                                # closing must never be blocked by a write problem
         if unsaved and not messagebox.askyesno(
                 "Unsaved changes",
                 "These projects have changes that are not saved:\n\n  " + "\n  ".join(unsaved[:8])

@@ -1,4 +1,6 @@
 ## Next
+- Fixed: a change made by an AI tool or extension to a followed file you are not looking at is now written to that file (it used to stay on screen only and be lost on the next outside change). If you approve such a change while another program edits the project, Blockliner refuses it ("the project changed while you were deciding") instead of overwriting that edit.
+
 - Fixed: closing Blockliner no longer throws away edits to followed files that were still waiting to be written (it writes them, or asks in "only on request" mode and then checks before closing). Writing back keeps a file's permissions (an executable script stays executable), and a symlinked file is now read-only instead of being replaced by a copy.
 
 - Fix a syntax mistake for you: when a run dies on a SyntaxError that is a mechanical one (a doubled or stray `:`, a missing `:` after if/for/def/else..., `=` instead of `==` in an if, an extra or unclosed bracket, tabs mixed with spaces), Blockliner finds the node that owns the line, shows before/after and asks. Yes applies it as one Undo step and runs again. It only offers a repair that makes the program compile (or gets past that line); frozen nodes and anything it is unsure of are left alone. Whole-project runs are not covered yet.

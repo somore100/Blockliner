@@ -6,6 +6,7 @@ First slice: the two extensions that ship with Blockliner. Outside extensions ar
 read and listed, with their compatibility, but not started yet (the process
 runner comes next), so the manager marks them "not started yet".
 """
+import copy
 import json
 import os
 import queue
@@ -26,6 +27,12 @@ from ui_common import APP_SETTINGS_PATH, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK
 OK_COLOR, WARN_COLOR, BAD_COLOR = "#4caf50", "#e5a50a", "#d9534f"
 PUMP_MS = 200                   # how often messages from extension programs are taken in
 REFRESH_EVERY = 8               # pump ticks between panel refreshes / restart checks
+
+
+
+def _same_project(files, seen):
+    """True when every file's nodes are still what they were when `seen` was taken."""
+    return len(files) == len(seen) and all(f.get("nodes") == n for f, n in zip(files, seen))
 
 
 class ExtensionsMixin:
@@ -330,32 +337,46 @@ class ExtensionsMixin:
         """Check the edits on a copy, (optionally ask), then swap them in as one undoable
         step. Returns {"ok", "summary"} or an ExtensionError to hand back. Shared by
         extensions and by outside AI tools. Runs on the Tk thread."""
-        self.sync_active_tab_state()
-        ws = self.workspaces[self.active_ws_index]
         known = {lang: {bid: info["params"] for bid, info in blocks.items()}
                  for lang, blocks in self._available_blocks().items()}
 
         def code_to_blocks(language, text):
             with self._language_scope(language):
                 return self.import_code_to_blocks(text)[0]
-        try:
+
+        def plan():
+            """(workspace, new files, summary) from the project as it is RIGHT NOW."""
+            self.sync_active_tab_state()
+            ws = self.workspaces[self.active_ws_index]
             new_files, summary = extensions_api.apply_edits(ws["files"], edits, known, code_to_blocks)
+            return ws, new_files, summary
+        try:
+            ws, new_files, summary = plan()
         except extensions_api.EditError as e:
             return ext_runner.ExtensionError("invalid", str(e))
         def gone():
             reply = self.__dict__.get("_edit_reply")
             return reply is not None and getattr(reply, "cancelled", False)
         if confirm:
+            seen = copy.deepcopy([f.get("nodes") for f in ws["files"]])
             shown = "\n".join(f"  \u2022 {line}" for line in summary[:10]) + (f"\n  ... and {len(summary) - 10} more" if len(summary) > 10 else "")
             if not messagebox.askyesno("Allow this change?", f"{source} wants to change your project:\n\n{shown}\n\n"
                                        "You can undo it afterwards (File > Undo)."):
                 return ext_runner.ExtensionError("declined", "the user declined the change")
+            # The window kept running while the question was open: a followed file may have changed on disk. The
+            # change was worked out on the project as it was, so if anything is different now, nothing is applied.
+            self.sync_active_tab_state()
+            if not _same_project(ws["files"], seen):
+                return ext_runner.ExtensionError("busy", "the project changed while you were deciding, so nothing was changed. Ask again.")
         if gone():
             return ext_runner.ExtensionError("busy", "the request timed out before it was approved, so nothing was changed")
+        before = [f.get("nodes") for f in ws["files"]]
         self.record_project_undo(f"{source}: {summary[0]}" + (f" (+{len(summary) - 1} more)" if len(summary) > 1 else ""))
         ws["active_index"] = project_undo.restore_files(ws["files"], {"files": new_files, "active_index": ws["active_index"]})
         self._show_active_file(self.view_mode)
-        self.mark_active_tab_dirty()
+        for i, tab in enumerate(ws["files"]):                   # every file that changed, not only the open one
+            if i >= len(before) or tab.get("nodes") != before[i]:
+                self.mark_tab_dirty(tab)
         self.refresh_workspace()
         self.update_generated_code()
         self.show_change_bar(f"{source} changed the project: " + "; ".join(summary[:2]) + ("..." if len(summary) > 2 else ""))

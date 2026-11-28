@@ -180,12 +180,16 @@ class TabsMixin:
 
     def mark_active_tab_dirty(self):
         if getattr(self, "tabs", None):
-            tab = self.tabs[self.active_tab_index]
-            if tab.get("followed") is not None:       # followed folder: read-only, see ui_follow
-                self.follow_edit_notice(tab)
-                return
-            tab["dirty"] = True
-            self.refresh_tab_bar()
+            self.mark_tab_dirty(self.tabs[self.active_tab_index])
+
+    def mark_tab_dirty(self, tab):
+        """Note that this tab was edited (any tab, not only the open one: an AI tool can change a file you are not
+        looking at). A followed tab is handed to the follow code, which writes it back or says why not."""
+        if tab.get("followed") is not None:           # followed folder, see ui_follow
+            self.follow_edit_notice(tab)
+            return
+        tab["dirty"] = True
+        self.refresh_tab_bar()
 
     def switch_to_tab(self, index):
         if not (0 <= index < len(self.tabs)) or index == self.active_tab_index:

@@ -73,5 +73,23 @@ try:
     check("nothing from the AI reached the file", "'AI'" not in on_disk)
 finally:
     app.destroy()
+# F3: Undo / Redo reach the file, also for a file that is not the open one
+app, d, asked = make()
+try:
+    a, b = app._follow_tab("a.py"), app._follow_tab("b.py")
+    app.switch_to_tab(app.tabs.index(a)); settle(app, 0.2)
+    pb, wait_s = os.path.join(d, "b.py"), app.follow_delay_ms() / 1000 + 1.0
+    app._apply_project_edits("An AI tool", [edit(app, b, "beta", "def beta():\n    return 'AI'\n")])
+    settle(app, wait_s)
+    check("the edit is on disk first", "'AI'" in open(pb).read())
+    check("Undo reports success", app.undo_project() is True)
+    settle(app, wait_s)
+    check("Undo puts the old text back in the file", open(pb).read() == "def beta():\n    return 2\n")
+    check("Redo reports success", app.undo_project(redo=True) is True)
+    settle(app, wait_s)
+    check("Redo writes the edit again", "'AI'" in open(pb).read())
+    check("the other file was never touched", open(os.path.join(d, "a.py")).read() == "def alpha():\n    return 1\n")
+finally:
+    app.destroy()
 print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")
 sys.exit(1 if FAILURES else 0)

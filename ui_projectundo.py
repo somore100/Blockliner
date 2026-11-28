@@ -70,9 +70,14 @@ class ProjectUndoMixin:
         if self.multi_active():
             self.multi_exit()
         ws = self.workspaces[self.active_ws_index]
+        live = list(ws["files"])
         ws["active_index"] = project_undo.restore_files(ws["files"], state)
+        changed = project_undo.carry_follow_state(live, ws["files"])   # the files on disk are not part of an undo
         self._show_active_file(self.view_mode)
         self.mark_active_tab_dirty()
+        for tab in changed:                                # a followed file whose text went back: write it back too
+            if tab is not self.tabs[self.active_tab_index]:
+                self.mark_tab_dirty(tab)
         self.refresh_workspace()
         self.update_generated_code()
 

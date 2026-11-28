@@ -64,3 +64,26 @@ def restore_files(files, state):
     active index. The snapshot stays usable (it is copied again)."""
     files[:] = copy.deepcopy(state["files"])
     return state["active_index"] if 0 <= state["active_index"] < len(files) else 0
+
+
+# What a followed tab remembers about its file on disk. It is NOT part of the project's content: an undo must bring the
+# blocks back but leave this as it is now, so the write-back sees "the file has the newer text" and writes the older one.
+FOLLOW_KEYS = ("follow_state", "follow_job", "follow_pending", "follow_notice_at", "follow_renames")
+
+
+def carry_follow_state(live_tabs, files):
+    """After `files` was replaced by a snapshot: give each followed tab the live tab's disk bookkeeping (matched by the
+    file it follows). Returns the restored followed tabs whose nodes differ from the live ones (they need writing)."""
+    live = {t.get("followed"): t for t in live_tabs if t.get("followed") is not None}
+    changed = []
+    for tab in files:
+        rel = tab.get("followed")
+        src = live.get(rel) if rel is not None else None
+        for key in FOLLOW_KEYS:
+            if src is not None and key in src:
+                tab[key] = src[key]
+            else:
+                tab.pop(key, None)
+        if src is not None and tab.get("nodes") != src.get("nodes"):
+            changed.append(tab)
+    return changed

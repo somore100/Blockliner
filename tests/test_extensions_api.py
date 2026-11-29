@@ -62,5 +62,26 @@ nf2, s2 = A.apply_edits(base, [{"op": "set_code", "node": "n1", "code": "a = 1\n
                         code_to_blocks=lambda lang, text: [("raw_code", {"code": ln}) for ln in text.split("\n")])
 check("set_code uses the code-to-blocks conversion", len(nf2[0]["nodes"][0]["blocks"]) == 2 and "Replaced the code" in s2[0])
 check("set_code without a converter is refused", refused([{"op": "set_code", "node": "n1", "code": "x"}]) is not None)
+# the UI's rules apply to the API too: frozen/locked nodes, duplicate names, call sites
+rules = [{"title": "m", "language": "python", "nodes": [
+    {"id": "n1", "name": "main", "kind": "function", "blocks": [("func_call", {"name": "helper"}), ("if_statement", {"condition": "x", "_children": [("func_call", {"name": "helper"})]})]},
+    {"id": "n2", "name": "helper", "kind": "function", "blocks": [("func_def", {"name": "helper"}), ("print", {"value": "1"})]},
+    {"id": "n3", "name": "kept", "kind": "function", "frozen": True, "blocks": [("print", {"value": "1"})]},
+    {"id": "n4", "name": "entry", "kind": "function", "locked": True, "blocks": []}]}]
+def refused2(edits):
+    try:
+        A.apply_edits(rules, edits, known, code_to_blocks=lambda l, x: []); return None
+    except A.EditError as e:
+        return str(e)
+check("a frozen node's code can't be replaced", "frozen" in (refused2([{"op": "set_code", "node": "n3", "code": "x = 1"}]) or ""))
+check("a frozen node can't get blocks or a new name", all("frozen" in (refused2(e) or "") for e in (
+    [{"op": "add_block", "node": "n3", "block": "print"}], [{"op": "rename_node", "node": "n3", "name": "z"}])))
+check("a locked node can't be changed either", "locked" in (refused2([{"op": "rename_node", "node": "n4", "name": "z"}]) or ""))
+check("a duplicate name is refused", "already called" in (refused2([{"op": "rename_node", "node": "n2", "name": "main"}]) or ""))
+check("renaming to its own name is fine", refused2([{"op": "rename_node", "node": "n2", "name": "helper"}]) is None)
+nf3, s3 = A.apply_edits(rules, [{"op": "rename_node", "node": "n2", "name": "assist"}], known)
+calls = [p["name"] for n in nf3[0]["nodes"] for b, p in n["blocks"] if b in ("func_call", "func_def")] + [nf3[0]["nodes"][0]["blocks"][1][1]["_children"][0][1]["name"]]
+check("every call and the def line follow the rename", calls == ["assist", "assist", "assist"] and "3 call(s)" in s3[0])
+check("the original is untouched", rules[0]["nodes"][1]["name"] == "helper" and rules[0]["nodes"][0]["blocks"][0][1]["name"] == "helper")
 print("\nFAILURES:" if FAILURES else "\nALL OK", FAILURES or "")
 sys.exit(1 if FAILURES else 0)

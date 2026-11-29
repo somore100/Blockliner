@@ -10,7 +10,7 @@ import copy
 import json
 import uuid
 
-from nodes_model import find_node_by_id, make_node, next_order
+from nodes_model import find_node_by_id, is_protected, make_node, next_order
 
 API_PROJECT_VERSION = 1
 MAX_DEPTH = 40                    # blocks inside blocks, as a guard against odd data
@@ -126,6 +126,50 @@ def _function_node(file, op, key="node"):
     return node
 
 
+def _all_nodes(nodes):
+    for n in nodes or []:
+        yield n
+        yield from _all_nodes(n.get("child_nodes"))
+
+
+def _walk_blocks(blocks):
+    """Every (id, params) at any depth: inside containers and inside chips typed into a slot."""
+    for block in blocks or []:
+        if not (isinstance(block, (tuple, list)) and len(block) == 2 and isinstance(block[1], dict)):
+            continue
+        yield block
+        params = block[1]
+        yield from _walk_blocks(params.get("_children"))
+        for value in params.values():
+            if isinstance(value, dict) and "_nested_block" in value:
+                yield from _walk_blocks([(value["_nested_block"], value.get("_nested_params") or {})])
+
+
+def _not_protected(node, where):
+    """The same rule the UI follows: a locked or frozen node is not changed by anyone."""
+    if is_protected(node):
+        raise EditError(f"{where}: '{node.get('name')}' is locked or frozen, so it can't be changed")
+
+
+def _rename_calls(f, node, old, new):
+    """Point every call of function `old` in the file (and the node's own def line) at `new`, like the UI's rename."""
+    count = 0
+    if node.get("kind", "function") != "function":
+        return 0
+    for other in _all_nodes(f["nodes"]):
+        if other.get("kind", "function") != "function":
+            continue
+        for bid, params in _walk_blocks(other.get("blocks")):
+            name = (params.get("name") or "").strip() if isinstance(params.get("name"), str) else None
+            if bid == "func_call" and name == old:
+                params["name"] = new
+                count += 1
+            elif bid == "func_def" and other is node and name == old:
+                params["name"] = new
+                count += 1
+    return count
+
+
 def apply_edits(files, edits, known_blocks, code_to_blocks=None, id_factory=None):
     """Apply a list of edit operations to a COPY of `files` (the caller swaps it
     in only when this returns). Returns (new_files, summary lines); raises
@@ -175,6 +219,7 @@ def apply_edits(files, edits, known_blocks, code_to_blocks=None, id_factory=None
         elif kind == "add_block":
             f = _file(work, op)
             node = _function_node(f, op)
+            _not_protected(node, where)
             if node.get("kind", "function") != "function":
                 raise EditError(f"{where}: blocks can only go into a function node")
             blocks = _new_blocks([op], f["language"], known_blocks, counter, where)
@@ -190,6 +235,7 @@ def apply_edits(files, edits, known_blocks, code_to_blocks=None, id_factory=None
         elif kind == "set_code":
             f = _file(work, op)
             node = _function_node(f, op)
+            _not_protected(node, where)
             code = op.get("code")
             if not isinstance(code, str) or len(code) > MAX_CODE:
                 raise EditError(f"{where}: 'code' must be text (most {MAX_CODE} characters)")
@@ -204,7 +250,11 @@ def apply_edits(files, edits, known_blocks, code_to_blocks=None, id_factory=None
             name = str(op.get("name", "")).strip()
             if not name or len(name) > MAX_NAME:
                 raise EditError(f"{where}: the node needs a name (1 to {MAX_NAME} characters)")
-            summary.append(f"Renamed '{node['name']}' to '{name}'")
+            _not_protected(node, where)
+            if name != node["name"] and any(n is not node and n.get("name") == name for n in _all_nodes(f["nodes"])):
+                raise EditError(f"{where}: another node in that file is already called '{name}'")
+            fixed = _rename_calls(f, node, node["name"], name) if name != node["name"] else 0
+            summary.append(f"Renamed '{node['name']}' to '{name}'" + (f" (and {fixed} call(s) of it)" if fixed else ""))
             node["name"] = name
         else:
             raise EditError(f"{where}: unknown operation {kind!r}")

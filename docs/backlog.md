@@ -278,4 +278,4 @@ Metadata only stores a hash of the old code, not the code, so "keep Blockliner's
 have the keep/take/save-copy dialog. Revisit only if we start keeping the previous code (autosave copy) next to the file.
 
 ## Found by an outside stress test (Opus review, not yet fixed)
-F1-F10 are FIXED (F8 only guarded for Python: the node is not written; the generator itself still re-indents) (F7: tests/test_extensions_api.py) (F6: tests/test_merge_random.py) (F1/F2: tests/test_edit_followed.py) (tests/test_close_pending.py, test_safe_write_mode.py); F11 a crashing extension freezes the UI for 5 s. Each needs a regression test. All were re-run and reproduce (checked 2026-11-28), except F8's Python-string case and F12, which were not re-checked.
+F1-F11 are FIXED (F8 only guarded for Python: the node is not written; the generator itself still re-indents) (F7: tests/test_extensions_api.py) (F6: tests/test_merge_random.py) (F1/F2: tests/test_edit_followed.py) (tests/test_close_pending.py, test_safe_write_mode.py). Each needs a regression test. All were re-run and reproduce (checked 2026-11-28), except F8's Python-string case and F12, which were not re-checked.

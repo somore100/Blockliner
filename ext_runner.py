@@ -212,9 +212,17 @@ class Host:
         proc = self.procs.get(ext_id)
         return bool(proc and proc.state == "running" and proc.send_event(event, params))
 
-    def check(self):
-        """Restart what died. Returns [(ext_id, note)] for things worth telling the user."""
-        news = []
+    def check(self, wait=False):
+        """Restart what died. Returns [(ext_id, note)] for things worth telling the user. The restart itself (which waits
+        for the extension to say hello) runs on a helper thread, so this returns at once and never holds up the window;
+        how a restart ended is reported by a later call. wait=True joins the helper threads first (tests)."""
+        if wait:
+            for t in list(getattr(self, "_restart_threads", [])):
+                t.join()
+        lock = self.__dict__.setdefault("_restart_lock", threading.Lock())
+        with lock:
+            news, self._restart_done = list(getattr(self, "_restart_done", [])), []
+        self._restart_threads = [t for t in getattr(self, "_restart_threads", []) if t.is_alive()]
         for ext_id, proc in list(self.procs.items()):
             if proc.state != "running" or proc.alive():
                 continue
@@ -227,8 +235,14 @@ class Host:
             proc.stop(quick=True)
             fresh = ExtensionProcess(ext_id, folder, command, permissions, self.handler, **self.options)
             self.procs[ext_id] = fresh
-            ok = fresh.start()
-            news.append((ext_id, "restarted" if ok else f"could not restart: {fresh.note}"))
+
+            def restart(ext_id=ext_id, fresh=fresh):
+                ok = fresh.start()
+                with lock:
+                    self._restart_done.append((ext_id, "restarted" if ok else f"could not restart: {fresh.note}"))
+            t = threading.Thread(target=restart, daemon=True)
+            self._restart_threads.append(t)
+            t.start()
         return news
 
     def status(self, ext_id):

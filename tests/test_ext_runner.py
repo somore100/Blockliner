@@ -1,5 +1,5 @@
 """Running extensions: start, hello, permissions, timeouts, restarts (no Tk; real child processes)."""
-import os, sys, time
+import time, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ext_runner as R
 
@@ -67,13 +67,25 @@ def main():
     host = R.Host(handler, max_restarts=2, ready_timeout=2.0, stop_timeout=1.0)
     check("host starts one", host.start("me/crashy", HERE, [sys.executable, FAKE, "crash"], []))
     check("a crash is noticed", wait(lambda: not host.procs["me/crashy"].alive()))
-    news = host.check()
-    check("it is restarted and the user can be told", news and news[0][1] == "restarted" and host.restarts["me/crashy"] == 1)
-    wait(lambda: not host.procs["me/crashy"].alive()); host.check()
-    wait(lambda: not host.procs["me/crashy"].alive()); last = host.check()
-    check("after the restart limit it stays off", last and "turned off" in last[0][1] and host.status("me/crashy")["state"] == "failed")
+    seen = []
+    for _ in range(8):
+        wait(lambda: not host.procs["me/crashy"].alive())
+        seen += host.check(wait=True)
+        if any("turned off" in n for _i, n in seen):
+            break
+    check("it is restarted and the user can be told", ("me/crashy", "restarted") in seen and host.restarts["me/crashy"] == 2)
+    check("after the restart limit it stays off", any("turned off" in n for _i, n in seen) and host.status("me/crashy")["state"] == "failed")
     host.stop_all()
     check("stop_all stops everything", host.procs == {} and host.status("me/crashy")["state"] == "stopped")
+    # a restart that never answers must not hold up the caller (the window's timer)
+    slow = R.Host(handler, max_restarts=2, ready_timeout=2.0, stop_timeout=1.0)
+    slow.start("me/slow", HERE, [sys.executable, FAKE, "crash"], [])
+    wait(lambda: not slow.procs["me/slow"].alive())
+    slow._specs["me/slow"] = (HERE, [sys.executable, FAKE, "silent"], [])
+    t0 = time.time(); first = slow.check(); took = time.time() - t0
+    check("check() returns at once even when the restart hangs", took < 0.5 and first == [])
+    check("the failed restart is reported by a later check", any("could not restart" in n for _i, n in slow.check(wait=True)))
+    slow.stop_all()
     h2 = R.Host(handler, ready_timeout=2.0, stop_timeout=1.0)
     h2.start("me/good", HERE, [sys.executable, FAKE, "good"], ["ui.notify"])
     check("send_event goes to a running extension only", h2.send_event("me/good", "command", {"command": "x"}) and not h2.send_event("me/none", "command"))

@@ -621,6 +621,15 @@ class CodegenMixin:
         try:
             self.sync_active_tab_state()
             ws = self.workspaces[self.active_ws_index]
+            newer = project_file.file_newer_version(filepath)
+            if newer and ws.get("newer_ok") != (filepath, newer) and not messagebox.askyesno(
+                    "Newer project file",
+                    f"{os.path.basename(filepath)} was saved by a newer Blockliner (file format {newer}; this one writes "
+                    f"{project_file.WORKSPACE_VERSION}).\n\nSaving over it drops whatever the newer version added. "
+                    "(The old file stays beside it as a .bak.)\n\nSave over it anyway? Choose No, then use Save As to keep both."):
+                return False
+            if newer:
+                ws["newer_ok"] = (filepath, newer)             # asked once per file
             text = project_file.dumps_workspace(ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"))
             safe_write.write_text_atomic(filepath, text, keep_backup=True)
 

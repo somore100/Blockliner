@@ -30,6 +30,7 @@ WRITE_DELAY_MS = 600          # default: an edit is written this long after the 
 MAX_DELAY_S = 300
 
 
+
 class FollowMixin:
     _follow = None             # {"folder", "snap": {rel: info}, "job"} while a folder is followed
 
@@ -268,6 +269,7 @@ class FollowMixin:
         state.update(writable=True, chunks=[(i, c) for i, (_n, c) in zip(ids, chunks)], eol=src.eol, bom=src.bom,
                      baseline=baseline,
                      names={n["id"]: n["name"] for n in nodes})
+        state["unsafe"] = source_writeback.unfaithful_nodes(lang, state["chunks"], baseline)
         return state
 
     def follow_write_back(self, tab):
@@ -286,6 +288,11 @@ class FollowMixin:
         new_chunks, current = self._follow_plan(tab, info)
         if new_chunks == state["chunks"]:
             return False                                 # nothing was edited: the file is not touched
+        risky = [state["names"].get(i, i) for i, code in current if i in state.get("unsafe", ()) and code != state["baseline"].get(i)]
+        if risky:
+            self.show_change_bar(f"Not written: {', '.join(risky)} holds text Blockliner would change when rewriting it "
+                                 "(a multi-line string). Edit that part in your editor.", undo=False)
+            return False
         if source_writeback.hash_file(info["path"]) != info["hash"]:
             return self._follow_conflict(tab, rel, info, new_chunks, current)
         return self._follow_store(tab, rel, info, state, new_chunks, current)
@@ -384,11 +391,11 @@ class FollowMixin:
     def ask_follow_conflict(self, rel):
         """Ask what to do when a file changed on disk while an edit of it is waiting. Returns "merge" (node by node, see
         source_merge), "mine" (overwrite the file with this version), "theirs" (take the file as it is now, drop the edit) or "copy" (save my version as a copy
-        somewhere, then take theirs). Closing the window means "theirs": the file on disk is the truth."""
+        somewhere, then take theirs). "cancel" (closing the window) changes nothing: the edit stays waiting."""
         win = tk.Toplevel(self)
         win.title("File changed on disk")
         win.transient(self)
-        result = {"v": "theirs"}
+        result = {"v": "cancel"}
         tk.Label(win, text=f"{rel} was changed by another program while you were editing it.\n\n"
                            "Which version do you want?", justify="left", padx=16, pady=14).pack()
         row = tk.Frame(win, padx=12, pady=10)
@@ -410,6 +417,8 @@ class FollowMixin:
         written with this version."""
         state = tab["follow_state"]
         choice = self.ask_follow_conflict(rel)
+        if choice == "cancel":
+            return False                                 # nothing decided: the edit stays waiting, the file is untouched
         if choice == "merge":
             done = self._follow_merge(tab, rel, info, new_chunks)
             if done is not None:
@@ -421,12 +430,17 @@ class FollowMixin:
             target = filedialog.asksaveasfilename(
                 title="Save my version as", initialfile=os.path.basename(info["path"]) + ".mine",
                 initialdir=os.path.dirname(info["path"]))
+            saved = False
             if target:
                 text = source_writeback.join(new_chunks)
                 try:
                     source_writeback.write_source(target, text, source_writeback.Source(text, state["eol"], state["bom"]))
+                    saved = True
                 except OSError as exc:
                     messagebox.showerror("Save a copy", f"Could not save the copy: {exc.strerror or exc}")
+            if not saved:                                # no copy exists, so the edit must not be dropped
+                self.show_change_bar(f"No copy was saved, so your edit to {rel} was kept.", undo=False)
+                return False
         self._follow_cancel_write(tab)
         if recheck:
             self.follow_check_now()                      # their version is shown

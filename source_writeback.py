@@ -168,3 +168,26 @@ def write_source(path, text, source):
     safe_write.write_text_atomic(path, data)
     st = os.stat(path)
     return st.st_size, st.st_mtime_ns, hash_file(path)
+
+def unfaithful_nodes(lang, chunks, baseline):
+    """Ids of nodes whose code Blockliner would NOT write back as the same program (Python: the regenerated code parses to a
+    different tree than the original, as happens when a multi-line string is re-indented). Editing such a node would change
+    the program, so write-back refuses it. Other languages are not checked."""
+    if lang != "python":
+        return set()
+    import ast
+    bad = set()
+    for nid, original in chunks:
+        if nid not in baseline:
+            continue
+        try:
+            want = ast.dump(ast.parse(original))
+        except (SyntaxError, ValueError):
+            continue
+        try:
+            same = ast.dump(ast.parse(baseline[nid])) == want
+        except (SyntaxError, ValueError):
+            same = False
+        if not same:
+            bad.add(nid)
+    return bad

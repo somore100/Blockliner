@@ -171,6 +171,21 @@ def dumps(language, nodes, active_node_id):
 WORKSPACE_VERSION = 3
 
 
+def newer_version(data):
+    """The file-format version of a loaded project when it is NEWER than this build understands, else None."""
+    v = data.get("version") if isinstance(data, dict) else None
+    return v if isinstance(v, int) and not isinstance(v, bool) and v > WORKSPACE_VERSION else None
+
+
+def file_newer_version(path):
+    """newer_version() of the JSON file at `path` (None when it is missing, unreadable or not newer)."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return newer_version(json.load(f))
+    except (OSError, ValueError):
+        return None
+
+
 def build_workspace_data(files, active_index, groups=None, requirements=None):
     """files: list of file dicts (title, language, nodes, active_node_id,
     optional canvas_x/canvas_y). Each file is saved like a version-2 project."""
@@ -204,6 +219,10 @@ def parse_workspace_data(data, known_languages, fallback_language="python"):
     """-> (files, active_index, notes). Accepts version 3 (files list) and
     every older shape (one file). Raises ValueError only for non-projects."""
     notes = []
+    newer = newer_version(data)
+    if newer:
+        notes.append(f"This project was saved by a newer Blockliner (file format {newer}; this one reads {WORKSPACE_VERSION}). "
+                     "Anything newer than this version is ignored, and saving over the file would lose it: use Save As to keep the original.")
     if isinstance(data, dict) and isinstance(data.get("files"), list):
         files = []
         for raw in data["files"]:

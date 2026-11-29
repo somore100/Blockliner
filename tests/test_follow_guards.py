@@ -88,5 +88,16 @@ try:
     check("and it asks only once per file", app._write_project_file(p, quiet=True) is True and len(asked) == 2)
 finally:
     app.destroy()
+# a Tk callback error is logged
+import applog
+app = BlocklinerUI(initial_lang="python", languages_path="languages")
+try:
+    settle(app, 0.2)
+    app.after(10, lambda: 1 / 0)
+    settle(app, 0.4)
+    log = open(applog.log_file(), encoding="utf-8").read()
+    check("an error in a Tk callback reaches the log file", "error in a Tk callback" in log and "ZeroDivisionError" in log)
+finally:
+    app.destroy()
 print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")
 sys.exit(1 if FAILURES else 0)

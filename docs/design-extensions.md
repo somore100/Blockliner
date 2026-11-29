@@ -1,7 +1,9 @@
 # Extensions: design
 
-Status: proposal, nothing built yet. Decide the open questions at the end, then
-build the first slice (section 9).
+Status: built (process runner, permissioned project read/edit, panels, MCP bridge, depot).
+Not built: `files.read` / `files.write` (they return `not_available`), keyring storage for
+secrets (a 0600 file is used), and any sandbox. Sections below describe the intended design;
+treat those three as still proposals.
 
 ## 1. What this is for
 
@@ -170,8 +172,7 @@ A **data** extension has no permissions and is never asked about anything.
 - **API keys never go in the project and never in the extension's folder.** They
   are stored with `secrets.set` in `user_data/extensions/<id>/secrets.json`,
   readable only by the user (file mode 600), and excluded from project saves,
-  exports and the feedback report. Where the system provides a keyring, the
-  secret is stored there instead.
+  exports and the feedback report. A system keyring is a possible later step; for now the 0600 file is all there is.
 - The manager shows that a secret exists, never its value.
 
 ## 8. What this does not protect against
@@ -182,8 +183,8 @@ computer, since it is an ordinary program running as the user. `net` and `exec`
 are therefore warnings, not locks. So:
 
 - Only install extensions you trust, like any program. The manager says so.
-- `project.write` and `files.write` are enforced (an extension can only change
-  the project or those folders through Blockliner), but only for what goes
+- `project.write` is enforced (an extension can only change the project through Blockliner;
+  `files.write` is not implemented yet), but only for what goes
   through the protocol.
 - A later version can run extensions in a sandbox (Flatpak/bubblewrap on Linux)
   where the platform allows it.

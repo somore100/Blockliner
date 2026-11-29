@@ -2,12 +2,12 @@
 manager window (Tools > Extensions...). The rules are pure (extensions.py,
 extensions_builtin.py); this file only shows them. See docs/design-extensions.md.
 
-First slice: the two extensions that ship with Blockliner. Outside extensions are
-read and listed, with their compatibility, but not started yet (the process
-runner comes next), so the manager marks them "not started yet".
+The two extensions that ship with Blockliner run in-process; outside ones run as their own
+program (ext_runner.py) and talk to Blockliner through the permissioned API in extensions_api.py.
 """
 import copy
 import json
+import applog
 import os
 import queue
 import threading
@@ -282,7 +282,7 @@ class ExtensionsMixin:
                     self._ext_remote.pop(ext_id, None)
                 self._announce_project_changes()
             except Exception as e:                          # keep the loop alive; show nothing noisy
-                print(f"extensions: {e}")
+                applog.warn(f"extensions: {e}")
         self.after(PUMP_MS, self._ext_pump)
 
     def _draw_description(self, parent, node, ext):

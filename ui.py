@@ -26,6 +26,7 @@ from ui_codegen import CodegenMixin
 from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
 from ui_syntaxfix import SyntaxFixMixin
+import applog
 from ui_codesync import CodeSyncMixin
 from ui_linecheck import LineCheckMixin
 from ui_libraries import LibrariesMixin
@@ -90,8 +91,14 @@ class BlocklinerUI(UIImportMixin, ChangesMixin, TabsMixin, ImportMixin, PaletteM
             except tk.TclError:
                 pass
 
+    def report_callback_exception(self, exc, val, tb):
+        """Tk calls this for an error inside a timer or button handler: log it (a packaged build has no console)."""
+        applog.error("error in a Tk callback", (exc, val, tb))
+        tk.Tk.report_callback_exception(self, exc, val, tb)
+
     def __init__(self, initial_lang="python", languages_path="languages"):
         super().__init__()
+        applog.setup()
         self.title("Blockliner - Visual Code Builder")
         self.set_app_icon()
         self.geometry("1400x800")

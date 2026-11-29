@@ -1,4 +1,7 @@
 ## Next
+- Errors are now written to a log file (`logs/blockliner.log` in Blockliner's data folder, 3 files of 200 KB): uncaught errors in timers, buttons and background threads, with their traceback, plus the warnings that used to go to a console that packaged builds do not have. Attach it to a bug report.
+- Documentation brought in line with the code: the extension API is built (outside extensions run as separate programs); file access (`files.read`/`files.write`), keyring storage and a sandbox are not.
+
 - Fixed: a change made by an AI tool or extension to a followed file you are not looking at is now written to that file (it used to stay on screen only and be lost on the next outside change). If you approve such a change while another program edits the project, Blockliner refuses it ("the project changed while you were deciding") instead of overwriting that edit.
 
 - Fixed: closing Blockliner no longer throws away edits to followed files that were still waiting to be written (it writes them, or asks in "only on request" mode and then checks before closing). Writing back keeps a file's permissions (an executable script stays executable), and a symlinked file is now read-only instead of being replaced by a copy.

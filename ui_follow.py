@@ -9,6 +9,7 @@ only the nodes that were really edited are replaced (see source_writeback), the 
 and a file another program changed in the meantime is never overwritten without asking (phase 3: keep mine, take
 theirs, or save mine as a copy). Without it the mode is read-only: nothing is
 written, and edits stay in Blockliner until the file changes on disk."""
+import applog
 import os
 import re
 import time
@@ -215,7 +216,7 @@ class FollowMixin:
         try:
             self.follow_write_back(tab)
         except Exception as exc:                        # never take the window down over a file
-            print(f"follow write-back: {exc}")
+            applog.warn(f"follow write-back: {exc}")
 
     def follow_flush(self):
         """Write now every edit that is still waiting. With "only on request" nothing is written by itself, so the user
@@ -635,7 +636,7 @@ class FollowMixin:
             self.follow_check_now()
             self.presence_tick()
         except Exception as exc:                    # a watcher must never take the window down
-            print(f"follow: {exc}")
+            applog.warn(f"follow: {exc}")
         self._follow_schedule(time.time() - t0)
 
     def follow_check_now(self):

@@ -177,7 +177,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - Importing existing C, C++, C# or Java code puts it inside the app's generated `main`/class wrapper, and in these languages raw code blocks lose indentation and blank lines.
 - Code that Blockliner doesn't recognise stays as raw code; there is no full automatic conversion of arbitrary projects yet.
 - Wires are not drawn to or from a *collapsed* category, and zoomed-out (compact) node boxes have no ports.
-- The plugin/extension bar is reserved in the interface but has no API yet.
+- Outside extensions can read and edit the project (with permissions) but cannot yet read or write files on their own (`files.read` / `files.write` are declared, not implemented) and are not sandboxed: they run as you.
 
 ## Roadmap
 
@@ -225,7 +225,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 
 **Later / ideas**
 
-- [ ] Plugin and extension API
+- [x] Plugin and extension API (process-isolated, JSON lines, permissions; file access and a sandbox are still to do)
 - [ ] Growing the library of prebuilt and custom node templates
 - [ ] Full "open an existing project" conversion into nodes and blocks (the first step is source-first mode)
 - [ ] More languages able to run inside the app

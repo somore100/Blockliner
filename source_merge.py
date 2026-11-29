@@ -33,6 +33,43 @@ def _alike(a, b):
     return bool(a and b) and difflib.SequenceMatcher(None, a, b).ratio() >= _SIMILAR
 
 
+_LOOSE = re.compile(r"^top_level(?:_\d+)?$")
+
+
+def align_loose(base, other):
+    """`other` [(id, text)] with its loose top-level statements (ids top_level, top_level_2, ... which are numbered by
+    POSITION) given the id of the base statement they are, found by comparing the texts in order. Without this an
+    insertion above a statement renumbers everything below it and the merge pairs the wrong statements."""
+    b = [(i, t) for i, t in base if _LOOSE.match(i)]
+    o = [(i, t) for i, t in other if _LOOSE.match(i)]
+    if not b or not o:
+        return list(other)
+    sm = difflib.SequenceMatcher(None, [t.rstrip() for _i, t in b], [t.rstrip() for _i, t in o], autojunk=False)
+    mapped = {}
+    for tag, a1, a2, b1, b2 in sm.get_opcodes():
+        if tag == "equal" or (tag == "replace" and a2 - a1 == b2 - b1):
+            for k in range(a2 - a1):
+                mapped[b1 + k] = b[a1 + k][0]
+    taken = {i for i, _t in base} | {i for i, _t in other}
+    fresh, n = {}, 0
+    out, k = [], 0
+    for i, t in other:
+        if _LOOSE.match(i):
+            if k in mapped:
+                new = mapped[k]
+            else:
+                n += 1
+                while f"top_level_x{n}" in taken:
+                    n += 1
+                new = f"top_level_x{n}"
+                taken.add(new)
+            out.append((new, t))
+            k += 1
+        else:
+            out.append((i, t))
+    return out
+
+
 def match_ids(base, other):
     """`other` [(id, text)] with its ids renamed to the ids of `base` where they are the same node: the same id, or
     (for ids that only one list has) texts alike enough to be one node edited or renamed. Returns [(id, text)]."""
@@ -83,8 +120,8 @@ def _order(base_ids, mine_ids, theirs_ids, keep):
 
 def merge(base, mine, theirs):
     """(chunks [(id, text)], conflicts [id]). Conflicting nodes carry conflict markers in their text."""
-    theirs = match_ids(base, theirs)
-    mine = match_ids(base, mine)
+    theirs = match_ids(base, align_loose(base, theirs))
+    mine = match_ids(base, align_loose(base, mine))
     b, m, t = dict(base), dict(mine), dict(theirs)
     result, conflicts = {}, []
     for nid in list(dict.fromkeys([i for i, _ in base] + [i for i, _ in mine] + [i for i, _ in theirs])):

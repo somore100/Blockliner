@@ -7,7 +7,6 @@ from tkinter import messagebox
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from nodes_model import make_node
 from ui import BlocklinerUI
 
 FAILURES = []

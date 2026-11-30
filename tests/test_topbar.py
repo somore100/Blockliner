@@ -1,5 +1,5 @@
 """Top bar menus, About window, single version source. Headless (Xvfb)."""
-import os, sys, tempfile, tkinter as tk
+import os, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from ui import BlocklinerUI
 import about_info

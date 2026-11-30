@@ -3,7 +3,6 @@ call to that node, stored in a variable named like the input port. Dropping on
 the node body keeps the old behaviour. Headless (Xvfb)."""
 import os, sys, types
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import tkinter as tk
 from nodes_model import make_node, normalize_orders, find_node_by_id
 from ui import BlocklinerUI
 

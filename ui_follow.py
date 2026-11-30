@@ -11,7 +11,6 @@ theirs, or save mine as a copy). Without it the mode is read-only: nothing is
 written, and edits stay in Blockliner until the file changes on disk."""
 import applog
 import os
-import re
 import time
 import tkinter as tk
 from tkinter import filedialog, messagebox

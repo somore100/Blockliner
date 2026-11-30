@@ -2,7 +2,6 @@
 they are editing. It is the built-in extension "Who is editing" (extensions/builtin/presence), off until switched on in the
 extension manager. The pure part is presence.py."""
 import getpass
-import os
 import secrets
 import time
 

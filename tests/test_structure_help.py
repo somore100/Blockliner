@@ -1,5 +1,5 @@
 """Pure + window check of the "How is a project built?" explainer."""
-import os, sys, time
+import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import structure_help as SH
 

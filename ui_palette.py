@@ -544,7 +544,7 @@ class PaletteMixin:
             f"This permanently removes the folder:\n{lang_path}\n\n"
             f"All blocks (including custom ones) defined only for '{lang}' will be lost.\n"
             + (f"The open file is {lang}, so its blocks are emptied too.\n" if self._open_file_language() == lang else "")
-            + f"This cannot be undone."
+            + "This cannot be undone."
         )
         if not confirm:
             return

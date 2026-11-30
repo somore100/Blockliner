@@ -1,4 +1,6 @@
 ## Next
+- Added a lint check (ruff: unused or undefined names, syntax errors) that runs in CI before the tests and in the pre-push hook; cleaned the 70 unused imports it found. It also caught a line that was a syntax error on Python 3.11.
+
 - Errors are now written to a log file (`logs/blockliner.log` in Blockliner's data folder, 3 files of 200 KB): uncaught errors in timers, buttons and background threads, with their traceback, plus the warnings that used to go to a console that packaged builds do not have. Attach it to a bug report.
 - Documentation brought in line with the code: the extension API is built (outside extensions run as separate programs); file access (`files.read`/`files.write`), keyring storage and a sandbox are not.
 

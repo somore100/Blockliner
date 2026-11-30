@@ -4,8 +4,6 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog, colorchooser  # noqa: F401 (re-exported: tests patch ui.messagebox etc.)
 import os
 import time
-from PIL import Image
-from PIL import ImageTk
 from panels import PanelManager
 import block_zoom
 from scroll_modes import SNAP_THROTTLE_S, next_snap, normalize_mode, snap_points
@@ -27,6 +25,7 @@ from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
 from ui_syntaxfix import SyntaxFixMixin
 import applog
+from ui_common import get_bundle_path
 from ui_codesync import CodeSyncMixin
 from ui_linecheck import LineCheckMixin
 from ui_libraries import LibrariesMixin

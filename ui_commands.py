@@ -8,7 +8,7 @@ Handlers are looked up by name when a command runs, so replacing a method
 import tkinter as tk
 
 from commands import Command, CommandRegistry
-from ui_common import DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL
+from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
 STANDARD_MENUS = ("File", "Run", "Tools", "Help")
 

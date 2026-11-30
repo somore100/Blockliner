@@ -3,7 +3,6 @@ stay in the generated code as ## comments (never run); Skip and Ignore exclude e
 the project. Headless (Xvfb)."""
 import os, sys, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import tkinter as tk
 import nodes_model as nm, portable, project_file
 from nodes_model import make_node, normalize_orders, find_node_by_id
 from ui import BlocklinerUI

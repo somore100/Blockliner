@@ -1,6 +1,5 @@
 """Pure test: Node Input / Node Output blocks declare a node's ports, and the data wires follow them
 (node_ports.declared_names / node_interface / data_wires)."""
-import json
 import os
 import sys
 

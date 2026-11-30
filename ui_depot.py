@@ -10,7 +10,7 @@ from tkinter import messagebox, simpledialog, ttk
 
 import depot
 import extensions as X
-from ui_common import APP_SETTINGS_PATH, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_PANEL
+from ui_common import APP_SETTINGS_PATH, DARK_BG, DARK_BORDER, DARK_FG, DARK_PANEL
 
 OK_COLOR, WARN_COLOR, BAD_COLOR = "#4caf50", "#e5a50a", "#d9534f"
 HELP = (

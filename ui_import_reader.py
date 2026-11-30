@@ -23,7 +23,7 @@ import textwrap
 from dataclasses import dataclass, field
 
 import ui_import_class
-from ui_tree import UITree, is_valid_name
+from ui_tree import UITree
 
 ROOT_CLASSES = {"Tk", "CTk"}
 ALIASES = {"bg": "background", "fg": "foreground"}
@@ -200,7 +200,8 @@ def _flatten(body, pack, res):
                         and x.value.func.id == st.name)
             rest = [x for x in body[i + 1:] if not (func and (calls_it(x) or (
                 isinstance(x, ast.If) and x.body and all(calls_it(y) for y in x.body) and not x.orelse)))]
-            res.report.append(f"the window was made inside {'`if __name__ == \'__main__\'`' if guard else 'main()'}; "
+            where = "`if __name__ == '__main__'`" if guard else "main()"     # (no backslash inside an f-string: Python 3.11)
+            res.report.append(f"the window was made inside {where}; "
                               "its code now runs at the top of the file")
             return body[:i] + list(st.body) + rest
     return body

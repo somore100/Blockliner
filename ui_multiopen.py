@@ -8,8 +8,8 @@ node["blocks"] (code generation, save, export).
 """
 import tkinter as tk
 from nodes_model import find_node_by_id, function_nodes_in_tree_order
-from multi_open import NODE_MARK, build, is_marker, order_nodes, real_count, split
-from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
+from multi_open import build, order_nodes, real_count, split
+from ui_common import DARK_BG
 
 MARKER_COLOR = "#e8a33d"
 

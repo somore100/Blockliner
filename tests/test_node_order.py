@@ -6,7 +6,7 @@ import os, sys, tkinter as tk
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui
 from ui import (BlocklinerUI, make_node, sorted_function_nodes, normalize_orders,
-                next_order, find_node_by_id)
+                next_order)
 
 FAILURES = []
 def check(label, cond):

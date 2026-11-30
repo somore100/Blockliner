@@ -3,7 +3,6 @@ strip. Run under Xvfb like the other tests."""
 import os, sys, tkinter as tk
 from types import SimpleNamespace as NS
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import ui
 from ui import BlocklinerUI, PaletteBlockItem, make_node, keybind_from_event, keybind_label, DARK_ACCENT
 
 FAILURES = []

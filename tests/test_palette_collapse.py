@@ -1,5 +1,5 @@
 """Left-palette collapse via the edge strip (toggle_palette + strip glyph)."""
-import os, sys, tkinter as tk
+import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from ui import BlocklinerUI
 

@@ -2,7 +2,7 @@
 the designer: the widget names of a UI node, the text setting a widget lets
 you type on the paper, and generated code that actually works against the
 window a UI node builds. Pure, no Tk."""
-import json, os, sys, types
+import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui_designer_model as dm
 import ui_node, ui_pack

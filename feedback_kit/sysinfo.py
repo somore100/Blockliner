@@ -2,7 +2,6 @@
 import os
 import platform
 import subprocess
-import sys
 
 
 def _run(cmd, timeout=4):

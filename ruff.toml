@@ -1,0 +1,10 @@
+# Lint: only the checks that find real mistakes (unused or undefined names, syntax errors). Run:  ruff check .
+# CI runs it before the tests (.github/workflows/tests.yml). A deliberate re-export gets `# noqa: F401`.
+target-version = "py311"
+extend-exclude = ["venv", "build", "dist", "user_data"]
+
+[lint]
+select = ["F", "E9"]
+
+[lint.per-file-ignores]
+"tests/*" = ["F841"]      # scratch variables in test scripts are harmless

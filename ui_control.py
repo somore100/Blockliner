@@ -15,7 +15,7 @@ from tkinter import messagebox
 
 import control_server as C
 import ext_runner
-from ui_common import APP_SETTINGS_PATH, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_PANEL, get_bundle_path
+from ui_common import APP_SETTINGS_PATH, DARK_BG, DARK_BORDER, DARK_FG, DARK_PANEL, get_bundle_path
 
 PUMP_MS = 200
 READ_WAIT = 30

@@ -238,8 +238,6 @@ def _read_app(source, module, app, pack, classes, res):
     wrap = root.cls not in LAYOUT_ROOTS
     tree_root_name = root.name if not wrap else tree_unique(root.name + "_window", [s.name for s in order])
     tree = UITree.new(pack.id, root_type=root_type, root_name=tree_root_name, props=props, is_container=pack.is_container)
-    names = {s.name for s in order if s.name}
-    count = [0]
     used = {tree_root_name}
 
     def add(spec, parent_node, parent_spec_type, force_place=False):

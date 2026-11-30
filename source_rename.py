@@ -309,7 +309,6 @@ def _js_resolves(importer_rel, spec, renamed_rel):
 
 def _js(text, importer_rel, renamed_rel, old, new):
     direct, spaces = False, set()
-    ent = r"(?:[\w$]+\s+as\s+)?[\w$]+"
     for m in re.finditer(r"import\s*\{([^}]*)\}\s*from\s*['\"]([^'\"]+)['\"]", text):
         if _js_resolves(importer_rel, m.group(2), renamed_rel):
             direct = direct or any(e.strip() == old for e in m.group(1).split(","))

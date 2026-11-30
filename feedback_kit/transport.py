@@ -10,7 +10,7 @@ import urllib.request
 import webbrowser
 from dataclasses import dataclass
 
-from .core import build_body, build_subject, MAX_DESC
+from .core import build_body, build_subject
 
 
 @dataclass

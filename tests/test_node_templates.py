@@ -4,7 +4,7 @@ import os, sys, json, tempfile, shutil, itertools
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import tkinter as tk
 import node_templates as N
-from nodes_model import make_node, function_nodes_in_tree_order, find_node_by_id
+from nodes_model import make_node, function_nodes_in_tree_order
 
 FAILURES = []
 def check(label, cond):

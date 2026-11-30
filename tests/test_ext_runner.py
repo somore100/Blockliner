@@ -1,5 +1,5 @@
 """Running extensions: start, hello, permissions, timeouts, restarts (no Tk; real child processes)."""
-import time, os, sys, time
+import os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ext_runner as R
 

@@ -6,6 +6,10 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 PY=python3
 [ -x venv/bin/python ] && PY=venv/bin/python
+if command -v ruff >/dev/null 2>&1 && ! ruff check . ; then
+    echo "pre-push: lint failed (ruff check .), push cancelled."
+    exit 1
+fi
 echo "pre-push: running tests (SKIP_TESTS=1 to skip)..."
 if ! "$PY" tests/run_all.py; then
     echo "pre-push: tests failed, push cancelled."

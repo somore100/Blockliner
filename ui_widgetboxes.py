@@ -204,7 +204,7 @@ class WidgetBoxMixin:
                 continue
             try:
                 x, y = c.coords(win)
-                bw, bh = box.winfo_width(), box.winfo_height()
+                bw = box.winfo_width()
                 owner = self._fileview_boxes.get(nid)
                 if owner is not None:
                     ox, oy = c.coords(owner[0])

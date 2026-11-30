@@ -23,7 +23,6 @@ import re
 import json
 import string
 
-import ui_pack
 
 
 def literal(kind, value, quote="python"):

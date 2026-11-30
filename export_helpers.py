@@ -1,5 +1,4 @@
 """Small pure helpers for exporting code: file ending, header comment, private temp folder."""
-import os
 import tempfile
 
 import language_switch

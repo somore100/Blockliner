@@ -1,7 +1,6 @@
 """Shared constants, theme colours, paths, default settings and small UI helpers."""
 import tkinter as tk
 import os
-import sys
 import app_paths
 
 
@@ -56,7 +55,7 @@ def safe_grab_set(window):
         pass
 
 
-from about_info import APP_VERSION, BUILD_NUMBER  # single source of truth: about_info.py
+from about_info import APP_VERSION, BUILD_NUMBER  # single source of truth: about_info.py  # noqa: F401 (re-exported)
 
 # Languages available out of the box - each gets a folder with just the
 # Raw Code escape-hatch block (see make_raw_code_block_source), not a

@@ -8,7 +8,6 @@ It knows two things outside itself and nothing else:
 Pure logic is in ui_designer_model.py; the tree in ui_tree.py."""
 import os
 import subprocess
-import sys
 import tempfile
 import threading
 import tkinter as tk
@@ -18,7 +17,7 @@ import canvas_view
 import paper_view
 import ui_designer_model as dm
 import ui_paper
-from ui_common import BLOCK_BG, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL
+from ui_common import DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_PANEL
 
 NONE_LABEL = "(none)"
 NEW_LABEL = "+ New function…"

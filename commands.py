@@ -5,8 +5,8 @@ thing that can be done is described once: an id, a title, where it sits in the
 menus, and what it runs. Extensions add commands under their own owner id and
 take them away again with unregister_owner.
 """
-from dataclasses import dataclass, field
-from typing import Callable, List, Optional
+from dataclasses import dataclass
+from typing import Callable, Optional
 
 import palette_search
 

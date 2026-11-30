@@ -1,6 +1,6 @@
 """The Kivy UI pack: code generated for it is valid, reads back (screens included), and runs against a stand-in for
 kivy (real Kivy isn't needed or installed for this test; the output was not run on real Kivy by this test)."""
-import os, sys, types
+import os, sys
 from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui_node, ui_parse, ui_pack

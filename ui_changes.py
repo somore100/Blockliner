@@ -7,7 +7,7 @@ from tkinter import messagebox
 import change_import
 import ui_node
 from nodes_model import make_node, next_order
-from ui_common import BLOCK_BG, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG
+from ui_common import BLOCK_BG, DARK_ACCENT, DARK_BG, DARK_FG
 
 
 class ChangesMixin:

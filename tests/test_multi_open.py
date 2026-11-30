@@ -1,11 +1,11 @@
 """Open several selected nodes together in one Blocks view (multi_open.py +
 ui_multiopen.py). Pure logic first, then the real window headless (Xvfb)."""
-import os, sys, json, types
+import os, sys, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import tkinter as tk
 import multi_open as mo
 import project_file
-from nodes_model import make_node, find_node_by_id
+from nodes_model import make_node
 from ui import BlocklinerUI
 from ui_multiopen import NodeMarkerRow
 from ui_widgets import BlockWidget

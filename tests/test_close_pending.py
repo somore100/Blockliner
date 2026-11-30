@@ -8,7 +8,6 @@ answer = [True]
 for n in ("showinfo", "showwarning", "showerror"):
     setattr(messagebox, n, lambda *a, **k: None)
 messagebox.askyesno = lambda *a, **k: (asked.append(a[0] if a else "?"), answer[0])[1]
-import ui_follow, ui_extensions
 from ui import BlocklinerUI
 
 FAILURES = []

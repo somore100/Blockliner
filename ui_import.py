@@ -654,7 +654,7 @@ class ImportMixin:
             messagebox.showerror("Can't Import Workflow", str(e))
             return None
         diag = self.load_portable_text(marked, title=os.path.splitext(os.path.basename(path))[0], language="python")
-        lines = [f"Opened as Python nodes: one per job; 'needs' are calls, 'run:' steps run in a shell."] + notes + (diag or [])
+        lines = ["Opened as Python nodes: one per job; 'needs' are calls, 'run:' steps run in a shell."] + notes + (diag or [])
         messagebox.showinfo("Workflow imported", "\n".join("\u2022 " + n for n in lines[:14]))
         return lines
 
@@ -700,7 +700,7 @@ class ImportMixin:
         token = self.get_comment_token(self.current_language) or "#"
         marked = portable.wrap_with_classes(chunks, token, self.current_language)
         notes = self.load_portable_text(marked)
-        notes = [f"Opened as nodes (split by top-level code) - names come from the code; layout is a default grid."] + (notes or [])
+        notes = ["Opened as nodes (split by top-level code) - names come from the code; layout is a default grid."] + (notes or [])
         messagebox.showinfo("Opened with notes", "\n".join("\u2022 " + n for n in notes[:12]))
 
     def load_and_merge_custom_blocks(self):

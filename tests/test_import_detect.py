@@ -1,5 +1,5 @@
 """Scripted UI test (run under Xvfb): pasting code of another language offers to switch to it."""
-import os, sys, time
+import os, sys
 from tkinter import messagebox
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui_import

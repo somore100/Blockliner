@@ -48,7 +48,6 @@ def main():
     check("without screens: show/hide only, nothing is hidden at start", "def hide_widget" in text2 and "screens = []" in text2 and "show_screen('" not in text2)
 
     # it really works in tkinter
-    import tkinter as tk
     ns = {}
     code = text.replace("ui.root.mainloop()", "")
     exec(compile(code, "<ui>", "exec"), ns)

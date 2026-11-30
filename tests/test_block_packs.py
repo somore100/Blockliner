@@ -1,6 +1,6 @@
 """Every language pack's block files are well formed (pure): known keys, template placeholders that name real
 params, defaults, dropdown defaults that are in their list, no two blocks with the same name, containers with a body."""
-import glob, json, os, re, sys
+import glob, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 from engine.loader import load_language_pack

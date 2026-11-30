@@ -51,7 +51,7 @@ def align_loose(base, other):
             for k in range(a2 - a1):
                 mapped[b1 + k] = b[a1 + k][0]
     taken = {i for i, _t in base} | {i for i, _t in other}
-    fresh, n = {}, 0
+    n = 0
     out, k = [], 0
     for i, t in other:
         if _LOOSE.match(i):

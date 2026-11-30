@@ -1,7 +1,6 @@
 """Selected file / node / block is outlined in cyan. Headless (Xvfb)."""
 import os, sys, types
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import tkinter as tk
 from nodes_model import make_node, normalize_orders
 from ui import BlocklinerUI
 from ui_canvas import SELECT_COLOR

@@ -15,9 +15,9 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from engine.loader import load_all_language_packs, load_language_pack, load_master_concepts
-from engine.markers import parse_marked_file, reconcile_file
+from engine.markers import reconcile_file
 from engine.model import BlockInstance, BlocklinerFile, Node, Project, Workspace
-from engine.renderer import render_file, render_node_with_marker, render_project
+from engine.renderer import render_file, render_project
 
 V2_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

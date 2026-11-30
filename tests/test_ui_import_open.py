@@ -2,7 +2,6 @@
 the generated program still works. Scripted UI test (run under Xvfb)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import tkinter as tk
 from tkinter import messagebox
 import ui_node
 from ui import BlocklinerUI

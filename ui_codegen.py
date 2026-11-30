@@ -3,10 +3,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 import os
 import json
-import threading
 import subprocess
-import tempfile
-import sys
 from nodes_model import make_node, skipped_names, sorted_function_nodes, strip_skipped_calls
 import portable
 import project_file
@@ -14,7 +11,7 @@ import doc_types
 import code_autoclose
 import export_helpers
 import safe_write
-from ui_common import BLOCKLINER_SAVES_PATH, LANGUAGE_EXTENSIONS, PRESET_LANGUAGES, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL, get_block_attr, safe_grab_set
+from ui_common import BLOCKLINER_SAVES_PATH, LANGUAGE_EXTENSIONS, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL, get_block_attr, safe_grab_set
 
 
 class CodegenMixin:

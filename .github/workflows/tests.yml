@@ -12,7 +12,21 @@ on:
   workflow_call:
 
 jobs:
+  # Unused or undefined names and syntax errors (ruff.toml). A few seconds, so it runs first and stops the slow jobs early.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Lint
+        run: |
+          pip install ruff==0.17.6
+          ruff check .
+
   tests-linux:
+    needs: lint
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -1,5 +1,5 @@
 """Run recipes: manifest "run" entries -> commands (pure)."""
-import json, os, sys, tempfile
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import run_recipe
 

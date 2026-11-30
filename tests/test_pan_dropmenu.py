@@ -2,9 +2,8 @@
 the Nodes layer. Run under Xvfb."""
 import os, sys, types
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import ui_codegen, ui_layers
+import ui_layers
 from ui import BlocklinerUI
-from nodes_model import make_node, find_node_by_id
 
 FAILURES = []
 def check(label, cond):

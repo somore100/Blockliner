@@ -1,6 +1,6 @@
 """Scrollbars (vertical / horizontal) that link to the widget they scroll, and the table (Treeview): generated code,
 the link lines only when a target is set, reading the code back, and running against a stub tkinter. Pure, no Tk."""
-import os, sys, types
+import os, sys
 from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui_node, ui_parse, ui_pack

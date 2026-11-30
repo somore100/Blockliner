@@ -10,7 +10,6 @@ Every finding is a line_check.Check with state WARN, so the code panel shows it
 with the same gutter marker and bulb as the other checks.
 """
 import json
-import os
 import re
 
 import line_check

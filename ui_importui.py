@@ -1,6 +1,5 @@
 """Open a hand-written UI program (tkinter, customtkinter) in the UI designer. The reading is ui_import_reader (pure);
 this part builds the file: ordinary nodes for the code around the window, and one UI node for the window itself."""
-import tkinter as tk
 from tkinter import messagebox
 
 import portable

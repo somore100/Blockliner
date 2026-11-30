@@ -11,6 +11,7 @@ theirs, or save mine as a copy). Without it the mode is read-only: nothing is
 written, and edits stay in Blockliner until the file changes on disk."""
 import applog
 import os
+import threading
 import time
 import tkinter as tk
 from tkinter import filedialog, messagebox
@@ -25,6 +26,7 @@ from nodes_model import normalize_orders
 from ui_common import LANGUAGE_EXTENSIONS
 
 FOLLOW_MS = 1500
+FOLLOW_POLL_MS = 40           # how often the Tk thread checks whether the folder walk has finished
 NOTICE_SECONDS = 20
 WRITE_DELAY_MS = 600          # default: an edit is written this long after the last change (typing makes many)
 MAX_DELAY_S = 300
@@ -339,6 +341,7 @@ class FollowMixin:
                                  undo=False)
             return False
         info.update(size=size, mtime=mtime, hash=digest)    # our own write: not an outside change
+        self._follow_stale()
         state["chunks"] = new_chunks
         state["baseline"] = dict(current)
         state["names"] = {n["id"]: n["name"] for n in tab["nodes"]}
@@ -479,6 +482,7 @@ class FollowMixin:
             self.show_change_bar(f"{rel} could not be written ({exc.strerror or exc}).", undo=False)
             return None
         info.update(size=size, mtime=mtime, hash=digest)
+        self._follow_stale()
         self._follow_cancel_write(tab)
         tab.pop("follow_pending", None)
         self._follow_reload(tab, rel, info)
@@ -574,6 +578,7 @@ class FollowMixin:
                 self.show_change_bar(f"{rel} could not be written ({exc.strerror or exc}).", undo=False)
                 continue
             info.update(size=size, mtime=mtime, hash=digest)
+            self._follow_stale()
             tab = self._follow_tab(rel)
             if tab is not None:
                 self._follow_reload(tab, rel, info)
@@ -627,23 +632,63 @@ class FollowMixin:
             self._follow["job"] = self.after(max(FOLLOW_MS, int(took * 10000)), self._follow_tick)
 
     def _follow_tick(self):
+        """Look at the folder. The walk (stat and hash of every file) runs on a helper thread so a big folder never stalls
+        the window; _follow_poll applies what it found, on the Tk thread."""
         f = self._follow
         if f is None:
             return
-        t0 = time.time()
         try:
-            self.follow_check_now()
             self.presence_tick()
         except Exception as exc:                    # a watcher must never take the window down
             applog.warn(f"follow: {exc}")
-        self._follow_schedule(time.time() - t0)
+        scan = {"gen": f.get("gen", 0), "t0": time.time(), "done": False}
+        previous, folder, only = f["snap"], f["folder"], f.get("only")
+
+        def work():
+            try:
+                scan["snap"] = self._follow_snapshot(folder, only, previous=previous)
+            except Exception as exc:
+                scan["error"] = exc
+            scan["took"] = time.time() - scan["t0"]
+            scan["done"] = True
+        threading.Thread(target=work, daemon=True).start()
+        f["scan"] = scan
+        f["job"] = self.after(FOLLOW_POLL_MS, self._follow_poll)
+
+    def _follow_poll(self):
+        f = self._follow
+        if f is None:
+            return
+        scan = f.get("scan")
+        if scan is not None and not scan["done"]:
+            f["job"] = self.after(FOLLOW_POLL_MS, self._follow_poll)
+            return
+        f["scan"] = None
+        t0 = time.time()
+        try:
+            if scan is not None and "snap" in scan and scan["gen"] == f.get("gen", 0):
+                self._follow_apply(f, scan["snap"])
+            # (else: a write of our own or a manual check happened meanwhile: this look is stale, the next one is fresh)
+        except Exception as exc:
+            applog.warn(f"follow: {exc}")
+        busy = max(time.time() - t0, (scan or {}).get("took", 0.0) / 3)       # the walk is off-thread: it counts a third
+        self._follow_schedule(busy)
+
+    def _follow_stale(self):
+        """We just wrote a file ourselves: a folder walk that started before that must not be applied."""
+        if self._follow is not None:
+            self._follow["gen"] = self._follow.get("gen", 0) + 1
 
     def follow_check_now(self):
-        """One look at the folder. Returns (added, changed, removed) relative paths."""
+        """One look at the folder, right now and on this thread. Returns (added, changed, removed) relative paths."""
         f = self._follow
         if f is None:
             return [], [], []
+        f["gen"] = f.get("gen", 0) + 1                   # a look that is still running on the helper thread is now stale
         new = self._follow_snapshot(f["folder"], f.get("only"), previous=f["snap"])
+        return self._follow_apply(f, new)
+
+    def _follow_apply(self, f, new):
         added, changed, removed = source_follow.diff(f["snap"], new)
         if not (added or changed or removed):
             f["snap"] = new

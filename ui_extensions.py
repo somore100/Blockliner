@@ -11,6 +11,7 @@ import applog
 import os
 import queue
 import threading
+import time
 import tkinter as tk
 from tkinter import messagebox
 
@@ -389,7 +390,11 @@ class ExtensionsMixin:
         if not readers:
             self._ext_last_print = None
             return
+        if time.monotonic() < getattr(self, "_ext_next_print", 0.0):
+            return                                          # a big project: look less often, never more than ~10% busy
+        t0 = time.monotonic()
         print_now = extensions_api.fingerprint(self._project_snapshot())
+        self._ext_next_print = time.monotonic() + (time.monotonic() - t0) * 10
         if print_now != getattr(self, "_ext_last_print", None):
             first = getattr(self, "_ext_last_print", None) is None
             self._ext_last_print = print_now

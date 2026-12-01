@@ -83,5 +83,11 @@ nf3, s3 = A.apply_edits(rules, [{"op": "rename_node", "node": "n2", "name": "ass
 calls = [p["name"] for n in nf3[0]["nodes"] for b, p in n["blocks"] if b in ("func_call", "func_def")] + [nf3[0]["nodes"][0]["blocks"][1][1]["_children"][0][1]["name"]]
 check("every call and the def line follow the rename", calls == ["assist", "assist", "assist"] and "3 call(s)" in s3[0])
 check("the original is untouched", rules[0]["nodes"][1]["name"] == "helper" and rules[0]["nodes"][0]["blocks"][0][1]["name"] == "helper")
+pv = A.preview_edits([{"op": "set_code", "node": "n1", "code": "\n".join(f"line{i}" for i in range(20))},
+                      {"op": "add_block", "node": "n1", "block": "print", "params": {"value": "'hi'"}},
+                      {"op": "rename_node", "node": "n1", "name": "x"}, "junk", {"op": "nope"}])
+check("the approval preview shows the code, capped", "    line0" in pv and "    line7" in pv and "    line8" not in pv and any("12 more line" in l for l in pv))
+check("and the block, with its parameters, and the rename", any("'print'" in l and "value=" in l for l in pv) and any("rename node" in l for l in pv))
+check("odd input gives an empty preview, not an error", A.preview_edits(None) == [] and A.preview_edits([5, None]) == [])
 print("\nFAILURES:" if FAILURES else "\nALL OK", FAILURES or "")
 sys.exit(1 if FAILURES else 0)

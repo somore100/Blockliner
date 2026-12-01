@@ -1,4 +1,7 @@
 ## Next
+- CI and release builds now install exact dependency versions from `constraints.txt` (the versions the tests were last run with), so a build is made from the same pieces that passed. `requirements.txt` keeps the loose ranges for running from source.
+- The "Allow this change?" box for an AI tool or extension edit now shows what it would put in (the first lines of new code, the block and its parameters, the rename), not only a one-line summary.
+
 - Followed folders: the periodic look at the folder (stat and hash of every file) now runs on a background thread, so a big folder no longer stalls the window (it cost about 80 ms every tick at 2000 files). A look that started before one of Blockliner's own writes is thrown away. For extensions that can read the project, the check for a changed project backs off on big projects (never more than about 10% of the time).
 
 - Added a lint check (ruff: unused or undefined names, syntax errors) that runs in CI before the tests and in the pre-push hook; cleaned the 70 unused imports it found. It also caught a line that was a syntax error on Python 3.11.

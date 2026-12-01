@@ -170,6 +170,33 @@ def _rename_calls(f, node, old, new):
     return count
 
 
+def preview_edits(edits, max_lines=30, per_edit=8):
+    """What the edits would put in, as text lines for an approval box: the code of a set_code (its first lines), the block
+    and its parameters of an add_block. Never raises on odd input (the edits are checked later by apply_edits)."""
+    out = []
+    for e in edits if isinstance(edits, list) else []:
+        if not isinstance(e, dict):
+            continue
+        kind = e.get("op")
+        if kind == "set_code" and isinstance(e.get("code"), str):
+            lines = e["code"].splitlines()
+            out.append(f"new code for node {e.get('node')!r}:")
+            out += ["    " + ln[:100] for ln in lines[:per_edit]]
+            if len(lines) > per_edit:
+                out.append(f"    ... {len(lines) - per_edit} more line(s)")
+        elif kind == "add_block":
+            params = e.get("params") if isinstance(e.get("params"), dict) else {}
+            shown = ", ".join(f"{k}={str(v)[:40]!r}" for k, v in list(params.items())[:4])
+            out.append(f"new {e.get('block')!r} block in node {e.get('node')!r}" + (f" ({shown})" if shown else ""))
+        elif kind == "add_node":
+            out.append(f"new {e.get('kind', 'function')} node {str(e.get('name'))[:60]!r}")
+        elif kind == "rename_node":
+            out.append(f"rename node {e.get('node')!r} to {str(e.get('name'))[:60]!r}")
+    if len(out) > max_lines:
+        out = out[:max_lines] + [f"... {len(out) - max_lines} more line(s)"]
+    return out
+
+
 def apply_edits(files, edits, known_blocks, code_to_blocks=None, id_factory=None):
     """Apply a list of edit operations to a COPY of `files` (the caller swaps it
     in only when this returns). Returns (new_files, summary lines); raises

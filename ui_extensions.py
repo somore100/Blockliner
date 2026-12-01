@@ -361,8 +361,10 @@ class ExtensionsMixin:
         if confirm:
             seen = copy.deepcopy([f.get("nodes") for f in ws["files"]])
             shown = "\n".join(f"  \u2022 {line}" for line in summary[:10]) + (f"\n  ... and {len(summary) - 10} more" if len(summary) > 10 else "")
+            detail = "\n".join(extensions_api.preview_edits(edits))
             if not messagebox.askyesno("Allow this change?", f"{source} wants to change your project:\n\n{shown}\n\n"
-                                       "You can undo it afterwards (File > Undo)."):
+                                       + (f"What it would put in:\n{detail}\n\n" if detail else "")
+                                       + "You can undo it afterwards (File > Undo)."):
                 return ext_runner.ExtensionError("declined", "the user declined the change")
             # The window kept running while the question was open: a followed file may have changed on disk. The
             # change was worked out on the project as it was, so if anything is different now, nothing is applied.

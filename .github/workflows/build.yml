@@ -42,7 +42,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -c constraints.txt -r requirements.txt
 
       - name: Build Windows exe
         working-directory: ${{ env.APP_DIR }}
@@ -83,7 +83,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -c constraints.txt -r requirements.txt
 
       # Blockliner.app zipped with ditto; the zip name says which kind of Mac it is for
       - name: Build macOS app
@@ -124,7 +124,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -c constraints.txt -r requirements.txt
 
       - name: Build Linux AppImage, .deb and .rpm
         working-directory: ${{ env.APP_DIR }}

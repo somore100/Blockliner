@@ -1,0 +1,10 @@
+# Exact versions that CI and release builds install (pip install -c constraints.txt ...), so a build next month is made from
+# the same pieces as the one that passed the tests. requirements.txt keeps the loose ranges for people running from source.
+# These are the versions the tests were last run with. To update: change them here, run the full tests, commit.
+Pillow==12.3.0
+tree-sitter==0.26.0
+tree-sitter-python==0.25.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.7
+altgraph==0.17.5
+packaging==26.3

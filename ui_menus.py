@@ -1,4 +1,5 @@
 """Right-click context menus."""
+
 import time
 import tkinter as tk
 import sys
@@ -8,7 +9,6 @@ from ui_common import CATEGORY_COLORS, DARK_FG, DARK_HOVER, DARK_PANEL, get_bloc
 
 
 class MenusMixin:
-
     # ------------------------------------------------------------------
     # Workspace right-click menu (ComfyUI-style): top entry adds
     # something appropriate to the current layer, below it a Panels
@@ -36,8 +36,7 @@ class MenusMixin:
         self.popup_menu(self.build_workspace_menu((max(0, x), max(0, y))), event.x_root, event.y_root)
 
     def _new_menu(self, parent):
-        return tk.Menu(parent, tearoff=0, bg=DARK_PANEL, fg=DARK_FG,
-                       activebackground=DARK_HOVER, activeforeground=DARK_FG)
+        return tk.Menu(parent, tearoff=0, bg=DARK_PANEL, fg=DARK_FG, activebackground=DARK_HOVER, activeforeground=DARK_FG)
 
     def build_workspace_menu(self, canvas_pos):
         """Build (don't show) the right-click menu for the current layer.
@@ -46,39 +45,34 @@ class MenusMixin:
         menu = self._new_menu(self)
         menu._vars = []  # keep BooleanVars alive for the checkbuttons
 
-        in_code_view = (
-            (self.view_mode == "file" and self.file_view_code_mode)
-            or (self.view_mode == "files" and self.files_view_code_mode)
-        )
+        in_code_view = (self.view_mode == "file" and self.file_view_code_mode) or (self.view_mode == "files" and self.files_view_code_mode)
         added = False
         if not in_code_view:
             if self.view_mode == "node":
                 self._add_block_cascade(menu)
                 cur = self.get_active_node(self.tabs[self.active_tab_index])
-                if cur is not None and cur.get("kind", "function") == "function" and node_function.why_not(
-                        cur, self.tabs[self.active_tab_index].get("language") or self.current_language) is None:
+                if (
+                    cur is not None
+                    and cur.get("kind", "function") == "function"
+                    and node_function.why_not(cur, self.tabs[self.active_tab_index].get("language") or self.current_language) is None
+                ):
                     menu.add_command(label="Make this node a function\u2026", command=self.make_node_function_dialog)
                 picked = len(self.block_multi_selection())
                 if picked > 1:
-                    menu.add_command(label=f"\U0001F4E6 Group the {picked} selected blocks into a node\u2026",
-                                     command=self.make_node_from_selection)
+                    menu.add_command(
+                        label=f"\U0001f4e6 Group the {picked} selected blocks into a node\u2026", command=self.make_node_from_selection
+                    )
                 added = True
             elif self.view_mode == "file":
-                menu.add_command(label="\u2795 Add node",
-                                 command=lambda: self.create_node(pos=canvas_pos))
-                menu.add_command(label="\U0001F4C1 Add category",
-                                 command=lambda: self.create_category(pos=canvas_pos))
+                menu.add_command(label="\u2795 Add node", command=lambda: self.create_node(pos=canvas_pos))
+                menu.add_command(label="\U0001f4c1 Add category", command=lambda: self.create_category(pos=canvas_pos))
                 self.add_ui_window_cascade(menu, canvas_pos)
-                menu.add_command(label="\u25ad Add group",
-                                 command=lambda: self.add_group(canvas_pos))
-                self.add_template_cascades(
-                    menu, lambda e: self.insert_node_template(e, canvas_pos), separator=True)
+                menu.add_command(label="\u25ad Add group", command=lambda: self.add_group(canvas_pos))
+                self.add_template_cascades(menu, lambda e: self.insert_node_template(e, canvas_pos), separator=True)
                 added = True
             elif self.view_mode == "files":
-                menu.add_command(label="\u2795 New file",
-                                 command=lambda: self.create_file_at(canvas_pos))
-                menu.add_command(label="\u25ad Add group",
-                                 command=lambda: self.add_group(canvas_pos))
+                menu.add_command(label="\u2795 New file", command=lambda: self.create_file_at(canvas_pos))
+                menu.add_command(label="\u25ad Add group", command=lambda: self.add_group(canvas_pos))
                 added = True
         if added:
             menu.add_separator()
@@ -86,13 +80,11 @@ class MenusMixin:
         panels = self._new_menu(menu)
         v = tk.BooleanVar(value=self.panels.is_visible("palette"))
         menu._vars.append(v)
-        panels.add_checkbutton(label="Block Palette", variable=v,
-                               command=self.toggle_palette)
+        panels.add_checkbutton(label="Block Palette", variable=v, command=self.toggle_palette)
         if self.view_mode == "node":  # the code panel only exists at Blocks layer
             v2 = tk.BooleanVar(value=self.panels.is_visible("code"))
             menu._vars.append(v2)
-            panels.add_checkbutton(label="Generated Code", variable=v2,
-                                   command=self.toggle_code_panel)
+            panels.add_checkbutton(label="Generated Code", variable=v2, command=self.toggle_code_panel)
         menu.add_cascade(label="\u25a4 Panels", menu=panels)
         return menu
 
@@ -100,15 +92,11 @@ class MenusMixin:
         """Menu shown when a wire is dropped on empty canvas: New node at
         the top, ready-made starter nodes below."""
         menu = self._new_menu(self)
-        menu.add_command(label="\u2795 New node",
-                         command=lambda: self._drop_new_node(source_id, pos))
+        menu.add_command(label="\u2795 New node", command=lambda: self._drop_new_node(source_id, pos))
         menu.add_separator()
         for key, label in self.STARTER_NODES:
-            menu.add_command(
-                label=label,
-                command=lambda k=key: self.create_starter_node(k, pos, wire_from=source_id))
-        self.add_template_cascades(
-            menu, lambda e: self.insert_node_template(e, pos, wire_from=source_id), separator=True)
+            menu.add_command(label=label, command=lambda k=key: self.create_starter_node(k, pos, wire_from=source_id))
+        self.add_template_cascades(menu, lambda e: self.insert_node_template(e, pos, wire_from=source_id), separator=True)
         return menu
 
     def _drop_new_node(self, source_id, pos):
@@ -130,6 +118,7 @@ class MenusMixin:
 
         def close(_e=None):
             self._dismiss_drop_menu()
+
         menu.bind("<Escape>", close)
         try:
             menu.tk_popup(int(x_root), int(y_root))
@@ -156,13 +145,9 @@ class MenusMixin:
             any_block = True
             cat_menu = self._new_menu(sub)
             for b in blocks:
-                cat_menu.add_command(
-                    label=get_block_attr(b, "display_name", "Unknown"),
-                    command=lambda b=b: self.add_block_to_workspace(b))
-            sub.add_cascade(label=category, menu=cat_menu,
-                            foreground=CATEGORY_COLORS.get(category, DARK_FG))
-        menu.add_cascade(label="\u2795 Add block", menu=sub,
-                         state=tk.NORMAL if any_block else tk.DISABLED)
+                cat_menu.add_command(label=get_block_attr(b, "display_name", "Unknown"), command=lambda b=b: self.add_block_to_workspace(b))
+            sub.add_cascade(label=category, menu=cat_menu, foreground=CATEGORY_COLORS.get(category, DARK_FG))
+        menu.add_cascade(label="\u2795 Add block", menu=sub, state=tk.NORMAL if any_block else tk.DISABLED)
 
     # --- box menus ---
 
@@ -243,7 +228,7 @@ class MenusMixin:
                 pass
             if menu in getattr(self, "topbar_menus", {}).values():
                 try:
-                    self.tk.call("tk::MenuUnpost", str(menu))      # also lets go of the menu button's grab
+                    self.tk.call("tk::MenuUnpost", str(menu))  # also lets go of the menu button's grab
                 except tk.TclError:
                     pass
         self._dismiss_drop_menu()
@@ -258,11 +243,11 @@ class MenusMixin:
             return
         from ui_common import DARK_BORDER
         from ui_canvas import SELECT_COLOR
+
         node = find_node_by_id(self.tabs[self.active_tab_index]["nodes"], node_id)
         if node_id in self.selected_nodes():
             color = SELECT_COLOR
-        elif node is not None and "order" in node and node["order"] is None \
-                and node.get("kind", "function") == "function":
+        elif node is not None and "order" in node and node["order"] is None and node.get("kind", "function") == "function":
             color = "#ff3b3b"
         else:
             color = DARK_BORDER
@@ -277,6 +262,7 @@ class MenusMixin:
         self._selected_file_index = index
         from ui_common import DARK_BORDER
         from ui_canvas import SELECT_COLOR
+
         boxes = getattr(self, "_filesview_boxes", {})
         for i, color in ((old, DARK_BORDER), (index, SELECT_COLOR)):
             entry = boxes.get(i)
@@ -295,23 +281,26 @@ class MenusMixin:
             picked = self.block_multi_selection()
             if picked:
                 return index in picked
-        return (container_list is getattr(self, "_selected_block_list", None)
-                and index == getattr(self, "_selected_block_index", None))
+        return container_list is getattr(self, "_selected_block_list", None) and index == getattr(self, "_selected_block_index", None)
 
     def select_block(self, index, container_list, state=0):
         """A click on a block. On the top-level list how it picks depends on the
         "Picking several blocks" setting (see block_split.click); anywhere else it
         just marks that block."""
         import block_split
+
         if container_list is getattr(self, "project_blocks", None):
             current = set(self.block_multi_selection())
-            if not current and container_list is getattr(self, "_selected_block_list", None) \
-                    and getattr(self, "_selected_block_index", None) is not None:
+            if (
+                not current
+                and container_list is getattr(self, "_selected_block_list", None)
+                and getattr(self, "_selected_block_index", None) is not None
+            ):
                 current = {self._selected_block_index}
             mode = block_split.normalize_select_mode(self.settings.get("block_select_mode"))
             chosen, self._block_pending = block_split.click(
-                current, index, getattr(self, "_block_pending", None),
-                bool(state & 0x4), bool(state & 0x1), mode)
+                current, index, getattr(self, "_block_pending", None), bool(state & 0x4), bool(state & 0x1), mode
+            )
             self._selected_block_set = chosen if len(chosen) > 1 else set()
             index = next(iter(chosen)) if len(chosen) == 1 else (index if chosen else None)
         self._selected_block_list = container_list
@@ -342,10 +331,10 @@ class MenusMixin:
             bar = tk.Frame(parent, bg=DARK_PANEL, highlightthickness=1, highlightbackground="#00e5ff")
             self._multi_label = tk.Label(bar, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"))
             self._multi_label.pack(side=tk.LEFT, padx=(10, 8), pady=6)
-            for text, cmd in (("Group into node\u2026", self.make_node_from_selection),
-                              ("Clear", self.clear_block_multi_selection)):
-                tk.Button(bar, text=text, command=cmd, bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                          font=("Segoe UI", 9), padx=10).pack(side=tk.LEFT, padx=(0, 6), pady=5)
+            for text, cmd in (("Group into node\u2026", self.make_node_from_selection), ("Clear", self.clear_block_multi_selection)):
+                tk.Button(
+                    bar, text=text, command=cmd, bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), padx=10
+                ).pack(side=tk.LEFT, padx=(0, 6), pady=5)
             bar.place(relx=0.5, rely=1.0, anchor="s", y=-14)
             self._multi_bar = bar
         self._multi_label.config(text=f"{count} blocks selected")
@@ -353,6 +342,7 @@ class MenusMixin:
 
     def _repaint_block_selection(self):
         from ui_widgets import BlockWidget
+
         self._update_multi_bar()
 
         def walk(w):
@@ -360,6 +350,7 @@ class MenusMixin:
                 if isinstance(child, BlockWidget):
                     child.refresh_selection_border()
                 walk(child)
+
         try:
             walk(self.workspace_frame)
         except (tk.TclError, AttributeError):
@@ -391,8 +382,7 @@ class MenusMixin:
         tab = self.tabs[self.active_tab_index]
         sel = self.selected_nodes()
         ids = list(sel) if node_id in sel and len(sel) > 1 else [node_id]
-        nodes = [n for n in (find_node_by_id(tab["nodes"], i) for i in ids)
-                 if n is not None and n.get("kind", "function") == "function"]
+        nodes = [n for n in (find_node_by_id(tab["nodes"], i) for i in ids) if n is not None and n.get("kind", "function") == "function"]
         if not nodes:
             return
         make_ignored = not all(n.get("ignored") for n in nodes)
@@ -413,8 +403,7 @@ class MenusMixin:
         tab = self.tabs[self.active_tab_index]
         sel = self.selected_nodes()
         ids = list(sel) if node_id in sel and len(sel) > 1 else [node_id]
-        nodes = [n for n in (find_node_by_id(tab["nodes"], i) for i in ids)
-                 if n is not None and n.get("kind", "function") == "function"]
+        nodes = [n for n in (find_node_by_id(tab["nodes"], i) for i in ids) if n is not None and n.get("kind", "function") == "function"]
         if not nodes:
             return
         make_skipped = not all(n.get("skipped") for n in nodes)
@@ -437,48 +426,41 @@ class MenusMixin:
         off = tk.DISABLED if locked else tk.NORMAL
         menu.add_command(label="Open", command=lambda: self.open_node(node_id))
         if node_id in self.selected_nodes() and len(self.selected_function_nodes()) >= 2:
-            menu.add_command(label=self.open_together_label(),
-                             command=self.open_selected_nodes)
+            menu.add_command(label=self.open_together_label(), command=self.open_selected_nodes)
         if node_id in self.selected_nodes() and len(self.selected_nodes()) >= 2:
-            menu.add_command(label=self.group_selected_label(),
-                             command=self.group_selected_nodes)
+            menu.add_command(label=self.group_selected_label(), command=self.group_selected_nodes)
         if node.get("kind", "function") == "function":
             sel = self.selected_nodes()
             multi = node_id in sel and len(sel) > 1
-            all_ign = bool(node.get("ignored")) if not multi else all(
-                (find_node_by_id(tab["nodes"], i) or {}).get("ignored") for i in sel)
+            all_ign = bool(node.get("ignored")) if not multi else all((find_node_by_id(tab["nodes"], i) or {}).get("ignored") for i in sel)
             menu.add_command(
                 label=("Stop ignoring" if all_ign else "Ignore") + (f" ({len(sel)} selected)" if multi else ""),
-                command=lambda: self.toggle_ignore_node(node_id))
-            all_skip = bool(node.get("skipped")) if not multi else all(
-                (find_node_by_id(tab["nodes"], i) or {}).get("skipped") for i in sel)
+                command=lambda: self.toggle_ignore_node(node_id),
+            )
+            all_skip = bool(node.get("skipped")) if not multi else all((find_node_by_id(tab["nodes"], i) or {}).get("skipped") for i in sel)
             menu.add_command(
                 label=("Stop skipping" if all_skip else "Skip") + (f" ({len(sel)} selected)" if multi else ""),
-                command=lambda: self.toggle_skip_node(node_id))
+                command=lambda: self.toggle_skip_node(node_id),
+            )
         if node.get("kind", "function") == "function":
-            menu.add_command(label="Unfreeze\u2026" if node.get("frozen") else "Freeze (protect from edits)",
-                             command=lambda: self.toggle_freeze_node(node_id))
-        menu.add_command(label="Rename\u2026", state=off,
-                         command=lambda: self.rename_node_dialog(node_id))
+            menu.add_command(
+                label="Unfreeze\u2026" if node.get("frozen") else "Freeze (protect from edits)",
+                command=lambda: self.toggle_freeze_node(node_id),
+            )
+        menu.add_command(label="Rename\u2026", state=off, command=lambda: self.rename_node_dialog(node_id))
         if node.get("kind", "function") == "function":
-            menu.add_command(label="Set order\u2026", state=off,
-                             command=lambda: self.set_node_order_dialog(node_id))
+            menu.add_command(label="Set order\u2026", state=off, command=lambda: self.set_node_order_dialog(node_id))
         if node.get("kind", "function") == "function" and node_function.why_not(node, tab.get("language") or self.current_language) is None:
-            menu.add_command(label="Make this node a function\u2026", state=off,
-                             command=lambda: self.make_node_function_dialog(node_id))
+            menu.add_command(label="Make this node a function\u2026", state=off, command=lambda: self.make_node_function_dialog(node_id))
         if node.get("kind", "function") in ("function", "class"):
-            menu.add_command(label="Save as node template\u2026",
-                             command=lambda: self.save_node_as_template_dialog(node_id))
+            menu.add_command(label="Save as node template\u2026", command=lambda: self.save_node_as_template_dialog(node_id))
         dests = self.move_destinations(tab, node)
         move = self._new_menu(menu)
         for label, lst in dests:
-            move.add_command(label=label,
-                             command=lambda lst=lst: self.move_node(tab, node, lst))
-        menu.add_cascade(label="Move to", menu=move,
-                         state=tk.NORMAL if dests else tk.DISABLED)
+            move.add_command(label=label, command=lambda lst=lst: self.move_node(tab, node, lst))
+        menu.add_cascade(label="Move to", menu=move, state=tk.NORMAL if dests else tk.DISABLED)
         menu.add_separator()
-        menu.add_command(label="Delete\u2026", state=off,
-                         command=lambda: self.delete_node_dialog(node_id))
+        menu.add_command(label="Delete\u2026", state=off, command=lambda: self.delete_node_dialog(node_id))
         return menu
 
     def build_file_menu(self, index):
@@ -490,7 +472,7 @@ class MenusMixin:
         return menu
 
     def _on_node_box_right_click(self, event, node_id):
-        if getattr(event, "state", 0) & 0x0001:       # Shift+right-click = select
+        if getattr(event, "state", 0) & 0x0001:  # Shift+right-click = select
             self._dismiss_popup()
             self.toggle_node_selected(node_id)
             return "break"

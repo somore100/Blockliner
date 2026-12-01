@@ -1,6 +1,7 @@
 """Scripted UI test (run under Xvfb): opening a file / switching layers keeps the palette widgets when nothing the
 palette shows changed (rebuilding ~450 widgets each time made opening a file slow on a real desktop); a search,
 a language switch or a colour change still rebuilds it."""
+
 import os
 import sys
 import time
@@ -32,7 +33,7 @@ def main():
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
     app.geometry("1400x900+0+0")
     try:
-        settle(app, 0.6)                                   # the palette builds a few rows per idle step
+        settle(app, 0.6)  # the palette builds a few rows per idle step
         first = set(map(str, app.palette_frame.winfo_children()))
         check("the palette is built", len(first) > 50)
         app.open_file_from_files_view(0)
@@ -55,6 +56,7 @@ def main():
 
         before = set(map(str, app.palette_frame.winfo_children()))
         from ui_common import CATEGORY_COLORS
+
         old = CATEGORY_COLORS["Math"]
         CATEGORY_COLORS["Math"] = "#123456"
         app.refresh_palette()

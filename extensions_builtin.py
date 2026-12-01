@@ -40,20 +40,25 @@ def project_stats(files):
 
 
 def _row(label, value):
-    return {"type": "row", "children": [{"type": "label", "text": label, "style": "muted"},
-                                         {"type": "label", "text": str(value)}]}
+    return {"type": "row", "children": [{"type": "label", "text": label, "style": "muted"}, {"type": "label", "text": str(value)}]}
 
 
 def statistics_panel(files):
     s = project_stats(files)
     langs = ", ".join(f"{k} ({v})" for k, v in sorted(s["languages"].items())) or "-"
-    return {"type": "column", "children": [
-        {"type": "label", "text": "This project", "style": "title"},
-        _row("Files", s["files"]), _row("Nodes", s["nodes"]), _row("Blocks", s["blocks"]), _row("Imports", s["imports"]),
-        {"type": "label", "text": "Languages", "style": "muted"},
-        {"type": "label", "text": langs},
-        {"type": "button", "text": "Refresh", "command": "refresh"},
-    ]}
+    return {
+        "type": "column",
+        "children": [
+            {"type": "label", "text": "This project", "style": "title"},
+            _row("Files", s["files"]),
+            _row("Nodes", s["nodes"]),
+            _row("Blocks", s["blocks"]),
+            _row("Imports", s["imports"]),
+            {"type": "label", "text": "Languages", "style": "muted"},
+            {"type": "label", "text": langs},
+            {"type": "button", "text": "Refresh", "command": "refresh"},
+        ],
+    }
 
 
 def run_command(builtin, command, context):
@@ -69,7 +74,13 @@ def presence_panel(people, following):
     """people: [(user, file, node name, line or None, editing bool)] for everyone else in the followed folder."""
     kids = [{"type": "label", "text": "Who is editing", "style": "title"}]
     if not following:
-        kids.append({"type": "label", "text": "Follow a folder (File > Follow a Folder...) that others share to see who is in it.", "style": "muted"})
+        kids.append(
+            {
+                "type": "label",
+                "text": "Follow a folder (File > Follow a Folder...) that others share to see who is in it.",
+                "style": "muted",
+            }
+        )
     elif not people:
         kids.append({"type": "label", "text": "Nobody else is in this folder right now.", "style": "muted"})
     for user, rel, node, line, editing in people:

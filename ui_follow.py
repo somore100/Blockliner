@@ -9,6 +9,7 @@ only the nodes that were really edited are replaced (see source_writeback), the 
 and a file another program changed in the meantime is never overwritten without asking (phase 3: keep mine, take
 theirs, or save mine as a copy). Without it the mode is read-only: nothing is
 written, and edits stay in Blockliner until the file changes on disk."""
+
 import applog
 import os
 import threading
@@ -26,15 +27,14 @@ from nodes_model import normalize_orders
 from ui_common import LANGUAGE_EXTENSIONS
 
 FOLLOW_MS = 1500
-FOLLOW_POLL_MS = 40           # how often the Tk thread checks whether the folder walk has finished
+FOLLOW_POLL_MS = 40  # how often the Tk thread checks whether the folder walk has finished
 NOTICE_SECONDS = 20
-WRITE_DELAY_MS = 600          # default: an edit is written this long after the last change (typing makes many)
+WRITE_DELAY_MS = 600  # default: an edit is written this long after the last change (typing makes many)
 MAX_DELAY_S = 300
 
 
-
 class FollowMixin:
-    _follow = None             # {"folder", "snap": {rel: info}, "job"} while a folder is followed
+    _follow = None  # {"folder", "snap": {rel: info}, "job"} while a folder is followed
 
     def follow_file(self, path=None, write=None):
         """File > Follow a File...: the same as following a folder, but only that one file is read and written
@@ -42,7 +42,8 @@ class FollowMixin:
         if path is None:
             path = filedialog.askopenfilename(
                 title="Follow a file",
-                filetypes=[("Source files", " ".join("*" + e for e in sorted(LANGUAGE_EXTENSIONS))), ("All files", "*")])
+                filetypes=[("Source files", " ".join("*" + e for e in sorted(LANGUAGE_EXTENSIONS))), ("All files", "*")],
+            )
         if not path:
             return 0
         path = os.path.abspath(path)
@@ -66,8 +67,10 @@ class FollowMixin:
             return 0
         snap = self._follow_snapshot(folder, only)
         if not snap:
-            messagebox.showinfo("Follow a folder", "Blockliner can't read that file." if only else
-                                "There are no source files Blockliner can read in that folder.")
+            messagebox.showinfo(
+                "Follow a folder",
+                "Blockliner can't read that file." if only else "There are no source files Blockliner can read in that folder.",
+            )
             return 0
         if write is None:
             write = messagebox.askyesno(
@@ -77,7 +80,8 @@ class FollowMixin:
                 "in the file stays exactly as it was. (A file changed by another program in the meantime is never "
                 "overwritten: you get that version.)\n\n"
                 "No - read-only. Nothing is written to the folder; what you change here is replaced the next time the "
-                "file changes on disk.")
+                "file changes on disk.",
+            )
         self._follow = {"folder": os.path.abspath(folder), "snap": {}, "job": None, "write": bool(write), "only": only}
         opened = 0
         for rel in sorted(snap):
@@ -89,18 +93,22 @@ class FollowMixin:
         self._follow_schedule()
         self.presence_start()
         self.remember_follow(self._follow["folder"], bool(write), only)
-        mode = ("Edits you make to a block are written back into that file (only the nodes you change)."
-                if write else "This is read-only: Blockliner never writes to these files, and what you change here is "
-                              "replaced the next time the file changes on disk.")
+        mode = (
+            "Edits you make to a block are written back into that file (only the nodes you change)."
+            if write
+            else "This is read-only: Blockliner never writes to these files, and what you change here is "
+            "replaced the next time the file changes on disk."
+        )
         messagebox.showinfo(
             "Following a folder",
             f"Following {only if only else (os.path.basename(self._follow['folder']) or folder)}: {opened} file(s).\n\n"
             "The files on disk are the truth. When another program changes a file, Blockliner updates by itself.\n"
-            f"{mode}\n\nNext time Blockliner starts it will offer to follow this folder again.")
+            f"{mode}\n\nNext time Blockliner starts it will offer to follow this folder again.",
+        )
         return opened
 
     def stop_following(self, forget=False):
-        self.follow_flush()                              # an edit still waiting to be written is written first
+        self.follow_flush()  # an edit still waiting to be written is written first
         self.presence_stop()
         f, self._follow = self._follow, None
         if forget:
@@ -125,7 +133,7 @@ class FollowMixin:
         if f is not None and f.get("write") and state and state.get("writable"):
             self._follow_cancel_write(tab)
             if self.follow_sync_manual():
-                tab["follow_pending"] = True             # written when the user chooses File > Update Source Files
+                tab["follow_pending"] = True  # written when the user chooses File > Update Source Files
                 self._follow_manual_notice()
             else:
                 tab["follow_job"] = self.after(self.follow_delay_ms(), lambda t=tab: self._follow_write_job(t))
@@ -136,11 +144,15 @@ class FollowMixin:
         tab["follow_notice_at"] = now
         if f is not None and f.get("write") and state:
             why = state.get("why") or "it could not be written back exactly"
-            self.show_change_bar(f"This file is read-only here ({why}). The change is only on screen and is replaced "
-                                 "when the file changes.", undo=False)
+            self.show_change_bar(
+                f"This file is read-only here ({why}). The change is only on screen and is replaced when the file changes.", undo=False
+            )
         else:
-            self.show_change_bar("Following this folder: the file on disk is the truth. This change is not saved to it "
-                                 "and is replaced when the file changes.", undo=False)
+            self.show_change_bar(
+                "Following this folder: the file on disk is the truth. This change is not saved to it "
+                "and is replaced when the file changes.",
+                undo=False,
+            )
         return True
 
     # ---- when edits are written: automatically after a pause, or only on request ------------
@@ -180,8 +192,10 @@ class FollowMixin:
         if now - getattr(self, "_follow_manual_at", 0) < NOTICE_SECONDS:
             return
         self._follow_manual_at = now
-        self.show_change_bar("Edits to followed files are written when you choose File > Update Source Files "
-                             "(or switch to automatic in Settings).", undo=False)
+        self.show_change_bar(
+            "Edits to followed files are written when you choose File > Update Source Files (or switch to automatic in Settings).",
+            undo=False,
+        )
 
     def follow_update_now(self):
         """File > Update Source Files: write every waiting edit now. Returns the number of files written."""
@@ -190,8 +204,9 @@ class FollowMixin:
             self.show_change_bar("Not following a folder.", undo=False)
             return 0
         if not f.get("write"):
-            self.show_change_bar("This folder is followed read-only (File > Follow a Folder... and answer Yes to write edits back).",
-                                 undo=False)
+            self.show_change_bar(
+                "This folder is followed read-only (File > Follow a Folder... and answer Yes to write edits back).", undo=False
+            )
             return 0
         wrote = 0
         for tab in self.follow_waiting_tabs():
@@ -199,8 +214,10 @@ class FollowMixin:
             tab.pop("follow_pending", None)
             if self.follow_write_back(tab):
                 wrote += 1
-        self.show_change_bar(f"Updated {wrote} source file{'s' if wrote != 1 else ''}." if wrote else
-                             "Nothing to update: the files already match.", undo=False)
+        self.show_change_bar(
+            f"Updated {wrote} source file{'s' if wrote != 1 else ''}." if wrote else "Nothing to update: the files already match.",
+            undo=False,
+        )
         return wrote
 
     # ---- write-back (phase 2) ---------------------------------------------------
@@ -216,7 +233,7 @@ class FollowMixin:
         tab.pop("follow_job", None)
         try:
             self.follow_write_back(tab)
-        except Exception as exc:                        # never take the window down over a file
+        except Exception as exc:  # never take the window down over a file
             applog.warn(f"follow write-back: {exc}")
 
     def follow_flush(self):
@@ -226,9 +243,10 @@ class FollowMixin:
         if self.follow_sync_manual():
             waiting = self.follow_waiting_tabs()
             if waiting and messagebox.askyesno(
-                    "Update the source files?",
-                    f"{len(waiting)} followed file{'s have' if len(waiting) != 1 else ' has'} edits that were not written yet.\n\n"
-                    "Write them into the files now?"):
+                "Update the source files?",
+                f"{len(waiting)} followed file{'s have' if len(waiting) != 1 else ' has'} edits that were not written yet.\n\n"
+                "Write them into the files now?",
+            ):
                 for tab in waiting:
                     self.follow_write_back(tab)
         else:
@@ -236,7 +254,7 @@ class FollowMixin:
                 if tab.get("follow_job") is not None:
                     self._follow_cancel_write(tab)
                     self._follow_write_job(tab)
-            for tab in self.follow_waiting_tabs():      # an edit that never got a timer
+            for tab in self.follow_waiting_tabs():  # an edit that never got a timer
                 self.follow_write_back(tab)
         return [t.get("title", "?") for t in self.follow_waiting_tabs()]
 
@@ -259,8 +277,7 @@ class FollowMixin:
         if source_merge.has_conflicts(src.text):
             state["why"] = "it has unresolved conflicts (File > Resolve Conflicts...)"
             return state
-        chunks = portable.split_top_level(src.text) or [
-            (os.path.splitext(os.path.basename(rel))[0] or "main", src.text)]
+        chunks = portable.split_top_level(src.text) or [(os.path.splitext(os.path.basename(rel))[0] or "main", src.text)]
         ids = portable.unique_ids(n for n, _c in chunks)
         nodes = tab.get("nodes") or []
         if any(n.get("child_nodes") for n in nodes) or sorted(n["id"] for n in nodes) != sorted(ids):
@@ -268,9 +285,14 @@ class FollowMixin:
             return state
         with self._language_scope(lang):
             baseline = {n["id"]: self.generate_code_for_node(n, lang) for n in nodes}
-        state.update(writable=True, chunks=[(i, c) for i, (_n, c) in zip(ids, chunks)], eol=src.eol, bom=src.bom,
-                     baseline=baseline,
-                     names={n["id"]: n["name"] for n in nodes})
+        state.update(
+            writable=True,
+            chunks=[(i, c) for i, (_n, c) in zip(ids, chunks)],
+            eol=src.eol,
+            bom=src.bom,
+            baseline=baseline,
+            names={n["id"]: n["name"] for n in nodes},
+        )
         state["unsafe"] = source_writeback.unfaithful_nodes(lang, state["chunks"], baseline)
         return state
 
@@ -286,14 +308,17 @@ class FollowMixin:
         if info is None or tab.get("title", "").endswith(" (missing)"):
             return False
         if self.tabs[self.active_tab_index] is tab:
-            self.sync_active_tab_state()                 # the blocks on screen into the node
+            self.sync_active_tab_state()  # the blocks on screen into the node
         new_chunks, current = self._follow_plan(tab, info)
         if new_chunks == state["chunks"]:
-            return False                                 # nothing was edited: the file is not touched
+            return False  # nothing was edited: the file is not touched
         risky = [state["names"].get(i, i) for i, code in current if i in state.get("unsafe", ()) and code != state["baseline"].get(i)]
         if risky:
-            self.show_change_bar(f"Not written: {', '.join(risky)} holds text Blockliner would change when rewriting it "
-                                 "(a multi-line string). Edit that part in your editor.", undo=False)
+            self.show_change_bar(
+                f"Not written: {', '.join(risky)} holds text Blockliner would change when rewriting it "
+                "(a multi-line string). Edit that part in your editor.",
+                undo=False,
+            )
             return False
         if source_writeback.hash_file(info["path"]) != info["hash"]:
             return self._follow_conflict(tab, rel, info, new_chunks, current)
@@ -304,7 +329,7 @@ class FollowMixin:
         in execution order and, in Python, a renamed function/class renamed everywhere in the file."""
         state = tab["follow_state"]
         lang = info["language"]
-        with self._language_scope(lang):                 # the tab may not be the one on screen: use its own block pack
+        with self._language_scope(lang):  # the tab may not be the one on screen: use its own block pack
             current = [(n["id"], self.generate_code_for_node(n, lang)) for n in tab["nodes"]]
         chunks = source_writeback.plan(state["chunks"], state["baseline"], current, self._follow_order(tab))
         old_text = dict(state["chunks"])
@@ -326,9 +351,14 @@ class FollowMixin:
         number is what Blockliner generates code by). None when the nodes are not all plain top-level functions."""
         nodes = tab.get("nodes") or []
         normalize_orders(nodes)
-        keyed = sorted(enumerate(nodes), key=lambda it: (not isinstance(it[1].get("order"), int),
-                                                         it[1].get("order") if isinstance(it[1].get("order"), int) else 0,
-                                                         it[0]))
+        keyed = sorted(
+            enumerate(nodes),
+            key=lambda it: (
+                not isinstance(it[1].get("order"), int),
+                it[1].get("order") if isinstance(it[1].get("order"), int) else 0,
+                it[0],
+            ),
+        )
         return [n["id"] for _i, n in keyed]
 
     def _follow_store(self, tab, rel, info, state, new_chunks, current):
@@ -337,10 +367,9 @@ class FollowMixin:
         try:
             size, mtime, digest = source_writeback.write_source(info["path"], text, src)
         except OSError as exc:
-            self.show_change_bar(f"{rel} could not be written ({exc.strerror or exc}). The change is only on screen.",
-                                 undo=False)
+            self.show_change_bar(f"{rel} could not be written ({exc.strerror or exc}). The change is only on screen.", undo=False)
             return False
-        info.update(size=size, mtime=mtime, hash=digest)    # our own write: not an outside change
+        info.update(size=size, mtime=mtime, hash=digest)  # our own write: not an outside change
         self._follow_stale()
         state["chunks"] = new_chunks
         state["baseline"] = dict(current)
@@ -362,11 +391,14 @@ class FollowMixin:
             if other == rel or not source_rename.same_family(lang, oinfo["language"]):
                 continue
             otab = self._follow_tab(other)
-            if otab is not None and (otab.get("follow_job") is not None or otab.get("follow_pending")) \
-                    and otab.get("follow_state", {}).get("writable"):
+            if (
+                otab is not None
+                and (otab.get("follow_job") is not None or otab.get("follow_pending"))
+                and otab.get("follow_state", {}).get("writable")
+            ):
                 if self._follow_plan(otab, oinfo)[0] != otab["follow_state"]["chunks"]:
                     failed.append(f"{other} (an edit of it is waiting)")
-                    continue                            # a real edit of theirs is waiting: not under it
+                    continue  # a real edit of theirs is waiting: not under it
             src, _why = source_writeback.read_source(oinfo["path"])
             if src is None or portable.NODE_MARKER_RE.search(src.text):
                 continue
@@ -399,16 +431,26 @@ class FollowMixin:
         win.title("File changed on disk")
         win.transient(self)
         result = {"v": "cancel"}
-        tk.Label(win, text=f"{rel} was changed by another program while you were editing it.\n\n"
-                           "Which version do you want?", justify="left", padx=16, pady=14).pack()
+        tk.Label(
+            win,
+            text=f"{rel} was changed by another program while you were editing it.\n\nWhich version do you want?",
+            justify="left",
+            padx=16,
+            pady=14,
+        ).pack()
         row = tk.Frame(win, padx=12, pady=10)
         row.pack()
 
         def pick(v):
             result["v"] = v
             win.destroy()
-        for label, v in (("Merge (keep both changes)", "merge"), ("Keep mine (overwrite the file)", "mine"),
-                         ("Take theirs (drop my edit)", "theirs"), ("Save mine as a copy, take theirs", "copy")):
+
+        for label, v in (
+            ("Merge (keep both changes)", "merge"),
+            ("Keep mine (overwrite the file)", "mine"),
+            ("Take theirs (drop my edit)", "theirs"),
+            ("Save mine as a copy, take theirs", "copy"),
+        ):
             tk.Button(row, text=label, command=lambda v=v: pick(v)).pack(side="left", padx=4)
         win.protocol("WM_DELETE_WINDOW", lambda: pick("theirs"))
         win.grab_set()
@@ -421,18 +463,18 @@ class FollowMixin:
         state = tab["follow_state"]
         choice = self.ask_follow_conflict(rel)
         if choice == "cancel":
-            return False                                 # nothing decided: the edit stays waiting, the file is untouched
+            return False  # nothing decided: the edit stays waiting, the file is untouched
         if choice == "merge":
             done = self._follow_merge(tab, rel, info, new_chunks)
             if done is not None:
                 return done
-            return False                                 # cancelled: the file and the edit stay as they are
+            return False  # cancelled: the file and the edit stay as they are
         if choice == "mine":
             return self._follow_store(tab, rel, info, state, new_chunks, current)
         if choice == "copy":
             target = filedialog.asksaveasfilename(
-                title="Save my version as", initialfile=os.path.basename(info["path"]) + ".mine",
-                initialdir=os.path.dirname(info["path"]))
+                title="Save my version as", initialfile=os.path.basename(info["path"]) + ".mine", initialdir=os.path.dirname(info["path"])
+            )
             saved = False
             if target:
                 text = source_writeback.join(new_chunks)
@@ -441,14 +483,13 @@ class FollowMixin:
                     saved = True
                 except OSError as exc:
                     messagebox.showerror("Save a copy", f"Could not save the copy: {exc.strerror or exc}")
-            if not saved:                                # no copy exists, so the edit must not be dropped
+            if not saved:  # no copy exists, so the edit must not be dropped
                 self.show_change_bar(f"No copy was saved, so your edit to {rel} was kept.", undo=False)
                 return False
         self._follow_cancel_write(tab)
         if recheck:
-            self.follow_check_now()                      # their version is shown
-        self.show_change_bar(f"{rel} changed on disk first, so your edit was not written. Showing the file as it is now.",
-                             undo=False)
+            self.follow_check_now()  # their version is shown
+        self.show_change_bar(f"{rel} changed on disk first, so your edit was not written. Showing the file as it is now.", undo=False)
         return False
 
     # ---- merging (phase A of docs/team-editing.md) -------------------------------
@@ -473,11 +514,12 @@ class FollowMixin:
                 text = source_merge.resolve(text, answer)
                 note = f"Merged {rel}; {len(conflicts)} conflict(s) resolved."
             else:
-                note = (f"Merged {rel} with {len(conflicts)} conflict(s) written as markers: the file is read-only here "
-                        "until they are resolved (File > Resolve Conflicts...).")
+                note = (
+                    f"Merged {rel} with {len(conflicts)} conflict(s) written as markers: the file is read-only here "
+                    "until they are resolved (File > Resolve Conflicts...)."
+                )
         try:
-            size, mtime, digest = source_writeback.write_source(
-                info["path"], text, source_writeback.Source(text, src.eol, src.bom))
+            size, mtime, digest = source_writeback.write_source(info["path"], text, source_writeback.Source(text, src.eol, src.bom))
         except OSError as exc:
             self.show_change_bar(f"{rel} could not be written ({exc.strerror or exc}).", undo=False)
             return None
@@ -545,6 +587,7 @@ class FollowMixin:
         def done(v):
             result["v"] = v
             win.destroy()
+
         tk.Button(end, text="Apply choices", command=lambda: done(list(choices))).pack(side="left", padx=4)
         if allow_markers:
             tk.Button(end, text="Write conflict markers instead", command=lambda: done("markers")).pack(side="left", padx=4)
@@ -572,8 +615,7 @@ class FollowMixin:
                 continue
             text = source_merge.resolve(src.text, answer)
             try:
-                size, mtime, digest = source_writeback.write_source(
-                    info["path"], text, source_writeback.Source(text, src.eol, src.bom))
+                size, mtime, digest = source_writeback.write_source(info["path"], text, source_writeback.Source(text, src.eol, src.bom))
             except OSError as exc:
                 self.show_change_bar(f"{rel} could not be written ({exc.strerror or exc}).", undo=False)
                 continue
@@ -584,8 +626,10 @@ class FollowMixin:
                 self._follow_reload(tab, rel, info)
             fixed += 1
         self.refresh_tab_bar()
-        self.show_change_bar(f"Resolved the conflicts in {fixed} file{'s' if fixed != 1 else ''}." if fixed
-                             else "No unresolved conflicts to resolve.", undo=False)
+        self.show_change_bar(
+            f"Resolved the conflicts in {fixed} file{'s' if fixed != 1 else ''}." if fixed else "No unresolved conflicts to resolve.",
+            undo=False,
+        )
         return fixed
 
     # ---- remembering the folder ----------------------------------------------
@@ -616,11 +660,11 @@ class FollowMixin:
             self.remember_follow(None)
             return False
         write = bool(self.settings.get("follow_write"))
-        how = ("Edits you make will be written back into those files." if write
-               else "Read-only: Blockliner never writes to those files.")
+        how = "Edits you make will be written back into those files." if write else "Read-only: Blockliner never writes to those files."
         if not messagebox.askyesno(
-                "Follow the folder again?",
-                f"Last time you were following:\n\n  {os.path.join(folder, self.settings['follow_only']) if self.settings.get('follow_only') else folder}\n\nFollow it again? ({how})"):
+            "Follow the folder again?",
+            f"Last time you were following:\n\n  {os.path.join(folder, self.settings['follow_only']) if self.settings.get('follow_only') else folder}\n\nFollow it again? ({how})",
+        ):
             self.remember_follow(None)
             return False
         return bool(self.follow_folder(folder, write=write, only=self.settings.get("follow_only")))
@@ -639,7 +683,7 @@ class FollowMixin:
             return
         try:
             self.presence_tick()
-        except Exception as exc:                    # a watcher must never take the window down
+        except Exception as exc:  # a watcher must never take the window down
             applog.warn(f"follow: {exc}")
         scan = {"gen": f.get("gen", 0), "t0": time.time(), "done": False}
         previous, folder, only = f["snap"], f["folder"], f.get("only")
@@ -651,6 +695,7 @@ class FollowMixin:
                 scan["error"] = exc
             scan["took"] = time.time() - scan["t0"]
             scan["done"] = True
+
         threading.Thread(target=work, daemon=True).start()
         f["scan"] = scan
         f["job"] = self.after(FOLLOW_POLL_MS, self._follow_poll)
@@ -671,7 +716,7 @@ class FollowMixin:
             # (else: a write of our own or a manual check happened meanwhile: this look is stale, the next one is fresh)
         except Exception as exc:
             applog.warn(f"follow: {exc}")
-        busy = max(time.time() - t0, (scan or {}).get("took", 0.0) / 3)       # the walk is off-thread: it counts a third
+        busy = max(time.time() - t0, (scan or {}).get("took", 0.0) / 3)  # the walk is off-thread: it counts a third
         self._follow_schedule(busy)
 
     def _follow_stale(self):
@@ -684,7 +729,7 @@ class FollowMixin:
         f = self._follow
         if f is None:
             return [], [], []
-        f["gen"] = f.get("gen", 0) + 1                   # a look that is still running on the helper thread is now stale
+        f["gen"] = f.get("gen", 0) + 1  # a look that is still running on the helper thread is now stale
         new = self._follow_snapshot(f["folder"], f.get("only"), previous=f["snap"])
         return self._follow_apply(f, new)
 
@@ -702,7 +747,7 @@ class FollowMixin:
             if tab is None:
                 self._follow_open_file(rel, new[rel])
             elif self._follow_pending_edit(tab, rel, new[rel]):
-                continue                                 # the user chose to keep their edit (and wrote it)
+                continue  # the user chose to keep their edit (and wrote it)
             else:
                 self._follow_reload(tab, rel, new[rel])
         for rel in removed:
@@ -720,8 +765,12 @@ class FollowMixin:
         written over the new file (the tab stays as it is); False when their version should be read in."""
         state = tab.get("follow_state")
         f = self._follow
-        if (tab.get("follow_job") is None and not tab.get("follow_pending")) or not f.get("write") or not state \
-                or not state.get("writable"):
+        if (
+            (tab.get("follow_job") is None and not tab.get("follow_pending"))
+            or not f.get("write")
+            or not state
+            or not state.get("writable")
+        ):
             return False
         self._follow_cancel_write(tab)
         tab.pop("follow_pending", None)
@@ -749,7 +798,7 @@ class FollowMixin:
             return False
         tab = self.tabs[-1]
         tab["followed"] = rel
-        tab["dirty"] = False                         # it is on disk exactly like this
+        tab["dirty"] = False  # it is on disk exactly like this
         try:
             tab["follow_codes"] = source_follow.chunk_codes(self._follow_chunks(rel, info))
         except OSError:
@@ -777,7 +826,7 @@ class FollowMixin:
         marked = portable.wrap_with_markers(chunks, token)
         idx = self.tabs.index(tab)
         if idx != self.active_tab_index:
-            self.switch_to_tab(idx)                  # the block matcher works on the current language
+            self.switch_to_tab(idx)  # the block matcher works on the current language
         nodes, active, _diag = self.nodes_from_portable_text(marked, lang)
         if not nodes:
             return False
@@ -786,7 +835,7 @@ class FollowMixin:
         tab["follow_codes"] = new_codes
         tab["nodes"], tab["active_node_id"], tab["dirty"] = nodes, active, False
         tab["title"] = project_scan.node_title(rel)
-        self._follow_cancel_write(tab)                   # the file changed under it: what is on disk wins
+        self._follow_cancel_write(tab)  # the file changed under it: what is on disk wins
         self._follow_arm(tab, rel, info)
         self.project_blocks = self.get_active_node(tab)["blocks"]
         self.refresh_workspace()

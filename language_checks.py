@@ -9,6 +9,7 @@ heuristics: they can warn about code that looks wrong, they cannot prove it is.
 Every finding is a line_check.Check with state WARN, so the code panel shows it
 with the same gutter marker and bulb as the other checks.
 """
+
 import json
 import re
 
@@ -18,8 +19,24 @@ _OPEN, _CLOSE = "([{", ")]}"
 _PAIR_OF = dict(zip(_CLOSE, _OPEN))
 _NEVER_END = tuple("{([,;:") + ("=>", "&&", "||", "+", "-", "*", "/", "=", "?", "<", ">", "&", "|", ".")
 _NEVER_START = ("}", ")", "]", ".", ",", "?", ":", "+", "-", "*", "/", "&", "|", "=", "<", ">")
-_BLOCK_WORDS = ("if", "for", "while", "else", "function", "class", "switch", "case", "default", "do", "try",
-                "catch", "finally", "import", "export", "@")
+_BLOCK_WORDS = (
+    "if",
+    "for",
+    "while",
+    "else",
+    "function",
+    "class",
+    "switch",
+    "case",
+    "default",
+    "do",
+    "try",
+    "catch",
+    "finally",
+    "import",
+    "export",
+    "@",
+)
 
 
 def load_rules(path):
@@ -92,7 +109,7 @@ def _blank(lines, rules):
         if quote and quote not in multi:
             open_strings.append((number, line.rfind(quote), quote))
         if (quote and quote in multi) or in_block:
-            continued.add(number)           # the statement goes on in the next line
+            continued.add(number)  # the statement goes on in the next line
         out.append("".join(chars))
     return out, open_strings, continued
 

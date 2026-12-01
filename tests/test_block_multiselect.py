@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): Ctrl/Shift+click picks several blocks and
 "Group into node..." moves them into a new node that runs right after the original."""
+
 import os
 import sys
 from tkinter import messagebox, simpledialog
@@ -67,8 +68,10 @@ def main():
         app.clear_block_multi_selection()
         app.select_block(0, lst)
         app.select_block(3, lst)
-        check("single mode: plain clicks add up", app.is_block_selected(0, lst) and app.is_block_selected(3, lst)
-              and not app.is_block_selected(1, lst))
+        check(
+            "single mode: plain clicks add up",
+            app.is_block_selected(0, lst) and app.is_block_selected(3, lst) and not app.is_block_selected(1, lst),
+        )
         app.select_block(0, lst)
         check("single mode: a click on a picked block drops it", not app.is_block_selected(0, lst))
 

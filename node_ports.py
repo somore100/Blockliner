@@ -13,28 +13,33 @@ never hand-authored. Only the colours can be set by hand
 (node["port_colors"] = {"out:user": "#rrggbb", ...}); everything else is
 recomputed every time.
 """
+
 import keyword
 import re
 import zlib
 
 PORT_COLORS = [
-    ("Blue", "#4f8fd6"), ("Green", "#4fbf7a"), ("Orange", "#e0953f"),
-    ("Red", "#d65a5a"), ("Purple", "#a070d0"), ("Cyan", "#3fc4d6"),
-    ("Pink", "#d670b0"), ("Yellow", "#d6c84f"),
+    ("Blue", "#4f8fd6"),
+    ("Green", "#4fbf7a"),
+    ("Orange", "#e0953f"),
+    ("Red", "#d65a5a"),
+    ("Purple", "#a070d0"),
+    ("Cyan", "#3fc4d6"),
+    ("Pink", "#d670b0"),
+    ("Yellow", "#d6c84f"),
 ]
 # Port colour = MEANING when the type is known for certain (annotation or a
 # literal assignment), otherwise a stable colour from the name. The type
 # colours are never used for untyped ports (while a side has <= 3 of them).
 TYPE_COLORS = {
-    "text": "#4f8fd6",      # blue
-    "number": "#e0953f",    # orange
-    "bool": "#d65a5a",      # red
-    "list": "#a070d0",      # purple
-    "dict": "#3fc4d6",      # cyan
+    "text": "#4f8fd6",  # blue
+    "number": "#e0953f",  # orange
+    "bool": "#d65a5a",  # red
+    "list": "#a070d0",  # purple
+    "dict": "#3fc4d6",  # cyan
 }
-TYPE_LABELS = {"text": "text", "number": "number", "bool": "true/false",
-               "list": "list", "dict": "map"}
-_NEUTRAL_COLORS = ["#4fbf7a", "#d670b0", "#d6c84f"]     # green, pink, yellow
+TYPE_LABELS = {"text": "text", "number": "number", "bool": "true/false", "list": "list", "dict": "map"}
+_NEUTRAL_COLORS = ["#4fbf7a", "#d670b0", "#d6c84f"]  # green, pink, yellow
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 _IDENT = re.compile(r"[A-Za-z_]\w*")
 _SKIP_PARAMS = {"self", "cls"}
@@ -71,8 +76,8 @@ def param_names(text):
     """'a, b=1, *args, c: int, int d' -> ['a', 'b', 'args', 'c', 'd']."""
     names = []
     for piece in split_commas(text or ""):
-        piece = piece.split("=", 1)[0]            # drop a default value
-        if ":" in piece:                          # drop a Python annotation
+        piece = piece.split("=", 1)[0]  # drop a default value
+        if ":" in piece:  # drop a Python annotation
             piece = piece.split(":", 1)[0]
         idents = _IDENT.findall(piece)
         if idents and idents[-1] not in _SKIP_PARAMS and idents[-1] not in names:
@@ -83,8 +88,7 @@ def param_names(text):
 def return_names(expr):
     """'user, error' -> ['user', 'error']; '(a, b)' -> ['a', 'b']; '' -> []."""
     expr = (expr or "").strip()
-    if len(expr) >= 2 and expr[0] in "([" and expr[-1] in ")]" and \
-            len(split_commas(expr[1:-1])) > 1:
+    if len(expr) >= 2 and expr[0] in "([" and expr[-1] in ")]" and len(split_commas(expr[1:-1])) > 1:
         expr = expr[1:-1]
     return [_short(p) for p in split_commas(expr)]
 
@@ -101,7 +105,7 @@ def _unique(names):
 
 def _short(name):
     name = " ".join(name.split())
-    return name if len(name) <= MAX_NAME else name[:MAX_NAME - 1] + "…"
+    return name if len(name) <= MAX_NAME else name[: MAX_NAME - 1] + "…"
 
 
 def _port_name(expr):
@@ -154,8 +158,9 @@ def _value_idents(value):
 def has_function(node):
     """True when the node holds a func_def named like itself."""
     name = (node.get("name") or "").strip()
-    return any(bid == "func_def" and isinstance(p, dict) and str(p.get("name") or "").strip() == name
-               for bid, p in _walk(node.get("blocks")))
+    return any(
+        bid == "func_def" and isinstance(p, dict) and str(p.get("name") or "").strip() == name for bid, p in _walk(node.get("blocks"))
+    )
 
 
 def assigned_names(node):
@@ -212,27 +217,75 @@ def node_interface(node):
                     value = value[1:-1]
                 for piece in split_commas(value):
                     name = _short(_port_name(piece))
-                    if name == "result":                      # several unnamed results get result, result_2, ...
+                    if name == "result":  # several unnamed results get result, result_2, ...
                         outputs.append(name)
-                    elif name not in outputs:                 # the same returned name twice is one port
+                    elif name not in outputs:  # the same returned name twice is one port
                         outputs.append(name)
         return inputs, _unique(outputs)
     declared_out = declared_names(node, "node_output")
     return declared_names(node, "node_input"), (declared_out or assigned_names(node))
 
 
-_QUALIFIERS = {"const", "mut", "unsigned", "signed", "std", "final", "ref", "var", "let",
-               "readonly", "volatile", "static", "struct", "long long"}
-_TEXT = {"str", "string", "char", "text", "wstring", "cstring", "rune", "varchar",
-         "cstr", "stringbuilder", "charsequence"}
+_QUALIFIERS = {
+    "const",
+    "mut",
+    "unsigned",
+    "signed",
+    "std",
+    "final",
+    "ref",
+    "var",
+    "let",
+    "readonly",
+    "volatile",
+    "static",
+    "struct",
+    "long long",
+}
+_TEXT = {"str", "string", "char", "text", "wstring", "cstring", "rune", "varchar", "cstr", "stringbuilder", "charsequence"}
 _BOOL = {"bool", "boolean"}
-_LIST = {"list", "vec", "array", "arraylist", "slice", "tuple", "set", "vector",
-         "deque", "sequence", "iterable", "hashset", "linkedlist"}
+_LIST = {"list", "vec", "array", "arraylist", "slice", "tuple", "set", "vector", "deque", "sequence", "iterable", "hashset", "linkedlist"}
 _DICT = {"dict", "map", "hashmap", "mapping", "record", "treemap", "dictionary", "btreemap"}
-_NUMBER = {"int", "integer", "long", "short", "float", "double", "number", "decimal", "byte",
-           "usize", "isize", "size_t", "bigint", "complex", "f32", "f64", "float32", "float64",
-           "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64",
-           "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "single"}
+_NUMBER = {
+    "int",
+    "integer",
+    "long",
+    "short",
+    "float",
+    "double",
+    "number",
+    "decimal",
+    "byte",
+    "usize",
+    "isize",
+    "size_t",
+    "bigint",
+    "complex",
+    "f32",
+    "f64",
+    "float32",
+    "float64",
+    "int8",
+    "int16",
+    "int32",
+    "int64",
+    "uint",
+    "uint8",
+    "uint16",
+    "uint32",
+    "uint64",
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "i128",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "u128",
+    "single",
+}
 _WRAPPERS = {"optional", "option", "nullable", "final", "readonly", "box"}
 
 
@@ -254,8 +307,7 @@ def classify_type(text):
         base = words[1]
     if base == "char" and "*" in t:
         return "text"
-    for kind, names in (("text", _TEXT), ("bool", _BOOL), ("list", _LIST),
-                        ("dict", _DICT), ("number", _NUMBER)):
+    for kind, names in (("text", _TEXT), ("bool", _BOOL), ("list", _LIST), ("dict", _DICT), ("number", _NUMBER)):
         if base in names:
             return kind
     return None
@@ -275,7 +327,7 @@ def param_types(text):
             found = list(_IDENT.finditer(piece))
             if len(found) < 2:
                 continue
-            name, type_part = found[-1].group(0), piece[:found[-1].start()]
+            name, type_part = found[-1].group(0), piece[: found[-1].start()]
         kind = classify_type(type_part)
         if name and name not in _SKIP_PARAMS and kind:
             out.setdefault(name, kind)
@@ -343,7 +395,7 @@ def node_types(node):
                 if kind and len(names) == 1:
                     types[f"out:{n}"] = kind
                 else:
-                    types.pop(f"out:{n}", None)       # reassigned to something unknown
+                    types.pop(f"out:{n}", None)  # reassigned to something unknown
     return types
 
 
@@ -353,7 +405,7 @@ def auto_color(name, taken=()):
     then the rest; ports of one side that would collide get the next free one."""
     order = _NEUTRAL_COLORS + [c for _n, c in PORT_COLORS if c not in _NEUTRAL_COLORS]
     start = zlib.crc32(name.encode("utf-8")) % len(_NEUTRAL_COLORS)
-    ring = order[start:len(_NEUTRAL_COLORS)] + order[:start] + order[len(_NEUTRAL_COLORS):]
+    ring = order[start : len(_NEUTRAL_COLORS)] + order[:start] + order[len(_NEUTRAL_COLORS) :]
     for col in ring:
         if col not in taken:
             return col
@@ -371,8 +423,7 @@ def node_ports(node):
     types = node_types(node)
     ports = []
     for side, names in (("in", inputs), ("out", outputs)):
-        taken = {overrides[f"{side}:{n}"] for n in names
-                 if valid_color(overrides.get(f"{side}:{n}"))}
+        taken = {overrides[f"{side}:{n}"] for n in names if valid_color(overrides.get(f"{side}:{n}"))}
         for n in names:
             manual = overrides.get(f"{side}:{n}")
             if valid_color(manual):
@@ -382,8 +433,7 @@ def node_ports(node):
             else:
                 color, is_manual = auto_color(n, taken), False
                 taken.add(color)
-            ports.append({"side": side, "name": n, "color": color, "manual": is_manual,
-                          "type": types.get(f"{side}:{n}")})
+            ports.append({"side": side, "name": n, "color": color, "manual": is_manual, "type": types.get(f"{side}:{n}")})
     return ports
 
 
@@ -403,9 +453,7 @@ def clean_port_colors(raw):
     """Loader guard: keep only well-formed 'in:x'/'out:x' -> '#rrggbb' pairs."""
     if not isinstance(raw, dict):
         return {}
-    return {k: v for k, v in raw.items()
-            if isinstance(k, str) and (k.startswith("in:") or k.startswith("out:"))
-            and valid_color(v)}
+    return {k: v for k, v in raw.items() if isinstance(k, str) and (k.startswith("in:") or k.startswith("out:")) and valid_color(v)}
 
 
 def data_wires(ordered_nodes):
@@ -416,19 +464,19 @@ def data_wires(ordered_nodes):
     USES it. The producer is the nearest earlier node that assigns the name.
     Returns [(producer_id, user_id, [names])], one entry per pair, in run
     order. Nothing is stored - recomputed from the blocks every time."""
-    latest = {}                         # variable -> producing node
-    found = {}                          # (producer id, user id) -> [names]
+    latest = {}  # variable -> producing node
+    found = {}  # (producer id, user id) -> [names]
     pairs = []
     for node in ordered_nodes:
         if node.get("kind", "function") != "function":
             continue
-        local = set(node_interface(node)[0]) if has_function(node) else set()      # its own parameters
+        local = set(node_interface(node)[0]) if has_function(node) else set()  # its own parameters
         for bid, params in _walk(node.get("blocks")):
             if not isinstance(params, dict):
                 continue
             uses = []
             if bid == "node_input" and isinstance(params.get("name"), str):
-                uses.append(params["name"].strip())          # "this node needs <name>": a use, even with no code reading it
+                uses.append(params["name"].strip())  # "this node needs <name>": a use, even with no code reading it
             for key, value in params.items():
                 if key in _NOT_CODE_KEYS:
                     continue
@@ -447,7 +495,7 @@ def data_wires(ordered_nodes):
             if isinstance(var, str):
                 local.update(idents(var))
             if bid == "node_output" and isinstance(params.get("name"), str):
-                local.add(params["name"].strip())            # sent out here: later reads in this node are its own
+                local.add(params["name"].strip())  # sent out here: later reads in this node are its own
         if not has_function(node):
             for name in node_interface(node)[1]:
                 latest[name] = node

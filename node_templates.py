@@ -35,6 +35,7 @@ by the value you give when adding the node. The pseudo block "@raw" with
 {"code": "line1\\nline2"} becomes one raw-code block per line in whichever
 language it is added to.
 """
+
 import copy
 import json
 import os
@@ -58,6 +59,7 @@ MAX_VARIABLES = 20
 
 
 # ---------------------------------------------------------------- variables
+
 
 def _strings(obj):
     """Every string inside nested lists/tuples/dicts, in order."""
@@ -104,6 +106,7 @@ def _substitute(obj, values):
 
 # ----------------------------------------------------------------- building
 
+
 def _ui_without_events(doc):
     """Copy of a UI document with every event link removed."""
     doc = copy.deepcopy(doc)
@@ -113,6 +116,7 @@ def _ui_without_events(doc):
             w["events"] = {}
             for c in w.get("children") or []:
                 walk(c)
+
     walk(doc.get("root"))
     return doc
 
@@ -122,19 +126,19 @@ def ui_pack_id(template):
     doc = template.get(ui_node.UI_KEY)
     return doc.get("pack") if isinstance(doc, dict) else None
 
+
 def _clean_node(node):
     """Strip what only makes sense inside one file: id, position, order,
     references, lock, entry-point link."""
     kind = node.get("kind", "function")
     out = {"name": node.get("name", "Node"), "kind": kind}
     if kind == "function" and ui_node.is_ui_node(node) and not ui_node.is_detached(node):
-        out["blocks"] = []                                  # generated from the UI
+        out["blocks"] = []  # generated from the UI
         out[ui_node.UI_KEY] = _ui_without_events(node[ui_node.UI_KEY])
     elif kind == "function":
         out["blocks"] = json.loads(json.dumps(node.get("blocks", [])))
     else:
-        out["child_nodes"] = [_clean_node(c) for c in node.get("child_nodes", [])
-                              if c.get("kind", "function") in KINDS]
+        out["child_nodes"] = [_clean_node(c) for c in node.get("child_nodes", []) if c.get("kind", "function") in KINDS]
     return out
 
 
@@ -146,12 +150,14 @@ def build_template(node, name=None, description="", defaults=None):
     clean = _clean_node(node)
     names = scan_variables(clean)
     defaults = defaults or {}
-    t = {"format": FORMAT, "version": VERSION,
-         "name": (name or "").strip() or str(node.get("name") or "").strip() or "Node",
-         "description": (description or "").strip(),
-         "kind": clean["kind"],
-         "variables": [{"name": n, "label": n.replace("_", " ").capitalize(),
-                        "default": str(defaults.get(n, ""))} for n in names]}
+    t = {
+        "format": FORMAT,
+        "version": VERSION,
+        "name": (name or "").strip() or str(node.get("name") or "").strip() or "Node",
+        "description": (description or "").strip(),
+        "kind": clean["kind"],
+        "variables": [{"name": n, "label": n.replace("_", " ").capitalize(), "default": str(defaults.get(n, ""))} for n in names],
+    }
     if clean["kind"] == "function":
         t["blocks"] = clean["blocks"]
         if ui_node.UI_KEY in clean:
@@ -162,6 +168,7 @@ def build_template(node, name=None, description="", defaults=None):
 
 
 # ------------------------------------------------------------------ parsing
+
 
 def _parse_node(raw, notes, depth=0):
     if not isinstance(raw, dict) or depth > 8:
@@ -185,8 +192,7 @@ def _parse_node(raw, notes, depth=0):
         node["blocks"] = _blocks_from_json(raw.get("blocks"), notes)
     else:
         kids = raw.get("child_nodes")
-        node["child_nodes"] = [c for c in (_parse_node(k, notes, depth + 1)
-                                           for k in (kids if isinstance(kids, list) else [])) if c]
+        node["child_nodes"] = [c for c in (_parse_node(k, notes, depth + 1) for k in (kids if isinstance(kids, list) else [])) if c]
     return node
 
 
@@ -214,8 +220,7 @@ def parse_template(data):
         seen.add(n)
         label = v.get("label") if isinstance(v.get("label"), str) and v.get("label").strip() else n
         default = v.get("default")
-        variables.append({"name": n, "label": label,
-                          "default": default if isinstance(default, str) else ""})
+        variables.append({"name": n, "label": label, "default": default if isinstance(default, str) else ""})
         if len(variables) >= MAX_VARIABLES:
             break
     desc = data.get("description")
@@ -224,6 +229,7 @@ def parse_template(data):
 
 
 # ------------------------------------------------------------------ folders
+
 
 def safe_scope(scope):
     return isinstance(scope, str) and bool(_SAFE_SCOPE.match(scope))
@@ -255,8 +261,7 @@ def load_folder(root, language):
                     notes.append(f"{fname}: {n[0] if n else 'not a node template'}")
                     continue
                 notes += [f"{fname}: {x}" for x in n]
-                entries.append({"template": t, "folder_kind": folder_kind,
-                                "scope": scope, "path": path})
+                entries.append({"template": t, "folder_kind": folder_kind, "scope": scope, "path": path})
     entries.sort(key=lambda e: (e["template"]["name"].lower(), e["path"]))
     return entries, notes
 
@@ -301,6 +306,7 @@ def save_custom(root, scope, template):
 
 # -------------------------------------------------------------- instantiate
 
+
 def instantiate(template, values, known_block_ids, raw_block_id, raw_param, new_id):
     """Turn a parsed template into a fresh node tree. -> (node, notes).
 
@@ -338,8 +344,7 @@ def instantiate(template, values, known_block_ids, raw_block_id, raw_param, new_
     def build(t):
         name = _substitute(t["name"], vals)
         if t["kind"] == "class":
-            return make_node(name, node_id=new_id(), kind="class",
-                             child_nodes=[build(c) for c in t.get("child_nodes", [])])
+            return make_node(name, node_id=new_id(), kind="class", child_nodes=[build(c) for c in t.get("child_nodes", [])])
         if ui_node.UI_KEY in t:
             node = make_node(name, node_id=new_id(), blocks=[])
             node[ui_node.UI_KEY] = _substitute(_ui_without_events(t[ui_node.UI_KEY]), vals)

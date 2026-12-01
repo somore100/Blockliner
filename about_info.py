@@ -3,6 +3,7 @@
 Pure module (no Tk). To release: change APP_VERSION here to match the git
 tag (without the leading "v"), then commit.
 """
+
 import os
 
 APP_VERSION = "2.8.0"

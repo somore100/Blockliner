@@ -7,15 +7,16 @@ means Code Builder's own canvas and block views.
 An editor is registered as an EditorSpec; `create(app)` returns an object with
 `render()` that builds into the host frame the shell gives it.
 """
+
 from dataclasses import dataclass
 from typing import Callable, Optional
 
 
 @dataclass(frozen=True)
 class EditorContext:
-    doc_type: str                 # e.g. "codebuilder.workspace"
-    facet: str                    # what part of the document: "ui-node", "node", "file", "files"
-    ref: Optional[str] = None     # e.g. the node id
+    doc_type: str  # e.g. "codebuilder.workspace"
+    facet: str  # what part of the document: "ui-node", "node", "file", "files"
+    ref: Optional[str] = None  # e.g. the node id
 
 
 @dataclass(frozen=True)
@@ -24,7 +25,7 @@ class EditorSpec:
     title: str
     doc_type: str
     facet: str
-    create: Callable              # create(app) -> editor object with render()
+    create: Callable  # create(app) -> editor object with render()
 
     def applies(self, ctx):
         return ctx.doc_type == self.doc_type and ctx.facet == self.facet

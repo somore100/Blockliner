@@ -1,10 +1,28 @@
 """Scan a project folder for the 'Open project' dialog. Pure (no Tk).
 Never raises: unreadable things are listed as unsupported with a reason."""
+
 import os
 
-SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", "venv", ".venv", "env",
-             "dist", "build", "target", ".idea", ".vscode", ".mypy_cache", ".pytest_cache",
-             ".gradle", "bin", "obj"}
+SKIP_DIRS = {
+    ".git",
+    ".hg",
+    ".svn",
+    "node_modules",
+    "__pycache__",
+    "venv",
+    ".venv",
+    "env",
+    "dist",
+    "build",
+    "target",
+    ".idea",
+    ".vscode",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".gradle",
+    "bin",
+    "obj",
+}
 MAX_FILES = 2000
 MAX_BYTES = 1_000_000
 
@@ -37,8 +55,7 @@ def scan_folder(root, extensions, max_files=MAX_FILES, max_bytes=MAX_BYTES):
                 ok, reason = False, "file is too big"
             elif _looks_binary(path):
                 ok, reason = False, "not a text file"
-            out.append({"rel": rel, "path": path, "size": size, "language": lang,
-                        "ok": ok, "reason": reason})
+            out.append({"rel": rel, "path": path, "size": size, "language": lang, "ok": ok, "reason": reason})
         if truncated:
             break
     out.sort(key=lambda e: e["rel"].lower())

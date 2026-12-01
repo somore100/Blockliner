@@ -5,6 +5,7 @@ through this class instead of reaching into the app's tab list, so Code
 Builder's internals can change without touching the designer, and a test can
 check that it doesn't look inside. No Tk imports here.
 """
+
 import re
 import uuid
 
@@ -49,8 +50,7 @@ class CodeBuilderFacade:
     # ---- other nodes ----------------------------------------------------------
     def function_nodes(self, exclude=None):
         """Function-kind nodes of the open file (any depth), except `exclude`."""
-        return [n for n, _p in self._app.iter_tab_nodes(self._tab())
-                if n.get("kind", "function") == "function" and n is not exclude]
+        return [n for n, _p in self._app.iter_tab_nodes(self._tab()) if n.get("kind", "function") == "function" and n is not exclude]
 
     def add_function_node(self, base_name):
         """Add an empty function node named after `base_name` (made unique and
@@ -61,8 +61,7 @@ class CodeBuilderFacade:
         name, i = base, 2
         while name in taken:
             name, i = f"{base}_{i}", i + 1
-        node = make_node(name, node_id=str(uuid.uuid4())[:8], kind="function", blocks=[],
-                         order=next_order(tab["nodes"]))
+        node = make_node(name, node_id=str(uuid.uuid4())[:8], kind="function", blocks=[], order=next_order(tab["nodes"]))
         tab["nodes"].append(node)
         return node["id"]
 

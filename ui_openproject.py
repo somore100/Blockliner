@@ -1,12 +1,13 @@
 """File > Open project...: pick a folder, list its files, import them into the
 current workspace (each file becomes a file tab). See project_scan."""
+
 import os
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
 import portable
 import project_scan
-from ui_common import (BLOCK_BG, DARK_ACCENT, DARK_BG, DARK_FG, LANGUAGE_EXTENSIONS)
+from ui_common import BLOCK_BG, DARK_ACCENT, DARK_BG, DARK_FG, LANGUAGE_EXTENSIONS
 
 
 class OpenProjectMixin:
@@ -39,8 +40,7 @@ class OpenProjectMixin:
             stem = os.path.splitext(os.path.basename(entry["rel"]))[0]
             chunks = [(stem or "main", text)]
         marked = portable.wrap_with_markers(chunks, token)
-        return self.load_portable_text(marked, title=project_scan.node_title(entry["rel"]),
-                                       language=lang)
+        return self.load_portable_text(marked, title=project_scan.node_title(entry["rel"]), language=lang)
 
     def import_project_files(self, entries, split):
         """Import several; ends on the Files layer. Returns how many opened."""
@@ -60,17 +60,22 @@ class OpenProjectMixin:
         dlg.configure(bg=DARK_BG)
         dlg.transient(self)
         dlg._entries = entries
-        dlg._split = None            # asked once per dialog, then remembered
+        dlg._split = None  # asked once per dialog, then remembered
         dlg._imported = set()
         dlg._row_buttons = {}
         ok_entries = [e for e in entries if e["ok"]]
         head = f"{os.path.basename(os.path.abspath(folder)) or folder}   -   {len(entries)} files, {len(ok_entries)} can be imported"
         if truncated:
             head += f"  (only the first {project_scan.MAX_FILES} are listed)"
-        tk.Label(dlg, text=head, bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 10, "bold"),
-                 anchor="w").pack(fill=tk.X, padx=10, pady=(10, 2))
-        tk.Label(dlg, text="Click ↑ to import a file into the current workspace as a file tab.",
-                 bg=DARK_BG, fg="#888888", font=("Segoe UI", 9), anchor="w").pack(fill=tk.X, padx=10)
+        tk.Label(dlg, text=head, bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 10, "bold"), anchor="w").pack(fill=tk.X, padx=10, pady=(10, 2))
+        tk.Label(
+            dlg,
+            text="Click ↑ to import a file into the current workspace as a file tab.",
+            bg=DARK_BG,
+            fg="#888888",
+            font=("Segoe UI", 9),
+            anchor="w",
+        ).pack(fill=tk.X, padx=10)
 
         body = tk.Frame(dlg, bg=DARK_BG)
         body.pack(fill=tk.BOTH, expand=True, padx=10, pady=6)
@@ -88,30 +93,49 @@ class OpenProjectMixin:
 
         for i, e in enumerate(entries):
             fg = DARK_FG if e["ok"] else "#666666"
-            btn = tk.Button(inner, text="↑", width=3, relief=tk.FLAT, cursor="hand2" if e["ok"] else "",
-                            bg=DARK_ACCENT if e["ok"] else "#2a2a2a", fg="#ffffff" if e["ok"] else "#555555",
-                            state=tk.NORMAL if e["ok"] else tk.DISABLED,
-                            command=lambda e=e: self._project_dialog_import(dlg, [e]))
+            btn = tk.Button(
+                inner,
+                text="↑",
+                width=3,
+                relief=tk.FLAT,
+                cursor="hand2" if e["ok"] else "",
+                bg=DARK_ACCENT if e["ok"] else "#2a2a2a",
+                fg="#ffffff" if e["ok"] else "#555555",
+                state=tk.NORMAL if e["ok"] else tk.DISABLED,
+                command=lambda e=e: self._project_dialog_import(dlg, [e]),
+            )
             btn.grid(row=i, column=0, padx=(4, 8), pady=1, sticky="w")
             dlg._row_buttons[e["rel"]] = btn
-            tk.Label(inner, text=e["rel"], bg=BLOCK_BG, fg=fg, anchor="w",
-                     font=("Consolas", 10)).grid(row=i, column=1, sticky="w")
+            tk.Label(inner, text=e["rel"], bg=BLOCK_BG, fg=fg, anchor="w", font=("Consolas", 10)).grid(row=i, column=1, sticky="w")
             info = e["language"] if e["ok"] else e["reason"]
-            tk.Label(inner, text=f"   {info}   {_size_text(e['size'])}", bg=BLOCK_BG, fg="#777777",
-                     anchor="w", font=("Segoe UI", 9)).grid(row=i, column=2, sticky="w", padx=(8, 4))
+            tk.Label(inner, text=f"   {info}   {_size_text(e['size'])}", bg=BLOCK_BG, fg="#777777", anchor="w", font=("Segoe UI", 9)).grid(
+                row=i, column=2, sticky="w", padx=(8, 4)
+            )
 
         row = tk.Frame(dlg, bg=DARK_BG)
         row.pack(fill=tk.X, padx=10, pady=(0, 10))
-        tk.Button(row, text="Close", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                  command=dlg.destroy).pack(side=tk.RIGHT)
+        tk.Button(row, text="Close", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", command=dlg.destroy).pack(side=tk.RIGHT)
         dlg._import_all_btn = tk.Button(
-            row, text=f"↑ Import all ({len(ok_entries)})", bg=DARK_ACCENT, fg="#ffffff",
-            relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9, "bold"),
+            row,
+            text=f"↑ Import all ({len(ok_entries)})",
+            bg=DARK_ACCENT,
+            fg="#ffffff",
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9, "bold"),
             state=tk.NORMAL if ok_entries else tk.DISABLED,
-            command=lambda: self._project_dialog_import(dlg, ok_entries))
+            command=lambda: self._project_dialog_import(dlg, ok_entries),
+        )
         dlg._import_all_btn.pack(side=tk.RIGHT, padx=(0, 8))
-        tk.Button(row, text="Paste code as nodes...", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                  command=self.open_code_to_blocks_dialog).pack(side=tk.LEFT)
+        tk.Button(
+            row,
+            text="Paste code as nodes...",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            command=self.open_code_to_blocks_dialog,
+        ).pack(side=tk.LEFT)
         dlg.bind("<Escape>", lambda e: dlg.destroy())
         return dlg
 
@@ -120,13 +144,16 @@ class OpenProjectMixin:
         if not todo:
             return 0
         if dlg._split is None:
-            dlg._split = bool(messagebox.askyesno(
-                "Split into nodes?",
-                "Split the imported files into nodes automatically?\n\n"
-                "Yes = every top-level class / function / block of code becomes its own node "
-                "(runs of plain top-level lines become one 'top_level' node).\n"
-                "No = each file becomes a single node.",
-                parent=dlg))
+            dlg._split = bool(
+                messagebox.askyesno(
+                    "Split into nodes?",
+                    "Split the imported files into nodes automatically?\n\n"
+                    "Yes = every top-level class / function / block of code becomes its own node "
+                    "(runs of plain top-level lines become one 'top_level' node).\n"
+                    "No = each file becomes a single node.",
+                    parent=dlg,
+                )
+            )
         n = self.import_project_files(todo, dlg._split)
         for e in todo:
             dlg._imported.add(e["rel"])

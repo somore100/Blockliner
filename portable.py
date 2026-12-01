@@ -19,6 +19,7 @@ Only the literal tag text is ever matched, never the surrounding comment
 characters, so parsing works whatever comment style a language uses. Nothing
 in here raises on bad input - problems become diagnostics strings.
 """
+
 import hashlib
 import json
 import re
@@ -58,6 +59,7 @@ def node_marker_lines(node_id, token):
 
 
 # --- metadata --------------------------------------------------------------
+
 
 def code_hash(code):
     """A short fingerprint of a node's code. Blank edges, trailing spaces and line-end style don't count, so only a
@@ -137,15 +139,15 @@ def _uncomment(line, opener=None, closer=None):
     closer = (closer or "").strip()
     if opener:
         if s.startswith(opener):
-            s = s[len(opener):]
+            s = s[len(opener) :]
     else:
         for known in ("<!--", "//", "#"):
             if s.startswith(known):
-                s = s[len(known):]
+                s = s[len(known) :]
                 break
     if closer:
         if s.endswith(closer):
-            s = s[:-len(closer)]
+            s = s[: -len(closer)]
     elif s.endswith("-->"):
         s = s[:-3]
     return s[1:] if s.startswith(" ") else s
@@ -175,6 +177,7 @@ def protected_line_numbers(lines):
 
 
 # --- building / stripping --------------------------------------------------
+
 
 def assemble(head, chunks, tail, meta_block=""):
     """head + marker-wrapped chunks + tail (+ blank line + metadata).
@@ -206,6 +209,7 @@ def strip_portable(text):
 
 # --- parsing ---------------------------------------------------------------
 
+
 def parse_portable(text, ignore_lines=()):
     """Returns (nodes, meta, diagnostics).
       nodes - [{"id", "code"}] in file order. `code` is the text between a
@@ -228,7 +232,7 @@ def parse_portable(text, ignore_lines=()):
         else:
             opener = lines[start].split(META_START_TAG)[0]
             closer = lines[end].split(META_END_TAG, 1)[1] if META_END_TAG in lines[end] else ""
-            raw = "\n".join(_uncomment(ln.rstrip("\n"), opener, closer) for ln in lines[start + 1:end])
+            raw = "\n".join(_uncomment(ln.rstrip("\n"), opener, closer) for ln in lines[start + 1 : end])
             try:
                 parsed = json.loads(raw)
                 if isinstance(parsed, dict) and isinstance(parsed.get("nodes"), dict):
@@ -245,7 +249,7 @@ def parse_portable(text, ignore_lines=()):
     all_ids = {m.group(1) for ln in lines for m in [NODE_MARKER_RE.search(ln)] if m}
 
     def close(node_id):
-        if node_id in seen:                      # a copied marker block: keep it as its own node, not lost
+        if node_id in seen:  # a copied marker block: keep it as its own node, not lost
             new_id, n = f"{node_id}_copy", 2
             while new_id in seen or new_id in all_ids:
                 new_id, n = f"{node_id}_copy_{n}", n + 1
@@ -293,7 +297,7 @@ def dedent_code(code, indent):
     that has it; other lines are untouched."""
     if not indent:
         return code
-    return "".join(ln[len(indent):] if ln.startswith(indent) else ln for ln in code.splitlines(keepends=True))
+    return "".join(ln[len(indent) :] if ln.startswith(indent) else ln for ln in code.splitlines(keepends=True))
 
 
 def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_override=None):
@@ -311,8 +315,7 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
     are never guessed. Nodes without a saved position get a grid slot,
     flagged in `_auto_pos` so it isn't saved back as real layout.
     """
-    marked, meta, diagnostics = parse_portable(
-        text, ignore_lines={ln.strip() for ln in wrapper_text.splitlines()})
+    marked, meta, diagnostics = parse_portable(text, ignore_lines={ln.strip() for ln in wrapper_text.splitlines()})
     if meta is None and meta_override is not None:
         meta = meta_override  # sidecar data; a valid block inside the file wins
     code_by_id = {n["id"]: dedent_code(n["code"], wrapper_indent) for n in marked}
@@ -332,11 +335,15 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
         entry = entry if isinstance(entry, dict) else {}
         kind = entry.get("kind", "function")
         node = {
-            "id": node_id, "name": entry.get("name") or node_id,
-            "category": entry.get("category"), "kind": kind,
-            "blocks": [], "child_nodes": [],
+            "id": node_id,
+            "name": entry.get("name") or node_id,
+            "category": entry.get("category"),
+            "kind": kind,
+            "blocks": [],
+            "child_nodes": [],
             "locked": bool(entry.get("locked", False)),
-            "node_type_id": entry.get("node_type_id"), "references": [],
+            "node_type_id": entry.get("node_type_id"),
+            "references": [],
         }
         if entry.get("ignored") is True:
             node["ignored"] = True
@@ -356,7 +363,7 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
             node["code"] = code_by_id.get(node_id, "")
             width = entry.get("indent")
             if isinstance(width, int) and not isinstance(width, bool) and 0 < width <= 16:
-                node["indent"] = width        # a method: the class indent, added back when code is generated
+                node["indent"] = width  # a method: the class indent, added back when code is generated
                 node["code"] = dedent_code(node["code"], " " * width)
             if "order" in entry:
                 node["order"] = entry["order"]
@@ -371,15 +378,20 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
         flat[node_id] = new_node(node_id, entry)
         if flat[node_id]["kind"] == "function" and node_id not in code_by_id:
             diagnostics.append(f"node '{node_id}' ({flat[node_id]['name']}) has no markers in the file - restored empty")
-        elif (flat[node_id]["kind"] == "function" and isinstance(entry, dict) and isinstance(entry.get("hash"), str)
-              and entry["hash"] != code_hash(code_by_id[node_id])):
-            diagnostics.append(f"node '{node_id}' ({flat[node_id]['name']}) was edited outside Blockliner - "
-                               "its code was taken from the file")
+        elif (
+            flat[node_id]["kind"] == "function"
+            and isinstance(entry, dict)
+            and isinstance(entry.get("hash"), str)
+            and entry["hash"] != code_hash(code_by_id[node_id])
+        ):
+            diagnostics.append(
+                f"node '{node_id}' ({flat[node_id]['name']}) was edited outside Blockliner - its code was taken from the file"
+            )
 
     # markers the metadata doesn't know about: flat extra function nodes
     for node_id in file_order:
         if node_id not in flat:
-            if node_id in copy_of:               # a copied block: the original's settings, its own name, no position
+            if node_id in copy_of:  # a copied block: the original's settings, its own name, no position
                 src = entries.get(copy_of[node_id])
                 src = src if isinstance(src, dict) else {}
                 entry = {k: v for k, v in src.items() if k in ("kind", "category", "parent", "index", "indent", "node_type_id")}
@@ -411,7 +423,7 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
         entry = entries.get(node_id)
         idx = entry.get("index") if isinstance(entry, dict) else None
         pos = file_order.index(node_id) if node_id in file_order else len(file_order)
-        return (idx if isinstance(idx, int) else 10 ** 6, pos)
+        return (idx if isinstance(idx, int) else 10**6, pos)
 
     top = []
     for node_id in sorted(flat, key=sort_key):
@@ -451,6 +463,7 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
                 node["canvas_x"], node["canvas_y"] = grid_position(index)
                 node["_auto_pos"] = (node["canvas_x"], node["canvas_y"])
             place(node["child_nodes"])
+
     place(top)
 
     if active not in flat:
@@ -497,6 +510,7 @@ def split_python_top_level(text):
     'top_level' chunks. Order is file order and nothing is dropped.
     Returns None if the text doesn't parse (caller keeps it as one node)."""
     import ast
+
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
@@ -533,10 +547,13 @@ def split_python_top_level(text):
 # dropped: "".join(code) == text.
 
 _CLOSER_RE = re.compile(r"^(?:[}\])]|</|(?:else|elif|except|finally|catch|end|esac|fi|done)\b)")
-_ATTACH_RE = re.compile(r"^(?:@|//|/\*|\*|#\[|#(?!\s*(?:include|define|undef|import|pragma|if|ifdef|ifndef|else|elif|endif|error|region|endregion)\b))")
+_ATTACH_RE = re.compile(
+    r"^(?:@|//|/\*|\*|#\[|#(?!\s*(?:include|define|undef|import|pragma|if|ifdef|ifndef|else|elif|endif|error|region|endregion)\b))"
+)
 _NAME_KW_RE = re.compile(
     r"\b(?:class|struct|interface|enum|trait|impl|def|fn|func|function|namespace|module|"
-    r"object|type|record|package|mod)\s+([A-Za-z_][A-Za-z0-9_]*)")
+    r"object|type|record|package|mod)\s+([A-Za-z_][A-Za-z0-9_]*)"
+)
 _GO_METHOD_RE = re.compile(r"\bfunc\s*\([^)]*\)\s*([A-Za-z_][A-Za-z0-9_]*)")
 _BEFORE_PAREN_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 _FIRST_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -567,7 +584,7 @@ def split_top_level(text):
     in_str, inside = None, [False] * n
     for i, ln in enumerate(lines):
         inside[i] = in_str is not None
-        for q in ('"""', "\'\'\'"):
+        for q in ('"""', "'''"):
             c = ln.count(q)
             if c:
                 if in_str is None and c % 2 == 1:
@@ -589,8 +606,7 @@ def split_top_level(text):
             kinds.append("cont")
         else:
             j = next_nonblank(i)
-            if j < n and (lines[j][0].isspace() or lines[j].lstrip().startswith("{")
-                          or lines[i].rstrip().endswith(("{", ":", "("))):
+            if j < n and (lines[j][0].isspace() or lines[j].lstrip().startswith("{") or lines[i].rstrip().endswith(("{", ":", "("))):
                 kinds.append("head")
             else:
                 kinds.append("plain")
@@ -617,7 +633,7 @@ def split_top_level(text):
                 chunks[-1][2] = start
             chunks.append([chunk_name(lines[i]), start, i + 1])
         else:  # plain
-            paragraph_break = i > 0 and not lines[i - 1].strip() and not inside[i - 1]     # a blank line starts the next node
+            paragraph_break = i > 0 and not lines[i - 1].strip() and not inside[i - 1]  # a blank line starts the next node
             if chunks and chunks[-1][0] == "top_level" and chunks[-1][2] == i and not paragraph_break:
                 chunks[-1][2] = i + 1
             else:
@@ -713,17 +729,20 @@ def split_class_methods(code):
 
     def is_head(i):
         ln = lines[i]
-        return (not inside[i] and ln.startswith(pad) and not ln[width:width + 1].isspace()
-                and (ln[width] == "@" or _DEF_RE.match(ln[width:])))
+        return (
+            not inside[i] and ln.startswith(pad) and not ln[width : width + 1].isspace() and (ln[width] == "@" or _DEF_RE.match(ln[width:]))
+        )
+
     def is_deco(i):
         return lines[i].startswith(pad) and lines[i][width:].startswith("@")
-    cuts = []   # (first line of the method incl. decorators/comments, its def line)
+
+    cuts = []  # (first line of the method incl. decorators/comments, its def line)
     for i in body:
         if not is_head(i) or (i - 1 > head and is_deco(i - 1) and not inside[i - 1]):
-            continue                                  # not a head, or a def under a decorator already counted
+            continue  # not a head, or a def under a decorator already counted
         j = i
         while j - 1 > head and lines[j - 1].startswith(pad) and lines[j - 1][width:].startswith("#"):
-            j -= 1                                    # comment lines right above belong to the method
+            j -= 1  # comment lines right above belong to the method
         cuts.append((j, i))
     if not cuts:
         return None
@@ -739,8 +758,7 @@ def split_class_methods(code):
 def wrap_with_classes(chunks, token="#", language="python"):
     """Like wrap_with_markers, but each Python class with methods becomes a class node holding a header
     node and one node per method (see above). Without such a class the result is wrap_with_markers'."""
-    split = [split_class_methods(code) if language == "python" and name not in ("top_level", "imports") else None
-             for name, code in chunks]
+    split = [split_class_methods(code) if language == "python" and name not in ("top_level", "imports") else None for name, code in chunks]
     if not any(split):
         return wrap_with_markers(chunks, token)
     names = []

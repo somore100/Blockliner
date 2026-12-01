@@ -3,6 +3,7 @@ Scripted UI test (run under Xvfb): the designer's camera. The wheel zooms
 around the pointer, dragging empty space (or the middle button, or Space) pans,
 Fit and 100% reset it, and picking widgets still works while zoomed.
 """
+
 import os
 import sys
 from types import SimpleNamespace
@@ -80,15 +81,17 @@ def main():
         check("clicking the widget selects it at 100%", ed.state["sel"] == wid)
 
         # pan: dragging empty space moves the view and keeps the selection
-        ed._dz_set_view(0.3, (20, 20))                  # a small paper in the corner: the rest is empty space
+        ed._dz_set_view(0.3, (20, 20))  # a small paper in the corner: the rest is empty space
         settle(app)
         origin0 = ed._dz_origin
-        far = (ed._dz_canvas.winfo_width() - 5, ed._dz_canvas.winfo_height() - 5)     # outside the paper
+        far = (ed._dz_canvas.winfo_width() - 5, ed._dz_canvas.winfo_height() - 5)  # outside the paper
         ed._dz_paper_press(ev(*far))
         check("pressing empty space starts a pan, not a widget drag", ed._dz_pan is not None and ed._dz_drag is None)
         ed._dz_paper_drag(ev(far[0] - 40, far[1] - 25))
         ed._dz_paper_release(ev(far[0] - 40, far[1] - 25))
-        check("the view moved with the drag", abs((origin0[0] - ed._dz_origin[0]) - 40) < 1 and abs((origin0[1] - ed._dz_origin[1]) - 25) < 1)
+        check(
+            "the view moved with the drag", abs((origin0[0] - ed._dz_origin[0]) - 40) < 1 and abs((origin0[1] - ed._dz_origin[1]) - 25) < 1
+        )
         check("a pan does not deselect", ed.state["sel"] == wid)
         check("a pan never changes the design", len(ui_node.load_tree(node, app.ui_pack_for("python")).root["children"]) == 1)
 

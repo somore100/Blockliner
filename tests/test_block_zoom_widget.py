@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): Ctrl+wheel zooms the Blocks layer, the plain wheel scrolls,
 and a setting swaps them."""
+
 import os
 import sys
 import time
@@ -56,8 +57,7 @@ def main():
         check("starts at 100%", getattr(app, "block_scale", 1.0) == 1.0)
 
         wheel(app, up=False, state=0)
-        check("the plain wheel scrolls and does not zoom", getattr(app, "block_scale", 1.0) == 1.0
-              and app.workspace_canvas.yview()[0] > 0)
+        check("the plain wheel scrolls and does not zoom", getattr(app, "block_scale", 1.0) == 1.0 and app.workspace_canvas.yview()[0] > 0)
 
         app.workspace_canvas.yview_moveto(0.2)
         before = app.workspace_canvas.yview()[0]
@@ -72,7 +72,7 @@ def main():
             wheel(app, up=False, state=CTRL)
         check("zoom out stops at the smallest step", app.block_scale == block_zoom.STEPS[0] and first_block_height(app) < h0)
 
-        c = app.workspace_canvas                         # a panned Nodes layer leaves a scroll area above the blocks
+        c = app.workspace_canvas  # a panned Nodes layer leaves a scroll area above the blocks
         c.configure(scrollregion=(-300, -900, 900, 900))
         wheel(app, up=True, state=0)
         check("the Blocks layer has nothing to scroll to above its first block", float(str(c.cget("scrollregion")).split()[1]) == 0.0)
@@ -88,7 +88,7 @@ def main():
         end = time.time() + 5
         while time.time() < end and app.workspace_canvas.yview() == (0.0, 1.0):
             settle(app, 0.1)
-        app.workspace_canvas.yview_moveto(0.0)           # start from the top: a canvas already at its end cannot scroll
+        app.workspace_canvas.yview_moveto(0.0)  # start from the top: a canvas already at its end cannot scroll
         settle(app, 0.1)
         top = app.workspace_canvas.yview()[0]
         wheel(app, up=False, state=CTRL)

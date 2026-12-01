@@ -1,6 +1,7 @@
 """The UI designer inside the app: finds out when an attached UI node should show
 the designer, registers it as an editor, and takes a node back from code-only.
 The designer itself is designer_editor.UIDesignerEditor."""
+
 import tkinter as tk
 from tkinter import messagebox
 
@@ -17,12 +18,10 @@ from ui_common import DARK_ACCENT, DARK_BG, DARK_FG
 from ui_widgets import EventRowWidget
 
 
-DESIGNER_SPEC = EditorSpec("ui-designer", "UI designer", doc_types.CODEBUILDER, "ui-node",
-                           lambda app: app.designer_editor)
+DESIGNER_SPEC = EditorSpec("ui-designer", "UI designer", doc_types.CODEBUILDER, "ui-node", lambda app: app.designer_editor)
 
 
 class DesignerMixin:
-
     @property
     def cb(self):
         """Code Builder's document, as far as the designer may see it."""
@@ -88,8 +87,11 @@ class DesignerMixin:
         last clicked, else the first function body there is, else None."""
         if not self.behaviour_active():
             return None
-        lists = [r["handler"]["blocks"] for r in self.behaviour_rows()
-                 if r["handler"] and not r["is_window"] and isinstance(r["handler"].get("blocks"), list)]
+        lists = [
+            r["handler"]["blocks"]
+            for r in self.behaviour_rows()
+            if r["handler"] and not r["is_window"] and isinstance(r["handler"].get("blocks"), list)
+        ]
         chosen = self.__dict__.get("_behaviour_list")
         if any(chosen is l for l in lists):
             return chosen
@@ -107,18 +109,32 @@ class DesignerMixin:
         rows = self.behaviour_rows()
         bar = tk.Frame(frame, bg=DARK_BG)
         bar.pack(fill=tk.X, padx=10, pady=(8, 2))
-        tk.Button(bar, text="\u21a9 Back to design", bg=DARK_ACCENT, fg="#ffffff", relief=tk.FLAT, cursor="hand2",
-                  font=("Segoe UI", 9), command=self.hide_ui_behaviour).pack(side=tk.LEFT, padx=(0, 10))
-        tk.Label(bar, text=f"What the widgets of {node['name']} do", bg=DARK_BG, fg=DARK_FG,
-                 font=("Segoe UI", 11, "bold")).pack(side=tk.LEFT)
-        hint = ("Each event runs a function; its blocks are shown and edited here. Click an event, then add "
-                "blocks from the palette. To link a widget to a function, select it in the designer and pick "
-                "its event (for example On click).")
+        tk.Button(
+            bar,
+            text="\u21a9 Back to design",
+            bg=DARK_ACCENT,
+            fg="#ffffff",
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            command=self.hide_ui_behaviour,
+        ).pack(side=tk.LEFT, padx=(0, 10))
+        tk.Label(bar, text=f"What the widgets of {node['name']} do", bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 11, "bold")).pack(
+            side=tk.LEFT
+        )
+        hint = (
+            "Each event runs a function; its blocks are shown and edited here. Click an event, then add "
+            "blocks from the palette. To link a widget to a function, select it in the designer and pick "
+            "its event (for example On click)."
+        )
         if not rows:
-            hint = ("No widget runs anything yet. In the designer, select a button, open its On click setting and "
-                    "choose + New function\u2026; it then shows up here.")
-        tk.Label(frame, text=hint, bg=DARK_BG, fg="#888888", font=("Segoe UI", 9), wraplength=620, justify=tk.LEFT,
-                 anchor="w").pack(fill=tk.X, padx=14, pady=(0, 6))
+            hint = (
+                "No widget runs anything yet. In the designer, select a button, open its On click setting and "
+                "choose + New function\u2026; it then shows up here."
+            )
+        tk.Label(frame, text=hint, bg=DARK_BG, fg="#888888", font=("Segoe UI", 9), wraplength=620, justify=tk.LEFT, anchor="w").pack(
+            fill=tk.X, padx=14, pady=(0, 6)
+        )
         for r in rows:
             EventRowWidget(frame, r, self).pack(fill=tk.X, pady=4, padx=10)
         self._win_list = None
@@ -133,26 +149,27 @@ class DesignerMixin:
         if not ui_node.is_ui_node(node) or not ui_node.is_detached(node):
             return
         resolve = self.cb.handler_resolver()
-        names = {(ui_node.function_name(n) if ui_node.is_ui_node(n) else n["name"]): n["id"]
-                 for n in self.cb.function_nodes(exclude=node)}
+        names = {(ui_node.function_name(n) if ui_node.is_ui_node(n) else n["name"]): n["id"] for n in self.cb.function_nodes(exclude=node)}
         text = self.cb.raw_code_text(node)
         tree, problems = (None, ["the node has blocks other than one code block"])
         if text is not None and pack is not None:
-            tree, problems = ui_parse.read_back(node, pack, text, resolve, names.get,
-                                                previous=ui_node.load_tree(node, pack))
+            tree, problems = ui_parse.read_back(node, pack, text, resolve, names.get, previous=ui_node.load_tree(node, pack))
         if tree is not None:
             if not messagebox.askyesno(
-                    "Back to the designer",
-                    "The code still has the shape the designer writes, so it can be read back.\n\n"
-                    "The designer will pick up your changes to it. Continue?"):
+                "Back to the designer",
+                "The code still has the shape the designer writes, so it can be read back.\n\n"
+                "The designer will pick up your changes to it. Continue?",
+            ):
                 return
             ui_node.store_tree(node, tree)
         else:
             if not messagebox.askyesno(
-                    "Back to the designer",
-                    "The designer can't read this code back:\n\n  " + (problems[0] if problems else "unknown reason") +
-                    "\n\nIt can take over again, but then the code is replaced by what the designer "
-                    "generates and your edits to the code are lost.\n\nReplace the code?"):
+                "Back to the designer",
+                "The designer can't read this code back:\n\n  "
+                + (problems[0] if problems else "unknown reason")
+                + "\n\nIt can take over again, but then the code is replaced by what the designer "
+                "generates and your edits to the code are lost.\n\nReplace the code?",
+            ):
                 return
         ui_node.reattach(node)
         self.cb.forget_generated(node)

@@ -19,10 +19,10 @@ quoting, how the function wraps up) comes from the pack; nothing here is
 specific to a library. Nothing raises on odd input: a widget the pack doesn't
 know is skipped and reported in `problems`.
 """
+
 import re
 import json
 import string
-
 
 
 def literal(kind, value, quote="python"):
@@ -70,8 +70,7 @@ def needs_unset_prop(line, props_schema, node_values):
     """True when the template line uses an optional prop that is not set: such a line is left out (a scrollbar's
     link to its target, for example, only exists once a target is chosen)."""
     fields = line_fields(line)
-    return any(p["optional"] and p["key"] in fields and node_values.get(p["key"]) in (None, "")
-               for p in props_schema)
+    return any(p["optional"] and p["key"] in fields and node_values.get(p["key"]) in (None, "") for p in props_schema)
 
 
 def _prop_values(props_schema, node_values, quote):
@@ -87,8 +86,11 @@ def _prop_values(props_schema, node_values, quote):
 def extra_args(extra):
     """['key=source', ...] for a widget's (or layout's) `extra` options: arguments the pack has no prop for, kept
     exactly as written (code imported from a hand-written UI, or typed in the settings panel)."""
-    return [f"{k}={v}" for k, v in extra.items() if isinstance(k, str) and k.isidentifier() and isinstance(v, str) and v.strip()] \
-        if isinstance(extra, dict) else []
+    return (
+        [f"{k}={v}" for k, v in extra.items() if isinstance(k, str) and k.isidentifier() and isinstance(v, str) and v.strip()]
+        if isinstance(extra, dict)
+        else []
+    )
 
 
 def _args(props_schema, node_values, quote, extra=None):
@@ -108,9 +110,13 @@ def _args(props_schema, node_values, quote, extra=None):
 
 def _template_values(name, parent, handler, props_schema, node_values, quote, extra=None):
     args = _args(props_schema, node_values, quote, extra)
-    values = {"name": (name, name), "parent": (parent or "", parent or ""),
-              "handler": (handler or "", handler or ""),
-              "args": (args, args), "opts": ((", " + args) if args else "",) * 2}
+    values = {
+        "name": (name, name),
+        "parent": (parent or "", parent or ""),
+        "handler": (handler or "", handler or ""),
+        "args": (args, args),
+        "opts": ((", " + args) if args else "",) * 2,
+    }
     values.update(_prop_values(props_schema, node_values, quote))
     return values
 
@@ -130,7 +136,7 @@ def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
     def emit(node, parent_name):
         w = pack.widget(node["type"])
         if w is None:
-            return                                  # reported by tree_problems
+            return  # reported by tree_problems
         name = node["name"]
         names.append(name)
         values = _template_values(name, parent_name, None, w["props"], node["props"], quote, node.get("extra"))
@@ -141,7 +147,7 @@ def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
                 if not k or not needs_unset_prop(line, w["props"], {}):
                     body.append(fill(line, values))
                 elif not needs_unset_prop(line, w["props"], node["props"]):
-                    late.append(fill(line, values))        # links to another widget: written once every widget exists
+                    late.append(fill(line, values))  # links to another widget: written once every widget exists
 
         manager = node["layout"].get("manager")
         if parent_name is not None:
@@ -164,7 +170,7 @@ def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
             evals = _template_values(name, parent_name, handler, w["props"], node["props"], quote, node.get("extra"))
             body.extend(fill(line, evals) for line in ev["code"])
         if parent_name is None:
-            body.extend(_code_lines(tree, "pre_code"))      # statements the author wrote right after the window
+            body.extend(_code_lines(tree, "pre_code"))  # statements the author wrote right after the window
 
         for child in node["children"]:
             emit(child, name)
@@ -178,7 +184,7 @@ def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
         body.extend(["", *helpers])
         names = names + ["show_widget", "hide_widget", "show_screen"]
     actions = list(getattr(pack, "actions", None) or [])
-    if actions:                                  # the library's own set_text / move_widget ... (see the pack's "actions")
+    if actions:  # the library's own set_text / move_widget ... (see the pack's "actions")
         body.extend([""] if not helpers else [])
         body.extend(actions)
         names = names + [m.group(1) for ln in actions if (m := re.match(r"def (\w+)\(", ln)) and m.group(1) not in names]
@@ -191,15 +197,20 @@ def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
     ui_vals = {"ui": (ui_name, ui_name), "fname": (fname, fname), "root": (tree.root["name"],) * 2}
     imports = []
     for line in list(pack.imports) + list(pack.header):
-        if line not in imports or not line.strip():          # a blank separator may repeat
+        if line not in imports or not line.strip():  # a blank separator may repeat
             imports.append(line)
     call = [fill(fn["call"], ui_vals)]
     run = [fill(pack.run, ui_vals)] if pack.run else []
     root_def = pack.widget(tree.root["type"])
-    standalone = bool(root_def and root_def.get("no_run"))     # e.g. a popup: another window opens it
-    return {"imports": imports, "function": function,
-            "call": [] if standalone else call, "run": [] if standalone else run,
-            "preview_tail": call + run, "problems": problems}
+    standalone = bool(root_def and root_def.get("no_run"))  # e.g. a popup: another window opens it
+    return {
+        "imports": imports,
+        "function": function,
+        "call": [] if standalone else call,
+        "run": [] if standalone else run,
+        "preview_tail": call + run,
+        "problems": problems,
+    }
 
 
 def _code_lines(tree, key):

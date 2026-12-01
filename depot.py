@@ -7,6 +7,7 @@ and install() copies it into the user's extensions folder, refusing anything
 unsafe (paths that climb out, links, huge archives). A new install stays off
 until the user turns it on and agrees to its permissions.
 """
+
 import json
 import os
 import re
@@ -126,7 +127,7 @@ def _extract_zip(path, dest):
         if sum(i.file_size for i in infos) > MAX_BYTES:
             raise DepotError("The package is larger than 50 MB unpacked.")
         for info in infos:
-            rel = info.filename[len(prefix):]
+            rel = info.filename[len(prefix) :]
             if not _safe_member(info.filename):
                 raise DepotError(f"The package has an unsafe path: {info.filename}")
             mode = info.external_attr >> 16
@@ -247,10 +248,17 @@ def scaffold(depot_dir, name):
     if os.path.exists(folder):
         return None, f"There is already a folder called {slug} in the depot."
     manifest = {
-        "format": X.FORMAT, "version": 1, "id": f"local/{slug}", "name": name,
-        "description": "My extension.", "author": "", "extension_version": "0.1.0",
-        "requires": {"api": "1.0"}, "run": {"command": ["python3", "main.py"]},
-        "permissions": ["ui.panel", "ui.notify"], "panel": {"title": name, "dock": "right", "width": 260},
+        "format": X.FORMAT,
+        "version": 1,
+        "id": f"local/{slug}",
+        "name": name,
+        "description": "My extension.",
+        "author": "",
+        "extension_version": "0.1.0",
+        "requires": {"api": "1.0"},
+        "run": {"command": ["python3", "main.py"]},
+        "permissions": ["ui.panel", "ui.notify"],
+        "panel": {"title": name, "dock": "right", "width": 260},
     }
     os.makedirs(folder)
     with open(os.path.join(folder, "extension.json"), "w", encoding="utf-8") as f:

@@ -3,19 +3,22 @@
 Python uses the real tokenizer; the C-like languages (JavaScript, Go, Rust, Java, C#, C, C++) use a small scanner that
 knows comments and string literals. Both skip `obj.name` / `Type::name` member uses, which are some other thing than
 the definition. Pure: no UI, no files."""
+
 import io
 import keyword
 import re
 import tokenize
 
 CLIKE = ("javascript", "typescript", "go", "rust", "java", "csharp", "c", "cpp")
-FAMILY = {"c": ("c", "cpp"), "cpp": ("c", "cpp")}      # a C header and a C++ source can talk to each other
+FAMILY = {"c": ("c", "cpp"), "cpp": ("c", "cpp")}  # a C header and a C++ source can talk to each other
 _IDENT = re.compile(r"[A-Za-z_$][\w$]*")
-_KEYWORDS = set("""abstract as async await break case catch char class const continue default defer do double else
+_KEYWORDS = set(
+    """abstract as async await break case catch char class const continue default defer do double else
 enum export extends false fn final finally float for func function go if implements import in instanceof int interface
 let long match mod mut namespace new nil null override package private protected public pub return self short static
 struct super switch this throw throws true try type typeof union unsafe use using var void volatile where while yield
-""".split())
+""".split()
+)
 
 
 def valid_name(name, lang):
@@ -51,7 +54,7 @@ def _clike_names(text, lang):
     significant character(s) ("." for a member use, "::" and "->" too), `nxt` the next significant one."""
     out = []
     n, i, line, line_start = len(text), 0, 1, 0
-    toks = []                                          # (kind, value, line, col)
+    toks = []  # (kind, value, line, col)
     while i < n:
         c = text[i]
         if c == "\n":
@@ -77,7 +80,7 @@ def _clike_names(text, lang):
                 if j < n and text[j] == "\n" and c != "`":
                     break
                 j += 1
-            seg = text[i:j + 1]
+            seg = text[i : j + 1]
             line += seg.count("\n")
             if "\n" in seg:
                 line_start = i + seg.rfind("\n") + 1
@@ -89,7 +92,7 @@ def _clike_names(text, lang):
                 toks.append(("id", m.group(), line, i - line_start))
                 i = m.end()
             elif text.startswith("::", i) or text.startswith("->", i):
-                toks.append(("op", text[i:i + 2], line, i - line_start))
+                toks.append(("op", text[i : i + 2], line, i - line_start))
                 i += 2
             else:
                 toks.append(("op", c, line, i - line_start))
@@ -111,8 +114,8 @@ def _is_lifetime(text, i, lang):
     """Rust: 'a is a lifetime, 'a' a character."""
     if lang != "rust":
         return False
-    m = re.match(r"'([A-Za-z_]\w*)", text[i:i + 80])
-    return bool(m) and text[i + m.end():i + m.end() + 1] != "'"
+    m = re.match(r"'([A-Za-z_]\w*)", text[i : i + 80])
+    return bool(m) and text[i + m.end() : i + m.end() + 1] != "'"
 
 
 def names(text, lang):
@@ -125,8 +128,8 @@ def _is_member(prev):
 
 def _is_key_or_kwarg(lang, prev, nxt, depth):
     if lang == "python":
-        return depth > 0 and nxt == "="                  # f(old=1)
-    return prev in ("{", ",") and nxt == ":" and lang in ("javascript", "typescript", "go")    # {old: 1}
+        return depth > 0 and nxt == "="  # f(old=1)
+    return prev in ("{", ",") and nxt == ":" and lang in ("javascript", "typescript", "go")  # {old: 1}
 
 
 def rename_in_text(text, old, new, lang="python"):
@@ -136,11 +139,14 @@ def rename_in_text(text, old, new, lang="python"):
     if found is None:
         return None, 0
     lines = text.split("\n")
-    hits = [(ln, col) for ln, col, name, prev, nxt, depth, _p2 in found
-            if name == old and not _is_member(prev) and not _is_key_or_kwarg(lang, prev, nxt, depth)]
+    hits = [
+        (ln, col)
+        for ln, col, name, prev, nxt, depth, _p2 in found
+        if name == old and not _is_member(prev) and not _is_key_or_kwarg(lang, prev, nxt, depth)
+    ]
     for ln, col in sorted(hits, reverse=True):
         row = lines[ln - 1]
-        lines[ln - 1] = row[:col] + new + row[col + len(old):]
+        lines[ln - 1] = row[:col] + new + row[col + len(old) :]
     return "\n".join(lines), len(hits)
 
 
@@ -151,9 +157,12 @@ def declares(text, name, lang):
         return bool(re.match(r"\s*(async\s+def|def|class)\s+" + re.escape(name) + r"\b", first))
     found = names(first, lang) or []
     # a declaration has a type/keyword (or a * & > ] of a return type) right before the name; a use has an operator
-    return any(n == name and (re.fullmatch(r"[\w$]+", p or "") or p in ("*", "&", ">", "]"))
-               and p not in ("return", "new", "await", "throw", "else", "case")
-               for _l, _c, n, p, *_r in found)
+    return any(
+        n == name
+        and (re.fullmatch(r"[\w$]+", p or "") or p in ("*", "&", ">", "]"))
+        and p not in ("return", "new", "await", "throw", "else", "case")
+        for _l, _c, n, p, *_r in found
+    )
 
 
 def apply_renames(chunks, renames, original=None, lang="python"):
@@ -184,7 +193,7 @@ def apply_renames(chunks, renames, original=None, lang="python"):
 
 # ---- Python: files that import the renamed module ---------------------------------------------------
 def module_name(rel):
-    """"pkg/utils.py" -> "pkg.utils"; "pkg/__init__.py" -> "pkg"."""
+    """ "pkg/utils.py" -> "pkg.utils"; "pkg/__init__.py" -> "pkg"."""
     parts = rel.replace("\\", "/").rsplit(".", 1)[0].split("/")
     if parts and parts[-1] == "__init__":
         parts = parts[:-1]
@@ -196,7 +205,7 @@ def _from_module(importer_rel, level, module):
     if level:
         if level - 1 > len(parts):
             return None
-        parts = parts[:len(parts) - (level - 1)]
+        parts = parts[: len(parts) - (level - 1)]
     else:
         parts = []
     return ".".join(parts + (module.split(".") if module else []))
@@ -207,6 +216,7 @@ def rename_imports(text, importer_rel, module, old, new):
     the import name, the bare uses after `from module import old`, and `alias.old` uses after `import module as alias`.
     Returns (new text, count); (text, 0) when it does not import the module; (None, reason) when it cannot be done."""
     import ast
+
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
@@ -248,8 +258,8 @@ def rename_imports(text, importer_rel, module, old, new):
     count = 0
     for ln, col in sorted(hits, reverse=True):
         row = lines[ln - 1]
-        if row[col:col + len(old)] == old:
-            lines[ln - 1] = row[:col] + new + row[col + len(old):]
+        if row[col : col + len(old)] == old:
+            lines[ln - 1] = row[:col] + new + row[col + len(old) :]
             count += 1
     return "\n".join(lines), count
 
@@ -272,8 +282,8 @@ def _hits_to_text(text, lang, hits):
     count = 0
     for ln, col, old, new in sorted(hits, reverse=True):
         row = lines[ln - 1]
-        if row[col:col + len(old)] == old:
-            lines[ln - 1] = row[:col] + new + row[col + len(old):]
+        if row[col : col + len(old)] == old:
+            lines[ln - 1] = row[:col] + new + row[col + len(old) :]
             count += 1
     return "\n".join(lines), count
 
@@ -327,12 +337,14 @@ def _js(text, importer_rel, renamed_rel, old, new):
             aliased = aliased or any(re.fullmatch(re.escape(old) + r"\s+as\s+[\w$]+", e.strip()) for e in m.group(1).split(","))
     if not (direct or spaces or aliased):
         return text, 0
-    if aliased and not direct:                       # only the imported name changes: `{old as x}` -> `{new as x}`
+    if aliased and not direct:  # only the imported name changes: `{old as x}` -> `{new as x}`
+
         def fix(m):
             if not _js_resolves(importer_rel, m.group(2), renamed_rel):
                 return m.group(0)
             body = re.sub(r"(?<![\w$.])" + re.escape(old) + r"(?=\s+as\s)", new, m.group(1))
             return m.group(0).replace(m.group(1), body, 1)
+
         text2 = re.sub(r"(?:import|const|let|var)\s*\{([^}]*)\}\s*(?:from|=)\s*(?:require\(\s*)?['\"]([^'\"]+)['\"]", fix, text)
         if not spaces:
             return text2, int(text2 != text)
@@ -348,7 +360,7 @@ def _go(text, importer_rel, renamed_rel, old, new):
     aliases = set()
     for m in re.finditer(r'(?:^|\n)\s*(?:import\s+)?(?:([\w.]+)\s+)?"([^"\n]+)"', text):
         path = m.group(2)
-        if (d_me and (path == d_me or path.endswith("/" + d_me))):
+        if d_me and (path == d_me or path.endswith("/" + d_me)):
             aliases.add(m.group(1) or posixpath.basename(path))
     return _scan(text, "go", old, new, bare=False, member_of=aliases) if aliases else (text, 0)
 
@@ -359,15 +371,28 @@ def _rust(text, importer_rel, renamed_rel, old, new):
         stem = posixpath.basename(posixpath.dirname(renamed_rel.replace("\\", "/"))) if stem == "mod" else ""
     if not stem:
         return text, 0
-    direct = bool(re.search(r"\buse\b[^;]*?\b" + re.escape(stem) + r"\s*::\s*(?:" + re.escape(old) + r"\b(?!\s*as\b)|\{[^}]*?(?<![\w])"
-                            + re.escape(old) + r"\b(?!\s+as\b)[^}]*\})", text))
+    direct = bool(
+        re.search(
+            r"\buse\b[^;]*?\b"
+            + re.escape(stem)
+            + r"\s*::\s*(?:"
+            + re.escape(old)
+            + r"\b(?!\s*as\b)|\{[^}]*?(?<![\w])"
+            + re.escape(old)
+            + r"\b(?!\s+as\b)[^}]*\})",
+            text,
+        )
+    )
     return _scan(text, "rust", old, new, bare=direct, member_of=(stem,))
 
 
 def _classy(text, importer_rel, renamed_rel, old, new, lang):
     stem = _stem(renamed_rel)
-    pat = (r"import\s+static\s+[\w.]*\b" + re.escape(stem) + r"\.(?:" + re.escape(old) + r"|\*)\s*;" if lang == "java"
-           else r"using\s+static\s+[\w.]*\b" + re.escape(stem) + r"\s*;")
+    pat = (
+        r"import\s+static\s+[\w.]*\b" + re.escape(stem) + r"\.(?:" + re.escape(old) + r"|\*)\s*;"
+        if lang == "java"
+        else r"using\s+static\s+[\w.]*\b" + re.escape(stem) + r"\s*;"
+    )
     return _scan(text, lang, old, new, bare=bool(re.search(pat, text)), member_of=(stem,))
 
 

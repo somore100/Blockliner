@@ -3,6 +3,7 @@ Scripted UI test (run under Xvfb): choosing another language in the dropdown.
 A file with a UI design refuses; a file with blocks asks first (Cancel keeps
 everything); an empty file switches freely.
 """
+
 import os
 import sys
 from tkinter import messagebox
@@ -35,7 +36,7 @@ def main():
     messagebox.showerror = lambda *a, **k: None
 
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
-    app.ask_ui_pack = lambda packs: packs[0]            # several UI libraries: never block on the chooser
+    app.ask_ui_pack = lambda packs: packs[0]  # several UI libraries: never block on the chooser
     try:
         settle(app)
         tab = app.tabs[app.active_tab_index]

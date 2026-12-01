@@ -1,5 +1,6 @@
 """Presence: the pure file format (who is where, stale files, git exclude) and the UI (two apps in one folder: tags on
 node boxes, an own file written and removed, a warning when both edit one node)."""
+
 import json
 import os
 import sys
@@ -34,30 +35,37 @@ def pure():
         P.read_others(d, "ann-1", now)
         check("a long-dead file is deleted", not os.path.exists(P.path_of(d, "dead-4")))
         both = P.by_node(P.read_others(d, "ben-2", now), now)
-        check("by_node lists open and editing", [p["user"] for p in both[("a.py", "one")]] == ["Ann"]
-              and both[("a.py", "two")][0]["editing"] and both[("a.py", "two")][0]["line"] == 12)
-        check("the tag says who and where", P.tag(both[("a.py", "two")]) == "✎ Ann · line 12"
-              and P.tag(both[("a.py", "one")]) == "● Ann")
+        check(
+            "by_node lists open and editing",
+            [p["user"] for p in both[("a.py", "one")]] == ["Ann"]
+            and both[("a.py", "two")][0]["editing"]
+            and both[("a.py", "two")][0]["line"] == 12,
+        )
+        check("the tag says who and where", P.tag(both[("a.py", "two")]) == "✎ Ann · line 12" and P.tag(both[("a.py", "one")]) == "● Ann")
         P.remove(d, "ann-1")
         check("remove deletes a file", not os.path.exists(P.path_of(d, "ann-1")))
         with open(P.path_of(d, "bad-5"), "w") as f:
             f.write("{not json")
         check("a broken file is skipped", [o["user"] for o in P.read_others(d, "x", now)] == ["Ben"])
-        check("names are made safe for file names", P.clean_name("../a b") == "ab" or P.clean_name("../a b") == "a_b"
-              or "/" not in P.clean_name("../a b"))
-        check("a colour is chosen per name, always the same", P.color_for("Ann") == P.color_for("Ann")
-              and P.color_for("Ann") in P.PALETTE)
+        check(
+            "names are made safe for file names",
+            P.clean_name("../a b") == "ab" or P.clean_name("../a b") == "a_b" or "/" not in P.clean_name("../a b"),
+        )
+        check("a colour is chosen per name, always the same", P.color_for("Ann") == P.color_for("Ann") and P.color_for("Ann") in P.PALETTE)
     with tempfile.TemporaryDirectory() as d:
         check("no .git: nothing to exclude", P.ensure_git_excluded(d) is False)
         os.makedirs(os.path.join(d, ".git"))
-        check("added to .git/info/exclude", P.ensure_git_excluded(d) is True
-              and ".blockliner/" in open(os.path.join(d, ".git", "info", "exclude")).read())
+        check(
+            "added to .git/info/exclude",
+            P.ensure_git_excluded(d) is True and ".blockliner/" in open(os.path.join(d, ".git", "info", "exclude")).read(),
+        )
         check("and only once", P.ensure_git_excluded(d) is False)
 
 
 def ui():
     import ui_follow
     from ui import BlocklinerUI
+
     ui_follow.messagebox.showinfo = lambda *a, **k: None
 
     def settle(app, seconds=0.0):
@@ -96,8 +104,7 @@ def ui():
             app.goto_layer("nodes")
             settle(app, 0.3)
             nid = tab["nodes"][0]["id"]
-            P.write(d, P.build("ann-9", "Ann", "#e5484d",
-                               {"a.py": {"open": [nid], "editing": {nid: {"line": 1}}}}))
+            P.write(d, P.build("ann-9", "Ann", "#e5484d", {"a.py": {"open": [nid], "editing": {nid: {"line": 1}}}}))
             app.presence_tick()
             settle(app, 0.4)
             check("the other person is known", ("a.py", nid) in app._presence["others"])
@@ -108,6 +115,7 @@ def ui():
                     if c.winfo_class() == "Label":
                         labels.append(c.cget("text"))
                     walk(c)
+
             walk(app.workspace_canvas)
             check("their tag is on the node box", any("Ann" in t and "line 1" in t for t in labels))
 
@@ -116,8 +124,10 @@ def ui():
             check("editing the same node warns", any("Ann is editing this node" in s for s in shown))
             app.presence_tick()
             mine = json.load(open(P.path_of(d, me)))
-            check("our file says we are editing it", nid in mine["files"]["a.py"]["editing"]
-                  and mine["files"]["a.py"]["editing"][nid]["line"] == 1)
+            check(
+                "our file says we are editing it",
+                nid in mine["files"]["a.py"]["editing"] and mine["files"]["a.py"]["editing"][nid]["line"] == 1,
+            )
             app.stop_following()
             check("stopping removes our file", not os.path.exists(P.path_of(d, me)))
     finally:

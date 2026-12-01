@@ -85,6 +85,7 @@ def _tell_user(text):
     try:
         import tkinter as tk
         from tkinter import messagebox
+
         root = tk.Tk()
         root.withdraw()
         messagebox.showinfo("Blockliner data", text)

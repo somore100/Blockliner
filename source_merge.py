@@ -6,6 +6,7 @@ A node is one top-level part of the file (portable.split_top_level). The three v
   theirs  the file on disk now, cut the same way
 merge() decides per node. Nodes that only one side changed are taken from that side; nodes both sides changed
 differently become git-style conflict markers (only for those nodes), so git and every editor understand them."""
+
 import difflib
 import re
 
@@ -79,8 +80,10 @@ def match_ids(base, other):
     loose = [(i, t) for i, t in other if i not in bids]
     free = [(i, t) for i, t in base if i not in {x for x, _ in other}]
     out = {}
-    pairs = sorted(((difflib.SequenceMatcher(None, bt, ot).ratio() if _alike(bt, ot) else 0, bi, oi)
-                    for bi, bt in free for oi, ot in loose), reverse=True)
+    pairs = sorted(
+        ((difflib.SequenceMatcher(None, bt, ot).ratio() if _alike(bt, ot) else 0, bi, oi) for bi, bt in free for oi, ot in loose),
+        reverse=True,
+    )
     used_b, used_o = set(), set()
     for score, bi, oi in pairs:
         if score and bi not in used_b and oi not in used_o and bi not in taken:
@@ -93,14 +96,17 @@ def match_ids(base, other):
 def _marked(mine, theirs):
     def part(t):
         return "" if not t else (t if t.endswith("\n") else t + "\n")
+
     return f"<<<<<<< {MINE_LABEL}\n{part(mine)}=======\n{part(theirs)}>>>>>>> {THEIRS_LABEL}\n"
 
 
 def _order(base_ids, mine_ids, theirs_ids, keep):
     """The order of the surviving ids: theirs, unless only mine moved nodes. Ids only one side has are placed after
     their predecessor in that side's list."""
+
     def only(ids):
         return [i for i in ids if i in keep]
+
     b, m, t = only(base_ids), only(mine_ids), only(theirs_ids)
     common_b = [i for i in b if i in m and i in t]
     common_m = [i for i in m if i in common_b]
@@ -132,22 +138,26 @@ def merge(base, mine, theirs):
             if not inm:
                 if _same(t[nid], b[nid]):
                     continue
-                result[nid] = _marked("", t[nid]); conflicts.append(nid)
+                result[nid] = _marked("", t[nid])
+                conflicts.append(nid)
             elif not int_:
                 if _same(m[nid], b[nid]):
                     continue
-                result[nid] = _marked(m[nid], ""); conflicts.append(nid)
+                result[nid] = _marked(m[nid], "")
+                conflicts.append(nid)
             elif _same(m[nid], b[nid]):
                 result[nid] = t[nid]
             elif _same(t[nid], b[nid]) or _same(m[nid], t[nid]):
                 result[nid] = m[nid] if not _same(m[nid], t[nid]) else t[nid]
             else:
-                result[nid] = _marked(m[nid], t[nid]); conflicts.append(nid)
+                result[nid] = _marked(m[nid], t[nid])
+                conflicts.append(nid)
         elif inm and int_:
             if _same(m[nid], t[nid]):
                 result[nid] = t[nid]
             else:
-                result[nid] = _marked(m[nid], t[nid]); conflicts.append(nid)
+                result[nid] = _marked(m[nid], t[nid])
+                conflicts.append(nid)
         else:
             result[nid] = m[nid] if inm else t[nid]
     ids = _order([i for i, _ in base], [i for i, _ in mine], [i for i, _ in theirs], set(result))
@@ -180,4 +190,5 @@ def resolve(text, choices):
         if c == "both":
             return theirs + ("\n" if theirs and not theirs.endswith("\n\n") else "") + mine
         return theirs
+
     return _REGION.sub(pick, text)

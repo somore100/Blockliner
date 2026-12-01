@@ -14,6 +14,7 @@ data_root() resolution order:
 If the new folder cannot be written, the legacy folder is used.
 data_migration.py does the copy between 4 and 3.
 """
+
 import os
 import sys
 

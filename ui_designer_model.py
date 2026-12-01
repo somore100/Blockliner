@@ -5,7 +5,7 @@ The Tk side is in designer_editor.py."""
 import ui_paper
 
 FIELD_KINDS_TEXT = ("string", "color", "font", "code")
-HANDLE = 6              # px (on screen) around an edge that grabs it for resizing
+HANDLE = 6  # px (on screen) around an edge that grabs it for resizing
 MIN_SIZE = 10
 
 
@@ -43,7 +43,7 @@ def add_target(tree, pack, selected_id, wtype=None):
         found = next((n for n in tree.walk() if n["type"] in allowed), None)
         if found is not None:
             return found["id"]
-        for t in allowed:                                  # no menu bar yet: make one under the window
+        for t in allowed:  # no menu bar yet: make one under the window
             if tree.root["type"] in (pack.widget(t) or {}).get("inside", []):
                 return add_widget(tree, pack, t, tree.root["id"])
         return tree.root["id"]
@@ -77,8 +77,11 @@ def hidden_tabs(tree, chosen, sel=None):
         pages = [c for c in node["children"] if isinstance(c, dict) and c["layout"].get("manager") == TAB]
         if len(pages) < 2:
             continue
-        show = next((p["id"] for p in pages if p["id"] in inside), None) or \
-            next((p["id"] for p in pages if p["id"] == (chosen or {}).get(node["id"])), None) or pages[0]["id"]
+        show = (
+            next((p["id"] for p in pages if p["id"] in inside), None)
+            or next((p["id"] for p in pages if p["id"] == (chosen or {}).get(node["id"])), None)
+            or pages[0]["id"]
+        )
         hidden |= {p["id"] for p in pages if p["id"] != show}
     return hidden
 
@@ -92,7 +95,7 @@ def hidden_screens(tree, current):
     return {c["id"] for c in tree.root["children"] if c.get("screen") and c["name"] != current}
 
 
-PREFERRED_MANAGER = "place"     # free x/y: what dragging/resizing on the paper needs
+PREFERRED_MANAGER = "place"  # free x/y: what dragging/resizing on the paper needs
 
 
 def default_layout(pack, tree, parent_id, wtype=None):
@@ -104,7 +107,7 @@ def default_layout(pack, tree, parent_id, wtype=None):
     parent = tree.find(parent_id)
     n = len(parent["children"])
     allowed = pack.layouts_for(parent["type"]) or list(pack.layouts)
-    if allowed == [(pack.widget(parent["type"]) or {}).get("child_layout")]:      # a notebook's child is a tab, a menu bar's a title
+    if allowed == [(pack.widget(parent["type"]) or {}).get("child_layout")]:  # a notebook's child is a tab, a menu bar's a title
         spec = pack.layouts[allowed[0]]
         text = next((p for p in spec["props"] if p["key"] == "text"), None)
         layout = {"manager": allowed[0]}
@@ -128,9 +131,13 @@ def add_widget(tree, pack, wtype, selected_id=None):
     if w is None or wtype in pack.root_types:
         return None
     parent_id = add_target(tree, pack, selected_id, wtype)
-    return tree.add(parent_id, wtype, props=pack.defaults(wtype),
-                    layout=default_layout(pack, tree, parent_id, wtype),
-                    design={"w": w["default_size"][0], "h": w["default_size"][1]})
+    return tree.add(
+        parent_id,
+        wtype,
+        props=pack.defaults(wtype),
+        layout=default_layout(pack, tree, parent_id, wtype),
+        design={"w": w["default_size"][0], "h": w["default_size"][1]},
+    )
 
 
 def move_sibling(tree, widget_id, delta):
@@ -184,6 +191,7 @@ def outline_rows(tree):
         rows.append((node["id"], parent_id, f"{node['name']}  ({node['type']})" + ("  \u25a3 screen" if node.get("screen") else ""), depth))
         for c in node["children"]:
             walk(c, node["id"], depth + 1)
+
     walk(tree.root, "", 0)
     return rows
 
@@ -219,8 +227,9 @@ def resize_edges(tree, pack, widget_id):
     if m == "place":
         return "nsew"
     if m == "grid":
-        return (("s" if node["type"] in ("text", "listbox") and _int_prop(pack, node["type"], "height") else "")
-                + ("e" if _int_prop(pack, node["type"], "width") else ""))
+        return ("s" if node["type"] in ("text", "listbox") and _int_prop(pack, node["type"], "height") else "") + (
+            "e" if _int_prop(pack, node["type"], "width") else ""
+        )
     return ""
 
 
@@ -340,8 +349,11 @@ def resize_changes(tree, pack, boxes, widget_id, x, y, w, h):
     m = _manager(node)
     if m == "place":
         _parent, pbox = _parent_box(tree, boxes, widget_id)
-        return {widget_id: {"layout": {"x": max(0, round(x - pbox["x"])), "y": max(0, round(y - pbox["y"])),
-                                       "width": round(w), "height": round(h)}}}
+        return {
+            widget_id: {
+                "layout": {"x": max(0, round(x - pbox["x"])), "y": max(0, round(y - pbox["y"])), "width": round(w), "height": round(h)}
+            }
+        }
     if m != "grid":
         return {}
     edges, props = resize_edges(tree, pack, widget_id), {}

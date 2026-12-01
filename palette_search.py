@@ -6,13 +6,14 @@ same after light stemming ("reads" ~ "read"), starts a longer word
 ("cont" ~ "container") or is a close misspelling ("contanier"). Filler words
 (a, the, to, ...) are ignored, so "reads text" finds "Reads a line of text".
 """
+
 import difflib
 import re
 
 STOP = {"a", "an", "the", "to", "of", "into", "from", "in", "on", "and", "or", "is", "it", "for", "with", "that", "this", "as", "at", "by"}
 _WORD = re.compile(r"[a-z0-9]+")
 _SUFFIXES = ("ing", "ed", "es", "s")
-CLOSE = 0.8                 # difflib ratio for "close enough" (words of 4+ letters)
+CLOSE = 0.8  # difflib ratio for "close enough" (words of 4+ letters)
 WEIGHTS = {"name": 4.0, "keywords": 3.0, "id": 2.0, "category": 1.5, "description": 1.0}
 
 
@@ -46,7 +47,7 @@ def score(query, fields):
     All query words must be found (in any field); fields weigh differently."""
     qs = tokens(query)
     if not qs:
-        return 1.0                    # nothing to filter on: everything matches
+        return 1.0  # nothing to filter on: everything matches
     per_field = {f: tokens(t) for f, t in fields.items()}
     total = 0.0
     for q in qs:

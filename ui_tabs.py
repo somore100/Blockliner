@@ -1,4 +1,5 @@
 """Tabs/files, app settings and per-language setup."""
+
 import tkinter as tk
 from tkinter import messagebox
 import os
@@ -11,7 +12,6 @@ from ui_common import APP_SETTINGS_PATH, DARK_ACCENT, DARK_BORDER, DARK_FG, DARK
 
 
 class TabsMixin:
-    
     # ---- workspaces: a TAB is a workspace holding several FILES --------
     # self.tabs / self.active_tab_index keep meaning "the files of the
     # current workspace / the active file", so every Files/Nodes/Blocks
@@ -23,8 +23,7 @@ class TabsMixin:
     @tabs.setter
     def tabs(self, files):
         if not hasattr(self, "workspaces"):
-            self.workspaces = [{"title": "Project 1", "files": files,
-                                "active_index": 0, "filepath": None}]
+            self.workspaces = [{"title": "Project 1", "files": files, "active_index": 0, "filepath": None}]
             self.active_ws_index = 0
             self._next_project_number = 2
         else:
@@ -56,8 +55,7 @@ class TabsMixin:
 
     def unsaved_workspace_titles(self):
         """Titles of the open projects that have changes worth saving (an untouched blank one doesn't count)."""
-        return [ws["title"] for ws in self.workspaces
-                if self.workspace_dirty(ws) and not all(self._file_is_blank(f) for f in ws["files"])]
+        return [ws["title"] for ws in self.workspaces if self.workspace_dirty(ws) and not all(self._file_is_blank(f) for f in ws["files"])]
 
     def switch_workspace(self, index):
         if not (0 <= index < len(self.workspaces)) or index == self.active_ws_index:
@@ -71,17 +69,30 @@ class TabsMixin:
         self.sync_active_tab_state()
         if files is None:
             nodes = self.build_initial_nodes_for_language(self.current_language)
-            files = [{"title": f"Untitled {self._next_untitled_number}",
-                      "language": self.current_language, "nodes": nodes,
-                      "active_node_id": default_active_node_id(nodes),
-                      "filepath": None, "dirty": False}]
+            files = [
+                {
+                    "title": f"Untitled {self._next_untitled_number}",
+                    "language": self.current_language,
+                    "nodes": nodes,
+                    "active_node_id": default_active_node_id(nodes),
+                    "filepath": None,
+                    "dirty": False,
+                }
+            ]
             self._next_untitled_number += 1
         if title is None:
             title = f"Project {self._next_project_number}"
             self._next_project_number += 1
-        self.workspaces.append({"title": title, "files": files,
-                                "active_index": active_index, "filepath": filepath,
-                                "groups": groups or [], "requirements": list(requirements or [])})
+        self.workspaces.append(
+            {
+                "title": title,
+                "files": files,
+                "active_index": active_index,
+                "filepath": filepath,
+                "groups": groups or [],
+                "requirements": list(requirements or []),
+            }
+        )
         self.active_ws_index = len(self.workspaces) - 1
         self._show_active_file("files")
         return self.workspaces[-1]
@@ -91,26 +102,28 @@ class TabsMixin:
             return
         ws = self.workspaces[index]
         if self.workspace_dirty(ws):
-            if not messagebox.askyesno(
-                    "Unsaved Changes",
-                    f"'{ws['title']}' has unsaved changes. Close it anyway?"):
+            if not messagebox.askyesno("Unsaved Changes", f"'{ws['title']}' has unsaved changes. Close it anyway?"):
                 return
         self.sync_active_tab_state()
-        was_active = (index == self.active_ws_index)
+        was_active = index == self.active_ws_index
         if hasattr(self, "forget_recovery"):
             self.forget_recovery(ws)
         self.workspaces.pop(index)
         if not self.workspaces:
-            self.workspaces.append({"title": f"Project {self._next_project_number}",
-                                    "files": [], "active_index": 0, "filepath": None})
+            self.workspaces.append({"title": f"Project {self._next_project_number}", "files": [], "active_index": 0, "filepath": None})
             self._next_project_number += 1
             self.active_ws_index = 0
             nodes = self.build_initial_nodes_for_language(self.current_language)
-            self.workspaces[0]["files"] = [{
-                "title": f"Untitled {self._next_untitled_number}",
-                "language": self.current_language, "nodes": nodes,
-                "active_node_id": default_active_node_id(nodes),
-                "filepath": None, "dirty": False}]
+            self.workspaces[0]["files"] = [
+                {
+                    "title": f"Untitled {self._next_untitled_number}",
+                    "language": self.current_language,
+                    "nodes": nodes,
+                    "active_node_id": default_active_node_id(nodes),
+                    "filepath": None,
+                    "dirty": False,
+                }
+            ]
             self._next_untitled_number += 1
             was_active = True
         elif index < self.active_ws_index:
@@ -156,7 +169,7 @@ class TabsMixin:
         reload like Code -> Blocks or Load Project.
         """
         if self.multi_active():
-            self.multi_exit()      # a wholesale replace means "the active node" again
+            self.multi_exit()  # a wholesale replace means "the active node" again
         self.project_blocks = new_list
         if getattr(self, "tabs", None):
             self.get_active_node()["blocks"] = new_list
@@ -185,7 +198,7 @@ class TabsMixin:
     def mark_tab_dirty(self, tab):
         """Note that this tab was edited (any tab, not only the open one: an AI tool can change a file you are not
         looking at). A followed tab is handed to the follow code, which writes it back or says why not."""
-        if tab.get("followed") is not None:           # followed folder, see ui_follow
+        if tab.get("followed") is not None:  # followed folder, see ui_follow
             self.follow_edit_notice(tab)
             return
         tab["dirty"] = True
@@ -244,10 +257,7 @@ class TabsMixin:
         tab = self.tabs[index]
 
         if tab["dirty"]:
-            proceed = messagebox.askyesno(
-                "Unsaved Changes",
-                f"'{tab['title']}' has unsaved changes. Close it anyway?"
-            )
+            proceed = messagebox.askyesno("Unsaved Changes", f"'{tab['title']}' has unsaved changes. Close it anyway?")
             if not proceed:
                 return
 
@@ -256,14 +266,16 @@ class TabsMixin:
         if not self.tabs:
             # Always keep at least one tab open.
             fallback_nodes = self.build_initial_nodes_for_language(self.current_language)
-            self.tabs.append({
-                "title": f"Untitled {self._next_untitled_number}",
-                "language": self.current_language,
-                "nodes": fallback_nodes,
-                "active_node_id": default_active_node_id(fallback_nodes),
-                "filepath": None,
-                "dirty": False,
-            })
+            self.tabs.append(
+                {
+                    "title": f"Untitled {self._next_untitled_number}",
+                    "language": self.current_language,
+                    "nodes": fallback_nodes,
+                    "active_node_id": default_active_node_id(fallback_nodes),
+                    "filepath": None,
+                    "dirty": False,
+                }
+            )
             self._next_untitled_number += 1
 
         if index < self.active_tab_index:
@@ -290,39 +302,48 @@ class TabsMixin:
             widget.destroy()
 
         for i, tab in enumerate(self.workspaces):
-            is_active = (i == self.active_ws_index)
+            is_active = i == self.active_ws_index
             tab_frame = tk.Frame(
-                self.tab_bar_frame,
-                bg=(DARK_ACCENT if is_active else DARK_PANEL),
-                highlightthickness=1,
-                highlightbackground=DARK_BORDER
+                self.tab_bar_frame, bg=(DARK_ACCENT if is_active else DARK_PANEL), highlightthickness=1, highlightbackground=DARK_BORDER
             )
             tab_frame.pack(side=tk.LEFT, padx=(0, 2), pady=2)
 
-            label_text = tab["title"] + (" \u25CF" if self.workspace_dirty(tab) else "")
+            label_text = tab["title"] + (" \u25cf" if self.workspace_dirty(tab) else "")
             label = tk.Label(
-                tab_frame, text=label_text,
+                tab_frame,
+                text=label_text,
                 bg=(DARK_ACCENT if is_active else DARK_PANEL),
                 fg=("#ffffff" if is_active else DARK_FG),
                 font=("Segoe UI", 9, "bold" if is_active else "normal"),
-                cursor="hand2", padx=10, pady=6
+                cursor="hand2",
+                padx=10,
+                pady=6,
             )
             label.pack(side=tk.LEFT)
             label.bind("<Button-1>", lambda e, idx=i: self.switch_workspace(idx))
 
             close_btn = tk.Label(
-                tab_frame, text="\u2715",
+                tab_frame,
+                text="\u2715",
                 bg=(DARK_ACCENT if is_active else DARK_PANEL),
                 fg=("#ffffff" if is_active else "#888888"),
-                font=("Segoe UI", 8), cursor="hand2", padx=8
+                font=("Segoe UI", 8),
+                cursor="hand2",
+                padx=8,
             )
             close_btn.pack(side=tk.LEFT)
             close_btn.bind("<Button-1>", lambda e, idx=i: self.close_workspace(idx))
 
         tk.Button(
-            self.tab_bar_frame, text="+", bg=DARK_PANEL, fg=DARK_FG,
-            relief=tk.FLAT, font=("Segoe UI", 11, "bold"), cursor="hand2",
-            width=2, command=self.new_workspace
+            self.tab_bar_frame,
+            text="+",
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            font=("Segoe UI", 11, "bold"),
+            cursor="hand2",
+            width=2,
+            command=self.new_workspace,
         ).pack(side=tk.LEFT, padx=(6, 0), pady=2)
 
         self.refresh_layer_bar()
@@ -342,7 +363,7 @@ class TabsMixin:
 
         # Group blocks by category
         self.blocks_by_category = {}
-        self._block_ids = {id(d): bid for bid, d in self.blocks.items()}   # for search by id
+        self._block_ids = {id(d): bid for bid, d in self.blocks.items()}  # for search by id
         for block_id, block_def in self.blocks.items():
             category = get_block_attr(block_def, "category", "Basic")
             self.blocks_by_category.setdefault(category, []).append(block_def)
@@ -354,6 +375,7 @@ class TabsMixin:
         language a brand-new tab is ABOUT to use, including at
         __init__ time before any language pack has been loaded yet."""
         from engine.loader import load_language_pack
+
         try:
             manifest, _ = load_language_pack(os.path.join(self.languages_path, lang))
         except Exception:
@@ -378,10 +400,7 @@ class TabsMixin:
         category folders).
         """
         node_types = self.get_node_types_for_language(lang)
-        entry_type = next(
-            (nt for nt in node_types if nt.get("required") and nt.get("is_entry_point")),
-            None
-        )
+        entry_type = next((nt for nt in node_types if nt.get("required") and nt.get("is_entry_point")), None)
         if not entry_type:
             return [make_node("main", node_id="main", blocks=[])]
 
@@ -397,13 +416,16 @@ class TabsMixin:
         if lang in ("csharp", "java"):
             class_name = "Program" if lang == "csharp" else "Main"
             class_node = make_node(
-                class_name, node_id=str(uuid.uuid4())[:8], kind="class",
-                child_nodes=[entry_node], locked=True,
+                class_name,
+                node_id=str(uuid.uuid4())[:8],
+                kind="class",
+                child_nodes=[entry_node],
+                locked=True,
             )
             return [class_node]
 
         return [entry_node]
-    
+
     def load_app_settings(self):
         """Load app settings from JSON file, filling in any missing keys with defaults."""
         user_data_dir = os.path.dirname(APP_SETTINGS_PATH)
@@ -436,7 +458,7 @@ class TabsMixin:
         through this - only pure success confirmations do."""
         if self.settings.get("show_notifications", True):
             messagebox.showinfo(title, message)
-    
+
     # ---- clean project (with a short undo window) -----------------------
     def clean_project(self):
         """Empty the open project after a warning. A copy stays in memory for
@@ -445,12 +467,16 @@ class TabsMixin:
         self.sync_active_tab_state()
         ws = self.workspaces[self.active_ws_index]
         seconds = clean_undo.undo_seconds(getattr(self, "settings", {}))
-        keep = (f"A copy stays in memory for {clean_undo.format_remaining(seconds)} so you can undo it."
-                if seconds else "Undo is switched off in Settings, so this cannot be undone.")
+        keep = (
+            f"A copy stays in memory for {clean_undo.format_remaining(seconds)} so you can undo it."
+            if seconds
+            else "Undo is switched off in Settings, so this cannot be undone."
+        )
         if not messagebox.askyesno(
-                "Clean project",
-                f"Remove everything from '{ws['title']}' (all files, nodes, blocks and groups)?\n\n"
-                f"Your saved files on disk are not touched. {keep}"):
+            "Clean project",
+            f"Remove everything from '{ws['title']}' (all files, nodes, blocks and groups)?\n\n"
+            f"Your saved files on disk are not touched. {keep}",
+        ):
             return
         if not hasattr(self, "_clean_window"):
             self._clean_window = clean_undo.UndoWindow()
@@ -459,11 +485,24 @@ class TabsMixin:
         nodes = self.build_initial_nodes_for_language(self.current_language)
         title = ws["title"]
         ws.clear()
-        ws.update({"title": title, "files": [{
-            "title": f"Untitled {self._next_untitled_number}", "language": self.current_language,
-            "nodes": nodes, "active_node_id": default_active_node_id(nodes),
-            "filepath": None, "dirty": False}],
-            "active_index": 0, "filepath": None, "groups": []})
+        ws.update(
+            {
+                "title": title,
+                "files": [
+                    {
+                        "title": f"Untitled {self._next_untitled_number}",
+                        "language": self.current_language,
+                        "nodes": nodes,
+                        "active_node_id": default_active_node_id(nodes),
+                        "filepath": None,
+                        "dirty": False,
+                    }
+                ],
+                "active_index": 0,
+                "filepath": None,
+                "groups": [],
+            }
+        )
         self._next_untitled_number += 1
         self._show_active_file("files")
         if seconds:
@@ -474,10 +513,19 @@ class TabsMixin:
         bar = tk.Frame(self, bg=DARK_PANEL, highlightthickness=1, highlightbackground=DARK_BORDER)
         label = tk.Label(bar, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9))
         label.pack(side=tk.LEFT, padx=(10, 8), pady=6)
-        tk.Button(bar, text="Undo", bg=DARK_ACCENT, fg="#ffffff", relief=tk.FLAT, cursor="hand2",
-                  font=("Segoe UI", 9, "bold"), command=self.undo_clean_project).pack(side=tk.LEFT, padx=(0, 4), pady=4)
-        tk.Button(bar, text="\u2715", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                  command=self._dismiss_clean_bar).pack(side=tk.LEFT, padx=(0, 6))
+        tk.Button(
+            bar,
+            text="Undo",
+            bg=DARK_ACCENT,
+            fg="#ffffff",
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9, "bold"),
+            command=self.undo_clean_project,
+        ).pack(side=tk.LEFT, padx=(0, 4), pady=4)
+        tk.Button(bar, text="\u2715", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, cursor="hand2", command=self._dismiss_clean_bar).pack(
+            side=tk.LEFT, padx=(0, 6)
+        )
         bar.place(relx=0.5, rely=1.0, y=-14, anchor="s")
         self._clean_bar, self._clean_label = bar, label
         self._tick_clean_bar()
@@ -487,8 +535,7 @@ class TabsMixin:
         if left <= 0:
             self._hide_clean_bar()
             return
-        self._clean_label.configure(
-            text=f"Project cleaned. Undo available for {clean_undo.format_remaining(left + 0.99)}")
+        self._clean_label.configure(text=f"Project cleaned. Undo available for {clean_undo.format_remaining(left + 0.99)}")
         self._clean_job = self.after(500, self._tick_clean_bar)
 
     def _hide_clean_bar(self):

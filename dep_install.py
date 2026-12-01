@@ -12,6 +12,7 @@ careful about where:
 A module that ships with Python (tkinter, sqlite3...) is never pip-installed: tkinter says which system package has it.
 Package names are checked first (no leading dash, no spaces), so a module name can't smuggle an option into pip.
 """
+
 import os
 import re
 import shutil
@@ -25,22 +26,39 @@ _SAFE_REQUIREMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,60}(\[[A-Za-z0-9,_
 
 STDLIB = frozenset(getattr(sys, "stdlib_module_names", ())) or frozenset(
     "os sys re json math time random datetime collections itertools functools threading subprocess socket sqlite3 tkinter "
-    "typing pathlib shutil tempfile csv io string struct hashlib base64 logging argparse unittest http urllib email xml".split())
+    "typing pathlib shutil tempfile csv io string struct hashlib base64 logging argparse unittest http urllib email xml".split()
+)
 
 # the import name is not always the package name
 PIP_NAMES = {
-    "cv2": "opencv-python", "PIL": "Pillow", "yaml": "PyYAML", "sklearn": "scikit-learn", "bs4": "beautifulsoup4",
-    "skimage": "scikit-image", "dotenv": "python-dotenv", "dateutil": "python-dateutil", "serial": "pyserial",
-    "OpenGL": "PyOpenGL", "Crypto": "pycryptodome", "jwt": "PyJWT", "attr": "attrs", "docx": "python-docx",
-    "fitz": "PyMuPDF", "win32api": "pywin32", "usb": "pyusb", "magic": "python-magic", "git": "GitPython",
-    "pygame_gui": "pygame-gui", "kivy_garden": "kivy-garden",
+    "cv2": "opencv-python",
+    "PIL": "Pillow",
+    "yaml": "PyYAML",
+    "sklearn": "scikit-learn",
+    "bs4": "beautifulsoup4",
+    "skimage": "scikit-image",
+    "dotenv": "python-dotenv",
+    "dateutil": "python-dateutil",
+    "serial": "pyserial",
+    "OpenGL": "PyOpenGL",
+    "Crypto": "pycryptodome",
+    "jwt": "PyJWT",
+    "attr": "attrs",
+    "docx": "python-docx",
+    "fitz": "PyMuPDF",
+    "win32api": "pywin32",
+    "usb": "pyusb",
+    "magic": "python-magic",
+    "git": "GitPython",
+    "pygame_gui": "pygame-gui",
+    "kivy_garden": "kivy-garden",
 }
 
 SYSTEM_HINTS = {
     "tkinter": "tkinter comes with Python but isn't installed here: install your system's Tk package "
-               "(Fedora: sudo dnf install python3-tkinter; Debian/Ubuntu: sudo apt install python3-tk).",
+    "(Fedora: sudo dnf install python3-tkinter; Debian/Ubuntu: sudo apt install python3-tk).",
     "_tkinter": "tkinter comes with Python but isn't installed here: install your system's Tk package "
-                "(Fedora: sudo dnf install python3-tkinter; Debian/Ubuntu: sudo apt install python3-tk).",
+    "(Fedora: sudo dnf install python3-tkinter; Debian/Ubuntu: sudo apt install python3-tk).",
 }
 
 TIMEOUT = 900
@@ -76,8 +94,7 @@ def env_python(env):
 def _run(args, timeout=TIMEOUT):
     """(exit code, output). Never raises; a missing program or a timeout is code -1 with a message."""
     try:
-        done = subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=timeout,
-                              stdin=subprocess.DEVNULL)
+        done = subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
         return done.returncode, (done.stdout or "") + (done.stderr or "")
     except subprocess.TimeoutExpired:
         return -1, "timed out"
@@ -145,9 +162,15 @@ def install(base, env, package, run=_run):
     if code == 0:
         return True, "user", f"Installed {package} for your user (a virtual environment wasn't possible: {note})."
     if "externally-managed-environment" in out:
-        return False, None, (f"Your system Python won't let pip add {package}, and a virtual environment wasn't possible ({note}).\n"
-                             "Install the venv package (Debian/Ubuntu: sudo apt install python3-venv) and run again, "
-                             f"or install it yourself, e.g. with pipx or your system's package manager.")
+        return (
+            False,
+            None,
+            (
+                f"Your system Python won't let pip add {package}, and a virtual environment wasn't possible ({note}).\n"
+                "Install the venv package (Debian/Ubuntu: sudo apt install python3-venv) and run again, "
+                f"or install it yourself, e.g. with pipx or your system's package manager."
+            ),
+        )
     return False, None, f"Could not install {package} ({note}).\n" + "\n".join(out.strip().splitlines()[-6:])
 
 
@@ -155,7 +178,7 @@ def is_installed(py, spec, run=_run):
     """True when `spec` is a plain package name (no version limits) that `py` already has."""
     name = re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]*", spec or "")
     if not name or name.group(0) != spec:
-        return False                       # a version limit: let pip decide (it is quick when satisfied)
+        return False  # a version limit: let pip decide (it is quick when satisfied)
     code, _out = run(list(py) + ["-c", "import importlib.metadata as m, sys; m.version(sys.argv[1])", spec], 60)
     return code == 0
 

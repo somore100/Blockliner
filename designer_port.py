@@ -5,6 +5,7 @@ node currently open in Code Builder (through CodeBuilderFacade). The designer
 editor depends only on the interface, so a test can give it an in-memory
 document instead.
 """
+
 import ui_node
 
 
@@ -58,6 +59,7 @@ class UIDocumentPort:
         """The program that runs a preview script. A packaged app's own
         executable is the app itself, not Python, so then the user's setting is used."""
         import sys
+
         return "python3" if getattr(sys, "frozen", False) else sys.executable
 
     def regenerate(self):
@@ -92,8 +94,7 @@ class CodeBuilderUIPort(UIDocumentPort):
         ui_node.store_tree(self._cb.active_node(), tree)
 
     def handler_targets(self):
-        return [(n["name"], n["id"], ui_node.is_ui_node(n))
-                for n in self._cb.function_nodes(exclude=self._cb.active_node())]
+        return [(n["name"], n["id"], ui_node.is_ui_node(n)) for n in self._cb.function_nodes(exclude=self._cb.active_node())]
 
     def create_handler(self, widget_name, event_key):
         return self._cb.add_function_node(ui_node.handler_base_name(widget_name, event_key))
@@ -112,6 +113,7 @@ class CodeBuilderUIPort(UIDocumentPort):
 
     def python_command(self):
         import sys
+
         if not getattr(sys, "frozen", False):
             return sys.executable
         return self._cb.python_command()

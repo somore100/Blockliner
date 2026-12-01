@@ -1,4 +1,5 @@
 """Canvas groups on the Files and Nodes layers (UI side, see groups_model)."""
+
 from tkinter import simpledialog
 
 import groups_model as gm
@@ -30,14 +31,10 @@ class GroupsMixin:
         c = self.workspace_canvas
         col = g["color"]
         base = ("fileview", "group", "g_" + g["id"])
-        body = c.create_rectangle(0, 0, 1, 1, fill=gm.blend(col, DARK_BG, 0.16), outline=col,
-                                  tags=base + ("group_body",))
-        title = c.create_rectangle(0, 0, 1, 1, fill=gm.blend(col, DARK_BG, 0.4), outline=col,
-                                   tags=base + ("group_title",))
-        label = c.create_text(0, 0, text=g["label"], anchor="w", fill="#e8e8e8",
-                              font=self._zfont(11, "bold"), tags=base + ("group_title",))
-        handle = c.create_polygon(0, 0, 0, 0, 0, 0, fill=col, outline="",
-                                  tags=base + ("group_handle",))
+        body = c.create_rectangle(0, 0, 1, 1, fill=gm.blend(col, DARK_BG, 0.16), outline=col, tags=base + ("group_body",))
+        title = c.create_rectangle(0, 0, 1, 1, fill=gm.blend(col, DARK_BG, 0.4), outline=col, tags=base + ("group_title",))
+        label = c.create_text(0, 0, text=g["label"], anchor="w", fill="#e8e8e8", font=self._zfont(11, "bold"), tags=base + ("group_title",))
+        handle = c.create_polygon(0, 0, 0, 0, 0, 0, fill=col, outline="", tags=base + ("group_handle",))
         self._group_items[g["id"]] = {"body": body, "title": title, "label": label, "handle": handle}
         self._place_group(g)
         gid = g["id"]
@@ -86,6 +83,7 @@ class GroupsMixin:
         if self.view_mode != "file":
             return None
         from nodes_model import find_node_by_id
+
         tab = self.tabs[self.active_tab_index]
         z = self.canvas_zoom
         rects = []
@@ -94,8 +92,7 @@ class GroupsMixin:
             entry = getattr(self, "_fileview_boxes", {}).get(nid)
             if n is None or entry is None or "canvas_x" not in n:
                 continue
-            rects.append((n["canvas_x"], n["canvas_y"],
-                          entry[1].winfo_reqwidth() / z, entry[1].winfo_reqheight() / z))
+            rects.append((n["canvas_x"], n["canvas_y"], entry[1].winfo_reqwidth() / z, entry[1].winfo_reqheight() / z))
         b = gm.bounds_around(rects)
         if b is None:
             return None
@@ -113,8 +110,7 @@ class GroupsMixin:
         g = self._find_group(gid)
         if g is None:
             return
-        name = simpledialog.askstring("Rename group", "Group label:",
-                                      initialvalue=g["label"], parent=self)
+        name = simpledialog.askstring("Rename group", "Group label:", initialvalue=g["label"], parent=self)
         if name is None:
             return
         g["label"] = name.strip() or g["label"]
@@ -140,8 +136,7 @@ class GroupsMixin:
         menu.add_command(label="Rename...", command=lambda: self.rename_group(gid))
         sub = self._new_menu(menu)
         for name, col in gm.GROUP_COLORS:
-            sub.add_command(label=name, foreground=col,
-                            command=lambda c=col: self.set_group_color(gid, c))
+            sub.add_command(label=name, foreground=col, command=lambda c=col: self.set_group_color(gid, c))
         menu.add_cascade(label="Color", menu=sub)
         menu.add_separator()
         menu.add_command(label="Delete group", command=lambda: self.delete_group(gid))
@@ -170,6 +165,7 @@ class GroupsMixin:
         else:
             tab = self.tabs[self.active_tab_index]
             from nodes_model import find_node_by_id
+
             for nid, (wid, box) in getattr(self, "_fileview_boxes", {}).items():
                 n = find_node_by_id(tab["nodes"], nid)
                 if n is not None:
@@ -185,12 +181,21 @@ class GroupsMixin:
         if mode == "move":
             for d, wid, box in self._group_boxes():
                 if "canvas_x" in d and gm.contains_center(
-                        g, d["canvas_x"], d["canvas_y"],
-                        box.winfo_reqwidth() / z, box.winfo_reqheight() / z):
+                    g, d["canvas_x"], d["canvas_y"], box.winfo_reqwidth() / z, box.winfo_reqheight() / z
+                ):
                     inside.append((d, wid, d["canvas_x"], d["canvas_y"]))
-        self._gdrag = {"gid": gid, "mode": mode, "sx": e.x_root, "sy": e.y_root,
-                       "x0": g["x"], "y0": g["y"], "w0": g["w"], "h0": g["h"],
-                       "inside": inside, "moved": False}
+        self._gdrag = {
+            "gid": gid,
+            "mode": mode,
+            "sx": e.x_root,
+            "sy": e.y_root,
+            "x0": g["x"],
+            "y0": g["y"],
+            "w0": g["w"],
+            "h0": g["h"],
+            "inside": inside,
+            "moved": False,
+        }
 
     def _group_motion(self, e, gid):
         st = getattr(self, "_gdrag", None)

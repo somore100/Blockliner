@@ -1,6 +1,7 @@
 """Scripted UI test (run under Xvfb): Follow a folder opens its source files as file tabs with nodes from their
 structure, and when another program changes, adds or deletes a file the layers follow - nodes keep their places,
 the user's current tab stays current, and nothing is written into the folder."""
+
 import os
 import sys
 import tempfile
@@ -53,7 +54,10 @@ def main():
     try:
         settle(app, 0.3)
         with tempfile.TemporaryDirectory() as d:
-            write(os.path.join(d, "app.py"), "import os\n\ndef greet(name):\n    print(name)\n\ndef shout(name):\n    print(name.upper())\n\ngreet('x')\n")
+            write(
+                os.path.join(d, "app.py"),
+                "import os\n\ndef greet(name):\n    print(name)\n\ndef shout(name):\n    print(name.upper())\n\ngreet('x')\n",
+            )
             write(os.path.join(d, "util.py"), "def add(a, b):\n    return a + b\n")
             write(os.path.join(d, "readme.txt"), "ignored")
             before = tree_state(d)
@@ -71,7 +75,10 @@ def main():
             settle(app, 0.2)
             greet = [n for n in tab["nodes"] if n["name"] == "greet"][0]
             greet["canvas_x"], greet["canvas_y"] = 777, 333
-            write(os.path.join(d, "app.py"), "import os\n\ndef greet(name):\n    print('hello', name)\n\ndef shout(name):\n    print(name.upper())\n\ndef whisper(name):\n    print(name.lower())\n\ngreet('x')\n")
+            write(
+                os.path.join(d, "app.py"),
+                "import os\n\ndef greet(name):\n    print('hello', name)\n\ndef shout(name):\n    print(name.upper())\n\ndef whisper(name):\n    print(name.lower())\n\ngreet('x')\n",
+            )
             added, changed, removed = app.follow_check_now()
             settle(app, 0.2)
             check("the change is noticed", changed == ["app.py"] and not added and not removed)
@@ -88,14 +95,17 @@ def main():
             os.remove(os.path.join(d, "util.py"))
             added, changed, removed = app.follow_check_now()
             settle(app, 0.2)
-            check("a new file appears and a deleted one is marked missing",
-                  added == ["extra.py"] and removed == ["util.py"] and app._follow_tab("extra.py") is not None
-                  and app._follow_tab("util.py")["title"].endswith("(missing)"))
+            check(
+                "a new file appears and a deleted one is marked missing",
+                added == ["extra.py"]
+                and removed == ["util.py"]
+                and app._follow_tab("extra.py") is not None
+                and app._follow_tab("util.py")["title"].endswith("(missing)"),
+            )
             check("the missing file's tab is kept (nothing is closed under the user)", app._follow_tab("util.py") in app.tabs)
 
             check("quiet folder: nothing happens", app.follow_check_now() == ([], [], []))
             check("the timer is running", app._follow is not None and app._follow["job"] is not None)
-
 
             # a renamed function keeps its node's place
             tab = app._follow_tab("app.py")
@@ -130,24 +140,30 @@ def main():
             app.stop_following()
             asked = []
             messagebox.askyesno = lambda *a, **k: (asked.append(a), True)[1]
-            check("offered again at startup and re-followed", app.offer_follow_again() is True and app._follow is not None
-                  and len(asked) == 1 and d in asked[0][1])
+            check(
+                "offered again at startup and re-followed",
+                app.offer_follow_again() is True and app._follow is not None and len(asked) == 1 and d in asked[0][1],
+            )
             messagebox.askyesno = lambda *a, **k: False
             app.stop_following()
             check("saying no forgets it", app.offer_follow_again() is False and "follow_folder" not in app.settings)
             app.settings["follow_folder"] = os.path.join(d, "gone")
-            check("a folder that no longer exists is dropped quietly", app.offer_follow_again() is False
-                  and "follow_folder" not in app.settings)
+            check(
+                "a folder that no longer exists is dropped quietly",
+                app.offer_follow_again() is False and "follow_folder" not in app.settings,
+            )
             app.follow_folder(d, write=False)
             app.stop_following(forget=True)
             check("Stop Following forgets the folder", "follow_folder" not in app.settings)
 
             after = tree_state(d)
             after_expected = dict(before)
-            check("Blockliner never wrote into the folder",
-                  all(after.get(k) == v for k, v in after_expected.items() if k not in ("app.py", "util.py"))
-                  and set(after) == {"app.py", "readme.txt", "extra.py"}
-                  and b"hello" in after["app.py"])
+            check(
+                "Blockliner never wrote into the folder",
+                all(after.get(k) == v for k, v in after_expected.items() if k not in ("app.py", "util.py"))
+                and set(after) == {"app.py", "readme.txt", "extra.py"}
+                and b"hello" in after["app.py"],
+            )
             app.stop_following()
             check("stop following ends the timer and the marks", app._follow is None and not any("followed" in t for t in app.tabs))
     finally:

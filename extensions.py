@@ -5,15 +5,16 @@ An extension is a folder with an extension.json. Reading is "warn and skip": a
 damaged manifest gives a note and that one extension is left out; nothing raises.
 This file never runs extension code.
 """
+
 import json
 import os
 import re
 import shutil
 
-API_VERSION = (1, 0)                 # the extension API Blockliner speaks (major, minor)
+API_VERSION = (1, 0)  # the extension API Blockliner speaks (major, minor)
 FORMAT = "blockliner-extension"
 MANIFEST_VERSION = 1
-MAX_PINNED = 3                       # icons in the top bar before the "..." menu takes the rest
+MAX_PINNED = 3  # icons in the top bar before the "..." menu takes the rest
 
 _ID = re.compile(r"^[a-z0-9_-]+/[a-z0-9_-]+$")
 _VERSION = re.compile(r"^\d+(\.\d+){0,2}$")
@@ -73,9 +74,11 @@ def clean_manifest(raw, where="extension.json"):
     if isinstance(raw.get("panel"), dict):
         pr = raw["panel"]
         width = pr.get("width")
-        panel = {"title": _text(pr, "title") or name,
-                 "dock": pr.get("dock") if pr.get("dock") in DOCKS else "right",
-                 "width": width if isinstance(width, int) and not isinstance(width, bool) and 120 <= width <= 1000 else 280}
+        panel = {
+            "title": _text(pr, "title") or name,
+            "dock": pr.get("dock") if pr.get("dock") in DOCKS else "right",
+            "width": width if isinstance(width, int) and not isinstance(width, bool) and 120 <= width <= 1000 else 280,
+        }
     run = None
     if isinstance(raw.get("run"), dict):
         cmd = raw["run"].get("command")
@@ -90,11 +93,17 @@ def clean_manifest(raw, where="extension.json"):
         else:
             notes.append(f"{where}: a menu entry needs a 'label' and a 'command' and was skipped")
     return {
-        "id": ext_id, "name": name, "description": _text(raw, "description"), "author": _text(raw, "author"),
+        "id": ext_id,
+        "name": name,
+        "description": _text(raw, "description"),
+        "author": _text(raw, "author"),
         "extension_version": _text(raw, "extension_version", "0.0.0"),
-        "requires_api": api, "requires_app": _text(requires, "app"),
+        "requires_api": api,
+        "requires_app": _text(requires, "app"),
         "icon": _text(raw, "icon")[:4] or "⚙",
-        "permissions": perms, "panel": panel, "commands": commands,
+        "permissions": perms,
+        "panel": panel,
+        "commands": commands,
         "builtin": _text(raw, "builtin"),
         "run": run,
         "pin": bool(raw["pin"]) if "pin" in raw else panel is not None,
@@ -119,8 +128,9 @@ def find_extensions(roots):
                 with open(path, encoding="utf-8") as f:
                     raw = json.load(f)
             except (OSError, ValueError) as e:
-                found.append({"manifest": None, "folder": folder, "scope": scope,
-                              "notes": [f"{entry}/extension.json could not be read ({e})"]})
+                found.append(
+                    {"manifest": None, "folder": folder, "scope": scope, "notes": [f"{entry}/extension.json could not be read ({e})"]}
+                )
                 continue
             manifest, notes = clean_manifest(raw, f"{entry}/extension.json")
             if manifest is None:
@@ -130,7 +140,7 @@ def find_extensions(roots):
                 continue
             seen.add(manifest["id"])
             if scope != "built-in":
-                manifest["builtin"] = ""             # only shipped extensions may use built-in code
+                manifest["builtin"] = ""  # only shipped extensions may use built-in code
                 manifest["enabled_by_default"] = False  # nor may a hand-copied folder start itself without asking
             found.append({"manifest": manifest, "folder": folder, "scope": scope, "notes": notes})
     return found
@@ -206,8 +216,7 @@ def can_remove(ext, user_root):
     if ext.get("scope") != "user" or not user_root:
         return False
     folder, root = os.path.realpath(ext["folder"]), os.path.realpath(user_root)
-    return (not os.path.islink(ext["folder"]) and os.path.dirname(folder) == root
-            and os.path.isfile(os.path.join(folder, "extension.json")))
+    return not os.path.islink(ext["folder"]) and os.path.dirname(folder) == root and os.path.isfile(os.path.join(folder, "extension.json"))
 
 
 def remove_extension(ext, user_root):

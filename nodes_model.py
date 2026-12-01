@@ -1,15 +1,14 @@
 """Pure node-tree helpers (no Tk): node dicts, lookup, execution order."""
 
 
-
 def is_protected(node):
     """True for a node the user can't rename, delete, reorder or move: locked (made by the app) or frozen (by the user)."""
     return bool(node.get("locked") or node.get("frozen"))
 
 
-def make_node(name, node_id=None, blocks=None, category=None,
-              kind="function", child_nodes=None, locked=False, node_type_id=None,
-              order=None):
+def make_node(
+    name, node_id=None, blocks=None, category=None, kind="function", child_nodes=None, locked=False, node_type_id=None, order=None
+):
     """
     A UI-level node: a named container holding one block list, shaped
     EXACTLY like the block lists ui.py has always worked with - a list
@@ -143,7 +142,7 @@ def sorted_function_nodes(nodes):
 
     def key(pair):
         idx, n = pair
-        first = 0 if is_pure_function_node(n) and not n.get("indent") else 1   # a method stays under its class
+        first = 0 if is_pure_function_node(n) and not n.get("indent") else 1  # a method stays under its class
         if "order" not in n:
             return (first, 0, idx + 1, idx)
         if n["order"] is None:
@@ -187,8 +186,7 @@ def normalize_orders(nodes):
 
 def next_order(nodes):
     """The number a newly added function node should get."""
-    taken = [n["order"] for n in function_nodes_in_tree_order(nodes)
-             if isinstance(n.get("order"), int)]
+    taken = [n["order"] for n in function_nodes_in_tree_order(nodes) if isinstance(n.get("order"), int)]
     return (max(taken) if taken else 0) + 1
 
 
@@ -210,8 +208,7 @@ def default_active_node_id(nodes):
 
 def skipped_names(nodes):
     """Names of every function node marked `skipped` (right-click > Skip)."""
-    return {n.get("name") for n in function_nodes_in_tree_order(nodes)
-            if n.get("skipped") and n.get("name")}
+    return {n.get("name") for n in function_nodes_in_tree_order(nodes) if n.get("skipped") and n.get("name")}
 
 
 def _calls_skipped(value, names):
@@ -241,8 +238,9 @@ def strip_skipped_calls(blocks, names, replace=None):
             out.append(entry)
             continue
         if isinstance(params, dict):
-            if (bid == "func_call" and str(params.get("name") or "").strip() in names) or \
-                    any(_calls_skipped(v, names) for k, v in params.items() if k != "_children"):
+            if (bid == "func_call" and str(params.get("name") or "").strip() in names) or any(
+                _calls_skipped(v, names) for k, v in params.items() if k != "_children"
+            ):
                 if replace is not None:
                     out.append(replace(entry))
                 continue

@@ -2,6 +2,7 @@
 Scripted UI test (run under Xvfb): menus come from the command registry, the
 palette finds and runs commands, and extension commands join and leave.
 """
+
 import os
 import sys
 import time
@@ -39,8 +40,7 @@ def main():
     ids = {c.id for c in reg.all()}
     check("the app's commands are registered", {"file.save", "file.undo", "run.run", "tools.palette", "help.about"} <= ids)
     check("File menu is drawn from the registry", labels(app.topbar_menus["File"])[:3] == ["Undo", "Redo", "Save"])
-    check("the burger menu shows the same entries",
-          labels(app._burger_subs["File"])[:3] == ["Undo", "Redo", "Save"])
+    check("the burger menu shows the same entries", labels(app._burger_subs["File"])[:3] == ["Undo", "Redo", "Save"])
 
     called = []
     app.save_project = lambda: called.append("save")
@@ -61,7 +61,7 @@ def main():
     entry.focus_force()
     app.update()
     entry.event_generate("<Return>")
-    deadline = time.time() + 1.0            # the command runs 30 ms after the palette closes
+    deadline = time.time() + 1.0  # the command runs 30 ms after the palette closes
     while time.time() < deadline and not called:
         app.update()
         time.sleep(0.01)
@@ -87,8 +87,10 @@ def main():
         before = len(reg.all())
         reg.unregister_owner(m["id"])
         app.refresh_topbar_menus()
-        check("taking an extension's commands away removes them from the menu",
-              cmd["label"] not in labels(app.topbar_menus.get(cmd["menu"], app.topbar_menus["Tools"])) and len(reg.all()) <= before)
+        check(
+            "taking an extension's commands away removes them from the menu",
+            cmd["label"] not in labels(app.topbar_menus.get(cmd["menu"], app.topbar_menus["Tools"])) and len(reg.all()) <= before,
+        )
         app.sync_extension_commands()
         check("syncing brings the active ones back", reg.get(cid) is not None or not active)
 

@@ -7,6 +7,7 @@ convention: build two function nodes with a func_call between them,
 switch to file view, and assert on real canvas item state + widget
 positions rather than just reading the underlying data structures.
 """
+
 import os
 import sys
 
@@ -45,14 +46,13 @@ def main():
 
     # --- Structural checks ---
     check("two nodes present in file view", len(app.get_current_node_list(tab)) == 2)
-    check("recompute_references resolved main -> helper",
-          node_b["id"] in find_node(tab, node_a["id"])["references"])
+    check("recompute_references resolved main -> helper", node_b["id"] in find_node(tab, node_a["id"])["references"])
 
     # --- Canvas rendering checks ---
     check("both nodes have canvas boxes", set(app._fileview_boxes.keys()) == {node_a["id"], node_b["id"]})
-    check("nodes got default grid positions",
-          "canvas_x" in node_a and "canvas_y" in node_a and
-          "canvas_x" in node_b and "canvas_y" in node_b)
+    check(
+        "nodes got default grid positions", "canvas_x" in node_a and "canvas_y" in node_a and "canvas_x" in node_b and "canvas_y" in node_b
+    )
 
     wire_items = app.workspace_canvas.find_withtag("wire")
     check("a wire was drawn for the resolved reference", len(wire_items) > 0)
@@ -67,15 +67,14 @@ def main():
     app.draw_wires()
     app.update()
     check("node B position actually changed", (node_b["canvas_x"], node_b["canvas_y"]) != (old_x, old_y))
-    check("wire redraw after drag succeeded (canvas still has a wire)",
-          len(app.workspace_canvas.find_withtag("wire")) > 0)
+    check("wire redraw after drag succeeded (canvas still has a wire)", len(app.workspace_canvas.find_withtag("wire")) > 0)
 
     # Screenshot after drag, before deletion
     app.update()
     try:
         import subprocess
-        subprocess.run(["import", "-window", "root", "/tmp/c2_canvas_after_drag.png"],
-                        check=False, timeout=10)
+
+        subprocess.run(["import", "-window", "root", "/tmp/c2_canvas_after_drag.png"], check=False, timeout=10)
     except Exception as e:
         print("screenshot skipped:", e)
 
@@ -85,18 +84,14 @@ def main():
     # code no longer contains the call ---
     app.delete_wire(node_a["id"], node_b["id"])
     app.update()
-    check("func_call block removed from node A after delete_wire",
-          not any(b[0] == "func_call" for b in node_a["blocks"]))
-    check("reference cleared after recompute (post refresh_workspace)",
-          node_b["id"] not in find_node(tab, node_a["id"])["references"])
-    check("no wire items remain on canvas after deletion",
-          len(app.workspace_canvas.find_withtag("wire")) == 0)
+    check("func_call block removed from node A after delete_wire", not any(b[0] == "func_call" for b in node_a["blocks"]))
+    check("reference cleared after recompute (post refresh_workspace)", node_b["id"] not in find_node(tab, node_a["id"])["references"])
+    check("no wire items remain on canvas after deletion", len(app.workspace_canvas.find_withtag("wire")) == 0)
 
     # --- Regression: node view (block editor) still works after all this ---
     app.open_node(node_a["id"])
     app.update()
-    check("switching back to node view clears fileview canvas items",
-          len(app.workspace_canvas.find_withtag("fileview")) == 0)
+    check("switching back to node view clears fileview canvas items", len(app.workspace_canvas.find_withtag("fileview")) == 0)
 
     app.destroy()
 
@@ -110,6 +105,7 @@ def main():
 
 def find_node(tab, node_id):
     from ui import find_node_by_id
+
     return find_node_by_id(tab["nodes"], node_id)
 
 

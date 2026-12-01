@@ -8,6 +8,7 @@ etc. This only covers the backend derivation logic decided so far;
 the actual files-as-boxes canvas rendering/dragging is not built yet
 (next step in the Files-layer build order).
 """
+
 import os
 import sys
 
@@ -34,8 +35,7 @@ def main():
     tab0 = app.tabs[0]
     tab0["nodes"][0]["blocks"].append(("import_module", {"module": "helpers"}))
     app.recompute_file_references()
-    check("unresolved import produces no file_references",
-          tab0.get("file_references") == [])
+    check("unresolved import produces no file_references", tab0.get("file_references") == [])
 
     # Add a second tab and rename it (simulating either a saved file's
     # stem or a manually-renamed unsaved tab - resolution treats both
@@ -45,10 +45,8 @@ def main():
     tab1["title"] = "Helpers"  # different case on purpose
     app.recompute_file_references()
 
-    check("import resolves case-insensitively once the target tab exists",
-          app.tabs[0]["file_references"] == [1])
-    check("target tab itself has no outgoing references",
-          app.tabs[1].get("file_references") == [])
+    check("import resolves case-insensitively once the target tab exists", app.tabs[0]["file_references"] == [1])
+    check("target tab itself has no outgoing references", app.tabs[1].get("file_references") == [])
 
     # Self-import: tab importing its own title must never resolve.
     tab1["nodes"][0]["blocks"].append(("import_module", {"module": "Helpers"}))
@@ -61,14 +59,17 @@ def main():
     app.new_tab()
     tab2 = app.tabs[2]
     category = make_node("Utils", node_id="cat1", kind="category", blocks=[])
-    inner_fn = make_node("inner", node_id="inner1", blocks=[
-        ("import_module", {"module": "helpers"}),
-    ])
+    inner_fn = make_node(
+        "inner",
+        node_id="inner1",
+        blocks=[
+            ("import_module", {"module": "helpers"}),
+        ],
+    )
     category["child_nodes"] = [inner_fn]
     tab2["nodes"].append(category)
     app.recompute_file_references()
-    check("import nested inside a category still resolves",
-          app.tabs[2]["file_references"] == [1])
+    check("import nested inside a category still resolves", app.tabs[2]["file_references"] == [1])
 
     # --- Default tab canvas positions ---
     for t in app.tabs:
@@ -77,12 +78,9 @@ def main():
     app.tabs[0]["canvas_x"] = 999
     app.tabs[0]["canvas_y"] = 999
     app.assign_default_tab_canvas_positions()
-    check("existing tab position is never overwritten",
-          app.tabs[0]["canvas_x"] == 999 and app.tabs[0]["canvas_y"] == 999)
-    check("tabs without a position get one assigned",
-          all("canvas_x" in t and "canvas_y" in t for t in app.tabs))
-    check("grid positions differ across tabs",
-          len({(t["canvas_x"], t["canvas_y"]) for t in app.tabs}) == len(app.tabs))
+    check("existing tab position is never overwritten", app.tabs[0]["canvas_x"] == 999 and app.tabs[0]["canvas_y"] == 999)
+    check("tabs without a position get one assigned", all("canvas_x" in t and "canvas_y" in t for t in app.tabs))
+    check("grid positions differ across tabs", len({(t["canvas_x"], t["canvas_y"]) for t in app.tabs}) == len(app.tabs))
 
     if FAILURES:
         print(f"\n{len(FAILURES)} FAILURE(S): {FAILURES}")

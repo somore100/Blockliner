@@ -1,4 +1,5 @@
 """Shared constants, theme colours, paths, default settings and small UI helpers."""
+
 import tkinter as tk
 import os
 import app_paths
@@ -65,15 +66,23 @@ PRESET_LANGUAGES = ["python", "cpp", "c", "csharp", "java", "javascript", "rust"
 
 # For Load Code File's language detection
 LANGUAGE_EXTENSIONS = {
-    ".py": "python", ".pyw": "python",
-    ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp", ".hpp": "cpp", ".hh": "cpp",
-    ".c": "c", ".h": "c",
+    ".py": "python",
+    ".pyw": "python",
+    ".cpp": "cpp",
+    ".cc": "cpp",
+    ".cxx": "cpp",
+    ".hpp": "cpp",
+    ".hh": "cpp",
+    ".c": "c",
+    ".h": "c",
     ".cs": "csharp",
-    ".js": "javascript", ".mjs": "javascript",
+    ".js": "javascript",
+    ".mjs": "javascript",
     ".java": "java",
     ".rs": "rust",
     ".go": "go",
-    ".html": "html", ".htm": "html",
+    ".html": "html",
+    ".htm": "html",
 }
 
 # Dark mode color scheme
@@ -101,7 +110,7 @@ CATEGORY_COLORS = {
     "GUI": "#b5cea8",
     "Nodes": "#ffb454",
     "Advanced": "#f48771",
-    "Custom Blocks": "#ff6b9d"
+    "Custom Blocks": "#ff6b9d",
 }
 
 from divider import DIVIDER_COLORS  # noqa: E402,F401  (the Divider block's colours; pure module)
@@ -228,14 +237,32 @@ KEYBIND_ACTIONS = LAYER_ACTIONS + LAYER_STEP_ACTIONS
 # Text-entry widgets: a shortcut with no Ctrl/Alt must not fire while one
 # of these has focus, or it would steal normal typing / caret movement.
 TEXT_INPUT_CLASSES = {
-    "Entry", "Text", "Spinbox", "Listbox", "Menu",
-    "TEntry", "TCombobox", "TSpinbox", "Treeview",
+    "Entry",
+    "Text",
+    "Spinbox",
+    "Listbox",
+    "Menu",
+    "TEntry",
+    "TCombobox",
+    "TSpinbox",
+    "Treeview",
 }
 
 _MODIFIER_KEYSYMS = {
-    "Control_L", "Control_R", "Shift_L", "Shift_R", "Alt_L", "Alt_R",
-    "Meta_L", "Meta_R", "Super_L", "Super_R", "ISO_Level3_Shift",
-    "Caps_Lock", "Num_Lock", "Scroll_Lock",
+    "Control_L",
+    "Control_R",
+    "Shift_L",
+    "Shift_R",
+    "Alt_L",
+    "Alt_R",
+    "Meta_L",
+    "Meta_R",
+    "Super_L",
+    "Super_R",
+    "ISO_Level3_Shift",
+    "Caps_Lock",
+    "Num_Lock",
+    "Scroll_Lock",
 }
 
 

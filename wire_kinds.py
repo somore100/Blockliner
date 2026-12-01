@@ -12,13 +12,13 @@ KINDS = ("call", "data", "import")
 
 # colour, dash pattern (None = solid), line width
 STYLES = {
-    "call":   {"color": "#6a9955", "dash": None,   "width": 2},
-    "data":   {"color": "#4f8fd6", "dash": (6, 4), "width": 2},
+    "call": {"color": "#6a9955", "dash": None, "width": 2},
+    "data": {"color": "#4f8fd6", "dash": (6, 4), "width": 2},
     "import": {"color": "#b57edc", "dash": (2, 5), "width": 2},
 }
 LABELS = {
-    "call":   "calls",
-    "data":   "passes data to",
+    "call": "calls",
+    "data": "passes data to",
     "import": "imports",
 }
 
@@ -30,7 +30,7 @@ def legend_entries(kinds):
     return [(k, LABELS[k], dict(STYLES[k])) for k in KINDS if k in present]
 
 
-SELECTED_COLOR = "#e8a33d"     # a clicked call wire (any kind keeps its dash)
+SELECTED_COLOR = "#e8a33d"  # a clicked call wire (any kind keeps its dash)
 SELECTED_WIDTH = 3
 
 

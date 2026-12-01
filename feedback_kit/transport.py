@@ -1,6 +1,7 @@
 """Delivering a report. No credentials live in the app:
-  1. endpoint set  -> HTTP POST (JSON) to a relay you own (apps_script.gs forwards it to your inbox);
-  2. no endpoint   -> the user's own mail app opens with the report filled in (they press Send)."""
+1. endpoint set  -> HTTP POST (JSON) to a relay you own (apps_script.gs forwards it to your inbox);
+2. no endpoint   -> the user's own mail app opens with the report filled in (they press Send)."""
+
 import json
 import os
 import time
@@ -17,7 +18,7 @@ from .core import build_body, build_subject
 class SendResult:
     ok: bool
     message: str
-    method: str = ""        # "relay" | "mailto"
+    method: str = ""  # "relay" | "mailto"
 
 
 def _save_copy(cfg, subject, body):
@@ -36,8 +37,9 @@ def _save_copy(cfg, subject, body):
 def send_report(cfg, report, timeout=12):
     subject, body = build_subject(cfg, report), build_body(cfg, report)
     if cfg.endpoint:
-        payload = json.dumps({"to": cfg.to_email, "subject": subject, "body": body, "app": cfg.app_name, "version": cfg.app_version,
-                              "type": report.type_tag}).encode("utf-8")
+        payload = json.dumps(
+            {"to": cfg.to_email, "subject": subject, "body": body, "app": cfg.app_name, "version": cfg.app_version, "type": report.type_tag}
+        ).encode("utf-8")
         req = urllib.request.Request(cfg.endpoint, data=payload, headers={"Content-Type": "text/plain;charset=utf-8"}, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -49,10 +51,14 @@ def send_report(cfg, report, timeout=12):
             return SendResult(False, f"Could not send (server error {e.code}).", "relay")
         except (urllib.error.URLError, OSError, ValueError):
             copy = _save_copy(cfg, subject, body)
-            return SendResult(False, "Could not reach the server - check your connection." + (f" A copy was saved to {copy}" if copy else ""), "relay")
+            return SendResult(
+                False, "Could not reach the server - check your connection." + (f" A copy was saved to {copy}" if copy else ""), "relay"
+            )
     # no relay configured: hand the report to the user's mail app
     copy = _save_copy(cfg, subject, body)
-    mail_body = body if len(body) < 1800 else body[:1700] + "\n...\n(shortened - the full report is saved" + (f" at {copy}" if copy else "") + ")"
+    mail_body = (
+        body if len(body) < 1800 else body[:1700] + "\n...\n(shortened - the full report is saved" + (f" at {copy}" if copy else "") + ")"
+    )
     url = f"mailto:{cfg.to_email}?subject={urllib.parse.quote(subject)}&body={urllib.parse.quote(mail_body)}"
     try:
         opened = webbrowser.open(url)
@@ -60,4 +66,6 @@ def send_report(cfg, report, timeout=12):
         opened = False
     if opened:
         return SendResult(True, "Your mail app opened with the report filled in - press Send there to deliver it.", "mailto")
-    return SendResult(False, f"No mail app could be opened. Please email {cfg.to_email}" + (f" and attach {copy}" if copy else "") + ".", "mailto")
+    return SendResult(
+        False, f"No mail app could be opened. Please email {cfg.to_email}" + (f" and attach {copy}" if copy else "") + ".", "mailto"
+    )

@@ -2,6 +2,7 @@
 has. A filled dot is linked to a function node (the wire starts at that dot, click the name to open the function), an
 empty dot makes a new function and links it. Clicking a widget's name opens the window in the designer with that
 widget selected. The function's own box says which widget event runs it. The pure part is ui_node.widget_rows."""
+
 import tkinter as tk
 import uuid
 
@@ -12,11 +13,10 @@ from ui_common import BLOCK_BG
 
 LINKED = "#4ec9b0"
 FREE = "#777777"
-ROW_LIMIT = 30                       # a window with more widgets shows the first ones and a count
+ROW_LIMIT = 30  # a window with more widgets shows the first ones and a count
 
 
 class NodeWidgetsMixin:
-
     def _ui_tab(self):
         return self.tabs[self.active_tab_index]
 
@@ -48,34 +48,44 @@ class NodeWidgetsMixin:
         holder = tk.Frame(box, bg=BLOCK_BG)
         holder.pack(fill=tk.X, padx=10, pady=(0, 8))
         if not rows:
-            tk.Label(holder, text="No widgets yet: open the window and add some.", bg=BLOCK_BG, fg="#888888",
-                     font=font(8), anchor="w").pack(fill=tk.X)
+            tk.Label(
+                holder, text="No widgets yet: open the window and add some.", bg=BLOCK_BG, fg="#888888", font=font(8), anchor="w"
+            ).pack(fill=tk.X)
             return
         for row in rows[:ROW_LIMIT]:
             line = tk.Frame(holder, bg=BLOCK_BG)
             line.pack(fill=tk.X, pady=1)
             mark = "▣" if row["screen"] else "▫"
-            name = tk.Label(line, text=f"{mark} {row['name']}", bg=BLOCK_BG, fg="#dddddd", font=font(9), anchor="w",
-                            cursor="hand2")
+            name = tk.Label(line, text=f"{mark} {row['name']}", bg=BLOCK_BG, fg="#dddddd", font=font(9), anchor="w", cursor="hand2")
             name.pack(side=tk.LEFT, padx=(row["depth"] * 12, 0))
             name.bind("<Button-1>", lambda _e, nid=node["id"], wid=row["id"]: self.open_ui_widget(nid, wid))
             tk.Label(line, text=row["label"], bg=BLOCK_BG, fg="#777777", font=font(7)).pack(side=tk.LEFT, padx=(4, 0))
             for ev in reversed(row["events"]):
                 linked = bool(ev["handler"])
-                text = f"{ev['label']} → {ev['handler']['name']}" if linked else (
-                    f"{ev['label']} → (missing)" if ev["handler_id"] else f"{ev['label']} +")
-                lab = tk.Label(line, text=text + (" ●" if linked else " ○"), bg=BLOCK_BG,
-                               fg=LINKED if linked else FREE, font=font(8), cursor="hand2", anchor="e")
+                text = (
+                    f"{ev['label']} → {ev['handler']['name']}"
+                    if linked
+                    else (f"{ev['label']} → (missing)" if ev["handler_id"] else f"{ev['label']} +")
+                )
+                lab = tk.Label(
+                    line,
+                    text=text + (" ●" if linked else " ○"),
+                    bg=BLOCK_BG,
+                    fg=LINKED if linked else FREE,
+                    font=font(8),
+                    cursor="hand2",
+                    anchor="e",
+                )
                 lab.pack(side=tk.RIGHT, padx=(6, 0))
                 if linked:
                     lab.bind("<Button-1>", lambda _e, h=ev["handler_id"]: self.open_node(h))
                     ports[node["id"]].append((lab, ev["handler_id"]))
                 elif not ev["handler_id"]:
-                    lab.bind("<Button-1>", lambda _e, nid=node["id"], wid=row["id"], key=ev["key"]:
-                             self.link_new_ui_handler(nid, wid, key))
+                    lab.bind("<Button-1>", lambda _e, nid=node["id"], wid=row["id"], key=ev["key"]: self.link_new_ui_handler(nid, wid, key))
         if len(rows) > ROW_LIMIT:
-            tk.Label(holder, text=f"+ {len(rows) - ROW_LIMIT} more widgets", bg=BLOCK_BG, fg="#888888",
-                     font=font(8), anchor="w").pack(fill=tk.X)
+            tk.Label(holder, text=f"+ {len(rows) - ROW_LIMIT} more widgets", bg=BLOCK_BG, fg="#888888", font=font(8), anchor="w").pack(
+                fill=tk.X
+            )
 
     def ui_port_offsets(self, source_id, target_id):
         """Pixel offsets (from the top of the box) of the dots that link source_id's widgets to target_id."""
@@ -120,7 +130,7 @@ class NodeWidgetsMixin:
         placed = len(ui_node.event_targets(node))
         handler["canvas_x"] = node.get("canvas_x", 30) + (node.get("canvas_w") or NODE_W) + 120
         handler["canvas_y"] = node.get("canvas_y", 20) + 20 + 130 * placed
-        if node.get("ui_open") == "boxes":            # widgets are boxes: the function goes beside the widget's own box
+        if node.get("ui_open") == "boxes":  # widgets are boxes: the function goes beside the widget's own box
             at = self.widget_box_origin(node, widget_id)
             if at is not None:
                 handler["canvas_x"], handler["canvas_y"] = at[0] + 190 + 90, at[1]
@@ -140,6 +150,7 @@ class NodeWidgetsMixin:
                 if found is not None:
                     return found
             return None
+
         return search(tab["nodes"]) or tab["nodes"]
 
     # ---- the other direction: which widget runs this function ----------------------

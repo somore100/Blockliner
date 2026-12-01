@@ -9,6 +9,7 @@ graph; each `run:` step becomes a `run(...)` call (a shell command), and steps t
 scalars `|` and `>`, one-line `[a, b]` / `{a: b}`). It is not full YAML: anchors, tags and multi-document files raise
 YamlError instead of being guessed at.
 """
+
 import re
 
 import portable
@@ -19,6 +20,7 @@ class YamlError(ValueError):
 
 
 # --- a small YAML reader -----------------------------------------------------------------------------------------
+
 
 def _strip_comment(text):
     """The text without a trailing ` # comment` (a # inside quotes stays)."""
@@ -108,7 +110,7 @@ _KEY = re.compile(r"""((?:"[^"]*"|'[^']*'|[^\s:#'"\[\]{}-][^:#]*?|-[^\s:][^:#]*?
 
 class _Reader:
     def __init__(self, text):
-        self.lines = []                       # (indent, text, number) of lines that carry content
+        self.lines = []  # (indent, text, number) of lines that carry content
         self.raw = text.split("\n")
         for n, line in enumerate(self.raw, 1):
             if "\t" in line[: len(line) - len(line.lstrip())]:
@@ -153,7 +155,7 @@ class _Reader:
                 out.append(self.block(indent + 1))
             elif _KEY.match(rest) and rest[0] not in "'\"[{":
                 inner = indent + (len(cur[1]) - len(cur[1][1:].lstrip()))
-                self.lines[self.i] = (inner, rest, cur[2])         # "- key: v" is a mapping starting at the key
+                self.lines[self.i] = (inner, rest, cur[2])  # "- key: v" is a mapping starting at the key
                 out.append(self.mapping(inner))
             else:
                 self.i += 1
@@ -188,7 +190,7 @@ class _Reader:
         while lines and lines[-1] == "" and not keep:
             lines.pop()
         text = "\n".join(lines)
-        if folded:                                   # > joins lines with a space; a blank line is a line break
+        if folded:  # > joins lines with a space; a blank line is a line break
             text = re.sub(r"(?<!\n)\n(?!\n)", " ", text).replace("\n\n", "\n")
         return text if strip else (text + "\n" if text else "")
 
@@ -229,6 +231,7 @@ def parse_yaml(text):
 
 # --- the workflow ------------------------------------------------------------------------------------------------
 
+
 def parse_workflow(text):
     """{name, on, env, jobs: [{id, name, needs, env, steps: [{name, run, uses, with, env, cwd, if}]}]}.
     Raises YamlError when the text isn't a workflow."""
@@ -246,30 +249,49 @@ def parse_workflow(text):
         for s in job.get("steps") or []:
             if not isinstance(s, dict):
                 continue
-            steps.append({"name": str(s["name"]) if s.get("name") is not None else None,
-                          "run": s["run"] if isinstance(s.get("run"), str) else None,
-                          "uses": str(s["uses"]) if s.get("uses") is not None else None,
-                          "with": s["with"] if isinstance(s.get("with"), dict) else {},
-                          "env": _env(s.get("env")),
-                          "cwd": s.get("working-directory") or defaults.get("working-directory"),
-                          "if": str(s["if"]) if s.get("if") is not None else None})
-        jobs.append({"id": str(jid), "name": str(job["name"]) if job.get("name") else str(jid),
-                     "needs": needs, "env": _env(job.get("env")), "steps": steps,
-                     "uses": str(job["uses"]) if job.get("uses") else None,
-                     "runs_on": job.get("runs-on"), "matrix": bool(isinstance(job.get("strategy"), dict) and job["strategy"].get("matrix")),
-                     "if": str(job["if"]) if job.get("if") is not None else None})
+            steps.append(
+                {
+                    "name": str(s["name"]) if s.get("name") is not None else None,
+                    "run": s["run"] if isinstance(s.get("run"), str) else None,
+                    "uses": str(s["uses"]) if s.get("uses") is not None else None,
+                    "with": s["with"] if isinstance(s.get("with"), dict) else {},
+                    "env": _env(s.get("env")),
+                    "cwd": s.get("working-directory") or defaults.get("working-directory"),
+                    "if": str(s["if"]) if s.get("if") is not None else None,
+                }
+            )
+        jobs.append(
+            {
+                "id": str(jid),
+                "name": str(job["name"]) if job.get("name") else str(jid),
+                "needs": needs,
+                "env": _env(job.get("env")),
+                "steps": steps,
+                "uses": str(job["uses"]) if job.get("uses") else None,
+                "runs_on": job.get("runs-on"),
+                "matrix": bool(isinstance(job.get("strategy"), dict) and job["strategy"].get("matrix")),
+                "if": str(job["if"]) if job.get("if") is not None else None,
+            }
+        )
     ids = {j["id"] for j in jobs}
     for j in jobs:
         missing = [n for n in j["needs"] if n not in ids]
         if missing:
             raise YamlError(f"job '{j['id']}' needs '{missing[0]}', which isn't a job in this file")
-    return {"name": str(data["name"]) if data.get("name") else None,
-            "on": data.get("on", data.get(True)),          # YAML 1.1 readers turn a bare `on` key into True
-            "env": _env(data.get("env")), "jobs": jobs}
+    return {
+        "name": str(data["name"]) if data.get("name") else None,
+        "on": data.get("on", data.get(True)),  # YAML 1.1 readers turn a bare `on` key into True
+        "env": _env(data.get("env")),
+        "jobs": jobs,
+    }
 
 
 def _env(raw):
-    return {str(k): ("" if v is None else str(v).lower() if isinstance(v, bool) else str(v)) for k, v in raw.items()} if isinstance(raw, dict) else {}
+    return (
+        {str(k): ("" if v is None else str(v).lower() if isinstance(v, bool) else str(v)) for k, v in raw.items()}
+        if isinstance(raw, dict)
+        else {}
+    )
 
 
 def _cycle(jobs):
@@ -289,6 +311,7 @@ def _cycle(jobs):
                 return hit
         state[jid] = 2
         return None
+
     for j in jobs:
         hit = visit(j["id"])
         if hit:
@@ -403,8 +426,9 @@ def workflow_to_chunks(text):
                 notes.append(f"step '{label}' in '{j['id']}' uses {s['uses']}; kept as a comment")
         if not any(not ln.startswith("#") for ln in body):
             body.append("pass")
-        chunks.append((fname, "@job\ndef " + fname + "():\n" + "\n".join("    " + ln if ln else ln for ln in
-                                                                           "\n".join(body).split("\n")) + "\n"))
+        chunks.append(
+            (fname, "@job\ndef " + fname + "():\n" + "\n".join("    " + ln if ln else ln for ln in "\n".join(body).split("\n")) + "\n")
+        )
 
     needed = {n for j in wf["jobs"] for n in j["needs"]}
     last = [names[j["id"]] for j in wf["jobs"] if j["id"] not in needed]

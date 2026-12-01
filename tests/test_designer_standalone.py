@@ -5,6 +5,7 @@ window as host and an in-memory document as port, no BlocklinerUI.
 Proves the editor depends only on the host/port interfaces. Run with
 xvfb-run -a python3 tests/test_designer_standalone.py
 """
+
 import os
 import sys
 import tkinter as tk
@@ -28,30 +29,47 @@ def check(label, cond):
 class MemoryPort(UIDocumentPort):
     def __init__(self, pack):
         self._pack = pack
-        tree = UITree.new(pack.id, root_type="window", root_name="root", props=pack.defaults("window"),
-                          is_container=pack.is_container)
+        tree = UITree.new(pack.id, root_type="window", root_name="root", props=pack.defaults("window"), is_container=pack.is_container)
         self.doc = tree.to_dict()
-        self.handlers = []          # (name, id)
+        self.handlers = []  # (name, id)
         self.detached = False
         self.dirty = 0
         self.regenerated = 0
 
-    def key(self): return "doc"
-    def pack(self): return self._pack
-    def stored(self): return self.doc
-    def load_tree(self): return UITree.from_dict(self.doc, is_container=self._pack.is_container)
-    def store_tree(self, tree): self.doc = tree.to_dict()
-    def handler_targets(self): return [(n, i, False) for n, i in self.handlers]
+    def key(self):
+        return "doc"
+
+    def pack(self):
+        return self._pack
+
+    def stored(self):
+        return self.doc
+
+    def load_tree(self):
+        return UITree.from_dict(self.doc, is_container=self._pack.is_container)
+
+    def store_tree(self, tree):
+        self.doc = tree.to_dict()
+
+    def handler_targets(self):
+        return [(n, i, False) for n, i in self.handlers]
 
     def create_handler(self, widget_name, event_key):
         hid = f"h{len(self.handlers) + 1}"
         self.handlers.append((f"on_{widget_name}_{event_key}", hid))
         return hid
 
-    def detach(self): self.detached = True
-    def preview_source(self): return None, ["no preview in this test"]
-    def regenerate(self): self.regenerated += 1
-    def mark_dirty(self): self.dirty += 1
+    def detach(self):
+        self.detached = True
+
+    def preview_source(self):
+        return None, ["no preview in this test"]
+
+    def regenerate(self):
+        self.regenerated += 1
+
+    def mark_dirty(self):
+        self.dirty += 1
 
 
 class BareHost:
@@ -63,11 +81,20 @@ class BareHost:
         self.port = None
         self.refreshes = 0
 
-    def after(self, ms, func=None, *a): return self.root.after(ms, func, *a)
-    def after_idle(self, func, *a): return self.root.after_idle(func, *a)
-    def bell(self): pass
-    def winfo_rgb(self, colour): return self.root.winfo_rgb(colour)
-    def view_width(self): return 900
+    def after(self, ms, func=None, *a):
+        return self.root.after(ms, func, *a)
+
+    def after_idle(self, func, *a):
+        return self.root.after_idle(func, *a)
+
+    def bell(self):
+        pass
+
+    def winfo_rgb(self, colour):
+        return self.root.winfo_rgb(colour)
+
+    def view_width(self):
+        return 900
 
     def refresh(self):
         self.refreshes += 1
@@ -76,7 +103,8 @@ class BareHost:
         if self.showing():
             self.editor.render_designer()
 
-    def showing(self): return not self.port.detached
+    def showing(self):
+        return not self.port.detached
 
 
 def settle(root):
@@ -91,8 +119,7 @@ def widgets(port):
 
 
 def main():
-    pack = ui_pack.find_packs([os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ui_packs")],
-                              "python")[0][0]
+    pack = ui_pack.find_packs([os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ui_packs")], "python")[0][0]
     root = tk.Tk()
     try:
         host = BareHost(root)

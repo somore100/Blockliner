@@ -1,18 +1,33 @@
 """Whole-text language checks (pure, no Tk)."""
+
 import os, sys
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import language_checks as LC, line_check
 
 fails = []
+
+
 def check(name, cond):
     if not cond:
         fails.append(name)
 
+
 LANGS = os.path.join(HERE, "..", "languages")
-def rules(lang): return LC.load_rules(os.path.join(LANGS, lang, "checks.json"))
-def run(lang, text): return LC.check_text(text.split("\n"), rules(lang))
-def msgs(found): return " | ".join(c.message for c in found.values())
+
+
+def rules(lang):
+    return LC.load_rules(os.path.join(LANGS, lang, "checks.json"))
+
+
+def run(lang, text):
+    return LC.check_text(text.split("\n"), rules(lang))
+
+
+def msgs(found):
+    return " | ".join(c.message for c in found.values())
+
 
 for lang in ("c", "cpp", "java", "csharp", "go", "rust", "javascript"):
     check(f"{lang} has rules", bool(rules(lang)))

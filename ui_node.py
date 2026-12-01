@@ -11,6 +11,7 @@ no special cases. While attached, the blocks are rewritten from the tree
 whenever it changes; once detached they are the user's to edit and the tree is
 kept but no longer drives anything. See docs/ui-builder-design.md.
 """
+
 import re
 
 import ui_gen
@@ -56,7 +57,8 @@ def widget_count(node):
     def count(w):
         kids = w.get("children") if isinstance(w, dict) else None
         return 1 + sum(count(k) for k in kids) if isinstance(kids, list) else 1
-    return max(0, count(doc.get("root")) - 1)          # the window itself isn't counted
+
+    return max(0, count(doc.get("root")) - 1)  # the window itself isn't counted
 
 
 def event_targets(node):
@@ -75,6 +77,7 @@ def event_targets(node):
                     out.append(target)
         for child in w.get("children") or []:
             walk(child)
+
     if isinstance(doc, dict):
         walk(doc.get("root"))
     return out
@@ -102,11 +105,20 @@ def event_rows(node, pack, lookup):
             if not (isinstance(target, str) and target):
                 continue
             handler = lookup(target)
-            rows.append({"widget": w.get("name"), "type": w.get("type"), "event": key,
-                         "label": labels.get(key, key), "handler_id": target, "handler": handler,
-                         "is_window": bool(handler) and is_ui_node(handler)})
+            rows.append(
+                {
+                    "widget": w.get("name"),
+                    "type": w.get("type"),
+                    "event": key,
+                    "label": labels.get(key, key),
+                    "handler_id": target,
+                    "handler": handler,
+                    "is_window": bool(handler) and is_ui_node(handler),
+                }
+            )
         for child in w.get("children") or []:
             walk(child)
+
     if isinstance(doc, dict):
         walk(doc.get("root"))
     return rows
@@ -131,13 +143,29 @@ def widget_rows(node, pack, lookup):
                 target = linked.get(ev["key"])
                 target = target if isinstance(target, str) and target else None
                 handler = lookup(target) if target else None
-                events.append({"key": ev["key"], "label": ev.get("label") or ev["key"], "handler_id": target,
-                               "handler": handler, "is_window": bool(handler) and is_ui_node(handler)})
-            rows.append({"id": w.get("id"), "name": w.get("name"), "type": w.get("type"),
-                         "label": wdef.get("label") or w.get("type"), "depth": depth - 1,
-                         "screen": bool(w.get("screen")), "events": events})
+                events.append(
+                    {
+                        "key": ev["key"],
+                        "label": ev.get("label") or ev["key"],
+                        "handler_id": target,
+                        "handler": handler,
+                        "is_window": bool(handler) and is_ui_node(handler),
+                    }
+                )
+            rows.append(
+                {
+                    "id": w.get("id"),
+                    "name": w.get("name"),
+                    "type": w.get("type"),
+                    "label": wdef.get("label") or w.get("type"),
+                    "depth": depth - 1,
+                    "screen": bool(w.get("screen")),
+                    "events": events,
+                }
+            )
         for child in w.get("children") or []:
             walk(child, depth + 1)
+
     if isinstance(doc, dict):
         walk(doc.get("root"), 0)
     return rows
@@ -169,6 +197,7 @@ def widget_names(node):
             out.append(name)
         for child in w.get("children") or []:
             walk(child)
+
     if isinstance(doc, dict):
         walk(doc.get("root"))
     return out
@@ -230,6 +259,7 @@ def preview_source(node, pack, resolve_handler=None):
         if name and name not in handlers:
             handlers.append(name)
         return name
+
     text, problems = generate_text(node, pack, record, preview=True)
     if text is None:
         return None, problems

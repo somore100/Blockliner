@@ -12,6 +12,7 @@ Add it to a client, for example:
 The connection file is user_data/control.json next to this script; set
 BLOCKLINER_CONTROL to use another path.
 """
+
 import json
 import os
 import socket
@@ -20,24 +21,34 @@ import sys
 SERVER_VERSION = "0.1.0"
 DEFAULT_PROTOCOL = "2024-11-05"
 HERE = os.path.dirname(os.path.abspath(__file__))
-OFF_MESSAGE = ("Blockliner is not accepting AI tools right now. Open Blockliner, choose Tools > "
-               "AI tools connection... and switch it on.")
+OFF_MESSAGE = "Blockliner is not accepting AI tools right now. Open Blockliner, choose Tools > AI tools connection... and switch it on."
 
 TOOLS = [
-    {"name": "read_project",
-     "description": "Read the project open in Blockliner: files, nodes, blocks, imports, and the block ids available for editing.",
-     "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "list_blocks",
-     "description": "List the block ids (with their parameters) that edit_project may use for the open language.",
-     "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "edit_project",
-     "description": ("Change the project, all-or-nothing. Operations: add_node {name, kind: function|category, parent?, "
-                     "blocks?: [{block, params, children?}]}, add_block {node (node id), block, params, children?, index?}, "
-                     "set_code {node, code}, rename_node {node, name}; add 'file' (index, default 0) to pick a file. "
-                     "Needs edit access; the user may be asked to approve; one undo step in Blockliner."),
-     "inputSchema": {"type": "object", "properties": {"edits": {"type": "array", "items": {"type": "object"}}}, "required": ["edits"]}},
-    {"name": "undo", "description": "Undo the last change in Blockliner (needs edit access).",
-     "inputSchema": {"type": "object", "properties": {}}},
+    {
+        "name": "read_project",
+        "description": "Read the project open in Blockliner: files, nodes, blocks, imports, and the block ids available for editing.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "list_blocks",
+        "description": "List the block ids (with their parameters) that edit_project may use for the open language.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "edit_project",
+        "description": (
+            "Change the project, all-or-nothing. Operations: add_node {name, kind: function|category, parent?, "
+            "blocks?: [{block, params, children?}]}, add_block {node (node id), block, params, children?, index?}, "
+            "set_code {node, code}, rename_node {node, name}; add 'file' (index, default 0) to pick a file. "
+            "Needs edit access; the user may be asked to approve; one undo step in Blockliner."
+        ),
+        "inputSchema": {"type": "object", "properties": {"edits": {"type": "array", "items": {"type": "object"}}}, "required": ["edits"]},
+    },
+    {
+        "name": "undo",
+        "description": "Undo the last change in Blockliner (needs edit access).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
 ]
 
 
@@ -54,7 +65,7 @@ def ask_blockliner(method, params, timeout=345):
     except (OSError, ValueError, KeyError):
         return False, OFF_MESSAGE
     try:
-        sock.settimeout(timeout)                       # an approval prompt can take a while
+        sock.settimeout(timeout)  # an approval prompt can take a while
         sock.sendall((json.dumps({"id": 1, "token": info["token"], "method": method, "params": params}) + "\n").encode("utf-8"))
         data = b""
         while not data.endswith(b"\n"):
@@ -85,9 +96,15 @@ def handle(msg):
     method, rid = msg.get("method"), msg.get("id")
     if method == "initialize":
         version = (msg.get("params") or {}).get("protocolVersion") or DEFAULT_PROTOCOL
-        return {"jsonrpc": "2.0", "id": rid, "result": {
-            "protocolVersion": version, "capabilities": {"tools": {}},
-            "serverInfo": {"name": "blockliner", "version": SERVER_VERSION}}}
+        return {
+            "jsonrpc": "2.0",
+            "id": rid,
+            "result": {
+                "protocolVersion": version,
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "blockliner", "version": SERVER_VERSION},
+            },
+        }
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": rid, "result": {"tools": TOOLS}}
     if method == "tools/call":
@@ -96,7 +113,7 @@ def handle(msg):
     if method == "ping":
         return {"jsonrpc": "2.0", "id": rid, "result": {}}
     if rid is None:
-        return None                                    # notifications (initialized, cancelled, ...)
+        return None  # notifications (initialized, cancelled, ...)
     return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"method not found: {method}"}}
 
 

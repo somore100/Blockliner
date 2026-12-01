@@ -4,6 +4,7 @@ Every running Blockliner that follows a folder writes one small JSON file, `<fol
 saying which nodes it has open and which it is editing (with the line they start at). The others already look at that
 folder, so a shared or synced folder is all it takes: no server. A file nobody refreshed for STALE_SECONDS is ignored
 (and cleaned up); a clean exit removes its own file. Presence is advice only - the merge is the safety net."""
+
 import hashlib
 import json
 import os
@@ -14,8 +15,8 @@ from safe_write import write_text_atomic
 
 VERSION = 1
 STALE_SECONDS = 30
-HEARTBEAT_SECONDS = 5          # rewritten at least this often while running
-EDIT_SECONDS = 20              # "editing" lasts this long after the last change
+HEARTBEAT_SECONDS = 5  # rewritten at least this often while running
+EDIT_SECONDS = 20  # "editing" lasts this long after the last change
 SUBDIR = os.path.join(".blockliner", "presence")
 _SAFE = re.compile(r"[^A-Za-z0-9_\-]")
 PALETTE = ["#e5484d", "#f5a524", "#3ecf8e", "#4aa8ff", "#a78bfa", "#f472b6", "#2dd4bf", "#fb923c"]
@@ -40,8 +41,7 @@ def path_of(root, pid):
 
 def build(pid, user, color, files, now=None):
     """The document for one running app. files = {rel: {"open": [node ids], "editing": {node id: {"line": n}}}}."""
-    return {"v": VERSION, "id": pid, "user": user, "color": color, "updated": now if now is not None else time.time(),
-            "files": files}
+    return {"v": VERSION, "id": pid, "user": user, "color": color, "updated": now if now is not None else time.time(), "files": files}
 
 
 def write(root, doc):
@@ -80,7 +80,7 @@ def read_others(root, own_id, now=None, stale=STALE_SECONDS):
         except (TypeError, ValueError):
             continue
         if age > stale:
-            if age > stale * 4:                         # long dead (a crash): tidy up
+            if age > stale * 4:  # long dead (a crash): tidy up
                 try:
                     os.remove(path)
                 except OSError:
@@ -103,8 +103,13 @@ def by_node(docs, now=None):
                 e = editing.get(nid)
                 line = e.get("line") if isinstance(e, dict) and isinstance(e.get("line"), int) else None
                 out.setdefault((rel, nid), []).append(
-                    {"user": str(doc.get("user", "?"))[:24], "color": str(doc.get("color", "#888888")),
-                     "editing": e is not None, "line": line})
+                    {
+                        "user": str(doc.get("user", "?"))[:24],
+                        "color": str(doc.get("color", "#888888")),
+                        "editing": e is not None,
+                        "line": line,
+                    }
+                )
     return out
 
 

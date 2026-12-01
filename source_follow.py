@@ -3,6 +3,7 @@
 snapshot() remembers every readable source file (size, modification time, content hash); diff() says what an outside
 tool added, changed or removed between two snapshots; carry_layout() gives the nodes of a re-read file the places the
 old nodes had, so a reload does not shuffle the canvas. Nothing here writes to disk."""
+
 import difflib
 import hashlib
 import os
@@ -40,8 +41,7 @@ def snapshot(root, extensions, previous=None, max_files=project_scan.MAX_FILES):
             digest = old["hash"]
         else:
             digest = _hash(e["path"])
-        out[e["rel"]] = {"path": e["path"], "language": e["language"], "size": e["size"],
-                         "mtime": mtime, "hash": digest}
+        out[e["rel"]] = {"path": e["path"], "language": e["language"], "size": e["size"], "mtime": mtime, "hash": digest}
     return out
 
 
@@ -67,37 +67,39 @@ def _similar(a, b):
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
-RENAME_MIN = 0.6          # a new node this alike an unmatched old one is the same function under a new name
+RENAME_MIN = 0.6  # a new node this alike an unmatched old one is the same function under a new name
 
 
 def carry_layout(old_nodes, new_nodes, old_codes=None, new_codes=None):
     """Give each node of a re-read file the position of the node it replaces: matched by id first, then by name, then
     (when old_codes / new_codes {id: code} are given) by how alike the code is - so a renamed function keeps its place.
     Nodes that match nothing keep the position they were given. Walks nested nodes too. Returns how many matched."""
+
     def flat(level, out):
         for n in level:
             out.append(n)
             flat(n.get("child_nodes") or [], out)
         return out
+
     old_flat, new_flat = flat(old_nodes, []), flat(new_nodes, [])
     by_id = {n["id"]: n for n in old_flat}
     by_name = {}
     for n in old_flat:
         by_name.setdefault(n.get("name"), []).append(n)
-    pairs, used = {}, set()                          # id(new node) -> old node
-    for n in new_flat:                               # 1. same id
+    pairs, used = {}, set()  # id(new node) -> old node
+    for n in new_flat:  # 1. same id
         src = by_id.get(n["id"])
         if src is not None and id(src) not in used:
             pairs[id(n)] = src
             used.add(id(src))
-    for n in new_flat:                               # 2. same name
+    for n in new_flat:  # 2. same name
         if id(n) in pairs:
             continue
         cands = [c for c in by_name.get(n.get("name"), []) if id(c) not in used]
         if cands:
             pairs[id(n)] = cands[0]
             used.add(id(cands[0]))
-    if old_codes and new_codes:                      # 3. the same code under another name (best matches first)
+    if old_codes and new_codes:  # 3. the same code under another name (best matches first)
         scored = []
         for n in new_flat:
             if id(n) in pairs or not new_codes.get(n["id"]):

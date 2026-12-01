@@ -9,6 +9,7 @@ starts with their import lines. Searching the palette for a command (say
     grey stripe    available: clicking asks, then adds its import line
     red stripe     Python only: the module isn't installed on this computer
 """
+
 import os
 import tkinter as tk
 from tkinter import messagebox
@@ -33,16 +34,17 @@ class LibraryResultItem(tk.Frame):
         tk.Label(info, text=command["name"], bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w").pack(fill=tk.X)
         tk.Label(info, text=command["signature"], bg=DARK_PANEL, fg="#9cdcfe", font=("Consolas", 8), anchor="w").pack(fill=tk.X)
         if command["does"]:
-            tk.Label(info, text=command["does"], bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8), anchor="w",
-                     wraplength=190, justify=tk.LEFT).pack(fill=tk.X)
-        tk.Label(info, text=f'{lib["import"]}  ({STATUS_NOTES[status]})', bg=DARK_PANEL, fg=color,
-                 font=("Consolas", 8), anchor="w").pack(fill=tk.X, pady=(2, 0))
+            tk.Label(
+                info, text=command["does"], bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8), anchor="w", wraplength=190, justify=tk.LEFT
+            ).pack(fill=tk.X)
+        tk.Label(info, text=f'{lib["import"]}  ({STATUS_NOTES[status]})', bg=DARK_PANEL, fg=color, font=("Consolas", 8), anchor="w").pack(
+            fill=tk.X, pady=(2, 0)
+        )
         for w in (self, info, *info.winfo_children()):
             w.bind("<Button-1>", lambda _e: on_add(lib, command), add="+")
 
 
 class LibrariesMixin:
-
     def libraries_for(self, lang):
         """{name: library} of a language pack (cached)."""
         cache = self.__dict__.setdefault("_library_cache", {})
@@ -105,8 +107,10 @@ class LibrariesMixin:
             status = libraries.command_status(lib, set(), lang)
             text = f'"{command["name"]}" needs this line at the top of the file:\n\n    {lib["import"]}\n\nAdd it and continue?'
             if status == "not_installed":
-                text = (f'The library "{lib["name"]}" is not installed on this computer, so the program '
-                        f'will fail here until it is (for example with pip).\n\n' + text)
+                text = (
+                    f'The library "{lib["name"]}" is not installed on this computer, so the program '
+                    f'will fail here until it is (for example with pip).\n\n' + text
+                )
             if not messagebox.askyesno("Add import", text):
                 return
             tab.setdefault("imports", []).append(lib["name"])

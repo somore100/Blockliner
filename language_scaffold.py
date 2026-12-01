@@ -1,5 +1,6 @@
 """Starting files for a new language pack (pure, no Tk). A pack is a folder with
 manifest.json and blocks/*.json; the loader skips a folder without a manifest."""
+
 import json
 import os
 import re
@@ -36,10 +37,11 @@ def write_starter(languages_path, name, comment_token="#"):
         raise FileExistsError(folder)
     blocks = os.path.join(folder, "blocks")
     os.makedirs(blocks)
-    manifest = {"name": name.title(), "version": "1.0.0", "author": "You", "kind": "code",
-                "comment_token": comment_token}
-    for path, data in ((os.path.join(folder, "manifest.json"), manifest),
-                       (os.path.join(blocks, "raw_code.json"), dict(RAW_CODE_BLOCK, description=f"Write {name} code directly."))):
+    manifest = {"name": name.title(), "version": "1.0.0", "author": "You", "kind": "code", "comment_token": comment_token}
+    for path, data in (
+        (os.path.join(folder, "manifest.json"), manifest),
+        (os.path.join(blocks, "raw_code.json"), dict(RAW_CODE_BLOCK, description=f"Write {name} code directly.")),
+    ):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
             f.write("\n")

@@ -17,6 +17,7 @@ Nothing the author wrote is lost, and nothing is guessed:
 The window's widgets are copied into the module's globals (`expose_globals`), so handlers that use `entry.get()` by
 name keep working.
 """
+
 import ast
 import re
 import textwrap
@@ -29,20 +30,44 @@ ROOT_CLASSES = {"Tk", "CTk"}
 ALIASES = {"bg": "background", "fg": "foreground"}
 # keywords a ttk widget understands that the pack has no prop for: a tk widget that uses only these (and the pack's
 # props) can safely become the pack's ttk widget
-TTK_SAFE = {"textvariable", "variable", "image", "compound", "anchor", "justify", "wraplength", "underline", "cursor",
-            "takefocus", "style", "padding", "class_", "name", "command", "values", "exportselection", "xscrollcommand",
-            "yscrollcommand", "validate", "validatecommand", "invalidcommand", "show", "foreground", "background"}
+TTK_SAFE = {
+    "textvariable",
+    "variable",
+    "image",
+    "compound",
+    "anchor",
+    "justify",
+    "wraplength",
+    "underline",
+    "cursor",
+    "takefocus",
+    "style",
+    "padding",
+    "class_",
+    "name",
+    "command",
+    "values",
+    "exportselection",
+    "xscrollcommand",
+    "yscrollcommand",
+    "validate",
+    "validatecommand",
+    "invalidcommand",
+    "show",
+    "foreground",
+    "background",
+}
 _TEMPLATE_RE = re.compile(r"\{name\}\s*=\s*(?:(\w+)\.)?(\w+)\(")
 
 
 @dataclass
 class Result:
     tree: object = None
-    before: str = ""                 # code that stays outside and runs before the window
-    after: str = ""                  # code that stays outside and runs after the window closes
-    links: list = field(default_factory=list)       # [(widget name, event key, handler function name)]
-    report: list = field(default_factory=list)      # what happened, for the user
-    problems: list = field(default_factory=list)    # why nothing could be read (tree is None)
+    before: str = ""  # code that stays outside and runs before the window
+    after: str = ""  # code that stays outside and runs after the window closes
+    links: list = field(default_factory=list)  # [(widget name, event key, handler function name)]
+    report: list = field(default_factory=list)  # what happened, for the user
+    problems: list = field(default_factory=list)  # why nothing could be read (tree is None)
     widgets: int = 0
 
 
@@ -72,10 +97,30 @@ def _names(node):
     return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
 
 
-_CONSTS = {"LEFT": "left", "RIGHT": "right", "TOP": "top", "BOTTOM": "bottom", "X": "x", "Y": "y", "BOTH": "both",
-           "NONE": "none", "HORIZONTAL": "horizontal", "VERTICAL": "vertical", "YES": True, "NO": False,
-           "NORMAL": "normal", "DISABLED": "disabled", "WORD": "word", "CHAR": "char", "CENTER": "center",
-           "FLAT": "flat", "RAISED": "raised", "SUNKEN": "sunken", "GROOVE": "groove", "RIDGE": "ridge"}
+_CONSTS = {
+    "LEFT": "left",
+    "RIGHT": "right",
+    "TOP": "top",
+    "BOTTOM": "bottom",
+    "X": "x",
+    "Y": "y",
+    "BOTH": "both",
+    "NONE": "none",
+    "HORIZONTAL": "horizontal",
+    "VERTICAL": "vertical",
+    "YES": True,
+    "NO": False,
+    "NORMAL": "normal",
+    "DISABLED": "disabled",
+    "WORD": "word",
+    "CHAR": "char",
+    "CENTER": "center",
+    "FLAT": "flat",
+    "RAISED": "raised",
+    "SUNKEN": "sunken",
+    "GROOVE": "groove",
+    "RIDGE": "ridge",
+}
 _CONST_RE = re.compile(r"(?:tk|tkinter)\.([A-Z]+)\Z")
 
 
@@ -99,6 +144,7 @@ def read(source, pack):
     """Read `source` with `pack` (a ui_pack.Pack). Always returns a Result; `tree` is None when no window was found."""
     if pack.id == "python/kivy":
         import ui_import_kivy
+
         return ui_import_kivy.read(source, pack, Result)
     res = Result()
     try:
@@ -108,7 +154,7 @@ def read(source, pack):
         return res
     classes = class_map(pack)
     body = _flatten(module.body, pack, res)
-    flat, why = ui_import_class.flatten(source)             # class App(tk.Tk): ... written out as plain code
+    flat, why = ui_import_class.flatten(source)  # class App(tk.Tk): ... written out as plain code
     if flat is not None:
         again = read(flat, pack)
         again.report = why + again.report
@@ -120,8 +166,10 @@ def read(source, pack):
             return res
         in_class = any(isinstance(st, ast.ClassDef) and any(_callee_name(b) in ROOT_CLASSES for b in st.bases) for st in body)
         res.problems.append(
-            "the window is made inside a class (class App(tk.Tk)), which isn't read yet" if in_class else
-            "no window was found (a line like  root = tk.Tk()  at the top level of the code, in main(), or under if __name__ == '__main__')")
+            "the window is made inside a class (class App(tk.Tk)), which isn't read yet"
+            if in_class
+            else "no window was found (a line like  root = tk.Tk()  at the top level of the code, in main(), or under if __name__ == '__main__')"
+        )
         return res
     root_name = _root_name(body[root_i], pack)
     root_type = pack.root_types[0]
@@ -132,16 +180,16 @@ def read(source, pack):
 
     props = pack.defaults(root_type)
     tree = UITree.new(pack.id, root_type=root_type, root_name=root_name, props=props, is_container=pack.is_container)
-    known = {root_name: tree.root["id"]}          # variable name -> widget id
+    known = {root_name: tree.root["id"]}  # variable name -> widget id
     types = {root_name: root_type}
     before, after, pre, post = [], [], [], []
     seen_widget = False
-    ui_names = set(known)                        # every name the window's code defines (widgets, variables made in it)
+    ui_names = set(known)  # every name the window's code defines (widgets, variables made in it)
     notes = res.report
 
     for st in body[:root_i]:
         before.append(text(st))
-    for st in body[root_i + 1:main_i]:
+    for st in body[root_i + 1 : main_i]:
         if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom)):
             before.append(text(st))
             continue
@@ -162,7 +210,7 @@ def read(source, pack):
                 notes.append(f"kept as code (the designer can't place it): {text(st).splitlines()[0][:70]}")
         else:
             before.append(text(st))
-    for st in body[main_i + 1:]:
+    for st in body[main_i + 1 :]:
         after.append(text(st))
 
     tree.extra["pre_code"], tree.extra["post_code"] = pre, post
@@ -191,25 +239,36 @@ def _flatten(body, pack, res):
     if _has_root(body, pack):
         return body
     for i, st in enumerate(body):
-        guard = (isinstance(st, ast.If) and isinstance(st.test, ast.Compare) and isinstance(st.test.left, ast.Name)
-                 and st.test.left.id == "__name__")
-        func = (isinstance(st, ast.FunctionDef) and not st.args.args and not st.args.vararg and not st.args.kwonlyargs)
+        guard = (
+            isinstance(st, ast.If)
+            and isinstance(st.test, ast.Compare)
+            and isinstance(st.test.left, ast.Name)
+            and st.test.left.id == "__name__"
+        )
+        func = isinstance(st, ast.FunctionDef) and not st.args.args and not st.args.vararg and not st.args.kwonlyargs
         if (guard or func) and _has_root(st.body, pack):
+
             def calls_it(x):
-                return (isinstance(x, ast.Expr) and isinstance(x.value, ast.Call) and isinstance(x.value.func, ast.Name)
-                        and x.value.func.id == st.name)
-            rest = [x for x in body[i + 1:] if not (func and (calls_it(x) or (
-                isinstance(x, ast.If) and x.body and all(calls_it(y) for y in x.body) and not x.orelse)))]
-            where = "`if __name__ == '__main__'`" if guard else "main()"     # (no backslash inside an f-string: Python 3.11)
-            res.report.append(f"the window was made inside {where}; "
-                              "its code now runs at the top of the file")
+                return (
+                    isinstance(x, ast.Expr)
+                    and isinstance(x.value, ast.Call)
+                    and isinstance(x.value.func, ast.Name)
+                    and x.value.func.id == st.name
+                )
+
+            rest = [
+                x
+                for x in body[i + 1 :]
+                if not (func and (calls_it(x) or (isinstance(x, ast.If) and x.body and all(calls_it(y) for y in x.body) and not x.orelse)))
+            ]
+            where = "`if __name__ == '__main__'`" if guard else "main()"  # (no backslash inside an f-string: Python 3.11)
+            res.report.append(f"the window was made inside {where}; its code now runs at the top of the file")
             return body[:i] + list(st.body) + rest
     return body
 
 
 def _root_name(st, pack):
-    if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) \
-            and isinstance(st.value, ast.Call):
+    if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) and isinstance(st.value, ast.Call):
         _mod, cls = _callee(st.value)
         if cls in ROOT_CLASSES:
             return st.targets[0].id
@@ -217,9 +276,14 @@ def _root_name(st, pack):
 
 
 def _is_call_on(st, name, method):
-    return (isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) and isinstance(st.value.func, ast.Attribute)
-            and isinstance(st.value.func.value, ast.Name) and st.value.func.value.id == name
-            and st.value.func.attr == method)
+    return (
+        isinstance(st, ast.Expr)
+        and isinstance(st.value, ast.Call)
+        and isinstance(st.value.func, ast.Attribute)
+        and isinstance(st.value.func.value, ast.Name)
+        and st.value.func.value.id == name
+        and st.value.func.attr == method
+    )
 
 
 def _window_call(st, root_name, props):
@@ -227,8 +291,7 @@ def _window_call(st, root_name, props):
     for method in ("title", "geometry"):
         if _is_call_on(st, root_name, method):
             call = st.value
-            if len(call.args) == 1 and not call.keywords and isinstance(call.args[0], ast.Constant) \
-                    and isinstance(call.args[0].value, str):
+            if len(call.args) == 1 and not call.keywords and isinstance(call.args[0], ast.Constant) and isinstance(call.args[0].value, str):
                 props[method] = call.args[0].value
                 return True
     return False
@@ -236,8 +299,7 @@ def _window_call(st, root_name, props):
 
 def _widget(st, tree, pack, classes, known, types, res):
     """'ok' (a widget was added), 'verbatim' (a widget statement the designer can't take) or None (not one)."""
-    if not (isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)
-            and isinstance(st.value, ast.Call)):
+    if not (isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) and isinstance(st.value, ast.Call)):
         return None
     mod, cls = _callee(st.value)
     if cls not in classes and not (cls == "Scrollbar" and "scrollbar" in pack.widgets):
@@ -288,7 +350,7 @@ def _widget(st, tree, pack, classes, known, types, res):
     except ValueError:
         return "verbatim"
     node_dict = tree.find(wid)
-    if node_dict["name"] != name:                 # the name was taken (a variable reused): keep the statement as code
+    if node_dict["name"] != name:  # the name was taken (a variable reused): keep the statement as code
         tree.remove(wid)
         return "verbatim"
     if extra:
@@ -311,8 +373,13 @@ def _src(node):
 
 def _layout_call(st, tree, pack, known, types, res):
     """name.grid(row=0, column=1) / name.place(x=1, y=2) for a widget in the tree. .pack() is left as code."""
-    if not (isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) and isinstance(st.value.func, ast.Attribute)
-            and isinstance(st.value.func.value, ast.Name) and st.value.func.value.id in known):
+    if not (
+        isinstance(st, ast.Expr)
+        and isinstance(st.value, ast.Call)
+        and isinstance(st.value.func, ast.Attribute)
+        and isinstance(st.value.func.value, ast.Name)
+        and st.value.func.value.id in known
+    ):
         return False
     manager, name, call = st.value.func.attr, st.value.func.value.id, st.value
     spec = pack.layouts.get(manager)

@@ -62,6 +62,7 @@ as one namespace (ui.entry_name), and how to quote values:
      "run": "{ui}.{root}.mainloop()" Nothing here raises on bad input: problems become notes and a bad
 pack or widget is skipped.
 """
+
 import json
 import os
 import re
@@ -81,6 +82,7 @@ MAX_PROPS = 60
 
 
 # --- template checking --------------------------------------------------------
+
 
 def template_problems(text, allowed_fields):
     """Strings describing what is wrong with one code template ([] when fine)."""
@@ -113,6 +115,7 @@ def template_text(code):
 
 
 # --- props ----------------------------------------------------------------
+
 
 def _prop_default_ok(prop):
     d = prop.get("default")
@@ -154,27 +157,33 @@ def clean_props(raw, where, notes):
         if p.get("kind") not in PROP_KINDS:
             notes.append(f"{where}: prop '{key}' has an unknown kind")
             continue
-        if p["kind"] == "enum" and not (isinstance(p.get("options"), list) and p["options"]
-                                        and all(isinstance(o, str) for o in p["options"])):
+        if p["kind"] == "enum" and not (
+            isinstance(p.get("options"), list) and p["options"] and all(isinstance(o, str) for o in p["options"])
+        ):
             notes.append(f"{where}: enum prop '{key}' needs a list of 'options'")
             continue
         if not _prop_default_ok(p):
             notes.append(f"{where}: prop '{key}' has a default that doesn't match its kind")
             continue
         seen.add(key)
-        out.append({"key": key,
-                    "label": p["label"] if isinstance(p.get("label"), str) else key,
-                    "kind": p["kind"],
-                    "default": p.get("default"),
-                    "options": list(p.get("options") or []),
-                    "arg": p["arg"] if isinstance(p.get("arg"), str) and _IDENT.match(p["arg"]) else key,
-                    "inline": bool(p.get("inline")),
-                    "optional": bool(p.get("optional")),
-                    "omit_when": p.get("omit_when")})
+        out.append(
+            {
+                "key": key,
+                "label": p["label"] if isinstance(p.get("label"), str) else key,
+                "kind": p["kind"],
+                "default": p.get("default"),
+                "options": list(p.get("options") or []),
+                "arg": p["arg"] if isinstance(p.get("arg"), str) and _IDENT.match(p["arg"]) else key,
+                "inline": bool(p.get("inline")),
+                "optional": bool(p.get("optional")),
+                "omit_when": p.get("omit_when"),
+            }
+        )
     return out
 
 
 # --- widgets --------------------------------------------------------------
+
 
 def clean_widget(raw, where, notes):
     """Validated widget definition, or None (with a note)."""
@@ -215,32 +224,44 @@ def clean_widget(raw, where, notes):
         if elines is None or probs:
             notes.append(f"{where}: event '{ev['key']}' has bad code" + (f" ({probs[0]})" if probs else ""))
             continue
-        events.append({"key": ev["key"],
-                       "label": ev["label"] if isinstance(ev.get("label"), str) else ev["key"],
-                       "args": [a for a in ev.get("args") or [] if isinstance(a, str)],
-                       "code": elines})
+        events.append(
+            {
+                "key": ev["key"],
+                "label": ev["label"] if isinstance(ev.get("label"), str) else ev["key"],
+                "args": [a for a in ev.get("args") or [] if isinstance(a, str)],
+                "code": elines,
+            }
+        )
 
     size = raw.get("default_size")
     if not (isinstance(size, list) and len(size) == 2 and all(isinstance(n, int) and n > 0 for n in size)):
         size = [100, 30]
-    return {"type": wtype,
-            "label": raw["label"] if isinstance(raw.get("label"), str) else wtype,
-            "description": raw["description"].strip() if isinstance(raw.get("description"), str) else "",
-            "category": raw["category"] if isinstance(raw.get("category"), str) else "Other",
-            "icon": raw["icon"] if isinstance(raw.get("icon"), str) else "",
-            "container": bool(raw.get("container")),
-            "child_layout": raw["child_layout"] if isinstance(raw.get("child_layout"), str) else None,   # its children use only this layout (a notebook: "tab")
-            "no_run": bool(raw.get("no_run")),
-            "no_layout": bool(raw.get("no_layout")),      # not placed by a layout manager (a menu item): no Layout settings, no warning
-            "virtual": bool(raw.get("virtual")),          # not drawn on the paper (menus show as a strip, not as boxes)
-            "inside": [t for t in raw.get("inside") or [] if isinstance(t, str)] if isinstance(raw.get("inside"), list) else [],   # parent types it may be added under
-            "default_size": size,
-            "props": props, "events": events,
-            "code": lines if raw_code is None else None,
-            "code_raw": raw_code}
+    return {
+        "type": wtype,
+        "label": raw["label"] if isinstance(raw.get("label"), str) else wtype,
+        "description": raw["description"].strip() if isinstance(raw.get("description"), str) else "",
+        "category": raw["category"] if isinstance(raw.get("category"), str) else "Other",
+        "icon": raw["icon"] if isinstance(raw.get("icon"), str) else "",
+        "container": bool(raw.get("container")),
+        "child_layout": raw["child_layout"]
+        if isinstance(raw.get("child_layout"), str)
+        else None,  # its children use only this layout (a notebook: "tab")
+        "no_run": bool(raw.get("no_run")),
+        "no_layout": bool(raw.get("no_layout")),  # not placed by a layout manager (a menu item): no Layout settings, no warning
+        "virtual": bool(raw.get("virtual")),  # not drawn on the paper (menus show as a strip, not as boxes)
+        "inside": [t for t in raw.get("inside") or [] if isinstance(t, str)]
+        if isinstance(raw.get("inside"), list)
+        else [],  # parent types it may be added under
+        "default_size": size,
+        "props": props,
+        "events": events,
+        "code": lines if raw_code is None else None,
+        "code_raw": raw_code,
+    }
 
 
 # --- the pack -------------------------------------------------------------
+
 
 class Pack:
     def __init__(self, data, widgets, folder="", scope="prebuilt"):
@@ -256,11 +277,11 @@ class Pack:
         self.quote = data["quote"]
         self.function = data["function"]
         self.layouts = data["layouts"]
-        self.visibility = data.get("visibility")        # lines that add show_widget / hide_widget / show_screen
-        self.actions = data.get("actions") or []        # lines that add set_text, move_widget ... (the library's own way)
-        self.options = data.get("options") or []        # option names the Set Widget Option block offers
+        self.visibility = data.get("visibility")  # lines that add show_widget / hide_widget / show_screen
+        self.actions = data.get("actions") or []  # lines that add set_text, move_widget ... (the library's own way)
+        self.options = data.get("options") or []  # option names the Set Widget Option block offers
         self.preview = data["preview"]
-        self.widgets = widgets            # type -> definition, in file order
+        self.widgets = widgets  # type -> definition, in file order
         self.folder = folder
         self.scope = scope
 
@@ -367,8 +388,13 @@ def load_pack(folder, scope="prebuilt"):
     if isinstance(version, bool) or not isinstance(version, int) or version < 1 or version > VERSION:
         return None, notes + [f"{name}: unsupported pack version {version!r}"]
     pid, lang = data.get("id"), data.get("language")
-    if not (isinstance(pid, str) and isinstance(lang, str) and _SAFE.match(lang)
-            and pid.startswith(lang + "/") and _SAFE.match(pid[len(lang) + 1:] or "!")):
+    if not (
+        isinstance(pid, str)
+        and isinstance(lang, str)
+        and _SAFE.match(lang)
+        and pid.startswith(lang + "/")
+        and _SAFE.match(pid[len(lang) + 1 :] or "!")
+    ):
         return None, notes + [f"{name}: 'id' must look like '<language>/<name>' and match 'language'"]
     for key in ("imports", "header", "root_types"):
         v = data.get(key, [])
@@ -379,29 +405,37 @@ def load_pack(folder, scope="prebuilt"):
     if data.get("preview", "boxes") not in PREVIEWS:
         notes.append(f"{name}: unknown preview mode, using 'boxes'")
     fn = data.get("function")
-    if not (isinstance(fn, dict) and isinstance(fn.get("indent"), str) and fn["indent"].strip() == ""
-            and all(isinstance(fn.get(k), str) and not template_problems(fn[k], allowed)
-                    for k, allowed in FUNCTION_FIELDS.items())):
+    if not (
+        isinstance(fn, dict)
+        and isinstance(fn.get("indent"), str)
+        and fn["indent"].strip() == ""
+        and all(isinstance(fn.get(k), str) and not template_problems(fn[k], allowed) for k, allowed in FUNCTION_FIELDS.items())
+    ):
         return None, notes + [f"{name}: 'function' needs indent, def, ret, pair and call templates"]
     if template_problems(data.get("run", ""), ("ui", "root")):
         return None, notes + [f"{name}: 'run' may only use {{ui}} and {{root}}"]
     if data.get("quote", "python") not in QUOTES:
         return None, notes + [f"{name}: 'quote' must be one of {', '.join(QUOTES)}"]
-    clean = {"id": pid, "language": lang, "quote": data.get("quote", "python"), "function": dict(fn),
-             "label": data["label"] if isinstance(data.get("label"), str) else pid,
-             "description": data["description"].strip() if isinstance(data.get("description"), str) else "",
-             "priority": data["priority"] if isinstance(data.get("priority"), int) and not isinstance(data.get("priority"), bool) else 100,
-             "imports": data.get("imports", []), "header": data.get("header", []),
-             "root_types": data["root_types"],
-             "run": data["run"] if isinstance(data.get("run"), str) else "",
-             "layouts": _clean_layouts(data.get("layouts"), name, notes),
-             "visibility": ([ln for ln in data["visibility"] if isinstance(ln, str)]
-                            if isinstance(data.get("visibility"), list) else None),
-             "actions": ([ln for ln in data["actions"] if isinstance(ln, str)]
-                         if isinstance(data.get("actions"), list) else []),
-             "options": ([o for o in data["options"] if isinstance(o, str) and o.isidentifier()]
-                         if isinstance(data.get("options"), list) else []),
-             "preview": data.get("preview") if data.get("preview") in PREVIEWS else "boxes"}
+    clean = {
+        "id": pid,
+        "language": lang,
+        "quote": data.get("quote", "python"),
+        "function": dict(fn),
+        "label": data["label"] if isinstance(data.get("label"), str) else pid,
+        "description": data["description"].strip() if isinstance(data.get("description"), str) else "",
+        "priority": data["priority"] if isinstance(data.get("priority"), int) and not isinstance(data.get("priority"), bool) else 100,
+        "imports": data.get("imports", []),
+        "header": data.get("header", []),
+        "root_types": data["root_types"],
+        "run": data["run"] if isinstance(data.get("run"), str) else "",
+        "layouts": _clean_layouts(data.get("layouts"), name, notes),
+        "visibility": ([ln for ln in data["visibility"] if isinstance(ln, str)] if isinstance(data.get("visibility"), list) else None),
+        "actions": ([ln for ln in data["actions"] if isinstance(ln, str)] if isinstance(data.get("actions"), list) else []),
+        "options": (
+            [o for o in data["options"] if isinstance(o, str) and o.isidentifier()] if isinstance(data.get("options"), list) else []
+        ),
+        "preview": data.get("preview") if data.get("preview") in PREVIEWS else "boxes",
+    }
 
     raws = [(f"{name}/pack.json", w) for w in (data.get("widgets") or [])]
     wdir = os.path.join(folder, "widgets")
@@ -449,8 +483,11 @@ def find_packs(roots, language):
                 continue
             for entry in sorted(os.listdir(base), key=str.lower):
                 folder = os.path.join(base, entry)
-                if entry.startswith(".") or (scope == "prebuilt" and entry == "custom") \
-                        or not os.path.isfile(os.path.join(folder, "pack.json")):
+                if (
+                    entry.startswith(".")
+                    or (scope == "prebuilt" and entry == "custom")
+                    or not os.path.isfile(os.path.join(folder, "pack.json"))
+                ):
                     continue
                 pack, pnotes = load_pack(folder, scope)
                 notes.extend(pnotes)
@@ -461,7 +498,7 @@ def find_packs(roots, language):
                     continue
                 seen_ids.add(pack.id)
                 packs.append(pack)
-    packs.sort(key=lambda p: p.priority)             # stable: ties keep folder order
+    packs.sort(key=lambda p: p.priority)  # stable: ties keep folder order
     return packs, notes
 
 

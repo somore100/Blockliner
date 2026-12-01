@@ -3,6 +3,7 @@ small bar that follows a change ("Hello changed the project: ... [Undo]").
 The rules are pure (project_undo.py). Snapshots are recorded before an
 extension's edit and before code typed in the panel is turned into blocks, so
 Ctrl+Z in the code panel steps back over the last such change."""
+
 import tkinter as tk
 
 import project_undo
@@ -13,7 +14,6 @@ TEXT_CLASSES = ("Entry", "TEntry", "Spinbox", "TSpinbox", "TCombobox", "Text")
 
 
 class ProjectUndoMixin:
-
     def install_project_undo(self):
         self._change_bar = None
         self._change_job = None
@@ -72,10 +72,10 @@ class ProjectUndoMixin:
         ws = self.workspaces[self.active_ws_index]
         live = list(ws["files"])
         ws["active_index"] = project_undo.restore_files(ws["files"], state)
-        changed = project_undo.carry_follow_state(live, ws["files"])   # the files on disk are not part of an undo
+        changed = project_undo.carry_follow_state(live, ws["files"])  # the files on disk are not part of an undo
         self._show_active_file(self.view_mode)
         self.mark_active_tab_dirty()
-        for tab in changed:                                # a followed file whose text went back: write it back too
+        for tab in changed:  # a followed file whose text went back: write it back too
             if tab is not self.tabs[self.active_tab_index]:
                 self.mark_tab_dirty(tab)
         self.refresh_workspace()
@@ -87,10 +87,19 @@ class ProjectUndoMixin:
         bar = tk.Frame(self, bg=DARK_PANEL, highlightthickness=1, highlightbackground=DARK_BORDER)
         tk.Label(bar, text=text[:140], bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9)).pack(side=tk.LEFT, padx=(10, 8), pady=6)
         if undo and self._undo_stack().can_undo():
-            tk.Button(bar, text="Undo", bg=DARK_ACCENT, fg="#ffffff", relief=tk.FLAT, cursor="hand2",
-                      font=("Segoe UI", 9, "bold"), command=lambda: (self.hide_change_bar(), self.undo_project())).pack(side=tk.LEFT, padx=(0, 4), pady=4)
-        tk.Button(bar, text="✕", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                  command=self.hide_change_bar).pack(side=tk.LEFT, padx=(0, 6))
+            tk.Button(
+                bar,
+                text="Undo",
+                bg=DARK_ACCENT,
+                fg="#ffffff",
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9, "bold"),
+                command=lambda: (self.hide_change_bar(), self.undo_project()),
+            ).pack(side=tk.LEFT, padx=(0, 4), pady=4)
+        tk.Button(bar, text="✕", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, cursor="hand2", command=self.hide_change_bar).pack(
+            side=tk.LEFT, padx=(0, 6)
+        )
         bar.place(relx=0.5, rely=1.0, y=-14, anchor="s")
         self._change_bar = bar
         self._change_job = self.after(BAR_SECONDS * 1000, self.hide_change_bar)

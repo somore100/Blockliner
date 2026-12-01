@@ -14,6 +14,7 @@ from __init__ is written out in place. It is a rewrite of the program's text, so
 could change what the program does: class attributes, decorators, inheritance from anything but Tk, a name used both as
 `self.x` and as a local variable, an instance used after it is made, more than one window class.
 """
+
 import ast
 import copy
 
@@ -39,8 +40,11 @@ def flatten(source):
         module = ast.parse(source)
     except SyntaxError:
         return None, []
-    classes = [st for st in module.body if isinstance(st, ast.ClassDef) and any(
-        isinstance(m, ast.FunctionDef) and m.name == "__init__" for m in st.body)]
+    classes = [
+        st
+        for st in module.body
+        if isinstance(st, ast.ClassDef) and any(isinstance(m, ast.FunctionDef) and m.name == "__init__" for m in st.body)
+    ]
     if not classes:
         return None, []
     reasons = []
@@ -58,8 +62,14 @@ def _flatten_class(module, cls):
     mode_a = bases == [b for b in bases if b in ROOT_CLASSES] and len(bases) == 1
     if not mode_a and bases not in ([], ["object"]):
         raise Refuse("it inherits from something other than Tk")
-    if not init.args.args or len(init.args.args) > (1 if mode_a else 2) or init.args.vararg or init.args.kwarg \
-            or init.args.kwonlyargs or init.args.defaults:
+    if (
+        not init.args.args
+        or len(init.args.args) > (1 if mode_a else 2)
+        or init.args.vararg
+        or init.args.kwarg
+        or init.args.kwonlyargs
+        or init.args.defaults
+    ):
         raise Refuse("__init__ must be __init__(self)" + ("" if mode_a else " or __init__(self, master)"))
     self_name = init.args.args[0].arg
     param = None if mode_a else init.args.args[1].arg
@@ -68,9 +78,8 @@ def _flatten_class(module, cls):
         if item is init:
             continue
         if isinstance(item, ast.Expr) and isinstance(item.value, ast.Constant) and isinstance(item.value.value, str):
-            continue                                              # the docstring
-        if not isinstance(item, ast.FunctionDef) or item.decorator_list or not item.args.args \
-                or item.args.args[0].arg != self_name:
+            continue  # the docstring
+        if not isinstance(item, ast.FunctionDef) or item.decorator_list or not item.args.args or item.args.args[0].arg != self_name:
             raise Refuse("it has class attributes, decorators or a method without self, which the designer can't keep")
         methods[item.name] = item
 
@@ -79,23 +88,42 @@ def _flatten_class(module, cls):
     for i, st in enumerate(module.body):
         call = st.value if isinstance(st, (ast.Assign, ast.Expr)) else None
         if mode_a:
-            if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) \
-                    and _is_call_of(st.value, cls.name) and not st.value.args:
+            if (
+                isinstance(st, ast.Assign)
+                and len(st.targets) == 1
+                and isinstance(st.targets[0], ast.Name)
+                and _is_call_of(st.value, cls.name)
+                and not st.value.args
+            ):
                 inst_i, inst_kind, app_var = i, "assign", st.targets[0].id
                 break
-            if isinstance(st, ast.Expr) and isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) \
-                    and call.func.attr == "mainloop" and _is_call_of(call.func.value, cls.name):
+            if (
+                isinstance(st, ast.Expr)
+                and isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Attribute)
+                and call.func.attr == "mainloop"
+                and _is_call_of(call.func.value, cls.name)
+            ):
                 inst_i, inst_kind = i, "chain"
                 break
         else:
-            if isinstance(call, ast.Call) and _is_call_of(call, cls.name) and len(call.args) == 1 \
-                    and isinstance(call.args[0], ast.Name):
+            if isinstance(call, ast.Call) and _is_call_of(call, cls.name) and len(call.args) == 1 and isinstance(call.args[0], ast.Name):
                 inst_i, inst_kind, root_var = i, "bare", call.args[0].id
-                app_var = st.targets[0].id if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) else None
+                app_var = (
+                    st.targets[0].id
+                    if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)
+                    else None
+                )
                 break
-            if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) \
-                    and isinstance(st.value, ast.Call) and _is_call_of(st.value, cls.name) and len(st.value.args) == 1 \
-                    and isinstance(st.value.args[0], ast.Name):
+            if (
+                isinstance(st, ast.Assign)
+                and len(st.targets) == 1
+                and isinstance(st.targets[0], ast.Name)
+                and isinstance(st.value, ast.Call)
+                and _is_call_of(st.value, cls.name)
+                and len(st.value.args) == 1
+                and isinstance(st.value.args[0], ast.Name)
+            ):
                 inst_i, inst_kind, app_var, root_var = i, "assign", st.targets[0].id, st.value.args[0].id
                 break
     if inst_i is None:
@@ -111,9 +139,15 @@ def _flatten_class(module, cls):
             if isinstance(n, ast.Attribute) and _is_self(n.value, self_name) and isinstance(n.ctx, (ast.Store, ast.Del)):
                 attrs.add(n.attr)
     if not mode_a:
-        for st in init.body:                                     # self.root = root: another name for the window
-            if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Attribute) \
-                    and _is_self(st.targets[0].value, self_name) and isinstance(st.value, ast.Name) and st.value.id == param:
+        for st in init.body:  # self.root = root: another name for the window
+            if (
+                isinstance(st, ast.Assign)
+                and len(st.targets) == 1
+                and isinstance(st.targets[0], ast.Attribute)
+                and _is_self(st.targets[0].value, self_name)
+                and isinstance(st.value, ast.Name)
+                and st.value.id == param
+            ):
                 aliases.add(st.targets[0].attr)
     hoisted = (attrs | set(methods)) - aliases
     module_names = {n for st in module.body if st is not cls for n in _defined(st)}
@@ -130,13 +164,23 @@ def _flatten_class(module, cls):
     for st in init.body:
         if isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant) and isinstance(st.value.value, str):
             continue
-        if isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) and isinstance(st.value.func, ast.Attribute) \
-                and st.value.func.attr == "__init__":
+        if (
+            isinstance(st, ast.Expr)
+            and isinstance(st.value, ast.Call)
+            and isinstance(st.value.func, ast.Attribute)
+            and st.value.func.attr == "__init__"
+        ):
             if not mode_a:
                 raise Refuse("it calls a base __init__")
-            continue                                             # super().__init__() / tk.Tk.__init__(self)
-        if not mode_a and isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Attribute) \
-                and _is_self(st.targets[0].value, self_name) and st.targets[0].attr in aliases:
+            continue  # super().__init__() / tk.Tk.__init__(self)
+        if (
+            not mode_a
+            and isinstance(st, ast.Assign)
+            and len(st.targets) == 1
+            and isinstance(st.targets[0], ast.Attribute)
+            and _is_self(st.targets[0].value, self_name)
+            and st.targets[0].attr in aliases
+        ):
             continue
         init_stmts.append(rewriter.visit(copy.deepcopy(st)))
     new_methods = {}
@@ -153,22 +197,37 @@ def _flatten_class(module, cls):
         out = []
         for st in stmts:
             call = st.value if isinstance(st, ast.Expr) else None
-            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id in new_methods \
-                    and not call.args and not call.keywords and not new_methods[call.func.id].args.args \
-                    and depth < 4 and not any(isinstance(n, ast.Return) for n in ast.walk(new_methods[call.func.id])):
+            if (
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Name)
+                and call.func.id in new_methods
+                and not call.args
+                and not call.keywords
+                and not new_methods[call.func.id].args.args
+                and depth < 4
+                and not any(isinstance(n, ast.Return) for n in ast.walk(new_methods[call.func.id]))
+            ):
                 inlined.add(call.func.id)
                 out.extend(expand(new_methods[call.func.id].body, depth + 1))
             else:
                 out.append(st)
         return out
+
     init_stmts = expand(init_stmts)
 
     kept = []
     for name, f in new_methods.items():
-        if name in inlined and not _called(name, [m for n, m in new_methods.items() if n != name and n not in inlined] + init_stmts, init_stmts):
+        if name in inlined and not _called(
+            name, [m for n, m in new_methods.items() if n != name and n not in inlined] + init_stmts, init_stmts
+        ):
             continue
-        assigned = sorted({n.id for n in ast.walk(f) if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))
-                           and n.id in hoisted and n.id not in _locals_args(f)})
+        assigned = sorted(
+            {
+                n.id
+                for n in ast.walk(f)
+                if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in hoisted and n.id not in _locals_args(f)
+            }
+        )
         if assigned:
             f.body.insert(0, ast.Global(names=assigned))
         kept.append(f)
@@ -180,22 +239,31 @@ def _flatten_class(module, cls):
             out_body.extend(kept)
         elif i == inst_i:
             if mode_a:
-                out_body.append(ast.Assign(targets=[ast.Name(window, ast.Store())],
-                                           value=ast.Call(func=copy.deepcopy(base_expr), args=[], keywords=[])))
+                out_body.append(
+                    ast.Assign(targets=[ast.Name(window, ast.Store())], value=ast.Call(func=copy.deepcopy(base_expr), args=[], keywords=[]))
+                )
             out_body.extend(init_stmts)
             if inst_kind == "chain":
                 out_body.append(ast.Expr(ast.Call(ast.Attribute(ast.Name(window, ast.Load()), "mainloop", ast.Load()), [], [])))
-        elif mode_a and app_var and isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) \
-                and isinstance(st.value.func, ast.Attribute) and st.value.func.attr == "mainloop" \
-                and _is_name(st.value.func.value, app_var):
+        elif (
+            mode_a
+            and app_var
+            and isinstance(st, ast.Expr)
+            and isinstance(st.value, ast.Call)
+            and isinstance(st.value.func, ast.Attribute)
+            and st.value.func.attr == "mainloop"
+            and _is_name(st.value.func.value, app_var)
+        ):
             out_body.append(ast.Expr(ast.Call(ast.Attribute(ast.Name(window, ast.Load()), "mainloop", ast.Load()), [], [])))
         else:
             if app_var and i > inst_i and any(isinstance(n, ast.Name) and n.id == app_var for n in ast.walk(st)):
                 raise Refuse(f"the instance '{app_var}' is used after it is made")
             out_body.append(st)
     new = ast.fix_missing_locations(ast.Module(body=out_body, type_ignores=[]))
-    note = (f"The class {cls.name} was rewritten as plain functions and variables (self.x became x); "
-            "the window's code runs where the class was used.")
+    note = (
+        f"The class {cls.name} was rewritten as plain functions and variables (self.x became x); "
+        "the window's code runs where the class was used."
+    )
     return ast.unparse(new) + "\n", [note]
 
 
@@ -242,7 +310,7 @@ class _Rewriter(ast.NodeTransformer):
                 return ast.copy_location(ast.Name(self.window, node.ctx), node)
             if node.attr in self.hoisted:
                 return ast.copy_location(ast.Name(node.attr, node.ctx), node)
-            if self.mode_a:                                      # self.title(...), self.winfo_width(): the window's own
+            if self.mode_a:  # self.title(...), self.winfo_width(): the window's own
                 return ast.copy_location(ast.Attribute(ast.Name(self.window, ast.Load()), node.attr, node.ctx), node)
             raise Refuse(f"self.{node.attr} is not something the designer can follow")
         return self.generic_visit(node)

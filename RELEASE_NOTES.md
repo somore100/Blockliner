@@ -1,4 +1,6 @@
 ## Next
+- The code is now formatted by ruff (`ruff format .`, 140 columns, quotes left as they were), and CI and the pre-push hook check it. This one commit touches most files and changes no behaviour (the program trees are identical; only docstring spacing differs). It is listed in `.git-blame-ignore-revs` so `git blame` skips it (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+
 - CI and release builds now install exact dependency versions from `constraints.txt` (the versions the tests were last run with), so a build is made from the same pieces that passed. `requirements.txt` keeps the loose ranges for running from source.
 - The "Allow this change?" box for an AI tool or extension edit now shows what it would put in (the first lines of new code, the block and its parameters, the rename), not only a one-line summary.
 

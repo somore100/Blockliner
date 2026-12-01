@@ -5,6 +5,7 @@ while, so a mistake can be undone. The copy is dropped when the time is up.
 Setting "clean_undo_seconds" (Settings > Files) sets how long; 0 turns the
 undo off.
 """
+
 import copy
 
 DEFAULT_SECONDS = 120

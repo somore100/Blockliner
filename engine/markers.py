@@ -86,8 +86,7 @@ def parse_marked_file(text):
                 continue
             if open_node_id != node_id:
                 errors.append(
-                    f"marker mismatch: node {open_node_id} 'start' closed by node {node_id} "
-                    f"'end' - trusting the 'end' marker's id"
+                    f"marker mismatch: node {open_node_id} 'start' closed by node {node_id} 'end' - trusting the 'end' marker's id"
                 )
             segments.append({"kind": "node", "node_id": open_node_id, "content": "".join(node_lines)})
             node_lines = []
@@ -153,10 +152,16 @@ def reconcile_file(original_file, text, block_registry):
             continue
 
         if original.raw_span is not None:
-            new_nodes.append(Node(
-                node_id=original.node_id, node_type=original.node_type, name=original.name,
-                category=original.category, references=original.references, raw_span=content,
-            ))
+            new_nodes.append(
+                Node(
+                    node_id=original.node_id,
+                    node_type=original.node_type,
+                    name=original.name,
+                    category=original.category,
+                    references=original.references,
+                    raw_span=content,
+                )
+            )
             continue
 
         expected = render_project(original, block_registry)
@@ -164,10 +169,15 @@ def reconcile_file(original_file, text, block_registry):
             new_nodes.append(original)
         else:
             diagnostics.append(f"node {node_id} ('{original.name}') content diverged from its blocks - demoted to raw")
-            new_nodes.append(Node(
-                node_id=original.node_id, node_type="raw", name=original.name,
-                category=original.category, raw_span=content,
-            ))
+            new_nodes.append(
+                Node(
+                    node_id=original.node_id,
+                    node_type="raw",
+                    name=original.name,
+                    category=original.category,
+                    raw_span=content,
+                )
+            )
 
     for missing_id in set(original_by_id) - seen_ids:
         diagnostics.append(f"node {missing_id} ('{original_by_id[missing_id].name}') marker not found in file - left unchanged")

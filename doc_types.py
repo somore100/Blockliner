@@ -41,5 +41,4 @@ def unsupported_message(data):
         return None
     if t is None:
         return "This file is not a Blockliner project."
-    return (f"This file is a '{t}' document. It needs an editor that "
-            "isn't installed.")
+    return f"This file is a '{t}' document. It needs an editor that isn't installed."

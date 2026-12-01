@@ -1,16 +1,23 @@
 """syntax_fix (pure): the mechanical repairs, and the refusals."""
+
 import os, sys
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import syntax_fix
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 def fixed(code):
     f = syntax_fix.suggest(code)
     return f
+
 
 CASES = [
     ("doubled colon", "x = 1\nif x::\n    print(x)\n", 2, "if x:", "a doubled ':'"),
@@ -23,6 +30,7 @@ CASES = [
     ("bracket never closed", "x = foo(1, 2\ny = 3\n", 1, "x = foo(1, 2)", "a missing ')'"),
     ("tab and spaces", "if True:\n    a = 1\n\tb = 2\n", 3, "    b = 2", "tabs mixed with spaces"),
 ]
+
 
 def main():
     for label, code, line, new, why in CASES:
@@ -48,6 +56,7 @@ def main():
     check("node_at on a line outside every node", syntax_fix.node_at([("a", 1, 3)], 9) is None)
     print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")
     return 1 if FAILURES else 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

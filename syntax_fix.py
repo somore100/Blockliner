@@ -8,21 +8,24 @@ anything not on the list gives None and the normal error message stands.
 
 `node_at(ranges, line)` finds which node owns a line, given [(node id, first line, last line)] (1-based).
 """
+
 import re
 from dataclasses import dataclass
 
-_BLOCK_HEAD = re.compile(r"^\s*(if|elif|else|for|while|def|class|try|except|finally|with|async\s+def|async\s+for|async\s+with|match|case)\b")
+_BLOCK_HEAD = re.compile(
+    r"^\s*(if|elif|else|for|while|def|class|try|except|finally|with|async\s+def|async\s+for|async\s+with|match|case)\b"
+)
 _COMPARE_HEAD = re.compile(r"^(\s*(?:if|elif|while)\s+)(.*)$")
 
 
 @dataclass
 class Fix:
-    line: int            # 1-based line in the code that was checked
+    line: int  # 1-based line in the code that was checked
     old: str
     new: str
-    why: str             # "an extra ':'"
-    code: str            # the whole program with the repair in
-    clean: bool          # True: the repaired program compiles; False: it just gets past this line
+    why: str  # "an extra ':'"
+    code: str  # the whole program with the repair in
+    clean: bool  # True: the repaired program compiles; False: it just gets past this line
 
 
 def first_error(code):
@@ -73,7 +76,7 @@ def _candidates(line, col, msg):
     if "unmatched" in msg or "closing parenthesis" in msg:
         i = col - 1
         if 0 <= i < len(line) and line[i] in ")]}":
-            out.append((f"an extra '{line[i]}'", line[:i] + line[i + 1:]))
+            out.append((f"an extra '{line[i]}'", line[:i] + line[i + 1 :]))
     if "was never closed" in msg:
         opens = {"(": ")", "[": "]", "{": "}"}
         stack = []
@@ -90,8 +93,8 @@ def _candidates(line, col, msg):
                 stack.pop()
         if stack:
             out.append((f"a missing '{stack[-1]}'", stripped + "".join(reversed(stack)) + tail))
-    if "\t" in line[:len(line) - len(line.lstrip())] or "tabs and spaces" in msg:
-        lead = line[:len(line) - len(line.lstrip())]
+    if "\t" in line[: len(line) - len(line.lstrip())] or "tabs and spaces" in msg:
+        lead = line[: len(line) - len(line.lstrip())]
         out.append(("tabs mixed with spaces", lead.expandtabs(4) + line.lstrip()))
     return out
 
@@ -109,7 +112,7 @@ def suggest(code):
     for why, new in _candidates(old, col, msg):
         if new == old:
             continue
-        fixed = "\n".join(lines[:line_no - 1] + [new] + lines[line_no:])
+        fixed = "\n".join(lines[: line_no - 1] + [new] + lines[line_no:])
         after = first_error(fixed)
         if after is None:
             return Fix(line_no, old, new, why, fixed, True)

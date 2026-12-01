@@ -31,12 +31,12 @@ DOCK_ORDER = {"left": 0, "center": 1, "right": 2}
 
 @dataclass
 class PanelSpec:
-    id: str                    # unique key, e.g. "palette"
-    title: str                 # human name (menus, collapse strips later)
-    dock: str = "center"       # "left" | "center" | "right"
-    width: int = 300           # default width in pixels
-    min_width: int = 120       # a sash can't squeeze the panel below this
-    stretch: bool = False      # True: takes the leftover space on window resize
+    id: str  # unique key, e.g. "palette"
+    title: str  # human name (menus, collapse strips later)
+    dock: str = "center"  # "left" | "center" | "right"
+    width: int = 300  # default width in pixels
+    min_width: int = 120  # a sash can't squeeze the panel below this
+    stretch: bool = False  # True: takes the leftover space on window resize
 
 
 class PanelManager:
@@ -54,11 +54,11 @@ class PanelManager:
             showhandle=False,
             opaqueresize=True,
         )
-        self._specs = {}       # id -> PanelSpec (registration order)
-        self._frames = {}      # id -> tk.Frame
-        self._visible = {}     # id -> bool
-        self._widths = {}      # id -> last known width in px
-        self._listeners = []   # callables (panel_id, visible)
+        self._specs = {}  # id -> PanelSpec (registration order)
+        self._frames = {}  # id -> tk.Frame
+        self._visible = {}  # id -> bool
+        self._widths = {}  # id -> last known width in px
+        self._listeners = []  # callables (panel_id, visible)
 
     # ------------------------------------------------------------ setup
 
@@ -124,7 +124,7 @@ class PanelManager:
         # Re-insert at the right spot: before the next visible panel
         # that comes after this one in dock order.
         order = self._sorted_ids()
-        after = order[order.index(panel_id) + 1:]
+        after = order[order.index(panel_id) + 1 :]
         nxt = next((i for i in after if self._visible[i]), None)
         if nxt is not None:
             self.paned.add(frame, before=self._frames[nxt], **opts)
@@ -139,7 +139,7 @@ class PanelManager:
             return
         frame = self._frames[panel_id]
         w = frame.winfo_width()
-        if w > 1:                      # remember the width it had
+        if w > 1:  # remember the width it had
             self._widths[panel_id] = w
         self.paned.forget(frame)
         self._visible[panel_id] = False
@@ -169,8 +169,7 @@ class PanelManager:
 
     def get_state(self):
         """Plain-dict snapshot (visibility + widths) for saving later."""
-        return {i: {"visible": self._visible[i], "width": self.width(i)}
-                for i in self._specs}
+        return {i: {"visible": self._visible[i], "width": self.width(i)} for i in self._specs}
 
     def apply_state(self, state):
         """Restore a get_state() snapshot. Unknown ids are ignored so an

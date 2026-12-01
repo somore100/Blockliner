@@ -1,13 +1,19 @@
 """ui_import_reader: a hand-written tkinter program becomes a designer tree; nothing is lost (pure, no Tk)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui_gen, ui_pack
 import ui_import_reader as r
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 PACKS = {p.id: p for p in ui_pack.find_packs([os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui_packs")], "python")[0]}
 TK = PACKS["python/tkinter"]
@@ -55,15 +61,26 @@ check(f"the widgets are in ({names})", names == ["root", "frame", "display", "en
 t = res.tree
 check("title and size come from the code", t.root["props"]["title"] == "Calc" and t.root["props"]["geometry"] == "300x400")
 d = next(n for n in t.walk() if n["name"] == "display")
-check("bg/fg become background/foreground", d["props"].get("background") == "black" and d["props"].get("foreground") == "white" and d["props"]["text"] == "0")
+check(
+    "bg/fg become background/foreground",
+    d["props"].get("background") == "black" and d["props"].get("foreground") == "white" and d["props"]["text"] == "0",
+)
 check("grid values are layout props", d["layout"] == {"manager": "grid", "row": 0, "column": 0, "columnspan": 4})
 check("an unknown layout option is kept", next(n for n in t.walk() if n["name"] == "frame")["layout"]["extra"] == {"ipadx": "3"})
 e = next(n for n in t.walk() if n["name"] == "equal")
 check("an unknown option stays as written", e["extra"] == {"height": "2"})
 check("command=name is a link to resolve", res.links == [("equal", "command", "equalpress")])
 check("a tk widget that a themed one can't copy stays code", "fancy" not in names and any("fancy" in x for x in res.report))
-check("variables that need the window are kept inside", "var = tk.StringVar()" in t.extra["pre_code"] and "root.resizable(0, 0)" in t.extra["pre_code"])
-check("loops are kept inside in order, and .pack() is a layout", t.extra["post_code"][-1] == "entry.focus()" and any(x.startswith("for i in range") for x in t.extra["post_code"]) and next(n for n in t.walk() if n["name"] == "other")["layout"] == {"manager": "pack"})
+check(
+    "variables that need the window are kept inside",
+    "var = tk.StringVar()" in t.extra["pre_code"] and "root.resizable(0, 0)" in t.extra["pre_code"],
+)
+check(
+    "loops are kept inside in order, and .pack() is a layout",
+    t.extra["post_code"][-1] == "entry.focus()"
+    and any(x.startswith("for i in range") for x in t.extra["post_code"])
+    and next(n for n in t.walk() if n["name"] == "other")["layout"] == {"manager": "pack"},
+)
 check("functions and variables stay outside", "def press" in res.before and "expression" in res.before and res.after == 'print("bye")')
 
 text = ui_gen.render(ui_gen.generate(t, TK, handler_name=lambda i: i))
@@ -80,11 +97,19 @@ check("no window: a clear message", r.read("x = 1\n", TK).problems)
 check("a syntax error is reported", r.read("def (:\n", TK).problems)
 CTK = PACKS.get("python/customtkinter")
 if CTK:
-    c = r.read("import customtkinter as ctk\napp = ctk.CTk()\nb = ctk.CTkButton(app, text='Hi', command=go)\nb.pack()\napp.mainloop()\n", CTK)
-    check("customtkinter reads the same way", c.tree is not None and [n["name"] for n in c.tree.walk()] == ["app", "b"] and c.links == [("b", "command", "go")])
+    c = r.read(
+        "import customtkinter as ctk\napp = ctk.CTk()\nb = ctk.CTkButton(app, text='Hi', command=go)\nb.pack()\napp.mainloop()\n", CTK
+    )
+    check(
+        "customtkinter reads the same way",
+        c.tree is not None and [n["name"] for n in c.tree.walk()] == ["app", "b"] and c.links == [("b", "command", "go")],
+    )
 M = "import tkinter as tk\ndef go():\n    print('x')\ndef main():\n    root = tk.Tk()\n    b = tk.Button(root, text='Go', command=go)\n    b.grid(row=0, column=0)\n    root.mainloop()\nif __name__ == '__main__':\n    main()\n"
 m = r.read(M, TK)
-check("a window made in main() is read", m.tree is not None and [n["name"] for n in m.tree.walk()] == ["root", "b"] and "def go" in m.before and "main()" not in m.after)
+check(
+    "a window made in main() is read",
+    m.tree is not None and [n["name"] for n in m.tree.walk()] == ["root", "b"] and "def go" in m.before and "main()" not in m.after,
+)
 G = "import tkinter as tk\nif __name__ == '__main__':\n    root = tk.Tk()\n    root.mainloop()\n"
 check("a window under the __main__ guard is read", r.read(G, TK).tree is not None)
 
@@ -122,7 +147,10 @@ app.mainloop()
 """
 a = r.read(CA, TK)
 check("a class that is the window is read", a.tree is not None and [n["name"] for n in a.tree.walk()] == ["root", "display", "btn", "clr"])
-check("methods became functions that use plain names", a.tree is not None and "def press():" in a.before and "global expr" in a.before and "display.config" in a.before)
+check(
+    "methods became functions that use plain names",
+    a.tree is not None and "def press():" in a.before and "global expr" in a.before and "display.config" in a.before,
+)
 check("self.window methods point at the window", "root.after(10, root.destroy)" in a.before)
 check("command=self.method is a link", ("btn", "command", "press") in a.links)
 check("the title comes from self.title", a.tree is not None and a.tree.root["props"]["title"] == "Calc")
@@ -145,23 +173,41 @@ app = App(root)
 root.mainloop()
 """
 b = r.read(CB, TK)
-check("a class that receives the window is read", b.tree is not None and [n["name"] for n in b.tree.walk()] == ["root", "label", "go"] and ("go", "command", "run") in b.links)
+check(
+    "a class that receives the window is read",
+    b.tree is not None and [n["name"] for n in b.tree.walk()] == ["root", "label", "go"] and ("go", "command", "run") in b.links,
+)
 
-for bad, why in (("class A(tk.Frame):\n    def __init__(self, m):\n        pass\n", "Frame"),
-                 ("import tkinter as tk\nclass A(tk.Tk):\n    x = 1\n    def __init__(self):\n        super().__init__()\nA().mainloop()\n", "attributes"),
-                 ("import tkinter as tk\nclass A(tk.Tk):\n    def __init__(self):\n        super().__init__()\n        self.t = 1\n    def f(self):\n        t = 2\nA().mainloop()\n", "local")):
+for bad, why in (
+    ("class A(tk.Frame):\n    def __init__(self, m):\n        pass\n", "Frame"),
+    (
+        "import tkinter as tk\nclass A(tk.Tk):\n    x = 1\n    def __init__(self):\n        super().__init__()\nA().mainloop()\n",
+        "attributes",
+    ),
+    (
+        "import tkinter as tk\nclass A(tk.Tk):\n    def __init__(self):\n        super().__init__()\n        self.t = 1\n    def f(self):\n        t = 2\nA().mainloop()\n",
+        "local",
+    ),
+):
     got = r.read(bad, TK)
     check(f"a class that can't be rewritten is refused ({why})", got.tree is None and got.problems)
 
 PK = "import tkinter as tk\nroot = tk.Tk()\nf = tk.Frame(root)\nf.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)\nl = tk.Label(root, text='x')\nl.pack()\nroot.mainloop()\n"
 pk = r.read(PK, TK)
 fw = next((n for n in pk.tree.walk() if n["name"] == "f"), None) if pk.tree else None
-check(".pack() is a real layout now", fw is not None and fw["layout"] == {"manager": "pack", "side": "left", "fill": "both", "expand": True, "padx": 5})
-check("a bare .pack() is kept as a layout too", pk.tree is not None and next(n for n in pk.tree.walk() if n["name"] == "l")["layout"] == {"manager": "pack"})
+check(
+    ".pack() is a real layout now",
+    fw is not None and fw["layout"] == {"manager": "pack", "side": "left", "fill": "both", "expand": True, "padx": 5},
+)
+check(
+    "a bare .pack() is kept as a layout too",
+    pk.tree is not None and next(n for n in pk.tree.walk() if n["name"] == "l")["layout"] == {"manager": "pack"},
+)
 check("nothing stays as code for it", pk.tree is not None and not pk.tree.extra["post_code"])
 gen = ui_gen.render(ui_gen.generate(pk.tree, TK, handler_name=lambda i: i))
 check("it is written back", "f.pack(side='left', fill='both', expand=True, padx=5)" in gen and "l.pack()" in gen)
 import ui_paper
+
 boxes = {b["id"]: b for b in ui_paper.Paper(pk.tree, TK).boxes(400, 300)}
 bf, bl = boxes[fw["id"]], boxes[next(n["id"] for n in pk.tree.walk() if n["name"] == "l")]
 check("the paper puts a side-by-side widget beside and a top one below", bl["y"] >= bf["y"] + bf["h"])

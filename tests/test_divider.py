@@ -1,4 +1,5 @@
 """Pure test: the Divider block exists in every language and writes a comment line."""
+
 import json
 import os
 import sys
@@ -32,6 +33,7 @@ for lang in sorted(os.listdir(root)):
     check(f"{lang}: asks for a title and a colour", names == ["title", "color"])
 
 from divider import DIVIDER_COLORS
+
 choices = json.load(open(os.path.join(root, "python", "blocks", "divider.json")))["params"][1]["choices"]
 check("every colour offered has a line colour", all(c in DIVIDER_COLORS for c in choices))
 print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")

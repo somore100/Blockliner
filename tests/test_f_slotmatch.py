@@ -6,6 +6,7 @@ Drives the real ExpressionSlot widget (not a reimplementation of its logic) via
 synthetic FocusOut events, exactly like C3's test drives the real
 _port_press/_port_motion/_port_release handlers.
 """
+
 import sys
 import tkinter as tk
 
@@ -25,9 +26,10 @@ def check(label, cond):
 
 
 # --- slot_match unit-level checks (no widget involved) ---
-check("recognizes a simple call", try_match_expression("helper(5)") == {
-    "_nested_block": "func_call", "_nested_params": {"name": "helper", "args": "5"}
-})
+check(
+    "recognizes a simple call",
+    try_match_expression("helper(5)") == {"_nested_block": "func_call", "_nested_params": {"name": "helper", "args": "5"}},
+)
 check("recognizes multi-arg call", try_match_expression("helper(5, x)")["_nested_params"]["args"] == "5, x")
 check("rejects incomplete call (mid-typing)", try_match_expression("helper(") is None)
 check("rejects an assignment", try_match_expression("x = helper(5)") is None)
@@ -46,8 +48,10 @@ slot._on_focus_out()  # drive the real handler directly, like C3's port-drag tes
 root.update()
 
 check("typing a recognized call converts to a chip", slot._chip_value is not None)
-check("chip .get() returns the nested-block dict (matches Entry.get() contract)",
-      slot.get() == {"_nested_block": "func_call", "_nested_params": {"name": "helper", "args": "5"}})
+check(
+    "chip .get() returns the nested-block dict (matches Entry.get() contract)",
+    slot.get() == {"_nested_block": "func_call", "_nested_params": {"name": "helper", "args": "5"}},
+)
 
 slot._revert_to_text()
 root.update()
@@ -67,7 +71,8 @@ check("incomplete call's .get() returns the raw typed string", slot2.get() == "h
 slot3 = ExpressionSlot(
     root,
     {"_nested_block": "func_call", "_nested_params": {"name": "helper", "args": "5"}},
-    header_color="#4fa3ff", bg="white",
+    header_color="#4fa3ff",
+    bg="white",
 )
 check("re-opening with a saved chip value starts in chip mode", slot3._chip_value is not None)
 check("re-opening with a saved chip value has no live Entry", slot3._entry is None)
@@ -76,6 +81,7 @@ root.destroy()
 
 # --- codegen integration: render_block resolving a chip end-to-end ---
 import json
+
 func_call_def = json.load(open("languages/python/blocks/func_call.json"))
 output_def = json.load(open("languages/python/blocks/print_output.json"))
 registry = {"func_call": func_call_def, "output": output_def}
@@ -94,6 +100,7 @@ class _FakeApp:
     (self.blocks + the real method itself, so its internal recursive
     self.iter_all_blocks_recursive(...) call resolves), so this doesn't
     require booting the full BlocklinerUI/Tk app just to test one method."""
+
     iter_all_blocks_recursive = ui_module.BlocklinerUI.iter_all_blocks_recursive
 
     def __init__(self, blocks):
@@ -109,7 +116,7 @@ block_list = [("output", {"value": match})]
 found = list(app.iter_all_blocks_recursive(block_list))
 check(
     "a func_call chip nested in a param is still yielded by iter_all_blocks_recursive",
-    ("func_call", {"name": "helper", "args": "5"}) in found
+    ("func_call", {"name": "helper", "args": "5"}) in found,
 )
 
 print()

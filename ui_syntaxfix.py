@@ -3,13 +3,13 @@
 `plan_syntax_fix(ran_code)` says which node owns the broken line and what that node's code would become;
 `apply_syntax_fix(plan)` puts it in as one undoable step, the same way Apply AI Changes does. Frozen and window
 layout nodes are refused, and nothing is offered if the blocks changed since the run."""
+
 import syntax_fix
 import ui_node
 from nodes_model import is_protected, sorted_function_nodes
 
 
 class SyntaxFixMixin:
-
     def plan_syntax_fix(self, ran_code):
         """(plan dict, "") when a repair can be offered; (None, reason or "") otherwise ("" = nothing to say)."""
         self.sync_active_tab_state()
@@ -29,7 +29,7 @@ class SyntaxFixMixin:
         body = "".join(c[1] for c in chunks)
         if not body or not clean.endswith(body):
             return None, ""
-        line = clean[:len(clean) - len(body)].count("\n") + 1
+        line = clean[: len(clean) - len(body)].count("\n") + 1
         ranges = []
         for node, chunk in zip(sorted_function_nodes(nodes), chunks):
             size = chunk[1].count("\n") + (0 if chunk[1].endswith("\n") else 1)

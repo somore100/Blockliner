@@ -1,8 +1,11 @@
 """Guards: cancelling 'save mine as a copy' keeps the edit; a node holding a multi-line string is not rewritten;
 saving over a newer-format project asks. Run under Xvfb."""
+
 import json, os, sys, tempfile, time
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tkinter import filedialog, messagebox
+
 for n in ("showinfo", "showwarning", "showerror"):
     setattr(messagebox, n, lambda *a, **k: None)
 asked = []
@@ -11,16 +14,23 @@ messagebox.askyesno = lambda *a, **k: (asked.append(a[0] if a else "?"), answer[
 from ui import BlocklinerUI
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 def settle(app, seconds=0.0):
     end = time.time() + seconds
     while True:
-        app.update_idletasks(); app.update()
-        if time.time() >= end: break
+        app.update_idletasks()
+        app.update()
+        if time.time() >= end:
+            break
         time.sleep(0.01)
+
 
 def make(body):
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
@@ -32,16 +42,22 @@ def make(body):
     p = os.path.join(d, "a.py")
     open(p, "w").write(body)
     app.settings["follow_sync_mode"] = "manual"
-    app.follow_folder(d, write=True); settle(app, 0.5)
+    app.follow_folder(d, write=True)
+    settle(app, 0.5)
     tab = app._follow_tab("a.py")
-    app.switch_to_tab(app.tabs.index(tab)); settle(app, 0.2)
+    app.switch_to_tab(app.tabs.index(tab))
+    settle(app, 0.2)
     return app, d, p, tab, shown
+
 
 def edit_node(app, tab, name, code):
     node = [n for n in tab["nodes"] if n["name"] == name][0]
-    tab["active_node_id"] = node["id"]; app.project_blocks = node["blocks"]
+    tab["active_node_id"] = node["id"]
+    app.project_blocks = node["blocks"]
     app.project_blocks[:] = app.import_code_to_blocks(code)[0]
-    app.mark_active_tab_dirty(); settle(app, 0.1)
+    app.mark_active_tab_dirty()
+    settle(app, 0.1)
+
 
 # F10
 for choice, label in (("copy", "'Save mine as a copy' then Cancel"), ("cancel", "closing the question")):
@@ -53,7 +69,10 @@ for choice, label in (("copy", "'Save mine as a copy' then Cancel"), ("cancel", 
         open(p, "w").write("def alpha():\n    return 'theirs'\n")
         wrote = app.follow_write_back(tab)
         check(f"{label}: nothing is written", wrote is False and "'theirs'" in open(p).read() and "mine" not in open(p).read())
-        check(f"{label}: the edit is still waiting", len(app.follow_waiting_tabs()) == 1 or any("mine" in str(n["blocks"]) for n in tab["nodes"]))
+        check(
+            f"{label}: the edit is still waiting",
+            len(app.follow_waiting_tabs()) == 1 or any("mine" in str(n["blocks"]) for n in tab["nodes"]),
+        )
         check(f"{label}: the edit is still in the blocks", any("mine" in str(n["blocks"]) for n in app._follow_tab("a.py")["nodes"]))
     finally:
         app.destroy()
@@ -68,8 +87,10 @@ try:
     check("and the string is untouched byte for byte", 'return """SELECT *\nFROM t"""' in open(p).read())
     edit_node(app, tab, "q", "def q():\n    return 'x'\n")
     before = open(p).read()
-    check("editing the string node is refused with a reason", app.follow_write_back(tab) is False and open(p).read() == before
-          and any("multi-line string" in s for s in shown))
+    check(
+        "editing the string node is refused with a reason",
+        app.follow_write_back(tab) is False and open(p).read() == before and any("multi-line string" in s for s in shown),
+    )
 finally:
     app.destroy()
 
@@ -77,11 +98,16 @@ finally:
 app = BlocklinerUI(initial_lang="python", languages_path="languages")
 try:
     settle(app, 0.3)
-    d = tempfile.mkdtemp(); p = os.path.join(d, "p.json")
+    d = tempfile.mkdtemp()
+    p = os.path.join(d, "p.json")
     future = {"format": "x", "type": "codebuilder.workspace", "version": 9, "future_key": 1, "files": []}
     json.dump(future, open(p, "w"))
-    del asked[:]; answer[0] = False
-    check("declining keeps the newer file", app._write_project_file(p, quiet=True) is False and json.load(open(p)).get("version") == 9 and len(asked) == 1)
+    del asked[:]
+    answer[0] = False
+    check(
+        "declining keeps the newer file",
+        app._write_project_file(p, quiet=True) is False and json.load(open(p)).get("version") == 9 and len(asked) == 1,
+    )
     answer[0] = True
     check("agreeing saves", app._write_project_file(p, quiet=True) is True and len(asked) == 2)
     check("the newer file is kept as .bak", json.load(open(p + ".bak")).get("future_key") == 1)
@@ -90,6 +116,7 @@ finally:
     app.destroy()
 # a Tk callback error is logged
 import applog
+
 app = BlocklinerUI(initial_lang="python", languages_path="languages")
 try:
     settle(app, 0.2)

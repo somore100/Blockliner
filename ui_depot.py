@@ -2,6 +2,7 @@
 can be installed or updated. The rules are pure (depot.py); this file only shows
 them. Installing copies files and leaves the extension OFF; turning it on in the
 manager still asks about its permissions."""
+
 import os
 import subprocess
 import sys
@@ -24,13 +25,18 @@ HELP = (
     "you before anything is turned on.\n\n"
     "You don't have to write it by hand: press New extension... and Blockliner creates a "
     "folder with a working extension.json and a starter script. Edit the script, press "
-    "Refresh, then Install. Extensions you download come with their own extension.json.")
-STATUS_LABEL = {"new": "Not installed", "installed": "Installed", "update": "Update available",
-                "older": "Older than installed", "incompatible": "Incompatible"}
+    "Refresh, then Install. Extensions you download come with their own extension.json."
+)
+STATUS_LABEL = {
+    "new": "Not installed",
+    "installed": "Installed",
+    "update": "Update available",
+    "older": "Older than installed",
+    "incompatible": "Incompatible",
+}
 
 
 class DepotMixin:
-
     def depot_dir(self):
         """<data folder>/depot, next to user_data/."""
         return os.path.join(os.path.dirname(os.path.dirname(APP_SETTINGS_PATH)), "depot")
@@ -42,10 +48,11 @@ class DepotMixin:
         os.makedirs(path, exist_ok=True)
         try:
             if sys.platform.startswith("win"):
-                os.startfile(path)                     # noqa: S606 - the user's own folder
+                os.startfile(path)  # noqa: S606 - the user's own folder
             else:
-                subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", path],
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(
+                    ["open" if sys.platform == "darwin" else "xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                )
         except OSError as e:
             messagebox.showinfo("Depot", f"Could not open the folder:\n{path}\n\n{e}")
 
@@ -66,16 +73,29 @@ class DepotMixin:
         packages = []
 
         def label(parent, text, **kw):
-            return tk.Label(parent, text=text, bg=DARK_PANEL, fg=kw.pop("fg", DARK_FG), anchor="w",
-                            font=kw.pop("font", ("Segoe UI", 9)), **kw)
+            return tk.Label(
+                parent, text=text, bg=DARK_PANEL, fg=kw.pop("fg", DARK_FG), anchor="w", font=kw.pop("font", ("Segoe UI", 9)), **kw
+            )
 
         def button(parent, text, command):
-            return tk.Button(parent, text=text, command=command, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                             activebackground=DARK_BORDER, activeforeground=DARK_FG, font=("Segoe UI", 9), padx=8)
+            return tk.Button(
+                parent,
+                text=text,
+                command=command,
+                bg=DARK_BG,
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                activebackground=DARK_BORDER,
+                activeforeground=DARK_FG,
+                font=("Segoe UI", 9),
+                padx=8,
+            )
 
         label(win, "Extension depot", font=("Segoe UI", 12, "bold")).pack(fill=tk.X, padx=14, pady=(12, 0))
-        label(win, f"Extension packages (a folder or a .zip with an extension.json) are kept in:\n{folder}",
-              fg="#888888", justify=tk.LEFT).pack(fill=tk.X, padx=14, pady=(0, 8))
+        label(
+            win, f"Extension packages (a folder or a .zip with an extension.json) are kept in:\n{folder}", fg="#888888", justify=tk.LEFT
+        ).pack(fill=tk.X, padx=14, pady=(0, 8))
         body = tk.Frame(win, bg=DARK_PANEL)
         body.pack(fill=tk.BOTH, expand=True, padx=14)
         table = ttk.Treeview(body, columns=("name", "version", "status"), show="headings", height=10, selectmode="browse")
@@ -132,8 +152,9 @@ class DepotMixin:
                 if m is None:
                     table.insert("", tk.END, iid=str(i), values=(os.path.basename(p["path"]), "", "Damaged"))
                 else:
-                    table.insert("", tk.END, iid=str(i), values=(m["name"], m["extension_version"],
-                                                                 STATUS_LABEL[depot.status(m, installed)]))
+                    table.insert(
+                        "", tk.END, iid=str(i), values=(m["name"], m["extension_version"], STATUS_LABEL[depot.status(m, installed)])
+                    )
             if packages:
                 table.selection_set("0")
             show_detail()
@@ -151,7 +172,7 @@ class DepotMixin:
             if not ok:
                 messagebox.showerror("Depot", message, parent=win)
                 return
-            X.set_enabled(self.settings, m["id"], False)       # never starts by itself
+            X.set_enabled(self.settings, m["id"], False)  # never starts by itself
             self.save_app_settings()
             self._ext_all = X.find_extensions(self.extension_roots())
             self.refresh_extensions()

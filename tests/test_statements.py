@@ -1,15 +1,36 @@
 """statements.statement_end: where a Python statement ends (pure, no Tk)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from statements import statement_end as end
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
 
-L = ['x = 1', '"""doc', 'more"""', 'y = [1,', '  2]', 'z = "a" \\', '  "b"', 'if (a and', '    b):', '    pass',
-     'w = f(  # (', '  1)', 's = "(("', 't = 1  # [', 'u = 2']
+
+L = [
+    'x = 1',
+    '"""doc',
+    'more"""',
+    'y = [1,',
+    '  2]',
+    'z = "a" \\',
+    '  "b"',
+    'if (a and',
+    '    b):',
+    '    pass',
+    'w = f(  # (',
+    '  1)',
+    's = "(("',
+    't = 1  # [',
+    'u = 2',
+]
 check("one line", end(L, 0) == 0)
 check("a docstring over lines", end(L, 1) == 2)
 check("an open bracket", end(L, 3) == 4)

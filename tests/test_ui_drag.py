@@ -1,5 +1,7 @@
 """Dragging / resizing widgets on the designer paper (pure, no Tk)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui_paper as P
 import ui_designer_model as M
@@ -8,19 +10,25 @@ from ui_tree import UITree
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui_packs")
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 def grid_widget(t, pack, wtype, row):
     w = M.add_widget(t, pack, wtype)
     t.find(w)["layout"] = {"manager": "grid", "row": row, "column": 0}
     return w
 
+
 def layout(t, pack):
     paper = P.Paper(t, pack)
     boxes = paper.boxes(560, 380)
     return paper, boxes, {b["id"]: b for b in boxes}
+
 
 def main():
     pack, _n = ui_pack.load_pack(os.path.join(ROOT, "python", "tkinter"))
@@ -76,7 +84,8 @@ def main():
 
     # into and out of a frame (place widgets)
     t2 = UITree.new(pack.id, props=pack.defaults("window"), is_container=pack.is_container)
-    fr = M.add_widget(t2, pack, "frame"); t2.set_layout(fr, x=200, y=100)
+    fr = M.add_widget(t2, pack, "frame")
+    t2.set_layout(fr, x=200, y=100)
     btn = M.add_widget(t2, pack, "button")
     paper, boxes, by = layout(t2, pack)
     fb, bb = by[fr], by[btn]
@@ -92,5 +101,6 @@ def main():
     t2.undo()
     check("undo takes it out again", t2.parent_of(btn)["id"] == t2.root["id"])
     print("\nFAILURES:", FAILURES)
+
 
 main()

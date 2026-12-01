@@ -12,6 +12,7 @@ Which methods may run depends on the access level the user chose ("read" or
 to the handler the app supplies (it runs on a server thread and may block while the
 app, on its own thread, answers).
 """
+
 import collections
 import hmac
 import json
@@ -41,12 +42,11 @@ class _Server(socketserver.ThreadingTCPServer):
 
 
 class ControlServer:
-
     def __init__(self, handler, access="read"):
         self.handler, self.access = handler, access if access in ("read", "edit") else "read"
         self.token = ""
         self.port = 0
-        self.log = collections.deque(maxlen=LOG_SIZE)     # (time, method, "ok" | error text)
+        self.log = collections.deque(maxlen=LOG_SIZE)  # (time, method, "ok" | error text)
         self._server = None
         self._connections = 0
         self._lock = threading.Lock()
@@ -131,7 +131,7 @@ class ControlServer:
         except ControlError as e:
             self.log.append((time.time(), method, e.code))
             return self._reply(conn, rid, error=(e.code, e.message))
-        except Exception as e:                       # a handler bug must not drop the connection
+        except Exception as e:  # a handler bug must not drop the connection
             self.log.append((time.time(), method, "failed"))
             return self._reply(conn, rid, error=("failed", f"Blockliner could not do that ({e})"))
         self.log.append((time.time(), method, "ok"))
@@ -164,6 +164,11 @@ def read_control_file(path):
             data = json.load(f)
     except (OSError, ValueError):
         return None
-    ok = (isinstance(data, dict) and data.get("host") == "127.0.0.1" and isinstance(data.get("port"), int)
-          and isinstance(data.get("token"), str) and data["token"])
+    ok = (
+        isinstance(data, dict)
+        and data.get("host") == "127.0.0.1"
+        and isinstance(data.get("port"), int)
+        and isinstance(data.get("token"), str)
+        and data["token"]
+    )
     return data if ok else None

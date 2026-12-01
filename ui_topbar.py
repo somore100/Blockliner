@@ -1,4 +1,5 @@
 """Top bar menus (hamburger + File/Run/Tools/Help) and the About window."""
+
 import os
 import time
 import tkinter as tk
@@ -23,6 +24,7 @@ class TopBarMixin:
         """A dropdown from the top bar gets the same safety as a right-click menu: it closes
         when the window is minimized or loses focus (on some Linux desktops it otherwise
         stays on screen over other apps)."""
+
         def shown(_e=None):
             self._active_popup = menu
             self._popup_born = time.monotonic()
@@ -32,6 +34,7 @@ class TopBarMixin:
         def hidden(_e=None):
             if getattr(self, "_active_popup", None) is menu:
                 self._active_popup = None
+
         menu.bind("<Map>", shown, add="+")
         menu.bind("<Unmap>", hidden, add="+")
 
@@ -44,10 +47,21 @@ class TopBarMixin:
         self.topbar_menus = {}
 
         def flat(parent, text, font):
-            b = tk.Menubutton(parent, text=text, bg=DARK_PANEL, fg=DARK_FG,
-                              activebackground=DARK_HOVER, activeforeground=DARK_FG,
-                              relief=tk.FLAT, bd=0, padx=10, pady=6, font=font,
-                              cursor="hand2", highlightthickness=0)
+            b = tk.Menubutton(
+                parent,
+                text=text,
+                bg=DARK_PANEL,
+                fg=DARK_FG,
+                activebackground=DARK_HOVER,
+                activeforeground=DARK_FG,
+                relief=tk.FLAT,
+                bd=0,
+                padx=10,
+                pady=6,
+                font=font,
+                cursor="hand2",
+                highlightthickness=0,
+            )
             return b
 
         # Hamburger: everything, as cascades.
@@ -81,12 +95,16 @@ class TopBarMixin:
     # ---------------------------------------------------------- About
     def show_feedback(self):
         """Help > Leave Feedback: the reusable window from feedback_window.py."""
-        config = FeedbackConfig.load(about_info.APP_NAME, f"{about_info.APP_VERSION} (build {about_info.BUILD_NUMBER})",
-                                     about_info.SUPPORT_EMAIL, path=os.path.join(get_bundle_path(), "feedback.json"),
-                                     save_dir=os.path.join(os.path.dirname(APP_SETTINGS_PATH), "feedback"))
+        config = FeedbackConfig.load(
+            about_info.APP_NAME,
+            f"{about_info.APP_VERSION} (build {about_info.BUILD_NUMBER})",
+            about_info.SUPPORT_EMAIL,
+            path=os.path.join(get_bundle_path(), "feedback.json"),
+            save_dir=os.path.join(os.path.dirname(APP_SETTINGS_PATH), "feedback"),
+        )
         return feedback_window.open_feedback_window(
-            self, config,
-            colors={"bg": DARK_BG, "panel": DARK_PANEL, "fg": DARK_FG, "accent": DARK_ACCENT})
+            self, config, colors={"bg": DARK_BG, "panel": DARK_PANEL, "fg": DARK_FG, "accent": DARK_ACCENT}
+        )
 
     def show_about(self, tab="About"):
         win = getattr(self, "_about_win", None)
@@ -117,21 +135,26 @@ class TopBarMixin:
             tk.Label(head, image=win._logo, bg=DARK_BG).pack()
         except Exception:
             tk.Label(head, text="⬢", bg=DARK_BG, fg=DARK_ACCENT, font=("Segoe UI", 40)).pack()
-        tk.Label(head, text=about_info.APP_NAME, bg=DARK_BG, fg=DARK_ACCENT,
-                 font=("Segoe UI", 18, "bold")).pack()
-        tk.Label(head, text=about_info.TAGLINE, bg=DARK_BG, fg="#aaaaaa",
-                 font=("Segoe UI", 9)).pack()
-        tk.Label(head, text=about_info.version_text(), bg=DARK_BG, fg="#888888",
-                 font=("Segoe UI", 9)).pack(pady=(2, 0))
+        tk.Label(head, text=about_info.APP_NAME, bg=DARK_BG, fg=DARK_ACCENT, font=("Segoe UI", 18, "bold")).pack()
+        tk.Label(head, text=about_info.TAGLINE, bg=DARK_BG, fg="#aaaaaa", font=("Segoe UI", 9)).pack()
+        tk.Label(head, text=about_info.version_text(), bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(pady=(2, 0))
 
         # Tab buttons
         tabs = tk.Frame(win, bg=DARK_PANEL)
         tabs.pack(fill=tk.X, padx=14)
         win._tab_buttons = {}
         for name in ("About", "Credits", "License"):
-            b = tk.Button(tabs, text=name, relief=tk.FLAT, bd=0, padx=14, pady=4,
-                          cursor="hand2", font=("Segoe UI", 9),
-                          command=lambda n=name: self._about_show_tab(n))
+            b = tk.Button(
+                tabs,
+                text=name,
+                relief=tk.FLAT,
+                bd=0,
+                padx=14,
+                pady=4,
+                cursor="hand2",
+                font=("Segoe UI", 9),
+                command=lambda n=name: self._about_show_tab(n),
+            )
             b.pack(side=tk.LEFT)
             win._tab_buttons[name] = b
 
@@ -140,22 +163,40 @@ class TopBarMixin:
         body.pack(fill=tk.BOTH, expand=True, padx=14, pady=(0, 6))
         sb = tk.Scrollbar(body)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
-        win._text = tk.Text(body, wrap=tk.WORD, bg=DARK_PANEL, fg=DARK_FG, bd=0,
-                            highlightthickness=0, padx=12, pady=10,
-                            font=("Segoe UI", 10), yscrollcommand=sb.set)
+        win._text = tk.Text(
+            body,
+            wrap=tk.WORD,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            bd=0,
+            highlightthickness=0,
+            padx=12,
+            pady=10,
+            font=("Segoe UI", 10),
+            yscrollcommand=sb.set,
+        )
         win._text.pack(fill=tk.BOTH, expand=True)
         sb.config(command=win._text.yview)
 
         foot = tk.Frame(win, bg=DARK_BG)
         foot.pack(fill=tk.X, pady=(0, 10))
-        link = tk.Label(foot, text=about_info.REPO_URL, bg=DARK_BG, fg=DARK_ACCENT,
-                        cursor="hand2", font=("Segoe UI", 9, "underline"))
+        link = tk.Label(foot, text=about_info.REPO_URL, bg=DARK_BG, fg=DARK_ACCENT, cursor="hand2", font=("Segoe UI", 9, "underline"))
         link.pack(side=tk.LEFT, padx=16)
         link.bind("<Button-1>", lambda e: webbrowser.open(about_info.REPO_URL))
-        tk.Button(foot, text="Close", relief=tk.FLAT, bd=0, padx=16, pady=3,
-                  bg=DARK_HOVER, fg=DARK_FG, activebackground=DARK_ACCENT,
-                  activeforeground=DARK_FG, cursor="hand2",
-                  command=win.destroy).pack(side=tk.RIGHT, padx=16)
+        tk.Button(
+            foot,
+            text="Close",
+            relief=tk.FLAT,
+            bd=0,
+            padx=16,
+            pady=3,
+            bg=DARK_HOVER,
+            fg=DARK_FG,
+            activebackground=DARK_ACCENT,
+            activeforeground=DARK_FG,
+            cursor="hand2",
+            command=win.destroy,
+        ).pack(side=tk.RIGHT, padx=16)
 
         self._about_show_tab(tab)
         win.focus_set()
@@ -163,6 +204,7 @@ class TopBarMixin:
 
     def _about_logo_path(self):
         import os
+
         return os.path.join(get_bundle_path(), "logo.png")
 
     def about_tab_text(self, tab):
@@ -175,9 +217,10 @@ class TopBarMixin:
     def _about_show_tab(self, tab):
         win = self._about_win
         for name, b in win._tab_buttons.items():
-            on = (name == tab)
-            b.configure(bg=DARK_HOVER if on else DARK_PANEL, fg=DARK_FG if on else "#888888",
-                        activebackground=DARK_HOVER, activeforeground=DARK_FG)
+            on = name == tab
+            b.configure(
+                bg=DARK_HOVER if on else DARK_PANEL, fg=DARK_FG if on else "#888888", activebackground=DARK_HOVER, activeforeground=DARK_FG
+            )
         t = win._text
         t.configure(state=tk.NORMAL)
         t.delete("1.0", tk.END)

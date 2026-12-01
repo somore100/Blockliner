@@ -3,6 +3,7 @@
 Packaged builds have no console, so errors in timers, callbacks and threads used to vanish. `setup()` is called once at
 start; after that `warn()` and `error()` write to the file (and still to stderr), and uncaught exceptions - on the main
 thread, in worker threads and in Tk callbacks - are recorded with their traceback."""
+
 import logging
 import logging.handlers
 import os
@@ -47,12 +48,14 @@ def _hook_exceptions():
     def on_main(kind, value, tb):
         error("uncaught exception", (kind, value, tb))
         previous(kind, value, tb)
+
     sys.excepthook = on_main
     previous_thread = threading.excepthook
 
     def on_thread(args):
         error(f"uncaught exception in thread {getattr(args.thread, 'name', '?')}", (args.exc_type, args.exc_value, args.exc_traceback))
         previous_thread(args)
+
     threading.excepthook = on_thread
 
 

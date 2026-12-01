@@ -6,6 +6,7 @@ become one new node that runs right after the one they came from. Blocks that
 sat AFTER the last selected one move into a second new node that runs after
 that, so they still run last. Unselected blocks between selected ones stay put.
 """
+
 from nodes_model import function_nodes_in_tree_order, normalize_orders
 
 
@@ -48,7 +49,7 @@ def place_after(all_nodes, original, new_nodes):
                 n["order"] += len(new_nodes)
         for step, n in enumerate(new_nodes, 1):
             n["order"] = base + step
-    else:                                          # an unassigned node: its pieces stay unassigned
+    else:  # an unassigned node: its pieces stay unassigned
         for n in new_nodes:
             n["order"] = None
     at = next(i for i, n in enumerate(parent) if n["id"] == original["id"]) + 1

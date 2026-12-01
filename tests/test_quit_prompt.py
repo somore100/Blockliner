@@ -1,4 +1,5 @@
 """Scripted UI test (run under Xvfb): closing the window asks first when a project has unsaved changes."""
+
 import os
 import sys
 from tkinter import messagebox

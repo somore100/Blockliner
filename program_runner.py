@@ -8,6 +8,7 @@ and whatever it does cannot touch the app.
 
 ProgramRun.events is a queue of ("out", text), ("err", text) and finally ("end", code).
 """
+
 import atexit
 import codecs
 import os
@@ -20,8 +21,8 @@ import sys
 import tempfile
 import threading
 
-PROGRAM_NAME = "your program"            # shown in tracebacks instead of the temp file's long path
-GRACE_SECONDS = 1.5                      # between "please stop" and "stop now"
+PROGRAM_NAME = "your program"  # shown in tracebacks instead of the temp file's long path
+GRACE_SECONDS = 1.5  # between "please stop" and "stop now"
 _ACTIVE = set()
 
 
@@ -70,12 +71,12 @@ def find_python(command):
 class ProgramRun:
     def __init__(self, source, python_command="python3", cwd=None, queue_size=2000, exe=None, files=None, entry=None):
         self.source = source
-        self.files = files                                # {relative path: code} for a whole project; `entry` starts it
+        self.files = files  # {relative path: code} for a whole project; `entry` starts it
         self.entry = entry
-        self.exe = exe                                    # a ready python command (the packages environment), or None
+        self.exe = exe  # a ready python command (the packages environment), or None
         self.python_command = python_command
         self.cwd = cwd if cwd and os.path.isdir(cwd) else None
-        self.events = queue.Queue(maxsize=queue_size)     # bounded: a program that floods us waits instead of eating memory
+        self.events = queue.Queue(maxsize=queue_size)  # bounded: a program that floods us waits instead of eating memory
         self.proc = None
         self.returncode = None
         self.stopped = False
@@ -88,8 +89,10 @@ class ProgramRun:
     def start(self):
         exe = self.exe or find_python(self.python_command)
         if exe is None:
-            raise RunnerError(f"Blockliner could not find Python ('{self.python_command}').\n"
-                              "Set the Python command in Settings (for example python3, python or the full path).")
+            raise RunnerError(
+                f"Blockliner could not find Python ('{self.python_command}').\n"
+                "Set the Python command in Settings (for example python3, python or the full path)."
+            )
         self.folder = tempfile.mkdtemp(prefix="blockliner_run_")
         if self.files and self.entry in self.files:
             for rel, text in self.files.items():
@@ -107,16 +110,26 @@ class ProgramRun:
         if os.name == "nt":
             kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0)
         else:
-            kwargs["start_new_session"] = True            # its own process group, so Stop reaches what it started too
+            kwargs["start_new_session"] = True  # its own process group, so Stop reaches what it started too
         try:
-            self.proc = subprocess.Popen(exe + ["-u", self.path], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                         stderr=subprocess.PIPE, cwd=self.cwd or self.folder, env=env, bufsize=0, **kwargs)
+            self.proc = subprocess.Popen(
+                exe + ["-u", self.path],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                cwd=self.cwd or self.folder,
+                env=env,
+                bufsize=0,
+                **kwargs,
+            )
         except OSError as e:
             self.cleanup()
             raise RunnerError(f"Could not start Python: {e}")
         _ACTIVE.add(self)
-        self._readers = [threading.Thread(target=self._pump, args=(self.proc.stdout, "out"), daemon=True),
-                         threading.Thread(target=self._pump, args=(self.proc.stderr, "err"), daemon=True)]
+        self._readers = [
+            threading.Thread(target=self._pump, args=(self.proc.stdout, "out"), daemon=True),
+            threading.Thread(target=self._pump, args=(self.proc.stderr, "err"), daemon=True),
+        ]
         for t in self._readers:
             t.start()
         threading.Thread(target=self._wait, daemon=True).start()
@@ -141,7 +154,7 @@ class ProgramRun:
                     break
                 text = decoder.decode(data)
                 if text and self.path:
-                    if self.files:                            # a project: tracebacks name the project's own files
+                    if self.files:  # a project: tracebacks name the project's own files
                         text = text.replace(self.folder + os.sep, "") if self.folder else text
                     else:
                         text = text.replace(self.path, PROGRAM_NAME)
@@ -153,7 +166,7 @@ class ProgramRun:
     def _wait(self):
         code = self.proc.wait()
         for t in self._readers:
-            t.join(timeout=1.0)                 # a child that kept the pipe open must not hold us up
+            t.join(timeout=1.0)  # a child that kept the pipe open must not hold us up
         self.returncode = code
         _ACTIVE.discard(self)
         self._put(("end", code))

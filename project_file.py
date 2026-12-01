@@ -9,6 +9,7 @@ Reserved for later (not written yet): "node_library" (custom/raw/prebuilt
 nodes). Unknown top-level keys are ignored, so adding it won't break
 old files.
 """
+
 import json
 import re
 
@@ -34,8 +35,7 @@ def _blocks_from_json(items, notes):
     if not isinstance(items, (list, tuple)):
         return out
     for it in items:
-        if (isinstance(it, (list, tuple)) and len(it) == 2
-                and isinstance(it[0], str) and isinstance(it[1], dict)):
+        if isinstance(it, (list, tuple)) and len(it) == 2 and isinstance(it[0], str) and isinstance(it[1], dict):
             params = dict(it[1])
             if "_children" in params:
                 params["_children"] = _blocks_from_json(params["_children"], notes)
@@ -63,14 +63,15 @@ def _node_from_json(raw, seen_ids, notes):
             n += 1
     seen_ids.add(nid)
     node = make_node(
-        name, node_id=nid, kind=kind,
+        name,
+        node_id=nid,
+        kind=kind,
         blocks=_blocks_from_json(raw.get("blocks"), notes) if kind == "function" else [],
         category=raw.get("category") if isinstance(raw.get("category"), str) else None,
         locked=bool(raw.get("locked", False)),
         node_type_id=raw.get("node_type_id") if isinstance(raw.get("node_type_id"), str) else None,
     )
-    if kind == "function" and isinstance(raw.get("indent"), int) and not isinstance(raw.get("indent"), bool) \
-            and 0 < raw["indent"] <= 16:
+    if kind == "function" and isinstance(raw.get("indent"), int) and not isinstance(raw.get("indent"), bool) and 0 < raw["indent"] <= 16:
         node["indent"] = raw["indent"]
     if kind == "function":
         ui_doc, ui_detached = ui_node.clean_from_json(raw)
@@ -78,12 +79,15 @@ def _node_from_json(raw, seen_ids, notes):
             node[ui_node.UI_KEY] = ui_doc
             if ui_detached:
                 node[ui_node.DETACHED_KEY] = True
-            if raw.get("ui_open") in (True, "boxes"):         # the window's box shows its widgets on the Nodes layer
+            if raw.get("ui_open") in (True, "boxes"):  # the window's box shows its widgets on the Nodes layer
                 node["ui_open"] = raw["ui_open"]
             pos = raw.get("ui_box_pos")
-            if isinstance(pos, dict):                        # where its widget boxes were dragged to (offsets)
-                clean = {str(k): [float(v[0]), float(v[1])] for k, v in pos.items()
-                         if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)}
+            if isinstance(pos, dict):  # where its widget boxes were dragged to (offsets)
+                clean = {
+                    str(k): [float(v[0]), float(v[1])]
+                    for k, v in pos.items()
+                    if isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)
+                }
                 if clean:
                     node["ui_box_pos"] = clean
     if raw.get("ignored") is True:
@@ -95,8 +99,7 @@ def _node_from_json(raw, seen_ids, notes):
     pc = node_ports.clean_port_colors(raw.get("port_colors"))
     if pc:
         node["port_colors"] = pc
-    if "order" in raw and (raw["order"] is None or (isinstance(raw["order"], int)
-                                                    and not isinstance(raw["order"], bool))):
+    if "order" in raw and (raw["order"] is None or (isinstance(raw["order"], int) and not isinstance(raw["order"], bool))):
         node["order"] = raw["order"]
     for key in ("canvas_x", "canvas_y", "canvas_w", "canvas_h", "x", "y"):
         if isinstance(raw.get(key), (int, float)) and not isinstance(raw.get(key), bool):
@@ -112,10 +115,12 @@ def _node_from_json(raw, seen_ids, notes):
 
 def build_project_data(language, nodes, active_node_id):
     """Plain dict ready for json.dump (references are derived, so left out)."""
+
     def clean(node):
         d = {k: v for k, v in node.items() if k not in ("references", "data_uses", "ref_kinds", "ref_branches", "child_nodes")}
         d["child_nodes"] = [clean(c) for c in node.get("child_nodes", [])]
         return d
+
     return {
         "format": FORMAT,
         "type": doc_types.CODEBUILDER,
@@ -130,7 +135,7 @@ def parse_project_data(data, known_languages, fallback_language="python"):
     """-> (language, nodes, active_node_id, notes). Never raises on odd
     data; raises ValueError only when the file is not a project at all."""
     notes = []
-    if isinstance(data, list):                      # oldest: bare block list
+    if isinstance(data, list):  # oldest: bare block list
         data = {"language": fallback_language, "blocks": data}
     if not isinstance(data, dict):
         raise ValueError("This file is not a Blockliner project.")
@@ -146,9 +151,8 @@ def parse_project_data(data, known_languages, fallback_language="python"):
         nodes = [n for n in (_node_from_json(r, seen, notes) for r in data["nodes"]) if n]
         if not nodes:
             raise ValueError("The project has no readable nodes.")
-    elif "blocks" in data:                          # old single-node format
-        nodes = [make_node("main", node_id="main",
-                           blocks=_blocks_from_json(data["blocks"], notes))]
+    elif "blocks" in data:  # old single-node format
+        nodes = [make_node("main", node_id="main", blocks=_blocks_from_json(data["blocks"], notes))]
         notes.append("Old save format: loaded as a single 'main' node.")
     else:
         raise ValueError("This file is not a Blockliner project.")
@@ -156,6 +160,7 @@ def parse_project_data(data, known_languages, fallback_language="python"):
     normalize_orders(nodes)
     active = data.get("active_node_id")
     from nodes_model import find_node_by_id
+
     found = find_node_by_id(nodes, active) if isinstance(active, str) else None
     if found is None or found.get("kind", "function") != "function":
         active = default_active_node_id(nodes) or nodes[0]["id"]
@@ -204,14 +209,12 @@ def build_workspace_data(files, active_index, groups=None, requirements=None):
         if f.get("groups"):
             d["groups"] = groups_model.normalize_groups(f["groups"])
         out.append(d)
-    data = {"format": FORMAT, "type": doc_types.CODEBUILDER,
-            "version": WORKSPACE_VERSION,
-            "active_file": active_index, "files": out}
+    data = {"format": FORMAT, "type": doc_types.CODEBUILDER, "version": WORKSPACE_VERSION, "active_file": active_index, "files": out}
     if groups:
-        data["groups"] = groups_model.normalize_groups(groups)   # Files-layer groups
+        data["groups"] = groups_model.normalize_groups(groups)  # Files-layer groups
     reqs = requirements_mod.clean(requirements)
     if reqs:
-        data["requirements"] = reqs                              # packages the project needs
+        data["requirements"] = reqs  # packages the project needs
     return data
 
 
@@ -221,8 +224,10 @@ def parse_workspace_data(data, known_languages, fallback_language="python"):
     notes = []
     newer = newer_version(data)
     if newer:
-        notes.append(f"This project was saved by a newer Blockliner (file format {newer}; this one reads {WORKSPACE_VERSION}). "
-                     "Anything newer than this version is ignored, and saving over the file would lose it: use Save As to keep the original.")
+        notes.append(
+            f"This project was saved by a newer Blockliner (file format {newer}; this one reads {WORKSPACE_VERSION}). "
+            "Anything newer than this version is ignored, and saving over the file would lose it: use Save As to keep the original."
+        )
     if isinstance(data, dict) and isinstance(data.get("files"), list):
         files = []
         for raw in data["files"]:
@@ -235,8 +240,12 @@ def parse_workspace_data(data, known_languages, fallback_language="python"):
                 notes.append("A damaged file was skipped.")
                 continue
             notes += n
-            f = {"title": raw.get("title") if isinstance(raw.get("title"), str) and raw.get("title") else None,
-                 "language": lang, "nodes": nodes, "active_node_id": active}
+            f = {
+                "title": raw.get("title") if isinstance(raw.get("title"), str) and raw.get("title") else None,
+                "language": lang,
+                "nodes": nodes,
+                "active_node_id": active,
+            }
             for key in ("canvas_x", "canvas_y"):
                 if isinstance(raw.get(key), (int, float)) and not isinstance(raw.get(key), bool):
                     f[key] = raw[key]

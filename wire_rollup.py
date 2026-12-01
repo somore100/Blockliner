@@ -26,8 +26,7 @@ def rolled_edges(shown):
     merged = {}
 
     def add(src, dst, kind, names):
-        edge = merged.setdefault((src, dst, kind),
-                                 {"src": src, "dst": dst, "kind": kind, "count": 0, "vars": []})
+        edge = merged.setdefault((src, dst, kind), {"src": src, "dst": dst, "kind": kind, "count": 0, "vars": []})
         edge["count"] += 1
         for name in names:
             if name not in edge["vars"]:

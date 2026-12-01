@@ -6,6 +6,7 @@ After an edit, plan() builds the new file text from the old chunks: a node whose
 file was read keeps its ORIGINAL text byte for byte (so reading a file and writing it back changes nothing, however it
 was formatted); only a node the user really changed is replaced by its newly generated code; a node that is gone is
 dropped; a new node is appended at the end."""
+
 import hashlib
 import os
 
@@ -14,6 +15,7 @@ import safe_write
 
 class Source:
     """A source file as text: `text` has "\\n" line ends whatever the file used; eol and bom say how to write it back."""
+
     def __init__(self, text, eol, bom):
         self.text, self.eol, self.bom = text, eol, bom
 
@@ -68,7 +70,7 @@ def hash_file(path):
 def _split_tail(text):
     """(body, tail): the blank lines at the end of a chunk stay with it when the body is replaced."""
     body = text.rstrip(" \t\r\n")
-    tail = text[len(body):]
+    tail = text[len(body) :]
     lines = tail.split("\n")
     # keep the line break that ends the body out of the tail; keep the blank lines after it
     keep = "\n".join(lines[1:]) if len(lines) > 1 else ""
@@ -113,10 +115,10 @@ def plan(chunks, baseline, current, order=None):
     out = []
     for cid, text in chunks:
         if cid not in now:
-            continue                                   # the node was deleted
+            continue  # the node was deleted
         gen = now[cid]
         if gen == baseline.get(cid):
-            out.append((cid, text))                    # untouched: the original bytes
+            out.append((cid, text))  # untouched: the original bytes
             continue
         body, keep = _split_tail(text)
         new_body = restyle(gen, body).rstrip("\n")
@@ -125,11 +127,10 @@ def plan(chunks, baseline, current, order=None):
     known = {cid for cid, _t in chunks}
     added = [(cid, gen.rstrip("\n") + "\n") for cid, gen in current if cid not in known and gen.strip()]
     if out and added and not out[-1][1].endswith("\n\n"):
-        added[0] = (added[0][0], "\n" + added[0][1])      # a new node is set apart from the old end by a blank line
+        added[0] = (added[0][0], "\n" + added[0][1])  # a new node is set apart from the old end by a blank line
     out += added
     # joining must never glue lines together: a chunk that lost its final newline gets one when something follows
-    return [(cid, text + "\n" if text and not text.endswith("\n") and i < len(out) - 1 else text)
-            for i, (cid, text) in enumerate(out)]
+    return [(cid, text + "\n" if text and not text.endswith("\n") and i < len(out) - 1 else text) for i, (cid, text) in enumerate(out)]
 
 
 def _reorder(out, order):
@@ -139,7 +140,7 @@ def _reorder(out, order):
     if not order or len(out) < 2:
         return out
     rank = {cid: i for i, cid in enumerate(order)}
-    new = sorted(out, key=lambda it: rank.get(it[0], len(rank)))          # stable
+    new = sorted(out, key=lambda it: rank.get(it[0], len(rank)))  # stable
     if [c for c, _t in new] == [c for c, _t in out]:
         return out
     gap = ""
@@ -169,6 +170,7 @@ def write_source(path, text, source):
     st = os.stat(path)
     return st.st_size, st.st_mtime_ns, hash_file(path)
 
+
 def unfaithful_nodes(lang, chunks, baseline):
     """Ids of nodes whose code Blockliner would NOT write back as the same program (Python: the regenerated code parses to a
     different tree than the original, as happens when a multi-line string is re-indented). Editing such a node would change
@@ -176,6 +178,7 @@ def unfaithful_nodes(lang, chunks, baseline):
     if lang != "python":
         return set()
     import ast
+
     bad = set()
     for nid, original in chunks:
         if nid not in baseline:

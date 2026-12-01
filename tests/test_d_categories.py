@@ -11,6 +11,7 @@ headless - the dialogs are thin argument-gathering wrappers, the
 actual logic under test lives in open_node()/get_current_node_list()/
 all_tab_blocks_concatenated(), which this drives directly.
 """
+
 import os
 import sys
 
@@ -48,8 +49,7 @@ def main():
     app.open_node(category["id"])
     app.update()
     check("category is category-kind", category.get("kind") == "category")
-    check("open_node navigated inside the category (file_view_path updated)",
-          tab.get("file_view_path") == [category["id"]])
+    check("open_node navigated inside the category (file_view_path updated)", tab.get("file_view_path") == [category["id"]])
 
     # --- Add a function node inside the category (mirrors what
     # create_node() would append to get_current_node_list()'s result) ---
@@ -58,8 +58,7 @@ def main():
     app.mark_active_tab_dirty()
     app.open_node(inner["id"])
     app.update()
-    check("node created inside category ends up in category's child_nodes",
-          any(n["id"] == inner["id"] for n in category["child_nodes"]))
+    check("node created inside category ends up in category's child_nodes", any(n["id"] == inner["id"] for n in category["child_nodes"]))
     inner["blocks"].append(("print", {"value": "'from inside category'"}))
 
     # --- Category must have zero codegen effect: no wrapping, blocks
@@ -68,13 +67,12 @@ def main():
     app.switch_to_file_view()
     app.update()
     all_blocks = app.all_tab_blocks_concatenated()
-    check("category's own blocks list stays empty (container, not a block holder)",
-          category["blocks"] == [])
-    check("blocks nested inside the category are still concatenated for codegen",
-          any(b[0] == "print" and b[1].get("value") == "'from inside category'"
-              for b in all_blocks))
-    check("category introduces no wrapping class name",
-          app.get_wrapping_class_name(tab, "python") != category["name"])
+    check("category's own blocks list stays empty (container, not a block holder)", category["blocks"] == [])
+    check(
+        "blocks nested inside the category are still concatenated for codegen",
+        any(b[0] == "print" and b[1].get("value") == "'from inside category'" for b in all_blocks),
+    )
+    check("category introduces no wrapping class name", app.get_wrapping_class_name(tab, "python") != category["name"])
 
     # --- File view rendering: category box exists at top level; the
     # function node inside it only appears once navigated in; the
@@ -87,8 +85,7 @@ def main():
 
     app.open_node(category["id"])
     app.update()
-    check("navigated into category shows the inner function node",
-          inner["id"] in app._fileview_boxes)
+    check("navigated into category shows the inner function node", inner["id"] in app._fileview_boxes)
 
     # --- Nested categories: a category inside a category still works
     # via the same generic child_nodes/file_view_path machinery ---
@@ -97,26 +94,23 @@ def main():
     app.mark_active_tab_dirty()
     app.open_node(nested_category["id"])
     app.update()
-    check("nested category created inside the first category",
-          any(n["id"] == nested_category["id"] for n in category["child_nodes"]))
-    check("find_node_by_id finds a node nested two categories deep",
-          find_node_by_id(tab["nodes"], nested_category["id"]) is not None)
+    check("nested category created inside the first category", any(n["id"] == nested_category["id"] for n in category["child_nodes"]))
+    check("find_node_by_id finds a node nested two categories deep", find_node_by_id(tab["nodes"], nested_category["id"]) is not None)
 
     # --- Regression: switching back to node view and back still works ---
     app.switch_to_file_view()
     app.update()
     app.open_node(inner["id"])
     app.update()
-    check("opening the inner function node still opens the block editor",
-          app.view_mode == "node" and tab["active_node_id"] == inner["id"])
+    check("opening the inner function node still opens the block editor", app.view_mode == "node" and tab["active_node_id"] == inner["id"])
 
     # Screenshot for a visual sanity check
     app.switch_to_file_view()
     app.update()
     try:
         import subprocess
-        subprocess.run(["import", "-window", "root", "/tmp/d_categories.png"],
-                        check=False, timeout=10)
+
+        subprocess.run(["import", "-window", "root", "/tmp/d_categories.png"], check=False, timeout=10)
     except Exception as e:
         print("screenshot skipped:", e)
 

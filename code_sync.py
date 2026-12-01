@@ -4,6 +4,7 @@ A node's blocks and the code typed in the panel are compared by GENERATED
 CODE, never by block structure: blocks -> code -> blocks does not round-trip
 exactly (a block that doesn't match its own pattern comes back as raw code),
 so comparing structures would report changes nobody made."""
+
 import difflib
 
 SYNC_MODE_CHOICES = [
@@ -57,11 +58,10 @@ def merge_blocks(old_blocks, new_blocks, ops, keep_old=frozenset()):
 
 def _short(sigs, limit=60):
     text = " / ".join(" ".join(s.split()) for s in sigs)
-    return text if len(text) <= limit else text[:limit - 1] + "\u2026"
+    return text if len(text) <= limit else text[: limit - 1] + "\u2026"
 
 
 def describe_change(node_name, tag, line, old_sigs, new_sigs):
     if tag == "delete":
         return f"node '{node_name}' line {line}: \u201c{_short(old_sigs)}\u201d is removed"
-    return (f"node '{node_name}' line {line}: \u201c{_short(old_sigs)}\u201d "
-            f"is replaced by \u201c{_short(new_sigs)}\u201d")
+    return f"node '{node_name}' line {line}: \u201c{_short(old_sigs)}\u201d is replaced by \u201c{_short(new_sigs)}\u201d"

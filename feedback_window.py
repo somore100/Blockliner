@@ -5,12 +5,13 @@
 Nothing is collected or sent until the user presses Send. System information is
 only gathered when its box is ticked, and the exact text is shown first.
 """
+
 import dataclasses
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from feedback_kit import (REPORT_TYPES, Report, collect_system_info, format_system_info, send_report, validate)
+from feedback_kit import REPORT_TYPES, Report, collect_system_info, format_system_info, send_report, validate
 
 DEFAULT_COLORS = {"bg": "#1e1e1e", "panel": "#2a2a2a", "fg": "#e0e0e0", "accent": "#0e639c", "muted": "#888888"}
 
@@ -32,12 +33,10 @@ def open_feedback_window(parent, config, colors=None):
     win.transient(parent)
 
     def label(text, **kw):
-        return tk.Label(win, text=text, bg=c["bg"], fg=kw.pop("fg", c["fg"]), anchor="w",
-                        font=kw.pop("font", ("Segoe UI", 9)), **kw)
+        return tk.Label(win, text=text, bg=c["bg"], fg=kw.pop("fg", c["fg"]), anchor="w", font=kw.pop("font", ("Segoe UI", 9)), **kw)
 
     def entry(var):
-        return tk.Entry(win, textvariable=var, bg=c["panel"], fg=c["fg"], insertbackground=c["fg"],
-                        relief=tk.FLAT, font=("Segoe UI", 10))
+        return tk.Entry(win, textvariable=var, bg=c["panel"], fg=c["fg"], insertbackground=c["fg"], relief=tk.FLAT, font=("Segoe UI", 10))
 
     label("Report type").pack(fill=tk.X, padx=14, pady=(14, 2))
     type_labels = [lab for lab, _t in REPORT_TYPES]
@@ -54,17 +53,16 @@ def open_feedback_window(parent, config, colors=None):
     title_var = tk.StringVar()
     title_entry = entry(title_var)
     title_entry.pack(fill=tk.X, padx=14, ipady=3)
-    label("e.g. UI is not working, Application crashes on startup, Feature suggestion: custom themes",
-          fg=c["muted"], font=("Segoe UI", 8)).pack(fill=tk.X, padx=14)
+    label(
+        "e.g. UI is not working, Application crashes on startup, Feature suggestion: custom themes", fg=c["muted"], font=("Segoe UI", 8)
+    ).pack(fill=tk.X, padx=14)
 
     label("Description").pack(fill=tk.X, padx=14, pady=(8, 2))
-    desc = tk.Text(win, height=8, bg=c["panel"], fg=c["fg"], insertbackground=c["fg"], relief=tk.FLAT,
-                   wrap=tk.WORD, font=("Segoe UI", 10))
+    desc = tk.Text(win, height=8, bg=c["panel"], fg=c["fg"], insertbackground=c["fg"], relief=tk.FLAT, wrap=tk.WORD, font=("Segoe UI", 10))
     desc.pack(fill=tk.BOTH, expand=True, padx=14)
 
     include_var = tk.BooleanVar(value=False)
-    spec_box = tk.Text(win, height=6, bg=c["panel"], fg=c["muted"], relief=tk.FLAT, wrap=tk.WORD,
-                       font=("Consolas", 9), state=tk.DISABLED)
+    spec_box = tk.Text(win, height=6, bg=c["panel"], fg=c["muted"], relief=tk.FLAT, wrap=tk.WORD, font=("Consolas", 9), state=tk.DISABLED)
     spec_state = {"text": None, "info": {}}
 
     def show_specs(text):
@@ -100,30 +98,45 @@ def open_feedback_window(parent, config, colors=None):
             spec_state["text"] = "\n".join(format_system_info(spec_state["info"]))
             if include_var.get():
                 show_specs("This will be sent with your report:\n\n" + spec_state["text"])
+
         poll()
 
-    tk.Checkbutton(win, text="Include my computer specifications (OS, CPU, GPU, RAM, architecture)",
-                   variable=include_var, command=toggle_specs, bg=c["bg"], fg=c["fg"], selectcolor=c["panel"],
-                   activebackground=c["bg"], activeforeground=c["fg"], anchor="w",
-                   font=("Segoe UI", 9)).pack(fill=tk.X, padx=14, pady=(8, 0))
+    tk.Checkbutton(
+        win,
+        text="Include my computer specifications (OS, CPU, GPU, RAM, architecture)",
+        variable=include_var,
+        command=toggle_specs,
+        bg=c["bg"],
+        fg=c["fg"],
+        selectcolor=c["panel"],
+        activebackground=c["bg"],
+        activeforeground=c["fg"],
+        anchor="w",
+        font=("Segoe UI", 9),
+    ).pack(fill=tk.X, padx=14, pady=(8, 0))
 
-    status_label = tk.Label(win, text="", bg=c["bg"], fg=c["muted"], anchor="w", font=("Segoe UI", 9),
-                            wraplength=520, justify=tk.LEFT)
+    status_label = tk.Label(win, text="", bg=c["bg"], fg=c["muted"], anchor="w", font=("Segoe UI", 9), wraplength=520, justify=tk.LEFT)
     status_label.pack(fill=tk.X, padx=14, pady=(6, 0))
 
     buttons = tk.Frame(win, bg=c["bg"])
     buttons.pack(fill=tk.X, padx=14, pady=12)
-    send_btn = tk.Button(buttons, text="Send", bg=c["accent"], fg="#ffffff", relief=tk.FLAT, cursor="hand2",
-                         font=("Segoe UI", 9, "bold"), width=10)
+    send_btn = tk.Button(
+        buttons, text="Send", bg=c["accent"], fg="#ffffff", relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9, "bold"), width=10
+    )
     send_btn.pack(side=tk.RIGHT)
-    tk.Button(buttons, text="Cancel", bg=c["panel"], fg=c["fg"], relief=tk.FLAT, cursor="hand2",
-              width=10, command=win.destroy).pack(side=tk.RIGHT, padx=(0, 8))
+    tk.Button(buttons, text="Cancel", bg=c["panel"], fg=c["fg"], relief=tk.FLAT, cursor="hand2", width=10, command=win.destroy).pack(
+        side=tk.RIGHT, padx=(0, 8)
+    )
 
     def form():
         index = type_labels.index(type_var.get()) if type_var.get() in type_labels else len(type_labels) - 1
-        return Report(type_index=index, name=name_var.get(), title=title_var.get(),
-                      description=desc.get("1.0", tk.END),
-                      system=spec_state["info"] if include_var.get() and spec_state["text"] else {})
+        return Report(
+            type_index=index,
+            name=name_var.get(),
+            title=title_var.get(),
+            description=desc.get("1.0", tk.END),
+            system=spec_state["info"] if include_var.get() and spec_state["text"] else {},
+        )
 
     def deliver(cfg, report, on_done):
         """Send off the UI thread; on_done(SendResult) runs back on it."""
@@ -132,8 +145,9 @@ def open_feedback_window(parent, config, colors=None):
         def work():
             try:
                 result["r"] = send_report(cfg, report)
-            except Exception as e:                       # never let a thread die silently
+            except Exception as e:  # never let a thread die silently
                 result["r"] = type("R", (), {"ok": False, "message": f"Could not send ({e}).", "method": ""})()
+
         t = threading.Thread(target=work, daemon=True)
         t.start()
 
@@ -144,6 +158,7 @@ def open_feedback_window(parent, config, colors=None):
                 win.after(150, poll)
                 return
             on_done(result["r"])
+
         poll()
 
     def open_email_app(report):
@@ -157,6 +172,7 @@ def open_feedback_window(parent, config, colors=None):
             (messagebox.showinfo if r.ok else messagebox.showwarning)("Send by email", r.message, parent=win)
             if r.ok:
                 win.destroy()
+
         deliver(dataclasses.replace(config, endpoint=""), report, done)
 
     def send():
@@ -181,9 +197,9 @@ def open_feedback_window(parent, config, colors=None):
                 return
             send_btn.configure(state=tk.NORMAL)
             status_label.configure(text="")
-            if messagebox.askyesno("Could not send",
-                                   f"{r.message}\n\nOpen your email app with the report instead?", parent=win):
+            if messagebox.askyesno("Could not send", f"{r.message}\n\nOpen your email app with the report instead?", parent=win):
                 open_email_app(report)
+
         deliver(config, report, done)
 
     send_btn.configure(command=send)

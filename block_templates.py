@@ -1,4 +1,5 @@
 """Pure helpers for custom-block templates and reverse (code -> block) patterns."""
+
 import itertools
 import re
 
@@ -84,18 +85,13 @@ def template_to_pieces(template, params_list):
 
     for m in pattern.finditer(template or ""):
         if m.start() > last_end:
-            label_text = template[last_end:m.start()]
+            label_text = template[last_end : m.start()]
             if label_text:
                 pieces.append({"kind": "label", "text": label_text})
 
         name = m.group(1)
         meta = param_by_name.get(name, {})
-        pieces.append({
-            "kind": "input",
-            "name": name,
-            "type": meta.get("type", "text"),
-            "default": meta.get("default", "")
-        })
+        pieces.append({"kind": "input", "name": name, "type": meta.get("type", "text"), "default": meta.get("default", "")})
         last_end = m.end()
 
     if last_end < len(template or ""):
@@ -154,7 +150,7 @@ def _net_braces(line):
                 quote = None
         elif ch in ("\"", "'", "`"):
             quote = ch
-        elif ch == "/" and line[i + 1:i + 2] == "/":
+        elif ch == "/" and line[i + 1 : i + 2] == "/":
             break
         elif ch == "{":
             net += 1

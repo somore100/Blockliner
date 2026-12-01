@@ -4,6 +4,7 @@ Pure module, no Tk. Legacy data is never modified or deleted.
 Copied: user_data/, blockliner_saves/, nodes/*/custom/, and languages/ in
 frozen builds only (from source, languages/ is bundled content).
 """
+
 import os
 import shutil
 import time
@@ -36,8 +37,10 @@ def _stage(items, stage, legacy, new):
     for reserved in ("extensions", "depot"):
         os.makedirs(os.path.join(stage, reserved), exist_ok=True)
     with open(os.path.join(stage, NOTE_FILE), "w") as f:
-        f.write(f"Copied from: {legacy}\nCopied to: {new}\nWhen: {time.strftime('%Y-%m-%d %H:%M:%S')}\n"
-                "The original folder was left untouched.\n")
+        f.write(
+            f"Copied from: {legacy}\nCopied to: {new}\nWhen: {time.strftime('%Y-%m-%d %H:%M:%S')}\n"
+            "The original folder was left untouched.\n"
+        )
     with open(os.path.join(stage, app_paths.LAYOUT_FILE), "w") as f:
         f.write(str(app_paths.LAYOUT_VERSION) + "\n")
 

@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): when edits to followed files are written - automatically after the pause set in
 Settings, or only when File > Update Source Files is chosen."""
+
 import os
 import sys
 import tempfile
@@ -86,8 +87,7 @@ def main():
             edit(app, tab, "one", "def one():\n    return 111\n")
             app.mark_active_tab_dirty()
             app.stop_following()
-            check("stopping asks about waiting edits in manual mode and writes them on yes",
-                  asked and b"return 111" in raw(p))
+            check("stopping asks about waiting edits in manual mode and writes them on yes", asked and b"return 111" in raw(p))
     finally:
         app.destroy()
     print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")

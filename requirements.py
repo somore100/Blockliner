@@ -4,6 +4,7 @@ Kept per project (all its files together), one pip requirement per entry: `reque
 Only plain names with an optional [extras] and version limits are accepted, never options, paths or URLs,
 so nothing in the list can change how pip is run.
 """
+
 import ast
 import re
 

@@ -1,6 +1,7 @@
 """Scripted UI test (run under Xvfb): every Python block's code turns back into the same block (so typed code
 and pasted code are recognised), params and bodies survive, realistic lines go to the right block, and a program
 written with the new blocks reads back, regenerates identical code and runs."""
+
 import contextlib
 import io
 import os
@@ -12,7 +13,14 @@ from ui import BlocklinerUI
 from ui_common import get_block_attr
 
 FAILURES = []
-SKIP = {"raw_code", "node_output", "node_input", "return_statement", "divider", "comment"}      # no code of their own to match, or older special cases
+SKIP = {
+    "raw_code",
+    "node_output",
+    "node_input",
+    "return_statement",
+    "divider",
+    "comment",
+}  # no code of their own to match, or older special cases
 
 
 def check(label, cond):
@@ -53,7 +61,9 @@ def main():
                 params["_children"] = [("print_output", {"value": "1"})]
             code = code_of(app, node, [(bid, params)])
             blocks, _matched, _raw = app.import_code_to_blocks(code)
-            back = [b for b in blocks if b[0] != "import_module" or bid == "import_module"]          # blocks that need a module add its import first
+            back = [
+                b for b in blocks if b[0] != "import_module" or bid == "import_module"
+            ]  # blocks that need a module add its import first
             if not back or back[0][0] != bid:
                 bad_id.append((bid, code.strip().replace("\n", " | "), [b[0] for b in blocks][:3]))
                 continue
@@ -69,17 +79,34 @@ def main():
 
         # lines people actually type must go to the right block
         expect = [
-            ("total += 5", "change_variable"), ("count -= 1", "change_variable"), ("x **= 2", "change_variable"),
-            ("age = int(text)", "convert_type"), ("n = len(items)", "length_of"),
-            ("scores = {\"a\": 1}", "dict_create"), ("scores[\"b\"] = 2", "item_set"), ("v = scores[\"b\"]", "item_get"),
-            ("names = [\"a\", \"b\"]", "list_create"), ("names.append(\"c\")", "list_append"), ("names.sort()", "list_sort"),
-            ("last = names.pop()", "list_pop"), ("shout = name.upper()", "text_method"),
-            ("parts = line.split(\",\")", "text_split"), ("ok = \"a\" in names", "text_contains"),
-            ("r = round(x, 2)", "round_number"), ("big = max(a, b)", "min_max"),
-            ("name = input(\"Name? \")", "input_value"), ("x = 5", "assign_variable"), ("print(x)", "print_output"),
-            ("import os", "import_module"), ("import numpy as np", "import_as"), ("from math import pi", "import_from"),
-            ("break", "break_stmt"), ("continue", "continue_stmt"), ("pass", "pass_stmt"),
-            ("assert x > 0, \"positive\"", "assert_stmt"), ("raise ValueError(\"bad\")", "raise_error"),
+            ("total += 5", "change_variable"),
+            ("count -= 1", "change_variable"),
+            ("x **= 2", "change_variable"),
+            ("age = int(text)", "convert_type"),
+            ("n = len(items)", "length_of"),
+            ("scores = {\"a\": 1}", "dict_create"),
+            ("scores[\"b\"] = 2", "item_set"),
+            ("v = scores[\"b\"]", "item_get"),
+            ("names = [\"a\", \"b\"]", "list_create"),
+            ("names.append(\"c\")", "list_append"),
+            ("names.sort()", "list_sort"),
+            ("last = names.pop()", "list_pop"),
+            ("shout = name.upper()", "text_method"),
+            ("parts = line.split(\",\")", "text_split"),
+            ("ok = \"a\" in names", "text_contains"),
+            ("r = round(x, 2)", "round_number"),
+            ("big = max(a, b)", "min_max"),
+            ("name = input(\"Name? \")", "input_value"),
+            ("x = 5", "assign_variable"),
+            ("print(x)", "print_output"),
+            ("import os", "import_module"),
+            ("import numpy as np", "import_as"),
+            ("from math import pi", "import_from"),
+            ("break", "break_stmt"),
+            ("continue", "continue_stmt"),
+            ("pass", "pass_stmt"),
+            ("assert x > 0, \"positive\"", "assert_stmt"),
+            ("raise ValueError(\"bad\")", "raise_error"),
             ("global counter", "global_stmt"),
         ]
         wrong = []
@@ -111,18 +138,36 @@ def main():
             "print(total, value, len(names))\n"
         )
         blocks, matched, raw = app.import_code_to_blocks(program)
+
         def walk(items):
             for bid_, prm in items:
                 yield bid_
                 yield from walk(prm.get("_children", []) if isinstance(prm, dict) else [])
-        names_used = set(walk(blocks))             # including blocks inside loops and try bodies
-        check(f"the program reads back with the new blocks {sorted(names_used)}", {"dict_create", "list_sort", "change_variable", "item_set", "try_block", "except_block", "finally_block", "loop_range", "text_join"} <= names_used)
+
+        names_used = set(walk(blocks))  # including blocks inside loops and try bodies
+        check(
+            f"the program reads back with the new blocks {sorted(names_used)}",
+            {
+                "dict_create",
+                "list_sort",
+                "change_variable",
+                "item_set",
+                "try_block",
+                "except_block",
+                "finally_block",
+                "loop_range",
+                "text_join",
+            }
+            <= names_used,
+        )
         regenerated = code_of(app, node, blocks)
+
         def run(src):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 exec(compile(src, "<p>", "exec"), {})
             return out.getvalue()
+
         check("the regenerated program prints exactly what the original prints", run(regenerated) == run(program))
         check("the program mostly became real blocks, not raw lines", raw <= 2)
     finally:

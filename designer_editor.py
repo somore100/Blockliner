@@ -6,6 +6,7 @@ It knows two things outside itself and nothing else:
         view_width(), refresh(), showing()
   port  the document it edits (designer_port.UIDocumentPort)
 Pure logic is in ui_designer_model.py; the tree in ui_tree.py."""
+
 import os
 import subprocess
 import tempfile
@@ -22,17 +23,24 @@ from ui_common import DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_PANEL
 NONE_LABEL = "(none)"
 NEW_LABEL = "+ New function…"
 OPEN_WINDOW = "Open window: "
-TOOLBAR_ONE_ROW = 800        # narrower than this, the device buttons get a row of their own
+TOOLBAR_ONE_ROW = 800  # narrower than this, the device buttons get a row of their own
 PAPER_MARGIN = 14
 PALETTE_WIDTH = 170
 PROPS_WIDTH = 290
 PAPER_BG = "#f4f4f4"
 PAPER_FG = "#222222"
 FONT_FAMILIES = ("Helvetica", "Arial", "Times", "Courier", "Segoe UI", "DejaVu Sans", "Verdana", "Georgia")
-DRAG_START = 3          # px the pointer moves before a press becomes a drag
-HANDLE_CURSORS = {"n": "sb_v_double_arrow", "s": "sb_v_double_arrow", "e": "sb_h_double_arrow",
-                  "w": "sb_h_double_arrow", "nw": "top_left_corner", "ne": "top_right_corner",
-                  "sw": "bottom_left_corner", "se": "bottom_right_corner"}
+DRAG_START = 3  # px the pointer moves before a press becomes a drag
+HANDLE_CURSORS = {
+    "n": "sb_v_double_arrow",
+    "s": "sb_v_double_arrow",
+    "e": "sb_h_double_arrow",
+    "w": "sb_h_double_arrow",
+    "nw": "top_left_corner",
+    "ne": "top_right_corner",
+    "sw": "bottom_left_corner",
+    "se": "bottom_right_corner",
+}
 
 
 class UIDesignerEditor:
@@ -63,7 +71,7 @@ class UIDesignerEditor:
         if st.get("node_id") != self.port.key() or cached is None or cached.to_dict() != self.port.stored():
             st.clear()
             st.update(node_id=self.port.key(), tree=self.port.load_tree(), sel=None)
-            self.port.store_tree(st["tree"])        # same normalised form as the cache
+            self.port.store_tree(st["tree"])  # same normalised form as the cache
         return st["tree"]
 
     # ---- rendering ------------------------------------------------------
@@ -73,7 +81,7 @@ class UIDesignerEditor:
         st = self._dz()
         if st.get("sel") and tree.find(st["sel"]) is None:
             st["sel"] = None
-        pending = self.port.pending_selection()          # the Nodes layer opened the window on one widget
+        pending = self.port.pending_selection()  # the Nodes layer opened the window on one widget
         if pending and tree.find(pending) is not None:
             st["sel"] = pending
         self._dz_style()
@@ -101,7 +109,7 @@ class UIDesignerEditor:
         centre = tk.Frame(body, bg=DARK_BG)
         centre.grid(row=0, column=1, sticky="nsew")
         self._dz_out_box = tk.Frame(centre, bg=DARK_PANEL)
-        self._dz_out_box.pack(side=tk.BOTTOM, fill=tk.X, pady=(6, 0))    # packed first so it keeps its room
+        self._dz_out_box.pack(side=tk.BOTTOM, fill=tk.X, pady=(6, 0))  # packed first so it keeps its room
         self._dz_outline(self._dz_out_box, tree, pack)
         self._dz_paper(centre, tree, pack)
         if not st.get("hide_props"):
@@ -127,6 +135,7 @@ class UIDesignerEditor:
                 bar.pack_forget()
             elif not bar.winfo_ismapped():
                 bar.pack(side=tk.RIGHT, fill=tk.Y, before=canvas)
+
         canvas.configure(yscrollcommand=yscroll)
         canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         self._dz_props_frame, self._dz_props_canvas = inner, canvas
@@ -143,7 +152,7 @@ class UIDesignerEditor:
         tree = self._dz_tree()
         st = self._dz()
         if st.get("shown") != (self.port.key(), st.get("hide_pal"), st.get("hide_props")):
-            self.host.refresh()                    # another node, or the cache was reset
+            self.host.refresh()  # another node, or the cache was reset
             return
         if st.get("sel") and tree.find(st["sel"]) is None:
             st["sel"] = None
@@ -170,14 +179,22 @@ class UIDesignerEditor:
 
     def _dz_style(self):
         style = ttk.Style()
-        style.configure("Designer.Treeview", background=DARK_BG, fieldbackground=DARK_BG,
-                        foreground=DARK_FG, borderwidth=0, rowheight=24)
-        style.map("Designer.Treeview", background=[("selected", DARK_ACCENT)],
-                  foreground=[("selected", "#ffffff")])
+        style.configure("Designer.Treeview", background=DARK_BG, fieldbackground=DARK_BG, foreground=DARK_FG, borderwidth=0, rowheight=24)
+        style.map("Designer.Treeview", background=[("selected", DARK_ACCENT)], foreground=[("selected", "#ffffff")])
 
     def _dz_button(self, parent, text, command, state=tk.NORMAL):
-        return tk.Button(parent, text=text, command=command, state=state, bg="#3a3a3a", fg=DARK_FG,
-                         relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), padx=8)
+        return tk.Button(
+            parent,
+            text=text,
+            command=command,
+            state=state,
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            padx=8,
+        )
 
     def _dz_toolbar(self, parent, tree, pack):
         """Undo/redo, the device the paper imitates, and the code switch.
@@ -185,8 +202,16 @@ class UIDesignerEditor:
         On a narrow workspace the device buttons go on a second row."""
         st = self._dz()
         wide = self.host.view_width() >= TOOLBAR_ONE_ROW
-        key = (wide, tree.can_undo, tree.can_redo, self._dz_device(tree), st.get("hide_pal"), st.get("hide_props"),
-               tuple(tree.screens()), st.get("screen"))
+        key = (
+            wide,
+            tree.can_undo,
+            tree.can_redo,
+            self._dz_device(tree),
+            st.get("hide_pal"),
+            st.get("hide_props"),
+            tuple(tree.screens()),
+            st.get("screen"),
+        )
         if st.get("bar_key") == key:
             return
         st["bar_key"], st["wide"] = key, wide
@@ -205,18 +230,34 @@ class UIDesignerEditor:
         tk.Frame(bar, width=14, bg=DARK_BG).pack(side=tk.LEFT)
         for key, text in (("hide_pal", "Widgets"), ("hide_props", "Settings")):
             on = not st.get(key)
-            tk.Button(bar, text=text, command=lambda k=key: self._dz_toggle_side(k), relief=tk.FLAT, cursor="hand2",
-                      bg=DARK_ACCENT if on else "#3a3a3a", fg="#ffffff" if on else DARK_FG,
-                      font=("Segoe UI", 9), padx=8).pack(side=tk.LEFT, padx=1)
+            tk.Button(
+                bar,
+                text=text,
+                command=lambda k=key: self._dz_toggle_side(k),
+                relief=tk.FLAT,
+                cursor="hand2",
+                bg=DARK_ACCENT if on else "#3a3a3a",
+                fg="#ffffff" if on else DARK_FG,
+                font=("Segoe UI", 9),
+                padx=8,
+            ).pack(side=tk.LEFT, padx=1)
         if st["wide"]:
             tk.Frame(bar, width=14, bg=DARK_BG).pack(side=tk.LEFT)
         tk.Label(dev_bar, text="Device", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(side=tk.LEFT, padx=(0, 4))
         device = self._dz_device(tree)
         for key, (label, w, h) in ui_paper.DEVICES.items():
             on = key == device
-            tk.Button(dev_bar, text=label, command=lambda k=key: self._dz_set_device(k), relief=tk.FLAT, cursor="hand2",
-                      bg=DARK_ACCENT if on else "#3a3a3a", fg="#ffffff" if on else DARK_FG,
-                      font=("Segoe UI", 9), padx=8).pack(side=tk.LEFT, padx=1)
+            tk.Button(
+                dev_bar,
+                text=label,
+                command=lambda k=key: self._dz_set_device(k),
+                relief=tk.FLAT,
+                cursor="hand2",
+                bg=DARK_ACCENT if on else "#3a3a3a",
+                fg="#ffffff" if on else DARK_FG,
+                font=("Segoe UI", 9),
+                padx=8,
+            ).pack(side=tk.LEFT, padx=1)
         screens = tree.screens()
         if screens:
             tk.Label(dev_bar, text="  Screen", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(side=tk.LEFT, padx=(8, 4))
@@ -241,13 +282,20 @@ class UIDesignerEditor:
 
         def change(t):
             pw, ph = ui_paper.device_size(self._dz_device(t))
-            wid = t.add(t.root["id"], "frame", name=f"screen_{len(t.screens()) + 1}", props=pack.defaults("frame"),
-                        layout=dm.default_layout(pack, t, t.root["id"]), design={"w": int(pw), "h": int(ph)})
+            wid = t.add(
+                t.root["id"],
+                "frame",
+                name=f"screen_{len(t.screens()) + 1}",
+                props=pack.defaults("frame"),
+                layout=dm.default_layout(pack, t, t.root["id"]),
+                design={"w": int(pw), "h": int(ph)},
+            )
             node = t.find(wid)
             if "x" in node["layout"]:
                 node["layout"].update(x=0, y=0, width=int(pw), height=int(ph))
             t.set_screen(wid, True)
             holder["id"] = wid
+
         self._dz_apply(change)
         if holder.get("id"):
             self._dz()["sel"] = holder["id"]
@@ -266,8 +314,9 @@ class UIDesignerEditor:
         """Title row of a side panel with a close button."""
         row = tk.Frame(parent, bg=DARK_PANEL)
         row.pack(fill=tk.X)
-        tk.Label(row, text=text, bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 9, "bold"),
-                 anchor="w").pack(side=tk.LEFT, padx=8, pady=(6, 2))
+        tk.Label(row, text=text, bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 9, "bold"), anchor="w").pack(
+            side=tk.LEFT, padx=8, pady=(6, 2)
+        )
         close = tk.Label(row, text="\u2715", bg=DARK_PANEL, fg="#888888", cursor="hand2", padx=6)
         close.pack(side=tk.RIGHT, pady=(4, 0))
         close.bind("<Button-1>", lambda e: self._dz_toggle_side(key))
@@ -278,7 +327,7 @@ class UIDesignerEditor:
 
     def _dz_set_device(self, key):
         root_id = self._dz_tree_now().root["id"]
-        self._dz()["view"] = None                       # a different paper: fit it again
+        self._dz()["view"] = None  # a different paper: fit it again
         self._dz_apply(lambda t: t.set_design(root_id, device=key))
 
     def _dz_tree_now(self):
@@ -291,8 +340,17 @@ class UIDesignerEditor:
         frame.grid(row=0, column=0, sticky="ns", padx=(0, 6))
         frame.grid_propagate(False)
         self._dz_side_header(frame, "Widgets  (click to add)", "hide_pal")
-        hint = tk.Label(frame, text=pack.description or "", bg=DARK_PANEL, fg="#9a9a9a", font=("Segoe UI", 9),
-                        wraplength=PALETTE_WIDTH - 20, justify=tk.LEFT, anchor="nw", height=5)
+        hint = tk.Label(
+            frame,
+            text=pack.description or "",
+            bg=DARK_PANEL,
+            fg="#9a9a9a",
+            font=("Segoe UI", 9),
+            wraplength=PALETTE_WIDTH - 20,
+            justify=tk.LEFT,
+            anchor="nw",
+            height=5,
+        )
         hint.pack(side=tk.BOTTOM, fill=tk.X, padx=8, pady=(0, 6))
         pal = ttk.Treeview(frame, show="tree", selectmode="none", style="Designer.Treeview")
         pal.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
@@ -305,8 +363,8 @@ class UIDesignerEditor:
         def describe(event):
             row = pal.identify_row(event.y)
             w = pack.widget(row[2:]) if row.startswith("w:") else None
-            hint.configure(text=(f"{w['label']}: {w['description']}" if w and w["description"] else
-                                 (pack.description or "")))
+            hint.configure(text=(f"{w['label']}: {w['description']}" if w and w["description"] else (pack.description or "")))
+
         pal.bind("<Motion>", describe)
         pal.bind("<Leave>", lambda e: hint.configure(text=pack.description or ""))
         self._dz_pal, self._dz_pal_hint = pal, hint
@@ -352,11 +410,11 @@ class UIDesignerEditor:
         bar.place(relx=1.0, rely=1.0, anchor="se", x=-10, y=-10)
 
         def btn(text, cmd, width=None):
-            b = tk.Label(bar, text=text, bg=DARK_PANEL, fg=DARK_FG, cursor="hand2", padx=7, pady=2,
-                         font=("Segoe UI", 9), width=width)
+            b = tk.Label(bar, text=text, bg=DARK_PANEL, fg=DARK_FG, cursor="hand2", padx=7, pady=2, font=("Segoe UI", 9), width=width)
             b.pack(side=tk.LEFT)
             b.bind("<Button-1>", lambda e: (cmd(), "break")[1])
             return b
+
         btn("\u2212", lambda: self._dz_zoom_step(1, paper_view.BUTTON_STEP, centre=True))
         self._dz_zoom_label = btn("100%", self._dz_zoom_reset, width=5)
         btn("+", lambda: self._dz_zoom_step(-1, paper_view.BUTTON_STEP, centre=True))
@@ -389,7 +447,7 @@ class UIDesignerEditor:
         self._dz_draw_menu_strip(canvas, tree, ox, oy, s, sel)
         self._dz_place_inline()
 
-    MENU_Y, MENU_H = 24, 20          # the menu bar's strip on the paper: just under the window's title
+    MENU_Y, MENU_H = 24, 20  # the menu bar's strip on the paper: just under the window's title
 
     def _dz_menu_bar(self, tree):
         return next((c for c in tree.root["children"] if isinstance(c, dict) and c["type"] == "menubar"), None)
@@ -414,8 +472,13 @@ class UIDesignerEditor:
         for m, x, w in self._dz_menu_titles(tree, bar):
             if m["id"] == sel:
                 canvas.create_rectangle(ox + x * s, y0, ox + (x + w) * s, y1, fill="#cfe3ff", outline=DARK_ACCENT)
-            canvas.create_text(ox + (x + w / 2) * s, (y0 + y1) / 2, text=str(m["layout"].get("text") or "Menu"),
-                               fill="#202020", font=("Segoe UI", max(5, round(9 * s))))
+            canvas.create_text(
+                ox + (x + w / 2) * s,
+                (y0 + y1) / 2,
+                text=str(m["layout"].get("text") or "Menu"),
+                fill="#202020",
+                font=("Segoe UI", max(5, round(9 * s))),
+            )
 
     def _dz_menu_at(self, tree, px, py):
         """Id of the menu (or the menu bar) under a paper point on the strip, else None."""
@@ -500,11 +563,20 @@ class UIDesignerEditor:
                 title = str(page["layout"].get("text") or "Tab")
                 tw = (len(title) * 7 + 18) * s
                 shown = page["id"] not in getattr(self, "_dz_hidden_tabs", ())
-                canvas.create_rectangle(tx, y0 + (2 if shown else 4) * s, tx + tw, y0 + 22 * s, fill="#ffffff" if shown else "#dcdcdc", outline="#b5b5b5")
+                canvas.create_rectangle(
+                    tx, y0 + (2 if shown else 4) * s, tx + tw, y0 + 22 * s, fill="#ffffff" if shown else "#dcdcdc", outline="#b5b5b5"
+                )
                 canvas.create_text(tx + tw / 2, y0 + 12 * s, text=title, fill=fg, font=("Segoe UI", max(5, round(9 * s))))
                 tx += tw
             if not pages:
-                canvas.create_text(x0 + 8, y0 + 12 * s, text="no tabs yet: add a frame", anchor="w", fill="#999999", font=("Segoe UI", max(5, round(8 * s))))
+                canvas.create_text(
+                    x0 + 8,
+                    y0 + 12 * s,
+                    text="no tabs yet: add a frame",
+                    anchor="w",
+                    fill="#999999",
+                    font=("Segoe UI", max(5, round(8 * s))),
+                )
         elif kind in ("scrollbar", "hscrollbar"):
             canvas.create_rectangle(x0, y0, x1, y1, fill="#e6e6e6", outline="#b0b0b0")
             if kind == "scrollbar":
@@ -517,7 +589,9 @@ class UIDesignerEditor:
             cols = props.get("columns") if isinstance(props.get("columns"), (list, tuple)) and props.get("columns") else ["name"]
             step = (x1 - x0) / len(cols)
             for k, c in enumerate(cols):
-                canvas.create_text(x0 + k * step + 4, y0 + 8 * s, text=str(c), anchor="w", fill="#444444", font=("Segoe UI", max(5, round(8 * s))))
+                canvas.create_text(
+                    x0 + k * step + 4, y0 + 8 * s, text=str(c), anchor="w", fill="#444444", font=("Segoe UI", max(5, round(8 * s)))
+                )
                 if k:
                     canvas.create_line(x0 + k * step, y0, x0 + k * step, y1, fill="#dddddd")
             for r in range(1, 4):
@@ -525,11 +599,17 @@ class UIDesignerEditor:
         elif kind in ("canvas", "image"):
             canvas.create_rectangle(x0, y0, x1, y1, fill=bg or "#ffffff", outline="#9a9a9a")
             canvas.create_line(x0 + 6, y1 - 6, x1 - 6, y0 + 6, fill="#cccccc")
-        else:                                    # entry, text, listbox, combobox and unknown types
+        else:  # entry, text, listbox, combobox and unknown types
             canvas.create_rectangle(x0, y0, x1, y1, fill=bg or "#ffffff", outline="#9a9a9a")
             if props.get("font") or props.get("foreground"):
-                canvas.create_text(x0 + 4, (y0 + y1) / 2 if kind in ("entry", "combobox", "spinbox", "optionmenu") else y0 + 4,
-                                   text="Abc", anchor="w" if kind in ("entry", "combobox", "spinbox", "optionmenu") else "nw", fill=fg, font=font)
+                canvas.create_text(
+                    x0 + 4,
+                    (y0 + y1) / 2 if kind in ("entry", "combobox", "spinbox", "optionmenu") else y0 + 4,
+                    text="Abc",
+                    anchor="w" if kind in ("entry", "combobox", "spinbox", "optionmenu") else "nw",
+                    fill=fg,
+                    font=font,
+                )
             label = {"combobox": "▾", "listbox": "≡", "optionmenu": "▾", "spinbox": "⇅", "segmented": "▤"}.get(kind, "")
             if label:
                 canvas.create_text(x1 - 8, (y0 + y1) / 2, text=label, fill="#666666")
@@ -539,8 +619,16 @@ class UIDesignerEditor:
             canvas.create_rectangle(x0 - 1, y0 - 1, x1 + 1, y1 + 1, outline=DARK_ACCENT, width=2)
             edges = dm.resize_edges(tree, pack, b["id"])
             xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
-            for hx, hy, need in ((x0, y0, "nw"), (xm, y0, "n"), (x1, y0, "ne"), (x1, ym, "e"),
-                                 (x1, y1, "se"), (xm, y1, "s"), (x0, y1, "sw"), (x0, ym, "w")):
+            for hx, hy, need in (
+                (x0, y0, "nw"),
+                (xm, y0, "n"),
+                (x1, y0, "ne"),
+                (x1, ym, "e"),
+                (x1, y1, "se"),
+                (xm, y1, "s"),
+                (x0, y1, "sw"),
+                (x0, ym, "w"),
+            ):
                 if all(c in edges for c in need):
                     canvas.create_rectangle(hx - 3, hy - 3, hx + 3, hy + 3, fill=DARK_ACCENT, outline="#ffffff")
 
@@ -572,12 +660,12 @@ class UIDesignerEditor:
     def _dz_paper_press(self, event):
         """Press on a handle of the selected widget: resize it. Press on a
         widget: select it, and dragging it moves it (grid: to another cell)."""
-        self._dz_close_inline(commit=True)                  # clicking away keeps what was typed
+        self._dz_close_inline(commit=True)  # clicking away keeps what was typed
         tree, pack = self._dz_tree_now(), self.port.pack()
         px, py = self._dz_paper_point(event)
         st = self._dz()
         self._dz_drag = None
-        if self._dz_space:                                  # Space held: the camera, not the widgets
+        if self._dz_space:  # Space held: the camera, not the widgets
             self._dz_pan_press(event)
             return
         handle = self._dz_handle_under(tree, pack, px, py)
@@ -585,19 +673,19 @@ class UIDesignerEditor:
             self._dz_drag = {"id": st["sel"], "mode": handle, "start": (px, py), "box": self._dz_box(st["sel"]), "rect": None}
             return
         menu_hit = self._dz_menu_at(tree, px, py)
-        if menu_hit is not None:                            # a click on the menu strip picks that menu
+        if menu_hit is not None:  # a click on the menu strip picks that menu
             st["sel"] = menu_hit
             self._dz_update(code=False)
             return
         hit = ui_paper.hit_test(self._dz_boxes, px, py)
         picked = self._dz_tab_at(tree, px, py) if hit is not None else None
-        if picked is not None:                              # a click on a notebook's row of tabs shows that page
+        if picked is not None:  # a click on a notebook's row of tabs shows that page
             nb_id, page_id = picked
             st.setdefault("tabs", {})[nb_id] = page_id
             st["sel"] = page_id
             self._dz_update(code=False)
             return
-        if hit is None:                                     # empty space: drag moves the view, a plain click deselects
+        if hit is None:  # empty space: drag moves the view, a plain click deselects
             self._dz_pan_press(event)
             self._dz_pan["deselect"] = True
             return
@@ -629,8 +717,9 @@ class UIDesignerEditor:
         ox, oy = self._dz_origin
         canvas = self._dz_canvas
         canvas.delete("ghost")
-        canvas.create_rectangle(ox + x * s, oy + y * s, ox + (x + w) * s, oy + (y + h) * s,
-                                outline=DARK_ACCENT, width=2, dash=(4, 2), tags="ghost")
+        canvas.create_rectangle(
+            ox + x * s, oy + y * s, ox + (x + w) * s, oy + (y + h) * s, outline=DARK_ACCENT, width=2, dash=(4, 2), tags="ghost"
+        )
 
     def _dz_paper_release(self, event):
         if self._dz_pan is not None:
@@ -715,9 +804,18 @@ class UIDesignerEditor:
         self._dz_close_inline(commit=True)
         family, size, styles = ui_paper.parse_font(node["props"].get("font"))
         font = (family, max(7, round(size * self._dz_scale)), *[st for st in styles if st in ("bold", "italic")])
-        entry = tk.Entry(self._dz_canvas, font=font, relief=tk.SOLID, bd=1, bg="#ffffff", fg="#111111",
-                         insertbackground="#111111", highlightthickness=2, highlightcolor=DARK_ACCENT,
-                         highlightbackground=DARK_ACCENT)
+        entry = tk.Entry(
+            self._dz_canvas,
+            font=font,
+            relief=tk.SOLID,
+            bd=1,
+            bg="#ffffff",
+            fg="#111111",
+            insertbackground="#111111",
+            highlightthickness=2,
+            highlightcolor=DARK_ACCENT,
+            highlightbackground=DARK_ACCENT,
+        )
         entry.insert(0, str(node["props"].get(key) or ""))
         entry.select_range(0, tk.END)
         entry.bind("<Return>", lambda e: (self._dz_close_inline(True), "break")[1])
@@ -741,13 +839,13 @@ class UIDesignerEditor:
         s, (ox, oy) = self._dz_scale, self._dz_origin
         x, y = ox + box["x"] * s, oy + box["y"] * s
         w, h = max(box["w"] * s, 110), max(box["h"] * s, 24)
-        if box["depth"] == 0:                                # the window's title sits in its top strip
+        if box["depth"] == 0:  # the window's title sits in its top strip
             x, y, w, h = x + 6, y + 2, 220, 24
         self._dz_canvas.delete("inline")
         self._dz_canvas.create_window(x, y, window=ed["entry"], anchor="nw", width=w, height=h, tags="inline")
 
     def _dz_close_inline(self, commit):
-        ed, self._dz_inline = getattr(self, "_dz_inline", None), None      # cleared first: destroying fires FocusOut
+        ed, self._dz_inline = getattr(self, "_dz_inline", None), None  # cleared first: destroying fires FocusOut
         if not ed:
             return
         text = ed["entry"].get()
@@ -822,8 +920,7 @@ class UIDesignerEditor:
             self._dz_canvas.configure(cursor="hand2" if on else "")
 
     def _dz_pan_press(self, event):
-        self._dz_pan = {"start": (event.x, event.y), "origin": self._dz_origin, "scale": self._dz_scale,
-                        "moved": False, "deselect": False}
+        self._dz_pan = {"start": (event.x, event.y), "origin": self._dz_origin, "scale": self._dz_scale, "moved": False, "deselect": False}
         self._dz_canvas.configure(cursor="fleur")
 
     def _dz_pan_motion(self, event):
@@ -835,10 +932,11 @@ class UIDesignerEditor:
             return
         p["moved"] = True
         canvas = self._dz_canvas
-        origin = paper_view.clamp_origin((p["origin"][0] + dx, p["origin"][1] + dy), p["scale"],
-                                         self._dz_paper_size, (canvas.winfo_width(), canvas.winfo_height()))
+        origin = paper_view.clamp_origin(
+            (p["origin"][0] + dx, p["origin"][1] + dy), p["scale"], self._dz_paper_size, (canvas.winfo_width(), canvas.winfo_height())
+        )
         mx, my = origin[0] - self._dz_origin[0], origin[1] - self._dz_origin[1]
-        canvas.move("all", mx, my)                      # cheap: no redraw while dragging
+        canvas.move("all", mx, my)  # cheap: no redraw while dragging
         self._dz_origin = origin
         self._dz()["view"] = {"s": p["scale"], "ox": origin[0], "oy": origin[1]}
 
@@ -857,8 +955,15 @@ class UIDesignerEditor:
         frame = tk.Frame(parent, bg=DARK_PANEL)
         frame.pack(side=tk.BOTTOM, fill=tk.X, pady=(6, 0))
         shown = st.get("outline_open", True)
-        head = tk.Label(frame, text=("▾ Structure" if shown else "▸ Structure"), bg=DARK_PANEL, fg="#888888",
-                        font=("Segoe UI", 9, "bold"), anchor="w", cursor="hand2")
+        head = tk.Label(
+            frame,
+            text=("▾ Structure" if shown else "▸ Structure"),
+            bg=DARK_PANEL,
+            fg="#888888",
+            font=("Segoe UI", 9, "bold"),
+            anchor="w",
+            cursor="hand2",
+        )
         head.pack(fill=tk.X, padx=8, pady=(4, 2))
         head.bind("<Button-1>", lambda e: self._dz_toggle_outline())
         if not shown:
@@ -884,7 +989,7 @@ class UIDesignerEditor:
         picked = self._dz_out.selection()
         sel = picked[0] if picked else None
         if sel == self._dz().get("sel"):
-            return                      # the echo of our own selection_set
+            return  # the echo of our own selection_set
         self._dz()["sel"] = sel
         self.host.after_idle(lambda: self._dz_update(code=False))
 
@@ -897,39 +1002,85 @@ class UIDesignerEditor:
         sel_id = self._dz().get("sel")
         widget = tree.find(sel_id) if sel_id else None
         if widget is None:
-            tk.Label(frame, text="Click a widget on the paper\nto edit its settings.", bg=DARK_PANEL,
-                     fg="#777777", font=("Segoe UI", 9), justify=tk.LEFT).pack(padx=10, pady=14, anchor="w")
+            tk.Label(
+                frame,
+                text="Click a widget on the paper\nto edit its settings.",
+                bg=DARK_PANEL,
+                fg="#777777",
+                font=("Segoe UI", 9),
+                justify=tk.LEFT,
+            ).pack(padx=10, pady=14, anchor="w")
             return
         wdef = pack.widget(widget["type"])
         if wdef is None:
-            tk.Label(frame, text=f"Unknown widget type '{widget['type']}'.\nIt is kept but can't be edited.",
-                     bg=DARK_PANEL, fg="#c98f2a", font=("Segoe UI", 9), justify=tk.LEFT).pack(padx=10, pady=14, anchor="w")
+            tk.Label(
+                frame,
+                text=f"Unknown widget type '{widget['type']}'.\nIt is kept but can't be edited.",
+                bg=DARK_PANEL,
+                fg="#c98f2a",
+                font=("Segoe UI", 9),
+                justify=tk.LEFT,
+            ).pack(padx=10, pady=14, anchor="w")
             return
         wid = widget["id"]
         self._dz_section(frame, f"{wdef['label']}")
         if wdef.get("description"):
-            tk.Label(frame, text=wdef["description"], bg=DARK_PANEL, fg="#8a8a8a", font=("Segoe UI", 9),
-                     wraplength=250, justify=tk.LEFT, anchor="w").pack(fill=tk.X, padx=10, pady=(0, 6))
+            tk.Label(
+                frame,
+                text=wdef["description"],
+                bg=DARK_PANEL,
+                fg="#8a8a8a",
+                font=("Segoe UI", 9),
+                wraplength=250,
+                justify=tk.LEFT,
+                anchor="w",
+            ).pack(fill=tk.X, padx=10, pady=(0, 6))
         if wid != tree.root["id"]:
             acts = tk.Frame(frame, bg=DARK_PANEL)
             acts.pack(fill=tk.X, padx=10, pady=(0, 4))
-            for text, cmd in (("Duplicate", self._dz_duplicate), ("▲", lambda: self._dz_move(-1)),
-                              ("▼", lambda: self._dz_move(1)), ("Remove", self._dz_remove)):
+            for text, cmd in (
+                ("Duplicate", self._dz_duplicate),
+                ("▲", lambda: self._dz_move(-1)),
+                ("▼", lambda: self._dz_move(1)),
+                ("Remove", self._dz_remove),
+            ):
                 self._dz_button(acts, text, cmd).pack(side=tk.LEFT, padx=(0, 3))
         self._dz_field(frame, "Variable name", widget["name"], lambda text, w=wid: self._dz_rename(w, text))
         for p in wdef["props"]:
             self._dz_prop_row(frame, tree, wid, widget, p)
         if wid != tree.root["id"] and (widget.get("extra") or self._dz_state_has_extra_ui()):
-            self._dz_field(frame, "Other options", ", ".join(f"{k}={v}" for k, v in widget.get("extra", {}).items()),
-                           lambda text, w=wid: self._dz_set_extra(w, text))
+            self._dz_field(
+                frame,
+                "Other options",
+                ", ".join(f"{k}={v}" for k, v in widget.get("extra", {}).items()),
+                lambda text, w=wid: self._dz_set_extra(w, text),
+            )
         parent = tree.parent_of(wid)
         if wdef["container"] and parent is not None and parent["id"] == tree.root["id"]:
             var = tk.BooleanVar(value=bool(widget.get("screen")))
-            tk.Checkbutton(frame, text="This frame is a screen", variable=var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-                           activebackground=DARK_PANEL, activeforeground=DARK_FG, font=("Segoe UI", 9), anchor="w",
-                           command=lambda w=wid, v=var: self._dz_set_screen(w, v.get())).pack(fill=tk.X, padx=10, pady=(6, 0))
-            tk.Label(frame, text="Only one screen shows at a time. Switch with the Show Screen block.", bg=DARK_PANEL, fg="#8a8a8a",
-                     font=("Segoe UI", 8), wraplength=250, justify=tk.LEFT, anchor="w").pack(fill=tk.X, padx=10)
+            tk.Checkbutton(
+                frame,
+                text="This frame is a screen",
+                variable=var,
+                bg=DARK_PANEL,
+                fg=DARK_FG,
+                selectcolor=DARK_BG,
+                activebackground=DARK_PANEL,
+                activeforeground=DARK_FG,
+                font=("Segoe UI", 9),
+                anchor="w",
+                command=lambda w=wid, v=var: self._dz_set_screen(w, v.get()),
+            ).pack(fill=tk.X, padx=10, pady=(6, 0))
+            tk.Label(
+                frame,
+                text="Only one screen shows at a time. Switch with the Show Screen block.",
+                bg=DARK_PANEL,
+                fg="#8a8a8a",
+                font=("Segoe UI", 8),
+                wraplength=250,
+                justify=tk.LEFT,
+                anchor="w",
+            ).pack(fill=tk.X, padx=10)
         if pack.layouts and widget["id"] != tree.root["id"] and not wdef.get("no_layout"):
             self._dz_section(frame, "Layout")
             self._dz_layout_rows(frame, tree, pack, widget)
@@ -940,23 +1091,31 @@ class UIDesignerEditor:
                 self._dz_event_row(frame, wid, widget, ev, names)
 
     def _dz_section(self, parent, text):
-        tk.Label(parent, text=text, bg=DARK_PANEL, fg="#9cdcfe", font=("Segoe UI", 9, "bold"),
-                 anchor="w").pack(fill=tk.X, padx=10, pady=(10, 2))
+        tk.Label(parent, text=text, bg=DARK_PANEL, fg="#9cdcfe", font=("Segoe UI", 9, "bold"), anchor="w").pack(
+            fill=tk.X, padx=10, pady=(10, 2)
+        )
 
     def _dz_row(self, parent, label):
         row = tk.Frame(parent, bg=DARK_PANEL)
         row.pack(fill=tk.X, padx=10, pady=2)
-        tk.Label(row, text=label, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9), width=14,
-                 anchor="w").pack(side=tk.LEFT)
+        tk.Label(row, text=label, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9), width=14, anchor="w").pack(side=tk.LEFT)
         return row
 
     def _dz_field(self, parent, label, value, on_commit):
         """Text box that commits on Enter / leaving the field."""
         row = self._dz_row(parent, label)
         var = tk.StringVar(value=value)
-        entry = tk.Entry(row, textvariable=var, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG,
-                         relief=tk.FLAT, highlightthickness=1, highlightbackground=DARK_BORDER,
-                         highlightcolor=DARK_ACCENT)
+        entry = tk.Entry(
+            row,
+            textvariable=var,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            insertbackground=DARK_FG,
+            relief=tk.FLAT,
+            highlightthickness=1,
+            highlightbackground=DARK_BORDER,
+            highlightcolor=DARK_ACCENT,
+        )
         entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
         original = [value]
 
@@ -965,6 +1124,7 @@ class UIDesignerEditor:
             if text != original[0]:
                 original[0] = text
                 on_commit(text)
+
         entry.bind("<Return>", commit)
         entry.bind("<FocusOut>", commit)
         return entry
@@ -982,39 +1142,57 @@ class UIDesignerEditor:
         if p["kind"] == "bool":
             row = self._dz_row(parent, p["label"])
             var = tk.BooleanVar(value=bool(value))
-            tk.Checkbutton(row, variable=var, bg=DARK_PANEL, activebackground=DARK_PANEL, selectcolor=DARK_BG,
-                           command=lambda: self._dz_set_prop(wid, p, var.get())).pack(side=tk.LEFT)
+            tk.Checkbutton(
+                row,
+                variable=var,
+                bg=DARK_PANEL,
+                activebackground=DARK_PANEL,
+                selectcolor=DARK_BG,
+                command=lambda: self._dz_set_prop(wid, p, var.get()),
+            ).pack(side=tk.LEFT)
         elif p["kind"] == "enum":
-            self._dz_combo(parent, p["label"], p["options"], "" if value is None else str(value),
-                           lambda v: self._dz_set_prop(wid, p, v))
+            self._dz_combo(parent, p["label"], p["options"], "" if value is None else str(value), lambda v: self._dz_set_prop(wid, p, v))
         elif p["kind"] == "color":
             self._dz_color_row(parent, wid, p, value)
         elif p["kind"] == "font":
             self._dz_font_row(parent, wid, p, value)
         else:
+
             def commit(text, p=p):
                 ok, parsed = dm.coerce_value(p["kind"], text)
                 if not ok:
                     self.host.bell()
-                    self.host.after_idle(lambda: self._dz_update(code=False))   # put the old value back
+                    self.host.after_idle(lambda: self._dz_update(code=False))  # put the old value back
                     return
                 self._dz_set_prop(wid, p, parsed)
+
             self._dz_field(parent, p["label"], dm.show_value(p["kind"], value), commit)
 
     def _dz_color_row(self, parent, wid, p, value):
         """Colour as text (#rrggbb or a name) plus a swatch that opens a picker.
         Empty = the library's default."""
         row = self._dz_row(parent, p["label"])
-        swatch = tk.Label(row, text="  ", width=2, relief=tk.FLAT, cursor="hand2",
-                          bg=DARK_BG, highlightthickness=1, highlightbackground=DARK_BORDER)
+        swatch = tk.Label(
+            row, text="  ", width=2, relief=tk.FLAT, cursor="hand2", bg=DARK_BG, highlightthickness=1, highlightbackground=DARK_BORDER
+        )
         try:
             swatch.configure(bg=value or DARK_BG)
         except tk.TclError:
-            swatch.configure(bg=DARK_BG)                  # a colour name Tk doesn't know
+            swatch.configure(bg=DARK_BG)  # a colour name Tk doesn't know
         swatch.pack(side=tk.RIGHT, padx=(4, 0))
         var = tk.StringVar(value=value or "")
-        entry = tk.Entry(row, textvariable=var, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, width=10,
-                         relief=tk.FLAT, highlightthickness=1, highlightbackground=DARK_BORDER, highlightcolor=DARK_ACCENT)
+        entry = tk.Entry(
+            row,
+            textvariable=var,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            insertbackground=DARK_FG,
+            width=10,
+            relief=tk.FLAT,
+            highlightthickness=1,
+            highlightbackground=DARK_BORDER,
+            highlightcolor=DARK_ACCENT,
+        )
         entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
 
         def commit(_e=None):
@@ -1029,6 +1207,7 @@ class UIDesignerEditor:
                 _rgb, hexcode = colorchooser.askcolor(parent=self.host.frame, title=p["label"])
             if hexcode:
                 self._dz_set_prop(wid, p, hexcode)
+
         entry.bind("<Return>", commit)
         entry.bind("<FocusOut>", commit)
         swatch.bind("<Button-1>", pick)
@@ -1052,21 +1231,42 @@ class UIDesignerEditor:
             new = ui_paper.format_font(fam_var.get(), n, [s for s, v in (("bold", bold_var), ("italic", italic_var)) if v.get()])
             if new != value:
                 self._dz_set_prop(wid, p, new)
+
         fam = ttk.Combobox(row, textvariable=fam_var, values=FONT_FAMILIES, width=10)
         fam.pack(side=tk.LEFT, fill=tk.X, expand=True)
         fam.bind("<<ComboboxSelected>>", commit)
         fam.bind("<Return>", commit)
-        spin = tk.Spinbox(row, from_=4, to=200, textvariable=size_var, width=4, command=commit, bg=DARK_BG, fg=DARK_FG,
-                          insertbackground=DARK_FG, buttonbackground="#3a3a3a", relief=tk.FLAT)
+        spin = tk.Spinbox(
+            row,
+            from_=4,
+            to=200,
+            textvariable=size_var,
+            width=4,
+            command=commit,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            insertbackground=DARK_FG,
+            buttonbackground="#3a3a3a",
+            relief=tk.FLAT,
+        )
         spin.pack(side=tk.LEFT, padx=(4, 0))
         spin.bind("<Return>", commit)
         spin.bind("<FocusOut>", commit)
         row2 = tk.Frame(parent, bg=DARK_PANEL)
         row2.pack(fill=tk.X, padx=(10 + 14 * 7, 10), pady=(0, 2))
         for text, var in (("Bold", bold_var), ("Italic", italic_var)):
-            tk.Checkbutton(row2, text=text, variable=var, command=commit, bg=DARK_PANEL, fg=DARK_FG,
-                           activebackground=DARK_PANEL, activeforeground=DARK_FG, selectcolor=DARK_BG,
-                           font=("Segoe UI", 8)).pack(side=tk.LEFT)
+            tk.Checkbutton(
+                row2,
+                text=text,
+                variable=var,
+                command=commit,
+                bg=DARK_PANEL,
+                fg=DARK_FG,
+                activebackground=DARK_PANEL,
+                activeforeground=DARK_FG,
+                selectcolor=DARK_BG,
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT)
         if value:
             reset = tk.Label(row2, text="reset", bg=DARK_PANEL, fg="#888888", cursor="hand2", font=("Segoe UI", 8, "underline"))
             reset.pack(side=tk.RIGHT)
@@ -1079,7 +1279,8 @@ class UIDesignerEditor:
         current = widget["layout"].get("manager") or NONE_LABEL
         self._dz_combo(parent, "Placement", managers, current, lambda v: self._dz_set_layout(wid, manager=None if v == NONE_LABEL else v))
         spec = pack.layouts.get(widget["layout"].get("manager"))
-        for p in (spec["props"] if spec else []):
+        for p in spec["props"] if spec else []:
+
             def commit(text, p=p):
                 ok, parsed = dm.coerce_value(p["kind"], text)
                 if not ok:
@@ -1087,12 +1288,12 @@ class UIDesignerEditor:
                     self.host.after_idle(lambda: self._dz_update(code=False))
                     return
                 self._dz_set_layout(wid, **{p["key"]: parsed})
+
             self._dz_field(parent, p["label"], dm.show_value(p["kind"], widget["layout"].get(p["key"])), commit)
 
     def _dz_function_names(self):
         """[(name, id)] of the functions an event can call."""
-        return [(OPEN_WINDOW + name if is_window else name, fid)
-                for name, fid, is_window in self.port.handler_targets()]
+        return [(OPEN_WINDOW + name if is_window else name, fid) for name, fid, is_window in self.port.handler_targets()]
 
     def _dz_event_row(self, parent, wid, widget, ev, names):
         target = widget["events"].get(ev["key"])
@@ -1107,12 +1308,25 @@ class UIDesignerEditor:
                 self._dz_apply(lambda t: t.set_event(wid, key, new_id))
                 return
             self._dz_apply(lambda t: t.set_event(wid, key, None if label == NONE_LABEL else ids.get(label)))
+
         box = self._dz_combo(parent, ev["label"], choices, current, pick)
-        if target in by_id:                                  # jump to the function that runs
-            go = tk.Button(box.master, text="Open", bg=DARK_BG, fg=DARK_FG, activebackground=DARK_BORDER,
-                           activeforeground=DARK_FG, relief=tk.FLAT, cursor="hand2", padx=8, pady=0,
-                           font=("Segoe UI", 9), highlightthickness=1, highlightbackground=DARK_BORDER,
-                           command=lambda t=target: self.port.open_node(t))
+        if target in by_id:  # jump to the function that runs
+            go = tk.Button(
+                box.master,
+                text="Open",
+                bg=DARK_BG,
+                fg=DARK_FG,
+                activebackground=DARK_BORDER,
+                activeforeground=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                padx=8,
+                pady=0,
+                font=("Segoe UI", 9),
+                highlightthickness=1,
+                highlightbackground=DARK_BORDER,
+                command=lambda t=target: self.port.open_node(t),
+            )
             go.pack(side=tk.LEFT, padx=(6, 0))
 
     # ---- edits ----------------------------------------------------------
@@ -1142,6 +1356,7 @@ class UIDesignerEditor:
     def _dz_set_extra(self, wid, text):
         """Other options typed as `bd=2, relief='flat'`: kept exactly as written."""
         import ast
+
         extra = {}
         text = text.strip()
         if text:
@@ -1163,6 +1378,7 @@ class UIDesignerEditor:
                 if v is None:
                     node["layout"].pop(k, None)
             t.set_layout(wid, **{k: v for k, v in values.items() if v is not None})
+
         self._dz_apply(change)
 
     def _dz_rename(self, wid, text):
@@ -1177,11 +1393,12 @@ class UIDesignerEditor:
             new_id = dm.add_widget(t, pack, wtype, st.get("sel"))
             if new_id is not None:
                 added.append(new_id)
+
         self._dz_apply(change)
         if added:
             st["sel"] = added[0]
             wid = added[0]
-            self.host.after_idle(lambda: self._dz_edit_text(wid))     # type the text right away, Esc keeps the default
+            self.host.after_idle(lambda: self._dz_edit_text(wid))  # type the text right away, Esc keeps the default
 
     def _dz_remove(self):
         sel = self._dz().get("sel")
@@ -1242,8 +1459,7 @@ class UIDesignerEditor:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(source)
         try:
-            proc = subprocess.Popen([self.port.python_command(), path], stdout=subprocess.DEVNULL,
-                                    stderr=subprocess.PIPE, text=True)
+            proc = subprocess.Popen([self.port.python_command(), path], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
         except OSError as e:
             os.unlink(path)
             messagebox.showerror("Preview", str(e))
@@ -1259,4 +1475,5 @@ class UIDesignerEditor:
                 pass
             if code not in (0, None) and err.strip() and code > 0:
                 self.host.after(0, lambda: messagebox.showerror("Preview failed", err.strip()[-1500:]))
+
         threading.Thread(target=watch, daemon=True).start()

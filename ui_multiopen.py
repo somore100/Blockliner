@@ -6,6 +6,7 @@ themselves are kept current by multi_flush(), which runs at the start of every
 refresh_workspace() and in sync_active_tab_state(), i.e. before anything reads
 node["blocks"] (code generation, save, export).
 """
+
 import tkinter as tk
 from nodes_model import find_node_by_id, function_nodes_in_tree_order
 from multi_open import build, order_nodes, real_count, split
@@ -27,17 +28,15 @@ class NodeMarkerRow(tk.Frame):
         tk.Frame(self, bg=MARKER_COLOR, height=2).pack(fill=tk.X, pady=(6, 3))
         order = node.get("order")
         badge = f"▶{order}" if isinstance(order, int) else "▶?"
-        text = f"\U0001F9E9 {node['name']}   {badge}   ({position}/{total})"
+        text = f"\U0001f9e9 {node['name']}   {badge}   ({position}/{total})"
         if node.get("ignored"):
             text += "   · ignored"
         if node.get("skipped"):
             text += "   · skipped"
-        tk.Label(self, text=text, bg=DARK_BG, fg=MARKER_COLOR,
-                 font=("Segoe UI", 10, "bold"), anchor="w").pack(fill=tk.X, padx=2)
+        tk.Label(self, text=text, bg=DARK_BG, fg=MARKER_COLOR, font=("Segoe UI", 10, "bold"), anchor="w").pack(fill=tk.X, padx=2)
 
 
 class MultiOpenMixin:
-
     # ---- state ------------------------------------------------------------
     def multi_state(self):
         return self.__dict__.get("_multi")
@@ -53,8 +52,7 @@ class MultiOpenMixin:
         m = self.multi_state()
         if not m:
             return []
-        return [n for n in (find_node_by_id(m["tab"]["nodes"], i) for i in m["ids"])
-                if n is not None]
+        return [n for n in (find_node_by_id(m["tab"]["nodes"], i) for i in m["ids"]) if n is not None]
 
     # ---- keeping the nodes current ----------------------------------------
     def multi_flush(self):
@@ -103,9 +101,12 @@ class MultiOpenMixin:
         m = self.multi_state()
         if not m:
             return
-        still_here = (self.project_blocks is m["list"] and self.view_mode == "node"
-                      and getattr(self, "tabs", None)
-                      and m["tab"] is self.tabs[self.active_tab_index])
+        still_here = (
+            self.project_blocks is m["list"]
+            and self.view_mode == "node"
+            and getattr(self, "tabs", None)
+            and m["tab"] is self.tabs[self.active_tab_index]
+        )
         if still_here:
             self.multi_flush()
             self.multi_rebuild()
@@ -117,7 +118,7 @@ class MultiOpenMixin:
     def block_number_at(self, index):
         """1-based number of the block at `index` in the combined list,
         not counting separator rows."""
-        return real_count(self.project_blocks[:index + 1])
+        return real_count(self.project_blocks[: index + 1])
 
     def real_block_count(self):
         if self.multi_active():
@@ -140,7 +141,7 @@ class MultiOpenMixin:
         if len(nodes) == 1:
             self.open_node(nodes[0]["id"])
             return
-        self.sync_active_tab_state()         # also flushes an earlier combined view
+        self.sync_active_tab_state()  # also flushes an earlier combined view
         self._multi = None
         combined = build(nodes)
         self._multi = {"tab": tab, "list": combined, "ids": [n["id"] for n in nodes]}
@@ -160,11 +161,10 @@ class MultiOpenMixin:
         """Breadcrumb tail for the nav bar while combined, else None."""
         if not self.multi_active():
             return None
-        return f"\U0001F9E9 {len(self.multi_nodes())} nodes together"
+        return f"\U0001f9e9 {len(self.multi_nodes())} nodes together"
 
     def make_node_marker_row(self, index):
-        node = find_node_by_id(self.multi_state()["tab"]["nodes"],
-                               self.project_blocks[index][1].get("node_id"))
+        node = find_node_by_id(self.multi_state()["tab"]["nodes"], self.project_blocks[index][1].get("node_id"))
         if node is None:
             return None
         nodes = self.multi_nodes()

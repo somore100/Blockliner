@@ -2,6 +2,7 @@
 file, browse what each offers, apply a preset, and tidy the file's imports.
 The rules are pure (libraries.py); this file only shows them and applies the
 fixes you click. Nothing is changed without a click."""
+
 import os
 import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
@@ -13,7 +14,6 @@ OK_COLOR, WARN_COLOR, BAD_COLOR = "#4caf50", "#e5a50a", "#d9534f"
 
 
 class ImportManagerMixin:
-
     def user_presets_path(self, lang):
         return os.path.join(os.path.dirname(APP_SETTINGS_PATH), f"import_presets_{lang}.json")
 
@@ -30,8 +30,7 @@ class ImportManagerMixin:
         lang = tab["language"]
         libs = self.libraries_for(lang)
         if not libs:
-            messagebox.showinfo("Imports", f"There are no libraries for {lang} yet.\n\n"
-                                           f"Add JSON files to languages/{lang}/libraries/.")
+            messagebox.showinfo("Imports", f"There are no libraries for {lang} yet.\n\nAdd JSON files to languages/{lang}/libraries/.")
             return None
         win = tk.Toplevel(self)
         self._imports_win = win
@@ -40,17 +39,28 @@ class ImportManagerMixin:
         win.geometry("820x600")
         win.minsize(640, 460)
         win.transient(self)
-        ticks = {}                         # library name -> BooleanVar
+        ticks = {}  # library name -> BooleanVar
         state = {"selected": next(iter(libs))}
 
         def label(parent, text, **kw):
-            return tk.Label(parent, text=text, bg=DARK_PANEL, fg=kw.pop("fg", DARK_FG), anchor="w",
-                            font=kw.pop("font", ("Segoe UI", 9)), **kw)
+            return tk.Label(
+                parent, text=text, bg=DARK_PANEL, fg=kw.pop("fg", DARK_FG), anchor="w", font=kw.pop("font", ("Segoe UI", 9)), **kw
+            )
 
         def button(parent, text, command):
-            return tk.Button(parent, text=text, command=command, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT,
-                             cursor="hand2", activebackground=DARK_BORDER, activeforeground=DARK_FG,
-                             font=("Segoe UI", 9), padx=8)
+            return tk.Button(
+                parent,
+                text=text,
+                command=command,
+                bg=DARK_BG,
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                activebackground=DARK_BORDER,
+                activeforeground=DARK_FG,
+                font=("Segoe UI", 9),
+                padx=8,
+            )
 
         def file_name():
             return tab.get("title") or "this file"
@@ -68,6 +78,7 @@ class ImportManagerMixin:
 
         def refresh_presets():
             combo["values"] = [p["name"] for p in self.presets_for(lang)]
+
         refresh_presets()
 
         def chosen_preset():
@@ -84,7 +95,9 @@ class ImportManagerMixin:
                 t["imports"] = have + [n for n in names if n not in have]
                 t["dirty"] = True
             if unknown:
-                messagebox.showinfo("Preset", "These libraries aren't available for this language and were skipped:\n" + ", ".join(unknown), parent=win)
+                messagebox.showinfo(
+                    "Preset", "These libraries aren't available for this language and were skipped:\n" + ", ".join(unknown), parent=win
+                )
             changed()
 
         def save_preset():
@@ -119,8 +132,16 @@ class ImportManagerMixin:
         detail_line.pack(fill=tk.X)
         detail_note = label(right, "", fg="#888888", wraplength=480, justify=tk.LEFT)
         detail_note.pack(fill=tk.X, pady=(2, 6))
-        commands = tk.Listbox(right, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, highlightthickness=0, font=("Consolas", 9),
-                              selectbackground=DARK_ACCENT, activestyle="none")
+        commands = tk.Listbox(
+            right,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            highlightthickness=0,
+            font=("Consolas", 9),
+            selectbackground=DARK_ACCENT,
+            activestyle="none",
+        )
         commands.pack(fill=tk.BOTH, expand=True)
         command_help = label(right, "", fg="#888888", wraplength=480, justify=tk.LEFT)
         command_help.pack(fill=tk.X, pady=(4, 0))
@@ -145,6 +166,7 @@ class ImportManagerMixin:
             if sel:
                 c = libs[state["selected"]]["commands"][sel[0]]
                 command_help.config(text=c["does"] or c["signature"])
+
         commands.bind("<<ListboxSelect>>", on_command)
 
         def toggle(name):
@@ -161,8 +183,9 @@ class ImportManagerMixin:
             ticks[name] = tk.BooleanVar(value=name in self.tab_imports(tab))
             item = tk.Frame(left, bg=DARK_BG)
             item.pack(fill=tk.X)
-            tk.Checkbutton(item, variable=ticks[name], command=lambda n=name: toggle(n), bg=DARK_BG, activebackground=DARK_BG,
-                           selectcolor=DARK_PANEL).pack(side=tk.LEFT)
+            tk.Checkbutton(
+                item, variable=ticks[name], command=lambda n=name: toggle(n), bg=DARK_BG, activebackground=DARK_BG, selectcolor=DARK_PANEL
+            ).pack(side=tk.LEFT)
             name_label = tk.Label(item, text=name, bg=DARK_BG, fg=DARK_FG, anchor="w", cursor="hand2", font=("Segoe UI", 9))
             name_label.pack(side=tk.LEFT, fill=tk.X, expand=True, pady=3)
             name_label.bind("<Button-1>", lambda _e, n=name: show_library(n))
@@ -193,19 +216,32 @@ class ImportManagerMixin:
                 if any(t[2] == name for t in typed):
                     continue
                 by = libraries.used_by(libs[name], code_lines)
-                items.append((f'Missing: "{name}" is used ({by}) but not imported.', WARN_COLOR, "Add import",
-                              lambda n=name: self._tidy_add(tab, n)))
+                items.append(
+                    (f'Missing: "{name}" is used ({by}) but not imported.', WARN_COLOR, "Add import", lambda n=name: self._tidy_add(tab, n))
+                )
             for name in report["unused"]:
                 if name in self.tab_imports(tab):
-                    items.append((f'Unused: "{name}" is imported but nothing from it is used.', WARN_COLOR, "Remove",
-                                  lambda n=name: self._tidy_remove(tab, n)))
+                    items.append(
+                        (
+                            f'Unused: "{name}" is imported but nothing from it is used.',
+                            WARN_COLOR,
+                            "Remove",
+                            lambda n=name: self._tidy_remove(tab, n),
+                        )
+                    )
             done = set()
             for node, index, name in typed:
                 if (id(node), name) in done:
                     continue
                 done.add((id(node), name))
-                items.append((f'Typed by hand: "{libs[name]["import"]}" in node "{node.get("name", "?")}" - move it to the managed imports.',
-                              WARN_COLOR, "Move", lambda nd=node, n=name: self._tidy_adopt(tab, nd, n, raw_id, raw_param, libs)))
+                items.append(
+                    (
+                        f'Typed by hand: "{libs[name]["import"]}" in node "{node.get("name", "?")}" - move it to the managed imports.',
+                        WARN_COLOR,
+                        "Move",
+                        lambda nd=node, n=name: self._tidy_adopt(tab, nd, n, raw_id, raw_param, libs),
+                    )
+                )
             return items
 
         def show_tidy():
@@ -244,8 +280,14 @@ class ImportManagerMixin:
         out = []
         for i, tab in enumerate(self.tabs):
             lang = tab["language"]
-            out.append({"title": tab.get("title") or f"File {i + 1}", "language": lang, "tab": tab,
-                        "code_lines": self.generate_code_for_tab(tab, lang).split("\n")})
+            out.append(
+                {
+                    "title": tab.get("title") or f"File {i + 1}",
+                    "language": lang,
+                    "tab": tab,
+                    "code_lines": self.generate_code_for_tab(tab, lang).split("\n"),
+                }
+            )
         return out
 
     def show_project_imports(self):
@@ -261,12 +303,17 @@ class ImportManagerMixin:
         win.configure(bg=DARK_PANEL)
         win.geometry("860x420")
         win.transient(self)
-        tk.Label(win, text="Imports across the project", bg=DARK_PANEL, fg=DARK_FG, anchor="w",
-                 font=("Segoe UI", 11, "bold")).pack(fill=tk.X, padx=14, pady=(12, 2))
+        tk.Label(win, text="Imports across the project", bg=DARK_PANEL, fg=DARK_FG, anchor="w", font=("Segoe UI", 11, "bold")).pack(
+            fill=tk.X, padx=14, pady=(12, 2)
+        )
         columns = ("library", "importing", "missing", "unused")
         table = ttk.Treeview(win, columns=columns, show="headings", height=12)
-        for name, text, width in (("library", "Library", 160), ("importing", "Imported in", 240),
-                                  ("missing", "Used but not imported in", 240), ("unused", "Imported but unused in", 200)):
+        for name, text, width in (
+            ("library", "Library", 160),
+            ("importing", "Imported in", 240),
+            ("missing", "Used but not imported in", 240),
+            ("unused", "Imported but unused in", 200),
+        ):
             table.heading(name, text=text)
             table.column(name, width=width, anchor="w")
         table.pack(fill=tk.BOTH, expand=True, padx=14, pady=8)
@@ -283,11 +330,21 @@ class ImportManagerMixin:
             state["rows"] = libraries.project_overview(libs, files)
             table.delete(*table.get_children())
             for row in state["rows"]:
-                table.insert("", tk.END, values=(row["library"], ", ".join(row["importing"]) or "-",
-                                                 ", ".join(row["missing"]) or "-", ", ".join(row["unused"]) or "-"))
+                table.insert(
+                    "",
+                    tk.END,
+                    values=(
+                        row["library"],
+                        ", ".join(row["importing"]) or "-",
+                        ", ".join(row["missing"]) or "-",
+                        ", ".join(row["unused"]) or "-",
+                    ),
+                )
             missing = sum(len(r["missing"]) for r in state["rows"])
-            note.configure(text=f"{len(files)} file(s), {len(state['rows'])} librar{'y' if len(state['rows']) == 1 else 'ies'}; "
-                                f"{missing} missing import(s).")
+            note.configure(
+                text=f"{len(files)} file(s), {len(state['rows'])} librar{'y' if len(state['rows']) == 1 else 'ies'}; "
+                f"{missing} missing import(s)."
+            )
 
         def add_missing():
             by_title = {f["title"]: f["tab"] for f in state["files"]}
@@ -300,8 +357,20 @@ class ImportManagerMixin:
             refresh()
 
         def button(text, command):
-            tk.Button(bar, text=text, command=command, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                      activebackground=DARK_BORDER, activeforeground=DARK_FG, font=("Segoe UI", 9), padx=8).pack(side=tk.LEFT, padx=(0, 6))
+            tk.Button(
+                bar,
+                text=text,
+                command=command,
+                bg=DARK_BG,
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                activebackground=DARK_BORDER,
+                activeforeground=DARK_FG,
+                font=("Segoe UI", 9),
+                padx=8,
+            ).pack(side=tk.LEFT, padx=(0, 6))
+
         button("Add missing everywhere", add_missing)
         button("Refresh", refresh)
         button("Close", win.destroy)
@@ -322,5 +391,5 @@ class ImportManagerMixin:
         """Drop the hand-typed import block(s) of a library and manage it instead."""
         blocks = node.get("blocks", [])
         drop = {i for i, n in libraries.raw_import_blocks(libs, blocks, raw_id, raw_param) if n == name}
-        blocks[:] = [b for i, b in enumerate(blocks) if i not in drop]     # in place: the open node shares this list
+        blocks[:] = [b for i, b in enumerate(blocks) if i not in drop]  # in place: the open node shares this list
         self._tidy_add(tab, name)

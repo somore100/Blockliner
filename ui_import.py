@@ -1,4 +1,5 @@
 """Code -> blocks import and custom-block persistence."""
+
 import tkinter as tk
 from tkinter import filedialog, messagebox
 import os
@@ -14,7 +15,6 @@ from ui_common import APP_SETTINGS_PATH, BLOCK_BG, CUSTOM_BLOCKS_PATH, DARK_ACCE
 
 
 class ImportMixin:
-
     def load_custom_blocks_data(self):
         """Load custom blocks from JSON file"""
         user_data_dir = os.path.dirname(APP_SETTINGS_PATH)
@@ -36,7 +36,7 @@ class ImportMixin:
                     print(f"Could not back up corrupt file either: {backup_error}")
                 return []
         return []
-    
+
     def save_custom_blocks_data(self, custom_blocks):
         """
         Save custom blocks to JSON file. Writes to a temp file first and
@@ -69,7 +69,7 @@ class ImportMixin:
                     os.remove(tmp_path)
                 except Exception:
                     pass
-    
+
     def _is_raw_code_block(self, block_id, module):
         """Identify the escape-hatch block so it's excluded from
         reverse-matching (its own pattern would trivially match every
@@ -157,10 +157,7 @@ class ImportMixin:
                 continue
             type_by_name = {p["name"]: p.get("type", "text") for p in params_meta}
             for combo in get_choice_combos(params_meta):
-                full = {
-                    p["name"]: (combo[p["name"]] if p["name"] in combo else f"@@{p['name']}@@")
-                    for p in params_meta
-                }
+                full = {p["name"]: (combo[p["name"]] if p["name"] in combo else f"@@{p['name']}@@") for p in params_meta}
                 try:
                     rendered = gen_func(full, ["@@BODY@@\n"], lang=lang)
                 except Exception:
@@ -169,13 +166,11 @@ class ImportMixin:
                 style = None
                 indented_body = lambda l: l.strip() == "@@BODY@@" and l[:1] in (" ", "\t")
                 if len(lines) == 2 and indented_body(lines[1]):
-                    style = "indent"        # Python: header + indented body
-                elif (len(lines) == 3 and lines[0].rstrip().endswith("{")
-                        and indented_body(lines[1]) and lines[2].strip() == "}"):
-                    style = "knr"           # header { / body / }
-                elif (len(lines) == 4 and lines[1].strip() == "{"
-                        and indented_body(lines[2]) and lines[3].strip() == "}"):
-                    style = "allman"        # header / { / body / }
+                    style = "indent"  # Python: header + indented body
+                elif len(lines) == 3 and lines[0].rstrip().endswith("{") and indented_body(lines[1]) and lines[2].strip() == "}":
+                    style = "knr"  # header { / body / }
+                elif len(lines) == 4 and lines[1].strip() == "{" and indented_body(lines[2]) and lines[3].strip() == "}":
+                    style = "allman"  # header / { / body / }
                 if style is None:
                     continue
                 pat = _pattern_from_rendered(lines[0], type_by_name, combo)
@@ -195,8 +190,7 @@ class ImportMixin:
         """
         lines = list(lines)
 
-        if (len(lines) >= 2 and lines[0].strip() == "#include <iostream>"
-                and lines[1].strip() == "using namespace std;"):
+        if len(lines) >= 2 and lines[0].strip() == "#include <iostream>" and lines[1].strip() == "using namespace std;":
             lines = lines[2:]
             if lines and lines[0].strip() == "":
                 lines = lines[1:]
@@ -241,6 +235,7 @@ class ImportMixin:
         brace_mode = any(p["style"] != "indent" for p in container_patterns)
 
         from engine.formatter import normalize_line
+
         all_lines = [normalize_line(l) for l in code_text.split("\n")]
         if lang == "cpp":
             all_lines = self.strip_cpp_boilerplate(all_lines)
@@ -303,7 +298,7 @@ class ImportMixin:
                     if ind < base:
                         break
                     if ind > base:
-                        emit_raw(line[base:], out)         # relative to this body: the renderer adds the body's indent back
+                        emit_raw(line[base:], out)  # relative to this body: the renderer adds the body's indent back
                         i += 1
                         continue
                 text = line.strip() if brace_mode else line[base:]
@@ -326,9 +321,12 @@ class ImportMixin:
                         children, next_i = parse(lines, j, indent_of(lines[j]))
                         if len(children) == 1 and children[0][0] == "pass_stmt":
                             children = []  # the container's own empty-body filler (the Do Nothing block)
-                        elif (len(children) == 1 and raw_block_id
-                                and children[0][0] == raw_block_id
-                                and children[0][1].get(raw_param_name, "").strip() == "pass"):
+                        elif (
+                            len(children) == 1
+                            and raw_block_id
+                            and children[0][0] == raw_block_id
+                            and children[0][1].get(raw_param_name, "").strip() == "pass"
+                        ):
                             children = []  # the same filler when the language has no such block
                             counts["raw"] -= 1
                     else:
@@ -359,9 +357,14 @@ class ImportMixin:
                 if handled:
                     continue
 
-                if not brace_mode and raw_container_id and text.rstrip().endswith(":") and "#" not in text \
-                        and re.match(r"(?:async\s+)?(?:with|for|while|match|case|if|elif|else|try|except|finally|def|class)\b|@", text):
-                    j = i + 1                                  # a header no block covers: keep it and its body together
+                if (
+                    not brace_mode
+                    and raw_container_id
+                    and text.rstrip().endswith(":")
+                    and "#" not in text
+                    and re.match(r"(?:async\s+)?(?:with|for|while|match|case|if|elif|else|try|except|finally|def|class)\b|@", text)
+                ):
+                    j = i + 1  # a header no block covers: keep it and its body together
                     while j < n and not lines[j].strip():
                         j += 1
                     if j < n and indent_of(lines[j]) > base:
@@ -376,16 +379,14 @@ class ImportMixin:
                 matched = False
                 last = i if brace_mode else statement_end(lines, i)
                 for window in window_sizes:
-                    if window == 1 and last > i:       # a statement over several lines: one block, not a block per line
+                    if window == 1 and last > i:  # a statement over several lines: one block, not a block per line
                         break
                     if i + window > n:
                         continue
-                    chunk = lines[i:i + window]
+                    chunk = lines[i : i + window]
                     if not brace_mode and any(l.strip() and indent_of(l) < base for l in chunk):
                         continue
-                    candidate = "\n".join(
-                        (l.strip() if brace_mode else l[base:]) for l in chunk
-                    )
+                    candidate = "\n".join((l.strip() if brace_mode else l[base:]) for l in chunk)
                     for fpat in patterns_by_line_count[window]:
                         m = fpat["regex"].match(candidate)
                         if not m:
@@ -401,7 +402,7 @@ class ImportMixin:
                         break
 
                 if not matched and last > i:
-                    body = [lines[i][base:]] + [(l[base:] if l[:base].strip() == "" else l.lstrip()) for l in lines[i + 1:last + 1]]
+                    body = [lines[i][base:]] + [(l[base:] if l[:base].strip() == "" else l.lstrip()) for l in lines[i + 1 : last + 1]]
                     emit_raw("\n".join(body), out)
                     i = last + 1
                 elif not matched:
@@ -423,7 +424,7 @@ class ImportMixin:
         # Blockliner marker lines / metadata are never code: text-only view
         remaining = portable.strip_portable(code).strip()
         if remaining.startswith(placeholder):
-            remaining = remaining[len(placeholder):].strip()
+            remaining = remaining[len(placeholder) :].strip()
         if not remaining:
             messagebox.showwarning("No Code", "Type or paste some code into the box first!")
             return
@@ -436,7 +437,7 @@ class ImportMixin:
             proceed = messagebox.askyesno(
                 "Replace Workspace Blocks?",
                 "This replaces every block currently in your workspace with blocks "
-                "matched from the code above. This can't be undone.\n\nContinue?"
+                "matched from the code above. This can't be undone.\n\nContinue?",
             )
             if not proceed:
                 return
@@ -444,9 +445,7 @@ class ImportMixin:
         raw_block_id = self.get_raw_code_block_id(self.current_language)
         if raw_block_id is None:
             messagebox.showerror(
-                "Can't Import",
-                f"No Raw Code block found for '{self.current_language}' - "
-                "can't safely fall back for unmatched lines."
+                "Can't Import", f"No Raw Code block found for '{self.current_language}' - can't safely fall back for unmatched lines."
             )
             return
 
@@ -462,13 +461,14 @@ class ImportMixin:
             "Code Converted",
             f"Converted {len(new_blocks)} line(s) into blocks:\n"
             f"  \u2713 {matched_count} matched to real blocks\n"
-            f"  \u26A0 {raw_count} kept as Raw Code (no matching block found)"
+            f"  \u26a0 {raw_count} kept as Raw Code (no matching block found)",
         )
 
     def offer_detected_language(self, code, extension=None):
         """If the code clearly looks like another language than the current one, offer to switch before it is turned
         into blocks (matching Rust against Python's blocks gives raw code everywhere). Returns True when it switched."""
         import language_detect
+
         guess = language_detect.detect(code, extension, LANGUAGE_EXTENSIONS)
         lang = guess.language
         if not lang or lang == self.current_language or guess.confidence < 0.5:
@@ -476,10 +476,11 @@ class ImportMixin:
         if lang not in self.get_available_languages():
             return False
         if not messagebox.askyesno(
-                "Switch Language?",
-                f"This code looks like {lang} (you are in {self.current_language}).\n\n"
-                f"Switch to {lang} first, so it matches that language's blocks?\n\n"
-                f"No = convert it as {self.current_language}."):
+            "Switch Language?",
+            f"This code looks like {lang} (you are in {self.current_language}).\n\n"
+            f"Switch to {lang} first, so it matches that language's blocks?\n\n"
+            f"No = convert it as {self.current_language}.",
+        ):
             return False
         self.lang_var.set(lang)
         self.on_language_pick()
@@ -496,10 +497,7 @@ class ImportMixin:
         whether that dialog is showing on the Files, Nodes, or Blocks
         layer."""
         filetypes_pattern = " ".join(f"*{ext}" for ext in LANGUAGE_EXTENSIONS)
-        filename = filedialog.askopenfilename(
-            title="Open Code File",
-            filetypes=[("Code files", filetypes_pattern), ("All files", "*.*")]
-        )
+        filename = filedialog.askopenfilename(title="Open Code File", filetypes=[("Code files", filetypes_pattern), ("All files", "*.*")])
         if not filename:
             return None
         self._last_picked_path = filename
@@ -521,7 +519,7 @@ class ImportMixin:
                     "Switch Language?",
                     f"This looks like {detected_lang} code (.{ext.lstrip('.')} extension).\n\n"
                     f"Switch Blockliner to '{detected_lang}' before converting it, so "
-                    f"'Code \u2192 Blocks' matches against the right block set?"
+                    f"'Code \u2192 Blocks' matches against the right block set?",
                 )
                 if switch:
                     self.lang_var.set(detected_lang)
@@ -531,10 +529,10 @@ class ImportMixin:
                     "Language Not Set Up",
                     f"This looks like {detected_lang} code, but that language isn't set up "
                     f"in Blockliner yet. Loading the text in anyway - use '+ Lang' first if "
-                    f"you want proper block matching for it."
+                    f"you want proper block matching for it.",
                 )
         elif not detected_lang:
-            self.offer_detected_language(content, ext)             # unknown extension: look at the code
+            self.offer_detected_language(content, ext)  # unknown extension: look at the code
 
         return content
 
@@ -556,15 +554,13 @@ class ImportMixin:
         header = tk.Frame(dialog, bg=DARK_BG)
         header.pack(fill=tk.X, padx=10, pady=(10, 4))
         tk.Label(
-            header, text="Paste or open code below, then choose how to import it.",
-            bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)
+            header, text="Paste or open code below, then choose how to import it.", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)
         ).pack(side=tk.LEFT)
 
         btn_row = tk.Frame(dialog, bg=DARK_BG)
-        btn_row.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=(4, 10))   # packed first: never clipped
+        btn_row.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=(4, 10))  # packed first: never clipped
         text_widget = tk.Text(
-            dialog, bg=BLOCK_BG, fg=DARK_FG, insertbackground=DARK_FG,
-            relief=tk.FLAT, wrap=tk.NONE, font=("Consolas", 10)
+            dialog, bg=BLOCK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, wrap=tk.NONE, font=("Consolas", 10)
         )
         text_widget.pack(fill=tk.BOTH, expand=True, padx=10, pady=4)
 
@@ -586,33 +582,59 @@ class ImportMixin:
             self.open_text_as_nodes(content)
 
         tk.Button(
-            btn_row, text="AI changes...", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-            font=("Segoe UI", 9), command=lambda: (dialog.destroy(), self.open_changes_dialog())
+            btn_row,
+            text="AI changes...",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            command=lambda: (dialog.destroy(), self.open_changes_dialog()),
         ).pack(side=tk.LEFT, padx=(8, 0))
+
         def _as_ui():
             content = text_widget.get(1.0, tk.END)
             if content.strip() and self.open_text_as_ui(content):
                 dialog.destroy()
 
         tk.Button(
-            btn_row, text="Open as UI window", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-            font=("Segoe UI", 9), command=_as_ui
+            btn_row,
+            text="Open as UI window",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            command=_as_ui,
         ).pack(side=tk.LEFT, padx=(8, 0))
         # Files layer: the whole text as a new file of nodes is the natural choice; otherwise blocks in this node
         nodes_first = getattr(self, "view_mode", "") in ("files", "file")
         tk.Button(
-            btn_row, text="\U0001F4C4 Open File", bg="#3a3a3a", fg=DARK_FG,
-            relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), command=_open_file
+            btn_row,
+            text="\U0001f4c4 Open File",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            command=_open_file,
         ).pack(side=tk.LEFT)
         tk.Button(
-            btn_row, text="Cancel", bg="#3a3a3a", fg=DARK_FG,
-            relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), command=dialog.destroy
+            btn_row, text="Cancel", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), command=dialog.destroy
         ).pack(side=tk.RIGHT)
-        for label, cmd, primary in ((("Convert to blocks (this node)", _convert, not nodes_first)),
-                                    ("Open as nodes (new tab)", _as_nodes, nodes_first)):
+        for label, cmd, primary in (
+            (("Convert to blocks (this node)", _convert, not nodes_first)),
+            ("Open as nodes (new tab)", _as_nodes, nodes_first),
+        ):
             tk.Button(
-                btn_row, text=label, bg=DARK_ACCENT if primary else "#3a3a3a", fg="#ffffff" if primary else DARK_FG,
-                relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9, "bold" if primary else "normal"), command=cmd
+                btn_row,
+                text=label,
+                bg=DARK_ACCENT if primary else "#3a3a3a",
+                fg="#ffffff" if primary else DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9, "bold" if primary else "normal"),
+                command=cmd,
             ).pack(side=tk.RIGHT, padx=(0, 8))
 
         if prefill_from_file:
@@ -621,9 +643,10 @@ class ImportMixin:
                 dialog.destroy()
                 return
             if portable.NODE_MARKER_RE.search(content) and messagebox.askyesno(
-                    "Blockliner File",
-                    "This file has Blockliner node markers.\n\nOpen it as a Blockliner file "
-                    "(nodes and layout restored, in a new tab)?\n\nNo = import it as plain code."):
+                "Blockliner File",
+                "This file has Blockliner node markers.\n\nOpen it as a Blockliner file "
+                "(nodes and layout restored, in a new tab)?\n\nNo = import it as plain code.",
+            ):
                 dialog.destroy()
                 notes = self.load_portable_text(content, sidecar_text=self._read_sidecar(content))
                 if notes:
@@ -639,8 +662,9 @@ class ImportMixin:
         """File > Import GitHub Workflow...: a workflow file (.github/workflows/*.yml) opens in a new tab as Python nodes,
         one per job, with `needs` as calls (wires) and each `run:` step as a shell command (see workflow_import)."""
         if path is None:
-            path = filedialog.askopenfilename(title="Import GitHub Workflow",
-                                              filetypes=[("Workflow files", "*.yml *.yaml"), ("All files", "*.*")])
+            path = filedialog.askopenfilename(
+                title="Import GitHub Workflow", filetypes=[("Workflow files", "*.yml *.yaml"), ("All files", "*.*")]
+            )
         if not path:
             return None
         if "python" not in self.get_available_languages():
@@ -682,11 +706,12 @@ class ImportMixin:
         if not chunks or len(chunks) < 2:
             return False
         if not messagebox.askyesno(
-                "No node markers",
-                f"This file has no Blockliner node markers.\n\nSplit it into {len(chunks)} nodes "
-                "by its top-level code (each top-level class / function / block becomes a node; "
-                "runs of plain top-level lines become one 'top_level' node) and open it in a new tab?"
-                "\n\nNo = import it as plain code."):
+            "No node markers",
+            f"This file has no Blockliner node markers.\n\nSplit it into {len(chunks)} nodes "
+            "by its top-level code (each top-level class / function / block becomes a node; "
+            "runs of plain top-level lines become one 'top_level' node) and open it in a new tab?"
+            "\n\nNo = import it as plain code.",
+        ):
             return False
         dialog.destroy()
         self.open_text_as_nodes(content, chunks)
@@ -694,7 +719,7 @@ class ImportMixin:
 
     def open_text_as_nodes(self, content, chunks=None):
         """Open plain code in a NEW tab as nodes: split by top-level code (and, in Python, a class's methods)."""
-        if chunks is None and self._offer_ui_import(content):       # a window in the code: the designer
+        if chunks is None and self._offer_ui_import(content):  # a window in the code: the designer
             return
         chunks = chunks or portable.split_top_level(content) or [("main", content)]
         token = self.get_comment_token(self.current_language) or "#"
@@ -737,9 +762,7 @@ class ImportMixin:
             # function object, which fails - and because the write
             # wasn't atomic, it corrupted custom_blocks.json on disk.
             runtime_block = dict(cblock)
-            runtime_block["generate_code"] = make_custom_block_generate_code(
-                cblock["code_template"], cblock["params"], quote_char
-            )
+            runtime_block["generate_code"] = make_custom_block_generate_code(cblock["code_template"], cblock["params"], quote_char)
 
             # Add to blocks dict and category
             self.blocks[runtime_block["block_id"]] = runtime_block

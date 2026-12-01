@@ -1,5 +1,6 @@
 """Pure test: Node Input / Node Output blocks declare a node's ports, and the data wires follow them
 (node_ports.declared_names / node_interface / data_wires)."""
+
 import os
 import sys
 
@@ -41,8 +42,10 @@ plain = make_node("plain", node_id="p", blocks=[setv("x", "1"), setv("y", "2")])
 check("a node with no declarations still guesses from assigned variables", np_.node_interface(plain) == ([], ["x", "y"]))
 taker = make_node("taker", node_id="b", blocks=[inp("text"), use("text")])
 check("declared inputs are the input ports", np_.node_interface(taker) == (["text"], []))
-check("names that are not identifiers are ignored", np_.declared_names(
-    make_node("n", blocks=[out("1bad"), out("good"), out("good"), out("class")]), "node_output") == ["good"])
+check(
+    "names that are not identifiers are ignored",
+    np_.declared_names(make_node("n", blocks=[out("1bad"), out("good"), out("good"), out("class")]), "node_output") == ["good"],
+)
 check("ports come with colours as before", [p["name"] for p in np_.node_ports(maker)] == ["text"])
 
 wires = np_.data_wires([maker, taker])
@@ -54,18 +57,25 @@ check("declaring an input is enough for the wire", np_.data_wires([maker, declar
 check("a wire is not made to something that comes first", np_.data_wires([taker, maker]) == [])
 own = make_node("o", node_id="e", blocks=[out("text", "'mine'"), use("text")])
 check("reading a name this node sends out itself is not a wire", np_.data_wires([maker, own]) == [])
-check("old behaviour: assigned variables still make wires without declarations",
-      np_.data_wires([plain, make_node("q", node_id="q", blocks=[use("x")])]) == [("p", "q", ["x"])])
+check(
+    "old behaviour: assigned variables still make wires without declarations",
+    np_.data_wires([plain, make_node("q", node_id="q", blocks=[use("x")])]) == [("p", "q", ["x"])],
+)
 
 # function nodes: a returned expression that is not a name is called "result"
-fn = make_node("greet", node_id="g", blocks=[("func_def", {"name": "greet", "params": "who", "_children": [
-    ("return_statement", {"value": "'hi ' + who"})]})])
+fn = make_node(
+    "greet",
+    node_id="g",
+    blocks=[("func_def", {"name": "greet", "params": "who", "_children": [("return_statement", {"value": "'hi ' + who"})]})],
+)
 check("a returned expression is named result, not its code", np_.node_interface(fn) == (["who"], ["result"]))
-fn2 = make_node("pair", node_id="h", blocks=[("func_def", {"name": "pair", "params": "", "_children": [
-    ("return_statement", {"value": "a, b + 1"})]})])
+fn2 = make_node(
+    "pair", node_id="h", blocks=[("func_def", {"name": "pair", "params": "", "_children": [("return_statement", {"value": "a, b + 1"})]})]
+)
 check("several returns: names stay, expressions become result", np_.node_interface(fn2) == ([], ["a", "result"]))
-fn3 = make_node("two", node_id="i", blocks=[("func_def", {"name": "two", "params": "", "_children": [
-    ("return_statement", {"value": "x + 1, y + 1"})]})])
+fn3 = make_node(
+    "two", node_id="i", blocks=[("func_def", {"name": "two", "params": "", "_children": [("return_statement", {"value": "x + 1, y + 1"})]})]
+)
 check("two unnamed results get distinct port names", np_.node_interface(fn3) == ([], ["result", "result_2"]))
 
 # the blocks exist in every code language and write one line

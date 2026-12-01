@@ -3,6 +3,7 @@
 Every minute or so the app writes the projects with unsaved changes into a recovery folder, NEVER over the
 user's own file. A normal save, closing the project or quitting on purpose deletes its copy; what is left after a
 crash is offered back at the next start."""
+
 import json
 import os
 import re
@@ -38,8 +39,14 @@ def _path(folder, rid):
 
 def write_snapshot(folder, rid, project_text, title, filepath, now=None):
     """Store one project's current text. project_text is the project file text (project_file.dumps_workspace)."""
-    data = {"blockliner_recovery": VERSION, "id": rid, "title": title or "Untitled", "filepath": filepath or None,
-            "saved_at": time.time() if now is None else now, "project": json.loads(project_text)}
+    data = {
+        "blockliner_recovery": VERSION,
+        "id": rid,
+        "title": title or "Untitled",
+        "filepath": filepath or None,
+        "saved_at": time.time() if now is None else now,
+        "project": json.loads(project_text),
+    }
     write_text_atomic(_path(folder, rid), json.dumps(data), new_mode=0o600)
 
 

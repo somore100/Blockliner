@@ -1,11 +1,17 @@
 """Report data, validation and the structured email text."""
+
 import json
 import os
 from dataclasses import dataclass, field
 
 # (label shown to the user, tag used in the subject line)
-REPORT_TYPES = [("Bug Report", "BUG"), ("Feature Suggestion", "FEATURE"), ("General Feedback", "FEEDBACK"),
-                ("Question", "QUESTION"), ("Other", "OTHER")]
+REPORT_TYPES = [
+    ("Bug Report", "BUG"),
+    ("Feature Suggestion", "FEATURE"),
+    ("General Feedback", "FEEDBACK"),
+    ("Question", "QUESTION"),
+    ("Other", "OTHER"),
+]
 
 MAX_TITLE, MAX_NAME, MAX_DESC = 120, 60, 4000
 
@@ -15,8 +21,8 @@ class FeedbackConfig:
     app_name: str
     app_version: str
     to_email: str
-    endpoint: str = ""                   # relay URL (see apps_script.gs); empty -> open the user's mail app instead
-    save_dir: str = ""                   # where a copy of each report is kept (used by the mail-app fallback)
+    endpoint: str = ""  # relay URL (see apps_script.gs); empty -> open the user's mail app instead
+    save_dir: str = ""  # where a copy of each report is kept (used by the mail-app fallback)
 
     @classmethod
     def load(cls, app_name, app_version, to_email, path="feedback.json", save_dir=""):
@@ -36,7 +42,7 @@ class Report:
     name: str = ""
     title: str = ""
     description: str = ""
-    system: dict = field(default_factory=dict)      # empty unless the user ticked the box
+    system: dict = field(default_factory=dict)  # empty unless the user ticked the box
 
     @property
     def type_label(self):
@@ -67,13 +73,19 @@ def build_subject(cfg, r):
 
 def build_body(cfg, r):
     from .sysinfo import format_system_info
-    lines = ["== FEEDBACK REPORT ==",
-             f"App:      {cfg.app_name}",
-             f"Version:  {cfg.app_version}",
-             f"Type:     {r.type_label}",
-             f"From:     {r.name.strip() or '(not given)'}",
-             f"Title:    {' '.join(r.title.split())}",
-             "", "== DESCRIPTION ==", r.description.strip(), ""]
+
+    lines = [
+        "== FEEDBACK REPORT ==",
+        f"App:      {cfg.app_name}",
+        f"Version:  {cfg.app_version}",
+        f"Type:     {r.type_label}",
+        f"From:     {r.name.strip() or '(not given)'}",
+        f"Title:    {' '.join(r.title.split())}",
+        "",
+        "== DESCRIPTION ==",
+        r.description.strip(),
+        "",
+    ]
     if r.system:
         lines += ["== SYSTEM (sent because the user ticked the box) =="] + format_system_info(r.system) + [""]
     else:

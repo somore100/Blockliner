@@ -10,17 +10,24 @@ docs/design-extensions.md (sections 4 and 5).
 Everything that touches the extension happens on background threads. Requests are
 checked against the permissions the user granted before any handler runs.
 """
+
 import collections
 import json
 import subprocess
 import threading
 import time
 
-PERMISSION_FOR = {                     # method -> permission it needs (None: always allowed)
-    "panel.set": "ui.panel", "notify": "ui.notify",
-    "project.read": "project.read", "project.edit": "project.write",
-    "files.read": "files.read", "files.write": "files.write",
-    "settings.get": None, "settings.set": None, "secrets.get": None, "secrets.set": None,
+PERMISSION_FOR = {  # method -> permission it needs (None: always allowed)
+    "panel.set": "ui.panel",
+    "notify": "ui.notify",
+    "project.read": "project.read",
+    "project.edit": "project.write",
+    "files.read": "files.read",
+    "files.write": "files.write",
+    "settings.get": None,
+    "settings.set": None,
+    "secrets.get": None,
+    "secrets.set": None,
 }
 LOG_LINES = 200
 MAX_RESTARTS = 3
@@ -41,15 +48,16 @@ def api_text(api):
 class ExtensionProcess:
     """One running extension."""
 
-    def __init__(self, ext_id, folder, command, permissions, handler, api=(1, 0),
-                 ready_timeout=5.0, stop_timeout=2.0, popen=subprocess.Popen):
+    def __init__(
+        self, ext_id, folder, command, permissions, handler, api=(1, 0), ready_timeout=5.0, stop_timeout=2.0, popen=subprocess.Popen
+    ):
         self.ext_id, self.folder, self.command = ext_id, folder, list(command)
         self.permissions = set(permissions)
-        self.handler = handler                 # handler(ext_id, method, params, is_event) -> result
+        self.handler = handler  # handler(ext_id, method, params, is_event) -> result
         self.api, self.ready_timeout, self.stop_timeout = api, ready_timeout, stop_timeout
         self._popen = popen
         self.proc = None
-        self.state = "stopped"                 # stopped | starting | running | failed
+        self.state = "stopped"  # stopped | starting | running | failed
         self.note = ""
         self.log = collections.deque(maxlen=LOG_LINES)
         self.supported_api = []
@@ -62,8 +70,17 @@ class ExtensionProcess:
         self.state, self.note = "starting", ""
         self._ready.clear()
         try:
-            self.proc = self._popen(self.command, cwd=self.folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE, text=True, bufsize=1, encoding="utf-8", errors="replace")
+            self.proc = self._popen(
+                self.command,
+                cwd=self.folder,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                bufsize=1,
+                encoding="utf-8",
+                errors="replace",
+            )
         except (OSError, ValueError) as e:
             return self._fail(f"could not start ({e})")
         threading.Thread(target=self._read_out, daemon=True).start()
@@ -161,7 +178,7 @@ class ExtensionProcess:
         elif isinstance(msg.get("event"), str):
             try:
                 self.handler(self.ext_id, msg["event"], msg.get("params") or {}, True)
-            except Exception as e:                       # a handler bug must not stop the reader
+            except Exception as e:  # a handler bug must not stop the reader
                 self.log.append(f"[handler error] {e}")
 
     def _answer(self, msg):
@@ -240,6 +257,7 @@ class Host:
                 ok = fresh.start()
                 with lock:
                     self._restart_done.append((ext_id, "restarted" if ok else f"could not restart: {fresh.note}"))
+
             t = threading.Thread(target=restart, daemon=True)
             self._restart_threads.append(t)
             t.start()

@@ -5,6 +5,7 @@ a wire runs from every linked event to the function node that handles it. Drag a
 with the window, as an offset from the window, so moving the window moves its widgets. Click the title (no drag) to open
 the window in the designer on that widget. Empty dots make and link a function, as in the list. The pure part is
 ui_node.widget_rows; the list mode (ui_open == True) is in ui_nodewidgets."""
+
 import tkinter as tk
 
 import ui_node
@@ -12,13 +13,13 @@ from canvas_view import NODE_W
 from nodes_model import find_node_by_id
 from ui_common import BLOCK_BG
 
-BOX_W = 190                 # model width of a widget box
-BOX_LIMIT = 40              # more widgets than this: the first ones get boxes, the rest stay in the designer
-PREVIEW_LINES = 5           # lines of the handler's code shown under a linked event
+BOX_W = 190  # model width of a widget box
+BOX_LIMIT = 40  # more widgets than this: the first ones get boxes, the rest stay in the designer
+PREVIEW_LINES = 5  # lines of the handler's code shown under a linked event
 PREVIEW_CHARS = 34
-PV_H = 14                   # model height of one preview line
-ROW_H = 20                  # model height of one event line
-HEAD_H = 40                 # title + type line
+PV_H = 14  # model height of one preview line
+ROW_H = 20  # model height of one event line
+HEAD_H = 40  # title + type line
 GAP = 10
 TITLE = "#1f7a6a"
 LINKED = "#4ec9b0"
@@ -29,7 +30,7 @@ TIE = "#2a6a60"
 def preview_of(code):
     """The first few non-empty lines of a function's code, cut to fit, plus a "+N more lines" line."""
     lines = [ln.strip() for ln in (code or "").splitlines() if ln.strip()]
-    out = [ln if len(ln) <= PREVIEW_CHARS else ln[:PREVIEW_CHARS - 1] + "\u2026" for ln in lines[:PREVIEW_LINES]]
+    out = [ln if len(ln) <= PREVIEW_CHARS else ln[: PREVIEW_CHARS - 1] + "\u2026" for ln in lines[:PREVIEW_LINES]]
     if len(lines) > PREVIEW_LINES:
         out.append(f"+ {len(lines) - PREVIEW_LINES} more lines")
     return out
@@ -75,8 +76,9 @@ class WidgetBoxMixin:
         return cache[handler["id"]]
 
     def _offsets(self, node, rows):
-        offs = default_offsets(rows, node.get("canvas_w") or NODE_W,
-                               lambda row: sum(len(self._preview(e["handler"])) for e in row["events"]))
+        offs = default_offsets(
+            rows, node.get("canvas_w") or NODE_W, lambda row: sum(len(self._preview(e["handler"])) for e in row["events"])
+        )
         for wid, off in (node.get("ui_box_pos") or {}).items():
             if wid in offs and isinstance(off, (list, tuple)) and len(off) == 2:
                 offs[wid] = list(off)
@@ -115,21 +117,39 @@ class WidgetBoxMixin:
     def _make_widget_box(self, node, row, off):
         z, nid, wid = self.canvas_zoom, node["id"], row["id"]
         box = tk.Frame(self.workspace_canvas, bg=BLOCK_BG, highlightthickness=2, highlightbackground=TITLE)
-        head = tk.Label(box, text=f"{'▣' if row['screen'] else '▫'} {row['name']}", bg=TITLE, fg="#ffffff",
-                        font=self._zfont(9, "bold"), anchor="w", cursor="fleur")
+        head = tk.Label(
+            box,
+            text=f"{'▣' if row['screen'] else '▫'} {row['name']}",
+            bg=TITLE,
+            fg="#ffffff",
+            font=self._zfont(9, "bold"),
+            anchor="w",
+            cursor="fleur",
+        )
         head.pack(fill=tk.X)
         tk.Label(box, text=row["label"], bg=BLOCK_BG, fg="#888888", font=self._zfont(7), anchor="w").pack(fill=tk.X, padx=4)
         ports = []
         for ev in row["events"]:
             linked = bool(ev["handler"])
-            text = f"{ev['label']} → {ev['handler']['name']}" if linked else (
-                f"{ev['label']} → (missing)" if ev["handler_id"] else f"{ev['label']} +")
-            lab = tk.Label(box, text=text + (" ●" if linked else " ○"), bg=BLOCK_BG, fg=LINKED if linked else FREE,
-                           font=self._zfont(8), cursor="hand2", anchor="e")
+            text = (
+                f"{ev['label']} → {ev['handler']['name']}"
+                if linked
+                else (f"{ev['label']} → (missing)" if ev["handler_id"] else f"{ev['label']} +")
+            )
+            lab = tk.Label(
+                box,
+                text=text + (" ●" if linked else " ○"),
+                bg=BLOCK_BG,
+                fg=LINKED if linked else FREE,
+                font=self._zfont(8),
+                cursor="hand2",
+                anchor="e",
+            )
             lab.pack(fill=tk.X, padx=4)
             for line in self._preview(ev["handler"]):
-                tk.Label(box, text=line, bg="#1e1e1e", fg="#b5cea8", font=self._zfont(8), anchor="w", cursor="hand2"
-                         ).pack(fill=tk.X, padx=(10, 4))
+                tk.Label(box, text=line, bg="#1e1e1e", fg="#b5cea8", font=self._zfont(8), anchor="w", cursor="hand2").pack(
+                    fill=tk.X, padx=(10, 4)
+                )
                 box.winfo_children()[-1].bind("<Button-1>", lambda _e, h=ev["handler_id"]: self.open_node(h))
             if linked:
                 lab.bind("<Button-1>", lambda _e, h=ev["handler_id"]: self.open_node(h))
@@ -138,8 +158,8 @@ class WidgetBoxMixin:
                 lab.bind("<Button-1>", lambda _e, key=ev["key"]: self.link_new_ui_handler(nid, wid, key))
         self._zhook(box, lambda: box.configure(width=self._zi(BOX_W)))
         win = self.workspace_canvas.create_window(
-            (node["canvas_x"] + off[0]) * z, (node["canvas_y"] + off[1]) * z, anchor="nw", window=box,
-            tags=("fileview", "widget_box"))
+            (node["canvas_x"] + off[0]) * z, (node["canvas_y"] + off[1]) * z, anchor="nw", window=box, tags=("fileview", "widget_box")
+        )
         self.widget_boxes()[(nid, wid)] = (win, box, ports)
         self._bind_widget_box_drag(head, nid, wid)
 
@@ -220,8 +240,13 @@ class WidgetBoxMixin:
                     x0, y0 = x + bw, y + (lab.winfo_rooty() - box.winfo_rooty()) + lab.winfo_height() / 2
                     x1, y1 = node["canvas_x"] * z, node["canvas_y"] * z + (hbox.winfo_height() or 70) / 2
                     pull = max(abs(x1 - x0) * 0.5, 40)
-                    c.create_line(*self._bezier_points((x0, y0), (x0 + pull, y0), (x1 - pull, y1), (x1, y1)),
-                                  smooth=True, fill=LINKED, width=2, tags=("fileview", "uiwire"))
+                    c.create_line(
+                        *self._bezier_points((x0, y0), (x0 + pull, y0), (x1 - pull, y1), (x1, y1)),
+                        smooth=True,
+                        fill=LINKED,
+                        width=2,
+                        tags=("fileview", "uiwire"),
+                    )
                     c.create_oval(x1 - 4, y1 - 4, x1 + 4, y1 + 4, fill=LINKED, outline="", tags=("fileview", "uiwire"))
             except tk.TclError:
                 continue

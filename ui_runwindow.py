@@ -1,5 +1,6 @@
 """The "Run in Blockliner" window: the program runs in its own process (program_runner.py),
 its output streams in as it is printed, a line box answers input(), and Stop ends it."""
+
 import os
 import tkinter as tk
 from tkinter import messagebox
@@ -10,9 +11,9 @@ import program_runner
 from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
 TICK_MS = 40
-CHARS_PER_TICK = 20000                  # a flood of output is drawn in slices so the window stays usable
-KEEP_CHARS = 400000                     # the oldest output is dropped beyond this
-MAX_INSTALLS = 6                        # packages one press of Run may install before it stops asking
+CHARS_PER_TICK = 20000  # a flood of output is drawn in slices so the window stays usable
+KEEP_CHARS = 400000  # the oldest output is dropped beyond this
+MAX_INSTALLS = 6  # packages one press of Run may install before it stops asking
 INSTALL_MODES = [("ask", "Ask first"), ("always", "Install automatically"), ("never", "Never")]
 
 
@@ -26,14 +27,14 @@ class RunView:
     def __init__(self, app, get_code, python_command, cwd=None, get_project=None):
         self.app = app
         self.get_code = get_code
-        self.get_project = get_project      # whole-project run: () -> (files, entry), or None for one file
+        self.get_project = get_project  # whole-project run: () -> (files, entry), or None for one file
         self.python_command = python_command
         self.cwd = cwd
         self.run = None
         self.status_text = ""
         self.job = None
         self.err_text = ""
-        self.tried = []                     # packages already installed (or refused) during this Run
+        self.tried = []  # packages already installed (or refused) during this Run
         self._install = None
         self.win = tk.Toplevel(app)
         self.win.title(self._title())
@@ -55,7 +56,9 @@ class RunView:
 
         bottom = tk.Frame(self.win, bg=DARK_PANEL)
         bottom.pack(side=tk.BOTTOM, fill=tk.X)
-        tk.Label(bottom, text="Answer for input():", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 9)).pack(side=tk.LEFT, padx=(10, 6), pady=6)
+        tk.Label(bottom, text="Answer for input():", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 9)).pack(
+            side=tk.LEFT, padx=(10, 6), pady=6
+        )
         self.entry = tk.Entry(bottom, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, font=("Consolas", 10))
         self.entry.pack(side=tk.LEFT, fill=tk.X, expand=True, pady=6)
         self.entry.bind("<Return>", lambda _e: self.send())
@@ -66,8 +69,17 @@ class RunView:
         body.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
         bar = tk.Scrollbar(body)
         bar.pack(side=tk.RIGHT, fill=tk.Y)
-        self.text = tk.Text(body, bg="#1e1e1e", fg="#00ff00", font=("Consolas", 10), padx=12, pady=12, wrap=tk.WORD,
-                            yscrollcommand=bar.set, state=tk.DISABLED)
+        self.text = tk.Text(
+            body,
+            bg="#1e1e1e",
+            fg="#00ff00",
+            font=("Consolas", 10),
+            padx=12,
+            pady=12,
+            wrap=tk.WORD,
+            yscrollcommand=bar.set,
+            state=tk.DISABLED,
+        )
         self.text.pack(fill=tk.BOTH, expand=True)
         bar.config(command=self.text.yview)
         self.text.tag_config("err", foreground="#ff5555")
@@ -87,18 +99,30 @@ class RunView:
             return "Program Output"
 
     def _button(self, parent, label, command, bg=DARK_BG):
-        return tk.Button(parent, text=label, command=command, bg=bg, fg="white", relief=tk.FLAT, cursor="hand2",
-                         activebackground="#555555", activeforeground="white", font=("Segoe UI", 9), padx=10, pady=2)
+        return tk.Button(
+            parent,
+            text=label,
+            command=command,
+            bg=bg,
+            fg="white",
+            relief=tk.FLAT,
+            cursor="hand2",
+            activebackground="#555555",
+            activeforeground="white",
+            font=("Segoe UI", 9),
+            padx=10,
+            pady=2,
+        )
 
     # ---- the run -----------------------------------------------------------------------
     def begin(self, retry=False, skip_reqs=False):
         if not retry and not skip_reqs and self.check_requirements():
-            return                          # the project's packages are being looked at; begin() comes back
+            return  # the project's packages are being looked at; begin() comes back
         files, entry = self.get_project() if self.get_project is not None else (None, None)
         code = files[entry] if files else (self.get_code() if self.get_code else "")
         if retry:
             self._add("\n— running again —\n", "note")
-        elif not skip_reqs:                 # (after the requirements check the log is kept and `tried` was reset)
+        elif not skip_reqs:  # (after the requirements check the log is kept and `tried` was reset)
             self._clear()
             self.tried = []
         self.err_text = ""
@@ -108,8 +132,9 @@ class RunView:
             self._add("Nothing to run: generate some code first.\n", "note")
             self._state(False, "")
             return
-        self.run = program_runner.ProgramRun(code, self.python_command, cwd=self.cwd, exe=dep_install.env_python(env_folder()),
-                                             files=files, entry=entry)
+        self.run = program_runner.ProgramRun(
+            code, self.python_command, cwd=self.cwd, exe=dep_install.env_python(env_folder()), files=files, entry=entry
+        )
         try:
             self.run.start()
         except program_runner.RunnerError as e:
@@ -207,11 +232,13 @@ class RunView:
             return False
         fix = plan["fix"]
         if not messagebox.askyesno(
-                "Fix the syntax error?",
-                f"Line {plan['line_in_node']} of '{plan['name']}' has {fix.why}:\n\n"
-                f"  - {fix.old.strip()}\n  + {fix.new.strip()}\n\n"
-                + ("That should make the program compile. " if fix.clean else "That moves past this error (another one remains). ")
-                + "Fix it and run again?\n(One Undo step.)", parent=self.win):
+            "Fix the syntax error?",
+            f"Line {plan['line_in_node']} of '{plan['name']}' has {fix.why}:\n\n"
+            f"  - {fix.old.strip()}\n  + {fix.new.strip()}\n\n"
+            + ("That should make the program compile. " if fix.clean else "That moves past this error (another one remains). ")
+            + "Fix it and run again?\n(One Undo step.)",
+            parent=self.win,
+        ):
             return False
         if not self.app.apply_syntax_fix(plan):
             self._add("\nℹ The fix could not be put into the blocks cleanly, so nothing was changed.\n", "note")
@@ -238,6 +265,7 @@ class RunView:
         self.again_btn.config(state=tk.DISABLED)
         result = []
         import threading
+
         threading.Thread(target=lambda: result.append(dep_install.missing(base, env_folder(), specs)), daemon=True).start()
         self._install = (result, "requirements-check")
         self.win.after(100, self._requirements_tick, base, mode)
@@ -257,15 +285,18 @@ class RunView:
                 self.begin(skip_reqs=True)
                 return
             if mode != "always" and not messagebox.askyesno(
-                    "Install the project's packages?",
-                    "This project needs: " + ", ".join(todo) + "\n\nInstall them now into Blockliner's own "
-                    "environment (your system Python is left alone), then run?", parent=self.win):
+                "Install the project's packages?",
+                "This project needs: " + ", ".join(todo) + "\n\nInstall them now into Blockliner's own "
+                "environment (your system Python is left alone), then run?",
+                parent=self.win,
+            ):
                 self.begin(skip_reqs=True)
                 return
             self._add("⬇ Installing " + ", ".join(todo) + "…\n", "note")
             self._state(False, "Installing packages…")
             out = []
             import threading
+
             threading.Thread(target=lambda: out.append(dep_install.ensure_all(base, env_folder(), todo)), daemon=True).start()
             self._install = (out, "requirements-install")
             self.win.after(150, self._requirements_tick, base, mode)
@@ -286,13 +317,18 @@ class RunView:
             return False
         mode = self.app.settings.get("auto_install_deps", "ask")
         if mode == "never":
-            self._add(f"\nℹ The package '{package}' is missing. Install it with  pip install {package}  "
-                      "(or let Blockliner do it: Settings > Running code).\n", "note")
+            self._add(
+                f"\nℹ The package '{package}' is missing. Install it with  pip install {package}  "
+                "(or let Blockliner do it: Settings > Running code).\n",
+                "note",
+            )
             return False
         if mode != "always" and not messagebox.askyesno(
-                "Install a package?",
-                f"The program needs '{package}', which isn't installed.\n\nInstall it now into Blockliner's own "
-                "environment (your system Python is left alone), then run again?", parent=self.win):
+            "Install a package?",
+            f"The program needs '{package}', which isn't installed.\n\nInstall it now into Blockliner's own "
+            "environment (your system Python is left alone), then run again?",
+            parent=self.win,
+        ):
             self.tried.append(module)
             return False
         self.tried.append(module)
@@ -307,7 +343,9 @@ class RunView:
                 result.append((False, None, "Python was not found."))
             else:
                 result.append(dep_install.install(base, env_folder(), package))
+
         import threading
+
         threading.Thread(target=work, daemon=True).start()
         self._install = (result, package)
         self.win.after(150, self._install_tick)
@@ -362,7 +400,6 @@ class RunView:
 
 
 class RunWindowMixin:
-
     def run_code(self):
         """Run the generated Python in its own process, in a window with Stop."""
         code = self.get_clean_code()
@@ -370,8 +407,11 @@ class RunWindowMixin:
             messagebox.showwarning("No Code", "Generate some code first!")
             return None
         if self.lang_var.get() != "python":
-            messagebox.showinfo("Python Only", "Blockliner can only run Python code directly.\n\nFor other languages:\n"
-                                "• Use '\U0001f5a5️ Run in Terminal'\n• Or '\U0001f4dd Open in VS Code'")
+            messagebox.showinfo(
+                "Python Only",
+                "Blockliner can only run Python code directly.\n\nFor other languages:\n"
+                "• Use '\U0001f5a5️ Run in Terminal'\n• Or '\U0001f4dd Open in VS Code'",
+            )
             return None
 
         def fresh():
@@ -392,6 +432,7 @@ class RunWindowMixin:
         """({path: code}, entry) of the open project's Python files, from the current blocks."""
         import portable
         import project_files
+
         self.sync_active_tab_state()
         infos = []
         for tab in self.tabs:

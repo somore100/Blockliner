@@ -2,6 +2,7 @@
 Scripted UI test (run under Xvfb): typing straight onto the designer paper,
 the Open button next to an event, and the widget blocks' dropdown.
 """
+
 import os
 import sys
 from types import SimpleNamespace
@@ -38,6 +39,7 @@ def open_buttons(ed):
             if c.winfo_class() == "Button" and c.cget("text") == "Open":
                 found.append(c)
             walk(c)
+
     walk(ed._dz_root)
     return found
 
@@ -71,7 +73,7 @@ def main():
         check("editing again works", ed._dz_edit_text(wid))
         ed._dz_inline["entry"].delete(0, "end")
         ed._dz_inline["entry"].insert(0, "never kept")
-        ed._dz_inline["entry"].focus_force()            # key events go to the focused widget; Xvfb has no window manager to hand it over
+        ed._dz_inline["entry"].focus_force()  # key events go to the focused widget; Xvfb has no window manager to hand it over
         app.update()
         ed._dz_inline["entry"].event_generate("<Escape>")
         settle(app)
@@ -84,8 +86,7 @@ def main():
         box = ed._dz_box(wid)
         ox, oy = ed._dz_origin
         s = ed._dz_scale
-        ed._dz_paper_press(SimpleNamespace(x=ox + (box["x"] + box["w"] + 60) * s, y=oy + (box["y"] + box["h"] + 60) * s,
-                                           num=1, delta=0))
+        ed._dz_paper_press(SimpleNamespace(x=ox + (box["x"] + box["w"] + 60) * s, y=oy + (box["y"] + box["h"] + 60) * s, num=1, delta=0))
         settle(app)
         check("clicking away keeps the text", text_of(ed, wid) == "Clicked away")
 

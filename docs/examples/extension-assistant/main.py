@@ -5,6 +5,7 @@ The model comes from an HTTP API you choose: by default Anthropic's Messages API
 with YOUR key (stored through the secrets API, never in a project). Settings
 (saved with the settings API): "model" and "api_base".
 """
+
 import json
 import sys
 import threading
@@ -22,18 +23,26 @@ SYSTEM = (
     "lists the files, nodes and blocks, and 'available_blocks' lists the block ids you may use for the open "
     "language with their parameters. Change the project only with edit_project, and only with block ids from "
     "available_blocks. Keep changes small and tell the user briefly what you did. Every change can be undone "
-    "by the user.")
+    "by the user."
+)
 
 TOOLS = [
-    {"name": "read_project", "description": "Read the open project: files, nodes, blocks, imports and the available block ids.",
-     "input_schema": {"type": "object", "properties": {}}},
-    {"name": "edit_project", "description": (
-        "Change the project. Pass a list of operations, applied all-or-nothing. Operations: "
-        "add_node {name, kind: function|category, parent?, blocks?: [{block, params, children?}]}, "
-        "add_block {node (node id), block, params, children?, index?}, "
-        "set_code {node, code} (turns code text into blocks), rename_node {node, name}. "
-        "Add 'file' (index, default 0) to choose the file."),
-     "input_schema": {"type": "object", "properties": {"edits": {"type": "array", "items": {"type": "object"}}}, "required": ["edits"]}},
+    {
+        "name": "read_project",
+        "description": "Read the open project: files, nodes, blocks, imports and the available block ids.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "edit_project",
+        "description": (
+            "Change the project. Pass a list of operations, applied all-or-nothing. Operations: "
+            "add_node {name, kind: function|category, parent?, blocks?: [{block, params, children?}]}, "
+            "add_block {node (node id), block, params, children?, index?}, "
+            "set_code {node, code} (turns code text into blocks), rename_node {node, name}. "
+            "Add 'file' (index, default 0) to choose the file."
+        ),
+        "input_schema": {"type": "object", "properties": {"edits": {"type": "array", "items": {"type": "object"}}}, "required": ["edits"]},
+    },
 ]
 
 out_lock = threading.Lock()
@@ -80,8 +89,13 @@ def show_panel():
     if not state["has_key"]:
         children = [
             {"type": "label", "text": "AI assistant", "style": "title"},
-            {"type": "label", "text": "Paste your API key. It is kept in Blockliner's protected extension data, never in a project.", "style": "muted"},
-            {"type": "input", "id": "key", "secret": True, "label": "API key", "command": "save_key", "button": "Save"}]
+            {
+                "type": "label",
+                "text": "Paste your API key. It is kept in Blockliner's protected extension data, never in a project.",
+                "style": "muted",
+            },
+            {"type": "input", "id": "key", "secret": True, "label": "API key", "command": "save_key", "button": "Save"},
+        ]
     else:
         children = [
             {"type": "label", "text": "AI assistant", "style": "title"},
@@ -89,7 +103,8 @@ def show_panel():
             {"type": "label", "text": state["status"], "style": "muted"},
             {"type": "input", "id": "msg", "command": "send", "button": "Send"},
             {"type": "row", "children": [{"type": "button", "text": "Clear chat", "command": "clear"}]},
-            {"type": "button", "text": "Forget my API key", "command": "forget_key"}]
+            {"type": "button", "text": "Forget my API key", "command": "forget_key"},
+        ]
     send({"id": 1, "method": "panel.set", "params": {"description": {"type": "column", "children": children}}})
 
 
@@ -109,10 +124,15 @@ def ask_model(messages):
     key = res.get("value") if ok and res else None
     if not key:
         raise RuntimeError("no API key saved")
-    body = json.dumps({"model": setting("model", DEFAULT_MODEL), "max_tokens": 4096, "system": SYSTEM,
-                       "tools": TOOLS, "messages": messages}).encode("utf-8")
-    req = urllib.request.Request(setting("api_base", DEFAULT_BASE).rstrip("/") + "/v1/messages", data=body, method="POST",
-                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    body = json.dumps(
+        {"model": setting("model", DEFAULT_MODEL), "max_tokens": 4096, "system": SYSTEM, "tools": TOOLS, "messages": messages}
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        setting("api_base", DEFAULT_BASE).rstrip("/") + "/v1/messages",
+        data=body,
+        method="POST",
+        headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+    )
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
             return json.loads(resp.read().decode("utf-8"))

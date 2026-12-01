@@ -1,4 +1,5 @@
 """Pure test: making an ordinary node a function (node_function.py)."""
+
 import contextlib
 import io
 import os
@@ -51,9 +52,16 @@ def run(code):
 
 
 def build():
-    maker = make_node("maker", node_id="m", order=1, blocks=[
-        ("node_input", {"name": "base"}), ("assign_variable", {"variable": "raw", "value": "base + 'bc'"}),
-        ("node_output", {"name": "text", "value": "raw.upper()"})])
+    maker = make_node(
+        "maker",
+        node_id="m",
+        order=1,
+        blocks=[
+            ("node_input", {"name": "base"}),
+            ("assign_variable", {"variable": "raw", "value": "base + 'bc'"}),
+            ("node_output", {"name": "text", "value": "raw.upper()"}),
+        ],
+    )
     start = make_node("start", node_id="s", order=0, blocks=[("assign_variable", {"variable": "base", "value": "'a'"})])
     taker = make_node("taker", node_id="t", order=2, blocks=[("print_output", {"value": "text"})])
     again = make_node("again", node_id="u", order=3, blocks=[("print_output", {"value": "text + '!'"})])
@@ -73,25 +81,35 @@ check("the node is now a function node named like itself", node_ports.has_functi
 check("it reports parameters and returned names", info["inputs"] == ["base"] and info["outputs"] == ["text"] and info["name"] == "maker")
 fd = maker["blocks"][0][1]
 check("the Node Input became a parameter", fd["params"] == "base")
-check("the Node Output became an assignment, followed by a return of its name",
-      fd["_children"][-2] == ("assign_variable", {"variable": "text", "value": "raw.upper()"})
-      and fd["_children"][-1] == ("return_statement", {"value": "text"}))
+check(
+    "the Node Output became an assignment, followed by a return of its name",
+    fd["_children"][-2] == ("assign_variable", {"variable": "text", "value": "raw.upper()"})
+    and fd["_children"][-1] == ("return_statement", {"value": "text"}),
+)
 check("the Node Input block is gone from the body", not any(b[0] == "node_input" for b in fd["_children"]))
 check("its ports are the same names as before", node_ports.node_interface(maker) == (["base"], ["text"]))
-check("the first node that used the output now calls the function", info["caller"] == "taker"
-      and nodes[2]["blocks"][0] == ("assign_variable", {"variable": "text", "value": "maker(base)"}))
+check(
+    "the first node that used the output now calls the function",
+    info["caller"] == "taker" and nodes[2]["blocks"][0] == ("assign_variable", {"variable": "text", "value": "maker(base)"}),
+)
 check("the later user did not get a second call", nodes[3]["blocks"] == [("print_output", {"value": "text + '!'"})])
 check("the function is a pure function node, so it is written first", sorted_function_nodes(nodes)[0] is maker)
 after = run(program(nodes))
 check("the program does the same thing as before", after == before)
 
 # no declared outputs: the assigned variables are returned
-n2 = make_node("calc", node_id="c", order=1, blocks=[("assign_variable", {"variable": "a", "value": "1"}),
-                                                     ("assign_variable", {"variable": "b", "value": "2"})])
+n2 = make_node(
+    "calc",
+    node_id="c",
+    order=1,
+    blocks=[("assign_variable", {"variable": "a", "value": "1"}), ("assign_variable", {"variable": "b", "value": "2"})],
+)
 reader = make_node("show", node_id="r", order=2, blocks=[("print_output", {"value": "a + b"})])
 info2 = nf.make_function([n2, reader], n2)
-check("without declared outputs the assigned variables are returned", info2["outputs"] == ["a", "b"]
-      and n2["blocks"][0][1]["_children"][-1] == ("return_statement", {"value": "a, b"}))
+check(
+    "without declared outputs the assigned variables are returned",
+    info2["outputs"] == ["a", "b"] and n2["blocks"][0][1]["_children"][-1] == ("return_statement", {"value": "a, b"}),
+)
 check("and the user unpacks them", reader["blocks"][0] == ("assign_variable", {"variable": "a, b", "value": "calc()"}))
 check("that program still prints 3", run(program([n2, reader])) == ["3"])
 
@@ -109,8 +127,15 @@ check("a name starting with a digit gets a prefix", nf.function_name([], make_no
 
 # a user that is itself a function node needs a hand-made call
 src = make_node("src", node_id="a", order=1, blocks=[("node_output", {"name": "v", "value": "5"})])
-fnuser = make_node("fnuser", node_id="b", order=2, blocks=[("func_def", {"name": "fnuser", "params": "", "_children": [
-    ("print_output", {"value": "v"})]}), ("print_output", {"value": "v"})])    # also runs code, so it is not hoisted
+fnuser = make_node(
+    "fnuser",
+    node_id="b",
+    order=2,
+    blocks=[
+        ("func_def", {"name": "fnuser", "params": "", "_children": [("print_output", {"value": "v"})]}),
+        ("print_output", {"value": "v"}),
+    ],
+)  # also runs code, so it is not hoisted
 info5 = nf.make_function([src, fnuser], src)
 check("a function that used the output is reported, not edited", info5["by_hand"] == ["fnuser"] and info5["caller"] is None)
 print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")

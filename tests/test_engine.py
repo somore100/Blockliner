@@ -46,8 +46,7 @@ def test_node_hierarchy(python_blocks):
     project_code = render_project(equivalent_project, python_blocks)
 
     assert node_code == project_code == "x = 5\nprint(x)\n", (
-        f"Node did not render identically to an equivalent Project!\n"
-        f"node: {node_code!r}\nproject: {project_code!r}"
+        f"Node did not render identically to an equivalent Project!\nnode: {node_code!r}\nproject: {project_code!r}"
     )
 
     # Defaults: node_id/node_type/name are the only required fields
@@ -100,8 +99,12 @@ def test_a2_warn_and_strip_contract():
         node_types_path = os.path.join(pack_dir, "node_types.json")
         json.dump(
             [
-                {"id": "function", "node_kind": "function_definition",
-                 "header_template": "def [[name]]([[params]]):", "is_entry_point": False},
+                {
+                    "id": "function",
+                    "node_kind": "function_definition",
+                    "header_template": "def [[name]]([[params]]):",
+                    "is_entry_point": False,
+                },
                 {"id": "broken_missing_field"},  # missing is_entry_point
                 "not_even_a_dict",
             ],
@@ -114,19 +117,14 @@ def test_a2_warn_and_strip_contract():
         assert "comment_token" not in manifest_out, "bad comment_token must be stripped, not left in place"
         # Derived from the source pack, not a literal: a hardcoded count
         # has gone stale twice already (rename leftovers, new blocks).
-        expected_blocks = len([
-            f for f in os.listdir(os.path.join(V2_ROOT, "languages", "python", "blocks"))
-            if f.endswith(".json")
-        ])
+        expected_blocks = len([f for f in os.listdir(os.path.join(V2_ROOT, "languages", "python", "blocks")) if f.endswith(".json")])
         assert len(blocks_out) == expected_blocks, (
-            f"no block may be dropped over a bad match rule, "
-            f"got {len(blocks_out)} of {expected_blocks}"
+            f"no block may be dropped over a bad match rule, got {len(blocks_out)} of {expected_blocks}"
         )
         assert "match" not in blocks_out["assign_variable"], "assign's broken match must be stripped"
         assert "match" in blocks_out["print_output"], "print's valid match must survive untouched"
         assert manifest_out["node_types"] == [
-            {"id": "function", "node_kind": "function_definition",
-             "header_template": "def [[name]]([[params]]):", "is_entry_point": False}
+            {"id": "function", "node_kind": "function_definition", "header_template": "def [[name]]([[params]]):", "is_entry_point": False}
         ], "only the one valid node_types entry should survive"
     finally:
         shutil.rmtree(tmp)
@@ -144,11 +142,15 @@ def test_a3_marker_roundtrip(python_blocks):
     comment_token = "#"
 
     node_a = Node(
-        node_id=800, node_type="function", name="health",
+        node_id=800,
+        node_type="function",
+        name="health",
         blocks=[BlockInstance("assign_variable", {"variable": "x", "value": "5"})],
     )
     node_b = Node(
-        node_id=801, node_type="function", name="damage",
+        node_id=801,
+        node_type="function",
+        name="damage",
         blocks=[BlockInstance("assign_variable", {"variable": "y", "value": "10"})],
     )
     original_file = BlocklinerFile(filename="game.py", language="python", nodes=[node_a, node_b])
@@ -227,7 +229,12 @@ def main():
         "if_statement",
         {"condition": "x > 3"},
         children=[
-            BlockInstance("print_output", {"value": "x", }),
+            BlockInstance(
+                "print_output",
+                {
+                    "value": "x",
+                },
+            ),
             BlockInstance("list_append", {"list": "my_list", "item": "x"}),
         ],
     )
@@ -238,14 +245,7 @@ def main():
     print(code)
     print("-------------------------------")
 
-    expected = (
-        "x = 5\n"
-        "my_list = [1, 2, 3]\n"
-        "if x > 3:\n"
-        "    print(x)\n"
-        "    my_list.append(x)\n"
-        "print('done')\n"
-    )
+    expected = "x = 5\nmy_list = [1, 2, 3]\nif x > 3:\n    print(x)\n    my_list.append(x)\nprint('done')\n"
     assert code == expected, f"Mismatch!\n--- got ---\n{code!r}\n--- expected ---\n{expected!r}"
     print("\u2713 All assertions passed - engine renders correctly, no eval/exec used.")
 

@@ -1,4 +1,5 @@
 """Pure test: source_writeback (source-first phase 2) - edits go back into only the nodes that changed."""
+
 import os
 import sys
 import tempfile
@@ -22,8 +23,10 @@ def cut_chunks(text):
     return [(i, c) for i, (_n, c) in zip(portable.unique_ids(n for n, _c in cut), cut)]
 
 
-TEXT = ("import os\n\n\ndef greet(name):\n  print( name )   # odd spacing on purpose\n\n\n"
-        "def shout(name):\n    print(name.upper())\n\ngreet('x')\n")
+TEXT = (
+    "import os\n\n\ndef greet(name):\n  print( name )   # odd spacing on purpose\n\n\n"
+    "def shout(name):\n    print(name.upper())\n\ngreet('x')\n"
+)
 chunks = cut_chunks(TEXT)
 check("the file is cut losslessly", sw.join(chunks) == TEXT and len(chunks) >= 3)
 baseline = {i: "gen:" + i for i, _c in chunks}
@@ -38,20 +41,30 @@ check("untouched -> the same bytes (odd formatting kept)", sw.join(sw.plan(chunk
 
 # ---- one node edited: only it changes ----
 new = sw.join(sw.plan(chunks, baseline, current(shout="def shout(name):\n    print(name.lower())\n")))
-check("only the edited node is replaced", "lower" in new and "upper" not in new
-      and new.startswith(TEXT[:TEXT.index("def shout")]) and new.endswith("\n\ngreet('x')\n"))
+check(
+    "only the edited node is replaced",
+    "lower" in new and "upper" not in new and new.startswith(TEXT[: TEXT.index("def shout")]) and new.endswith("\n\ngreet('x')\n"),
+)
 check("the odd spacing of other nodes is untouched", "print( name )   # odd spacing on purpose" in new)
 check("blank lines after the node are kept", "lower())\n\n" in new)
 
 # ---- an edited node takes on the file's indentation ----
-check("indent unit: tabs, 2 spaces, 4 spaces, none", sw.indent_unit("f {\n\tx\n}\n") == "\t"
-      and sw.indent_unit("f:\n  x\n    y\n") == "  " and sw.indent_unit("f:\n    x\n") == "    "
-      and sw.indent_unit("x = 1\n") is None)
-check("generated 4-space code gets tabs", sw.restyle("f {\n    if x {\n        y\n    }\n}\n", "f {\n\tz\n}\n")
-      == "f {\n\tif x {\n\t\ty\n\t}\n}\n")
+check(
+    "indent unit: tabs, 2 spaces, 4 spaces, none",
+    sw.indent_unit("f {\n\tx\n}\n") == "\t"
+    and sw.indent_unit("f:\n  x\n    y\n") == "  "
+    and sw.indent_unit("f:\n    x\n") == "    "
+    and sw.indent_unit("x = 1\n") is None,
+)
+check(
+    "generated 4-space code gets tabs",
+    sw.restyle("f {\n    if x {\n        y\n    }\n}\n", "f {\n\tz\n}\n") == "f {\n\tif x {\n\t\ty\n\t}\n}\n",
+)
 check("or 2 spaces", sw.restyle("f:\n    y\n", "f:\n  z\n") == "f:\n  y\n")
-check("4 spaces / no indentation in the original: unchanged", sw.restyle("f:\n    y\n", "f:\n    z\n") == "f:\n    y\n"
-      and sw.restyle("f:\n    y\n", "x = 1\n") == "f:\n    y\n")
+check(
+    "4 spaces / no indentation in the original: unchanged",
+    sw.restyle("f:\n    y\n", "f:\n    z\n") == "f:\n    y\n" and sw.restyle("f:\n    y\n", "x = 1\n") == "f:\n    y\n",
+)
 tabbed = [("t_f", "func f() {\n\tx()\n}\n"), ("t_g", "func g() {\n}\n")]
 out = sw.join(sw.plan(tabbed, {"t_f": "a", "t_g": "b"}, [("t_f", "func f() {\n    y()\n}\n"), ("t_g", "b")]))
 check("an edited node in a tab-indented file is written with tabs", out == "func f() {\n\ty()\n}\nfunc g() {\n}\n")
@@ -74,6 +87,7 @@ check("a missing final newline never glues lines", "    pass\n\ndef c" in out an
 
 # ---- reading and writing files ----
 with tempfile.TemporaryDirectory() as d:
+
     def put(name, data):
         p = os.path.join(d, name)
         with open(p, "wb") as f:
@@ -102,25 +116,31 @@ with tempfile.TemporaryDirectory() as d:
     check("a missing file is refused, not raised", s is None)
     p = put("h.py", b"x\n")
     size, mtime, digest = sw.write_source(p, "yy\n", sw.Source("", "\n", False))
-    check("write_source reports what is on disk", size == 3 and digest == sw.hash_file(p)
-          and not [n for n in os.listdir(d) if n.endswith(".tmp")])
+    check(
+        "write_source reports what is on disk",
+        size == 3 and digest == sw.hash_file(p) and not [n for n in os.listdir(d) if n.endswith(".tmp")],
+    )
 
 ch = [("a", "def a():\n    pass\n\n\n"), ("b", "def b():\n    pass\n\n\n"), ("c", "def c():\n    pass\n")]
 base = {"a": "A", "b": "B", "c": "C"}
 cur = [("a", "A"), ("b", "B"), ("c", "C")]
 check("no new order -> same chunks", sw.plan(ch, base, cur) == ch and sw.plan(ch, base, cur, ["a", "b", "c"]) == ch)
 moved = sw.join(sw.plan(ch, base, cur, ["c", "a", "b"]))
-check("a moved node moves its text, gaps stay alike",
-      moved == "def c():\n    pass\n\n\ndef a():\n    pass\n\n\ndef b():\n    pass\n")
+check("a moved node moves its text, gaps stay alike", moved == "def c():\n    pass\n\n\ndef a():\n    pass\n\n\ndef b():\n    pass\n")
 
 import source_rename as sr
+
 code = "def old(x):\n    return x  # old\n\n\nprint('old', old(1), obj.old, f(old=2))\n"
 out, n = sr.rename_in_text(code, "old", "new")
-check("rename touches the definition and calls, not strings, comments, attributes or keyword names",
-      out == "def new(x):\n    return x  # old\n\n\nprint('old', new(1), obj.old, f(old=2))\n" and n == 2)
+check(
+    "rename touches the definition and calls, not strings, comments, attributes or keyword names",
+    out == "def new(x):\n    return x  # old\n\n\nprint('old', new(1), obj.old, f(old=2))\n" and n == 2,
+)
 rc, skipped, applied = sr.apply_renames([("a", "def old():\n    pass\n"), ("b", "old()\n")], {"a": ("old", "new")})
-check("apply_renames renames across chunks", rc == [("a", "def new():\n    pass\n"), ("b", "new()\n")] and not skipped
-      and applied == [("old", "new")])
+check(
+    "apply_renames renames across chunks",
+    rc == [("a", "def new():\n    pass\n"), ("b", "new()\n")] and not skipped and applied == [("old", "new")],
+)
 rc, skipped, _a = sr.apply_renames([("a", "def old():\n    pass\n"), ("b", "new = 1\n")], {"a": ("old", "new")})
 check("a name already in use is refused", skipped and rc[0][1].startswith("def old"))
 rc, skipped, _a = sr.apply_renames([("a", "def old():\n    pass\n")], {"a": ("old", "class")})
@@ -128,22 +148,34 @@ check("a keyword is refused", skipped)
 
 js = 'function old(a) {\n  // old here\n  return "old" + obj.old + `old ${a}` + old(a);\n}\nconst o = {old: 1, k: old};\n'
 out, n = sr.rename_in_text(js, "old", "nu", "javascript")
-check("JS: definition, calls and values are renamed; comments, strings, members and object keys are not",
-      out == 'function nu(a) {\n  // old here\n  return "old" + obj.old + `old ${a}` + nu(a);\n}\nconst o = {old: 1, k: nu};\n' and n == 3)
+check(
+    "JS: definition, calls and values are renamed; comments, strings, members and object keys are not",
+    out == 'function nu(a) {\n  // old here\n  return "old" + obj.old + `old ${a}` + nu(a);\n}\nconst o = {old: 1, k: nu};\n' and n == 3,
+)
 rs = "fn old<'a>(x: &'a str) -> char { let c = 'o'; Self::old(x); old(x); c }\n"
 out, n = sr.rename_in_text(rs, "old", "nu", "rust")
-check("Rust: lifetimes are not strings, paths are members",
-      out == "fn nu<'a>(x: &'a str) -> char { let c = 'o'; Self::old(x); nu(x); c }\n" and n == 2)
+check(
+    "Rust: lifetimes are not strings, paths are members",
+    out == "fn nu<'a>(x: &'a str) -> char { let c = 'o'; Self::old(x); nu(x); c }\n" and n == 2,
+)
 go = 'func old() {\n\t/* old\n\told */ x := "a\\"old"; old()\n}\n'
 out, n = sr.rename_in_text(go, "old", "nu", "go")
 check("Go: block comments and escaped quotes", out == 'func nu() {\n\t/* old\n\told */ x := "a\\"old"; nu()\n}\n' and n == 2)
-check("declares() sees the declaration line", sr.declares("// c\nfunc old() {}\n", "old", "go")
-      and not sr.declares("x := old()\n", "old", "go") and sr.declares("async def old():\n  pass", "old", "python"))
-check("a name that is not valid in the language is refused", not sr.valid_name("a-b", "javascript")
-      and not sr.valid_name("class", "python") and sr.valid_name("$x1", "javascript"))
+check(
+    "declares() sees the declaration line",
+    sr.declares("// c\nfunc old() {}\n", "old", "go")
+    and not sr.declares("x := old()\n", "old", "go")
+    and sr.declares("async def old():\n  pass", "old", "python"),
+)
+check(
+    "a name that is not valid in the language is refused",
+    not sr.valid_name("a-b", "javascript") and not sr.valid_name("class", "python") and sr.valid_name("$x1", "javascript"),
+)
 
-check("module names", sr.module_name("pkg/utils.py") == "pkg.utils" and sr.module_name("pkg/__init__.py") == "pkg"
-      and sr.module_name("u.py") == "u")
+check(
+    "module names",
+    sr.module_name("pkg/utils.py") == "pkg.utils" and sr.module_name("pkg/__init__.py") == "pkg" and sr.module_name("u.py") == "u",
+)
 t, n = sr.rename_imports("from utils import old, keep\nold()\nobj.old()\n", "main.py", "utils", "old", "nu")
 check("from-import: the import and the bare uses", t == "from utils import nu, keep\nnu()\nobj.old()\n" and n == 2)
 t, n = sr.rename_imports("from utils import old as o\no()\n", "main.py", "utils", "old", "nu")

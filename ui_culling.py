@@ -4,20 +4,22 @@ A box is ~25 Tk widgets, so 1000 nodes meant ~28k widgets and a ~1.5 s rebuild o
 the boxes inside the view (plus a margin of one screen) are built; the rest stay as plain model data ("ghosts").
 Wires still run to ghosts (drawn to where the box would be), and panning, zooming and editing build / drop boxes as
 the view moves. Below CULL_AT nothing changes: every box is built, as before."""
+
 import tkinter as tk
 
 from canvas_view import NODE_W
 from nodes_model import find_node_by_id
 
-CULL_AT = 80             # shown nodes above which boxes are built only near the view
-BUILD_MARGIN = 0.5       # screens beyond the view that get real boxes
-KEEP_MARGIN = 1.25       # boxes farther out than this are dropped again
-GHOST_H = 110            # model height of a box that is not built (wire anchor, hit-test)
+CULL_AT = 80  # shown nodes above which boxes are built only near the view
+BUILD_MARGIN = 0.5  # screens beyond the view that get real boxes
+KEEP_MARGIN = 1.25  # boxes farther out than this are dropped again
+GHOST_H = 110  # model height of a box that is not built (wire anchor, hit-test)
 CULL_DELAY_MS = 120
 
 
 class Ghost:
     """Stands in for a box that is not built, where only its size is asked."""
+
     def __init__(self, w, h):
         self._w, self._h = int(w), int(h)
 

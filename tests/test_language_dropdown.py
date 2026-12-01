@@ -3,6 +3,7 @@ Scripted UI test (run under Xvfb): the language dropdown is ordered, shows
 section headings only when there is more than one kind of language, and a
 heading can't be chosen.
 """
+
 import json
 import os
 import shutil
@@ -47,7 +48,9 @@ def main():
 
         app.lang_var.set(heads[1])
         app.on_language_pick()
-        check("choosing a heading changes nothing", app.lang_var.get() == "python" and app.tabs[app.active_tab_index]["language"] == "python")
+        check(
+            "choosing a heading changes nothing", app.lang_var.get() == "python" and app.tabs[app.active_tab_index]["language"] == "python"
+        )
     finally:
         app.destroy()
         shutil.rmtree(work, ignore_errors=True)

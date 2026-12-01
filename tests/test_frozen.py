@@ -1,13 +1,19 @@
 """A frozen node survives save/reload (project file and portable form) and counts as protected (pure)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import portable as P, project_file, nodes_model
 from nodes_model import make_node
 
 fails = []
+
+
 def check(label, ok):
     print(f"[{'OK' if ok else 'FAIL'}] {label}")
-    if not ok: fails.append(label)
+    if not ok:
+        fails.append(label)
+
 
 a = make_node("keep", node_id="a1", order=1)
 a["frozen"] = True

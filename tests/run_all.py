@@ -12,6 +12,7 @@
 Exit status 0 when nothing unexpected failed. Known failures live in tests/expected_failures.txt.
 Why each test runs apart: the app is one big window object, a test that dies or hangs must not take the
 others with it, and a test must never read or write the real user data folder."""
+
 import argparse
 import os
 import re
@@ -52,8 +53,16 @@ def run_test(path, timeout, python):
     env = dict(os.environ, BLOCKLINER_DATA_DIR=data, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     start = time.time()
     try:
-        done = subprocess.run(python + [os.path.join(HERE, "run_one.py"), path], cwd=ROOT, env=env,
-                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        done = subprocess.run(
+            python + [os.path.join(HERE, "run_one.py"), path],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
         out = (done.stdout or "") + (done.stderr or "")
         status = "PASS" if done.returncode == 0 else "FAIL"
         if status == "FAIL":
@@ -83,8 +92,14 @@ def main():
 
     # On a Linux desktop the tests run on a hidden screen: much faster (compositor and focus handling are what
     # make them crawl on a real desktop) and the test windows do not flash up while you work.
-    if (sys.platform.startswith("linux") and not args.live and not args.no_xvfb and not os.environ.get("CI")
-            and not args.pure and shutil.which("xvfb-run")):
+    if (
+        sys.platform.startswith("linux")
+        and not args.live
+        and not args.no_xvfb
+        and not os.environ.get("CI")
+        and not args.pure
+        and shutil.which("xvfb-run")
+    ):
         cmd = ["xvfb-run", "-a", "-s", "-screen 0 1600x1000x24", sys.executable, os.path.abspath(__file__), "--no-xvfb"] + sys.argv[1:]
         return subprocess.call(cmd)
     files = sorted(f for f in os.listdir(HERE) if f.startswith("test_") and f.endswith(".py"))

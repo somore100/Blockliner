@@ -1,4 +1,5 @@
 """The project's list of required packages: kept with the project, installed before a run, edited in a dialog."""
+
 import tkinter as tk
 from tkinter import filedialog
 
@@ -7,7 +8,6 @@ from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
 
 class RequirementsMixin:
-
     def project_requirements(self):
         return requirements.clean(self.workspaces[self.active_ws_index].get("requirements"))
 
@@ -38,10 +38,18 @@ class RequirementsMixin:
         win.geometry("460x420")
         win.configure(bg=DARK_PANEL)
         win.transient(self)
-        tk.Label(win, text="Packages this project needs", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
-        tk.Label(win, text="One per line, like requirements.txt (requests, numpy>=1.24). Run installs what is missing\n"
-                           "into Blockliner's own environment first.", bg=DARK_PANEL, fg="#aaaaaa", justify="left",
-                 font=("Segoe UI", 9)).pack(anchor="w", padx=14)
+        tk.Label(win, text="Packages this project needs", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 12, "bold")).pack(
+            anchor="w", padx=14, pady=(12, 2)
+        )
+        tk.Label(
+            win,
+            text="One per line, like requirements.txt (requests, numpy>=1.24). Run installs what is missing\n"
+            "into Blockliner's own environment first.",
+            bg=DARK_PANEL,
+            fg="#aaaaaa",
+            justify="left",
+            font=("Segoe UI", 9),
+        ).pack(anchor="w", padx=14)
         box = tk.Text(win, height=12, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, font=("Consolas", 10), relief=tk.FLAT)
         box.pack(fill=tk.BOTH, expand=True, padx=14, pady=8)
         box.insert("1.0", requirements.to_text(self.project_requirements()))
@@ -65,8 +73,13 @@ class RequirementsMixin:
                 status.config(text="No other packages found in the code's imports.", fg="#4ec9b0")
 
         def export():
-            path = filedialog.asksaveasfilename(parent=win, defaultextension=".txt", initialfile="requirements.txt",
-                                                filetypes=[("Text", "*.txt"), ("All Files", "*.*")], title="Export requirements.txt")
+            path = filedialog.asksaveasfilename(
+                parent=win,
+                defaultextension=".txt",
+                initialfile="requirements.txt",
+                filetypes=[("Text", "*.txt"), ("All Files", "*.*")],
+                title="Export requirements.txt",
+            )
             if path:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(requirements.to_text(entries()))
@@ -78,7 +91,9 @@ class RequirementsMixin:
 
         row = tk.Frame(win, bg=DARK_PANEL)
         row.pack(fill=tk.X, padx=14, pady=(4, 12))
-        flat = dict(bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2", padx=10, pady=3, activebackground="#555555", activeforeground="white")
+        flat = dict(
+            bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2", padx=10, pady=3, activebackground="#555555", activeforeground="white"
+        )
         tk.Button(row, text="Find in code", command=find, **flat).pack(side=tk.LEFT)
         tk.Button(row, text="Export requirements.txt…", command=export, **flat).pack(side=tk.LEFT, padx=6)
         tk.Button(row, text="Save", command=save, bg=DARK_ACCENT, fg="white", relief=tk.FLAT, padx=14, pady=3).pack(side=tk.RIGHT)

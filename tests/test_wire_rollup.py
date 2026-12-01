@@ -1,18 +1,27 @@
 """Rolled-up wires (pure rules, no Tk)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import wire_rollup as wr
 import wire_kinds as wk
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 def n(i, refs=(), kinds=None, uses=(), kids=None):
     d = {"id": i, "references": list(refs), "ref_kinds": kinds or {}, "data_uses": list(uses)}
-    if kids is not None: d["kind"] = "category"; d["child_nodes"] = kids
+    if kids is not None:
+        d["kind"] = "category"
+        d["child_nodes"] = kids
     return d
+
 
 def main():
     cat = n("cat", kids=[n("x"), n("y")])
@@ -21,8 +30,7 @@ def main():
     e = wr.rolled_edges([n("a"), n("cat", kids=[n("x", refs=["a"])])])
     check("call out of a category", [(x["src"], x["dst"]) for x in e] == [("cat", "a")])
     check("calls inside one category are not drawn", wr.rolled_edges([n("cat", kids=[n("x"), n("y", refs=["x"])])]) == [])
-    check("plain visible-to-visible edges are left to the normal wires",
-          wr.rolled_edges([n("a", refs=["b"]), n("b")]) == [])
+    check("plain visible-to-visible edges are left to the normal wires", wr.rolled_edges([n("a", refs=["b"]), n("b")]) == [])
     e = wr.rolled_edges([n("a", refs=["x", "y"]), n("cat", kids=[n("x"), n("y")])])
     check("two calls into one box merge, count 2", len(e) == 1 and e[0]["count"] == 2)
     e = wr.rolled_edges([n("a", refs=["x"], kinds={"x": "data"}), n("c", kids=[n("x")])])
@@ -45,4 +53,6 @@ def main():
     print("\nFAILURES:" if FAILURES else "\nALL OK", FAILURES or "")
     sys.exit(1 if FAILURES else 0)
 
-if __name__ == "__main__": main()
+
+if __name__ == "__main__":
+    main()

@@ -1,9 +1,17 @@
 """A tiny extension used by tests/test_ext_runner.py: behaviour chosen by argv[1]."""
+
 import json, sys, time
+
 mode = sys.argv[1]
 
-def send(o): print(json.dumps(o), flush=True)
-def log(t): print(t, file=sys.stderr, flush=True)
+
+def send(o):
+    print(json.dumps(o), flush=True)
+
+
+def log(t):
+    print(t, file=sys.stderr, flush=True)
+
 
 if mode == "silent":
     time.sleep(30)

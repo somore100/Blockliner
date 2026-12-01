@@ -19,6 +19,7 @@ loaded read-only: every edit raises ReadOnlyError.
 The tree knows nothing about widget kinds. Pass `is_container(type)` (from the
 pack) to stop children being added to leaf widgets; the default allows any.
 """
+
 import copy
 import json
 import keyword
@@ -42,22 +43,28 @@ def _default_id():
 
 
 def make_widget(wtype, name, widget_id, props=None, layout=None, design=None):
-    return {"id": widget_id, "type": wtype, "name": name,
-            "props": dict(props or {}), "layout": dict(layout or {}),
-            "events": {}, "design": dict(design or {}), "children": []}
+    return {
+        "id": widget_id,
+        "type": wtype,
+        "name": name,
+        "props": dict(props or {}),
+        "layout": dict(layout or {}),
+        "events": {},
+        "design": dict(design or {}),
+        "children": [],
+    }
 
 
 class UITree:
-    def __init__(self, pack_id, root=None, is_container=None, id_factory=None,
-                 extra=None, read_only=False):
+    def __init__(self, pack_id, root=None, is_container=None, id_factory=None, extra=None, read_only=False):
         self.pack_id = pack_id
         self.root = root
-        self.extra = dict(extra or {})          # unknown top-level keys, kept verbatim
+        self.extra = dict(extra or {})  # unknown top-level keys, kept verbatim
         self.read_only = read_only
         self._is_container = is_container or (lambda _t: True)
         self._new_id = id_factory or _default_id
         self._undo, self._redo = [], []
-        self._last_key = None                   # coalescing key of the last edit
+        self._last_key = None  # coalescing key of the last edit
 
     # ---- construction / persistence -------------------------------------
     @classmethod
@@ -68,9 +75,14 @@ class UITree:
 
     def to_dict(self):
         doc = dict(self.extra)
-        doc.update({"format": FORMAT, "version": VERSION if not self.read_only
-                    else self.extra.get("version", VERSION),
-                    "pack": self.pack_id, "root": copy.deepcopy(self.root)})
+        doc.update(
+            {
+                "format": FORMAT,
+                "version": VERSION if not self.read_only else self.extra.get("version", VERSION),
+                "pack": self.pack_id,
+                "root": copy.deepcopy(self.root),
+            }
+        )
         return doc
 
     @classmethod
@@ -88,8 +100,7 @@ class UITree:
         cls._check_node(root, seen, set())
         known = {"format", "pack", "root"}
         extra = {k: v for k, v in doc.items() if k not in known}
-        return cls(doc.get("pack", ""), root=copy.deepcopy(root), extra=extra,
-                   read_only=version > VERSION, **kw)
+        return cls(doc.get("pack", ""), root=copy.deepcopy(root), extra=extra, read_only=version > VERSION, **kw)
 
     @classmethod
     def _check_node(cls, node, seen, path):
@@ -103,8 +114,7 @@ class UITree:
         seen.add(wid)
         if not isinstance(node.get("type"), str):
             raise ValueError(f"widget '{wid}' has no type")
-        for key, kind in (("props", dict), ("layout", dict), ("events", dict),
-                          ("design", dict), ("children", list)):
+        for key, kind in (("props", dict), ("layout", dict), ("events", dict), ("design", dict), ("children", list)):
             node.setdefault(key, kind())
             if not isinstance(node[key], kind):
                 raise ValueError(f"widget '{wid}': '{key}' has the wrong shape")
@@ -198,8 +208,7 @@ class UITree:
         parent = self._get(parent_id)
         self._check_parent(parent)
         self._checkpoint()
-        node = make_widget(wtype, self.unique_name(name or wtype), self._new_id(),
-                           props, layout, design)
+        node = make_widget(wtype, self.unique_name(name or wtype), self._new_id(), props, layout, design)
         kids = parent["children"]
         kids.insert(len(kids) if index is None else max(0, min(index, len(kids))), node)
         return node["id"]
@@ -274,7 +283,7 @@ class UITree:
         move a widget into another container). "layout" replaces the whole
         layout when "parent" changes, else it is merged."""
         nodes = {wid: self._get(wid) for wid in changes}
-        for wid, change in changes.items():               # check everything before changing anything
+        for wid, change in changes.items():  # check everything before changing anything
             if "parent" in change:
                 if wid == self.root["id"]:
                     raise ValueError("the root widget can't be moved")

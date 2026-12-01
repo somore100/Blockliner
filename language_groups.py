@@ -8,9 +8,10 @@ Order is fixed and predictable (no "recent first", which would move the items
 under the mouse): the built-in languages in their usual order, then the user's
 own alphabetically.
 """
+
 KINDS = (("code", "Code languages"), ("text", "Text and data"), ("workflow", "Workflows and scripts"))
 OTHER = ("other", "Other")
-HEADER = "── "          # a dropdown row starting with this is a heading, not a language
+HEADER = "── "  # a dropdown row starting with this is a heading, not a language
 HEADER_END = " ──"
 
 
@@ -32,7 +33,7 @@ def groups(kinds, preset=()):
     """[(kind, label, [language, ...])] for {language: kind}; empty groups left out."""
     out = []
     known = {k for k, _label in KINDS}
-    kinds = {l: (k if k in known else OTHER[0]) for l, k in kinds.items()}      # never lose a language
+    kinds = {l: (k if k in known else OTHER[0]) for l, k in kinds.items()}  # never lose a language
     for kind, label in (*KINDS, OTHER):
         members = sorted((l for l, k in kinds.items() if k == kind), key=lambda l: sort_key(l, list(preset)))
         if members:

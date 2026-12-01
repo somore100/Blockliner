@@ -1,5 +1,6 @@
 """UI-builder nodes inside the app: creating them and keeping their derived
 code current. The pure logic is in ui_node.py; the widget tree in ui_tree.py."""
+
 import os
 import tkinter as tk
 import uuid
@@ -15,7 +16,6 @@ UI_PACKS_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui_pac
 
 
 class UINodeMixin:
-
     def ui_packs_for(self, lang):
         """Every UI library (pack) for this language, default first (cached)."""
         cache = self.__dict__.setdefault("_ui_pack_cache", {})
@@ -86,28 +86,51 @@ class UINodeMixin:
         win.transient(self)
         result = {"pack": None}
         choice = tk.StringVar(value=packs[0].id)
-        tk.Label(win, text="Which UI library is this window for?", bg=DARK_PANEL, fg=DARK_FG,
-                 font=("Segoe UI", 11, "bold"), anchor="w").pack(fill=tk.X, padx=16, pady=(14, 2))
-        tk.Label(win, text="Later windows in this file use the same one.", bg=DARK_PANEL, fg="#888888",
-                 font=("Segoe UI", 9), anchor="w").pack(fill=tk.X, padx=16, pady=(0, 8))
+        tk.Label(
+            win, text="Which UI library is this window for?", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 11, "bold"), anchor="w"
+        ).pack(fill=tk.X, padx=16, pady=(14, 2))
+        tk.Label(
+            win, text="Later windows in this file use the same one.", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 9), anchor="w"
+        ).pack(fill=tk.X, padx=16, pady=(0, 8))
         for p in packs:
             row = tk.Frame(win, bg=DARK_PANEL)
             row.pack(fill=tk.X, padx=16, pady=3)
-            tk.Radiobutton(row, text=p.label, variable=choice, value=p.id, bg=DARK_PANEL, fg=DARK_FG,
-                           selectcolor=DARK_BG, activebackground=DARK_PANEL, activeforeground=DARK_FG,
-                           font=("Segoe UI", 10, "bold"), anchor="w").pack(fill=tk.X)
+            tk.Radiobutton(
+                row,
+                text=p.label,
+                variable=choice,
+                value=p.id,
+                bg=DARK_PANEL,
+                fg=DARK_FG,
+                selectcolor=DARK_BG,
+                activebackground=DARK_PANEL,
+                activeforeground=DARK_FG,
+                font=("Segoe UI", 10, "bold"),
+                anchor="w",
+            ).pack(fill=tk.X)
             if p.description:
-                tk.Label(row, text=p.description, bg=DARK_PANEL, fg="#9a9a9a", font=("Segoe UI", 9), wraplength=380,
-                         justify=tk.LEFT, anchor="w").pack(fill=tk.X, padx=(24, 0))
+                tk.Label(
+                    row, text=p.description, bg=DARK_PANEL, fg="#9a9a9a", font=("Segoe UI", 9), wraplength=380, justify=tk.LEFT, anchor="w"
+                ).pack(fill=tk.X, padx=(24, 0))
 
         def done(ok):
             result["pack"] = next((p for p in packs if p.id == choice.get()), None) if ok else None
             win.destroy()
+
         bar = tk.Frame(win, bg=DARK_PANEL)
         bar.pack(fill=tk.X, padx=16, pady=14)
         for text, ok in (("Cancel", False), ("Use this", True)):
-            tk.Button(bar, text=text, command=lambda ok=ok: done(ok), bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT,
-                      padx=10, activebackground=DARK_BORDER, activeforeground=DARK_FG).pack(side=tk.RIGHT, padx=(6, 0))
+            tk.Button(
+                bar,
+                text=text,
+                command=lambda ok=ok: done(ok),
+                bg=DARK_BG,
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                padx=10,
+                activebackground=DARK_BORDER,
+                activeforeground=DARK_FG,
+            ).pack(side=tk.RIGHT, padx=(6, 0))
         win.bind("<Return>", lambda e: done(True))
         win.bind("<Escape>", lambda e: done(False))
         win.protocol("WM_DELETE_WINDOW", lambda: done(False))
@@ -117,11 +140,13 @@ class UINodeMixin:
 
     def _ui_handler_resolver(self, tab):
         """target node id -> the function name an event handler is called by."""
+
         def resolve(target_id):
             node = find_node_by_id(tab["nodes"], target_id)
             if node is None or node.get("kind", "function") != "function":
                 return None
             return ui_node.function_name(node) if ui_node.is_ui_node(node) else node["name"]
+
         return resolve
 
     def regenerate_ui_nodes(self):
@@ -162,11 +187,9 @@ class UINodeMixin:
             return None
         pack = self.choose_ui_pack(tab)
         if pack is None:
-            return None                                  # cancelled
-        root_type = next((t for t in pack.root_types if pack.widget(t).get("no_run")), pack.root_types[0]) \
-            if popup else pack.root_types[0]
-        tree = UITree.new(pack.id, root_type=root_type, root_name="root", props=pack.defaults(root_type),
-                          is_container=pack.is_container)
+            return None  # cancelled
+        root_type = next((t for t in pack.root_types if pack.widget(t).get("no_run")), pack.root_types[0]) if popup else pack.root_types[0]
+        tree = UITree.new(pack.id, root_type=root_type, root_name="root", props=pack.defaults(root_type), is_container=pack.is_container)
         return ui_node.make_ui_node(name, str(uuid.uuid4())[:8], tree, order=next_order(tab["nodes"]))
 
     def reconcile_imported_ui_nodes(self, nodes, codes):
@@ -184,4 +207,5 @@ class UINodeMixin:
                     if pack is None or not ui_node.matches_code(node, pack, codes.get(node["id"], ""), resolve):
                         ui_node.detach(node)
                 walk(node.get("child_nodes") or [])
+
         walk(nodes)

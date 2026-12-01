@@ -23,9 +23,7 @@ def validate_manifest(manifest, pack_name="<unknown>"):
         if field not in manifest:
             errors.append(f"{pack_name}: manifest.json missing required field '{field}'")
         elif not isinstance(manifest[field], expected_type):
-            errors.append(
-                f"{pack_name}: manifest.json field '{field}' must be a {expected_type.__name__}"
-            )
+            errors.append(f"{pack_name}: manifest.json field '{field}' must be a {expected_type.__name__}")
     return errors
 
 
@@ -126,9 +124,7 @@ def validate_block_match(match, block_id, pack_name="<unknown>"):
     else:
         for slot, source in match["slot_map"].items():
             if not isinstance(slot, str) or not isinstance(source, str):
-                warnings.append(
-                    f"block '{block_id}' in pack '{pack_name}': 'match.slot_map' keys and values must be strings"
-                )
+                warnings.append(f"block '{block_id}' in pack '{pack_name}': 'match.slot_map' keys and values must be strings")
                 break
 
     return warnings

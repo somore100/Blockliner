@@ -2,6 +2,7 @@
 Scripted UI test (run under Xvfb): the depot window lists packages and installs
 one, leaving it switched off.
 """
+
 import json
 import os
 import sys
@@ -35,9 +36,19 @@ def main():
         pkg = os.path.join(depot_dir, "tool")
         os.makedirs(pkg)
         with open(os.path.join(pkg, "extension.json"), "w") as f:
-            json.dump({"format": "blockliner-extension", "version": 1, "id": "acme/tool", "name": "Acme Tool",
-                       "extension_version": "1.0.0", "requires": {"api": "1.0"}, "permissions": ["project.read"],
-                       "enabled_by_default": True}, f)
+            json.dump(
+                {
+                    "format": "blockliner-extension",
+                    "version": 1,
+                    "id": "acme/tool",
+                    "name": "Acme Tool",
+                    "extension_version": "1.0.0",
+                    "requires": {"api": "1.0"},
+                    "permissions": ["project.read"],
+                    "enabled_by_default": True,
+                },
+                f,
+            )
 
         app = BlocklinerUI(initial_lang="python", languages_path="languages")
         app.save_app_settings = lambda: None
@@ -58,8 +69,10 @@ def main():
         install.invoke()
         app.update()
         check("it was copied into the extensions folder", os.path.isfile(os.path.join(user_root, "acme-tool", "extension.json")))
-        check("it is switched off, even though its manifest says on by default",
-              app.settings.get("extensions_enabled", {}).get("acme/tool") is False)
+        check(
+            "it is switched off, even though its manifest says on by default",
+            app.settings.get("extensions_enabled", {}).get("acme/tool") is False,
+        )
         check("the app knows it now", any(e["manifest"] and e["manifest"]["id"] == "acme/tool" for e in app._ext_all))
         check("the list now says Installed", "Installed" in table.item("0", "values"))
         check("Install is no longer offered", str(install.cget("state")) == "disabled")

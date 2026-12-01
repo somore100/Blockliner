@@ -1,4 +1,5 @@
 """Layer navigation (Files/Nodes/Blocks/Code), keybinds, panel show/hide, workspace refresh."""
+
 import tkinter as tk
 from tkinter import simpledialog
 import uuid
@@ -6,24 +7,35 @@ import doc_types
 import ui_node
 from editors import EditorContext
 from nodes_model import find_node_by_id, make_node, next_order, normalize_orders
-from ui_common import BLOCK_CHUNK, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL, DEFAULT_SETTINGS, KEYBIND_ACTIONS, TEXT_INPUT_CLASSES, keybind_is_bare
+from ui_common import (
+    BLOCK_CHUNK,
+    DARK_ACCENT,
+    DARK_BG,
+    DARK_BORDER,
+    DARK_FG,
+    DARK_HOVER,
+    DARK_PANEL,
+    DEFAULT_SETTINGS,
+    KEYBIND_ACTIONS,
+    TEXT_INPUT_CLASSES,
+    keybind_is_bare,
+)
 from ui_widgets import BlockWidget
 from ui_multiopen import NodeMarkerRow
 from multi_open import NODE_MARK
 
 
 class LayersMixin:
-    
     def breadcrumb_segments(self):
         """[(label, action | None)] for the trail; the last item is where
         you are (no action). Each action jumps straight to that level."""
-        segs = [("\U0001F4C1 Files", self.switch_to_files_view)]
+        segs = [("\U0001f4c1 Files", self.switch_to_files_view)]
         if self.view_mode == "files" or not getattr(self, "tabs", None):
             segs[0] = (segs[0][0], None)
             return segs
         tab = self.tabs[self.active_tab_index]
         path = tab.get("file_view_path", []) if self.view_mode == "file" else []
-        segs.append(("\U0001F4C4 " + tab["title"], lambda: self.goto_file_level(0)))
+        segs.append(("\U0001f4c4 " + tab["title"], lambda: self.goto_file_level(0)))
         if self.view_mode == "node":
             # open_node never leaves a class path set, so rebuild it from the node's owner
             path = self.owner_path(tab, tab.get("active_node_id"))
@@ -36,7 +48,7 @@ class LayersMixin:
             if together:
                 segs.append((together, None))
             else:
-                segs.append(("\U0001F9E9 " + self.get_active_node(tab)["name"], None))
+                segs.append(("\U0001f9e9 " + self.get_active_node(tab)["name"], None))
                 spec = self.current_editor()
                 if spec is not None:
                     segs.append((spec.title, None))
@@ -45,6 +57,7 @@ class LayersMixin:
 
     def owner_path(self, tab, node_id):
         """Ids of the class/category nodes containing node_id, outermost first."""
+
         def walk(nodes, trail):
             for n in nodes:
                 if n.get("id") == node_id:
@@ -53,6 +66,7 @@ class LayersMixin:
                 if found is not None:
                     return found
             return None
+
         return walk(tab["nodes"], []) or []
 
     def goto_file_level(self, depth):
@@ -70,14 +84,11 @@ class LayersMixin:
         segs = self.breadcrumb_segments()
         for i, (label, action) in enumerate(segs):
             if i:
-                tk.Label(self.crumb_bar, text="›", bg=DARK_PANEL, fg="#666666",
-                         font=("Segoe UI", 10)).pack(side=tk.LEFT)
+                tk.Label(self.crumb_bar, text="›", bg=DARK_PANEL, fg="#666666", font=("Segoe UI", 10)).pack(side=tk.LEFT)
             if action is None:
-                tk.Label(self.crumb_bar, text=label, bg=DARK_PANEL, fg="#ffffff",
-                         font=("Segoe UI", 9, "bold"), padx=6).pack(side=tk.LEFT)
+                tk.Label(self.crumb_bar, text=label, bg=DARK_PANEL, fg="#ffffff", font=("Segoe UI", 9, "bold"), padx=6).pack(side=tk.LEFT)
             else:
-                b = tk.Label(self.crumb_bar, text=label, bg=DARK_PANEL, fg=DARK_FG,
-                             font=("Segoe UI", 9), padx=6, cursor="hand2")
+                b = tk.Label(self.crumb_bar, text=label, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9), padx=6, cursor="hand2")
                 b.pack(side=tk.LEFT)
                 b.bind("<Button-1>", lambda e, a=action: a())
                 b.bind("<Enter>", lambda e, w=b: w.config(fg=DARK_ACCENT))
@@ -94,28 +105,39 @@ class LayersMixin:
             return
         if self.view_mode == "files":
             tk.Label(
-                self.node_nav_frame, text="\U0001F4C1 All Files \u2014 choose a file",
-                bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)
+                self.node_nav_frame, text="\U0001f4c1 All Files \u2014 choose a file", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)
             ).pack(side=tk.LEFT, padx=(0, 10))
             tk.Button(
-                self.node_nav_frame, text="+ New File", bg="#3a3a3a", fg=DARK_FG,
-                relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                command=self.new_tab
+                self.node_nav_frame,
+                text="+ New File",
+                bg="#3a3a3a",
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9),
+                command=self.new_tab,
             ).pack(side=tk.LEFT, padx=(0, 4))
             if not self.files_view_code_mode:
                 tk.Button(
-                    self.node_nav_frame, text="\u25ad New Group", bg="#3a3a3a", fg=DARK_FG,
-                    relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                    command=self.add_group_in_view
+                    self.node_nav_frame,
+                    text="\u25ad New Group",
+                    bg="#3a3a3a",
+                    fg=DARK_FG,
+                    relief=tk.FLAT,
+                    cursor="hand2",
+                    font=("Segoe UI", 9),
+                    command=self.add_group_in_view,
                 ).pack(side=tk.LEFT, padx=(0, 10))
             code_toggle_active = self.files_view_code_mode
             tk.Button(
                 self.node_nav_frame,
-                text=("\U0001F5BC View Canvas" if code_toggle_active else "\U0001F4C4 View Code"),
+                text=("\U0001f5bc View Canvas" if code_toggle_active else "\U0001f4c4 View Code"),
                 bg=(DARK_ACCENT if code_toggle_active else "#3a3a3a"),
                 fg=("#ffffff" if code_toggle_active else DARK_FG),
-                relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                command=self.toggle_files_view_code_mode
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9),
+                command=self.toggle_files_view_code_mode,
             ).pack(side=tk.LEFT)
             return
 
@@ -126,56 +148,92 @@ class LayersMixin:
             path = tab.get("file_view_path", [])
             if path:
                 tk.Button(
-                    self.node_nav_frame, text="\u2190 Back", bg="#3a3a3a", fg=DARK_FG,
-                    relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                    command=self.file_view_go_back
+                    self.node_nav_frame,
+                    text="\u2190 Back",
+                    bg="#3a3a3a",
+                    fg=DARK_FG,
+                    relief=tk.FLAT,
+                    cursor="hand2",
+                    font=("Segoe UI", 9),
+                    command=self.file_view_go_back,
                 ).pack(side=tk.LEFT, padx=(0, 10))
             else:
                 tk.Button(
-                    self.node_nav_frame, text="\u2190 Files", bg="#3a3a3a", fg=DARK_FG,
-                    relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                    command=self.switch_to_files_view
+                    self.node_nav_frame,
+                    text="\u2190 Files",
+                    bg="#3a3a3a",
+                    fg=DARK_FG,
+                    relief=tk.FLAT,
+                    cursor="hand2",
+                    font=("Segoe UI", 9),
+                    command=self.switch_to_files_view,
                 ).pack(side=tk.LEFT, padx=(0, 10))
-            tk.Label(
-                self.node_nav_frame, text="choose a node",
-                bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)
-            ).pack(side=tk.LEFT, padx=(0, 10))
+            tk.Label(self.node_nav_frame, text="choose a node", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(
+                side=tk.LEFT, padx=(0, 10)
+            )
             tk.Button(
-                self.node_nav_frame, text="+ New Node", bg="#3a3a3a", fg=DARK_FG,
-                relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                command=self.create_node
+                self.node_nav_frame,
+                text="+ New Node",
+                bg="#3a3a3a",
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9),
+                command=self.create_node,
             ).pack(side=tk.LEFT, padx=(0, 4))
             tk.Button(
-                self.node_nav_frame, text="+ New Category", bg="#3a3a3a", fg=DARK_FG,
-                relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                command=self.create_category
+                self.node_nav_frame,
+                text="+ New Category",
+                bg="#3a3a3a",
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9),
+                command=self.create_category,
             ).pack(side=tk.LEFT, padx=(0, 4))
             if not self.file_view_code_mode:
                 tk.Button(
-                    self.node_nav_frame, text="\u25ad New Group", bg="#3a3a3a", fg=DARK_FG,
-                    relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                    command=self.add_group_in_view
+                    self.node_nav_frame,
+                    text="\u25ad New Group",
+                    bg="#3a3a3a",
+                    fg=DARK_FG,
+                    relief=tk.FLAT,
+                    cursor="hand2",
+                    font=("Segoe UI", 9),
+                    command=self.add_group_in_view,
                 ).pack(side=tk.LEFT, padx=(0, 10))
                 if len(self.selected_nodes()) >= 2:
                     tk.Button(
-                        self.node_nav_frame, text=self.group_selected_label(),
-                        bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                        font=("Segoe UI", 9), command=self.group_selected_nodes
+                        self.node_nav_frame,
+                        text=self.group_selected_label(),
+                        bg="#3a3a3a",
+                        fg=DARK_FG,
+                        relief=tk.FLAT,
+                        cursor="hand2",
+                        font=("Segoe UI", 9),
+                        command=self.group_selected_nodes,
                     ).pack(side=tk.LEFT, padx=(0, 10))
                 if len(self.selected_function_nodes()) >= 2:
                     tk.Button(
-                        self.node_nav_frame, text="\u29c9 " + self.open_together_label(),
-                        bg=DARK_ACCENT, fg="#ffffff", relief=tk.FLAT, cursor="hand2",
-                        font=("Segoe UI", 9), command=self.open_selected_nodes
+                        self.node_nav_frame,
+                        text="\u29c9 " + self.open_together_label(),
+                        bg=DARK_ACCENT,
+                        fg="#ffffff",
+                        relief=tk.FLAT,
+                        cursor="hand2",
+                        font=("Segoe UI", 9),
+                        command=self.open_selected_nodes,
                     ).pack(side=tk.LEFT, padx=(0, 10))
             code_toggle_active = self.file_view_code_mode
             tk.Button(
                 self.node_nav_frame,
-                text=("\U0001F5BC View Canvas" if code_toggle_active else "\U0001F4C4 View Code"),
+                text=("\U0001f5bc View Canvas" if code_toggle_active else "\U0001f4c4 View Code"),
                 bg=(DARK_ACCENT if code_toggle_active else "#3a3a3a"),
                 fg=("#ffffff" if code_toggle_active else DARK_FG),
-                relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                command=self.toggle_file_view_code_mode
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9),
+                command=self.toggle_file_view_code_mode,
             ).pack(side=tk.LEFT)
         else:
             # Only worth surfacing "view all nodes" once a file actually
@@ -186,20 +244,35 @@ class LayersMixin:
             active_node = self.get_active_node(tab)
             if ui_node.is_ui_node(active_node) and ui_node.is_detached(active_node):
                 tk.Button(
-                    self.node_nav_frame, text="\u21a9 Back to designer", bg=DARK_ACCENT, fg="#ffffff",
-                    relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                    command=self.reattach_ui_node
+                    self.node_nav_frame,
+                    text="\u21a9 Back to designer",
+                    bg=DARK_ACCENT,
+                    fg="#ffffff",
+                    relief=tk.FLAT,
+                    cursor="hand2",
+                    font=("Segoe UI", 9),
+                    command=self.reattach_ui_node,
                 ).pack(side=tk.LEFT, padx=(0, 4))
             if len(nodes) > 1 or (len(nodes) == 1 and nodes[0].get("kind") in ("class", "category")):
                 tk.Button(
-                    self.node_nav_frame, text="\U0001F5C2 Nodes",
-                    bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                    font=("Segoe UI", 9), command=self.switch_to_file_view
+                    self.node_nav_frame,
+                    text="\U0001f5c2 Nodes",
+                    bg="#3a3a3a",
+                    fg=DARK_FG,
+                    relief=tk.FLAT,
+                    cursor="hand2",
+                    font=("Segoe UI", 9),
+                    command=self.switch_to_file_view,
                 ).pack(side=tk.LEFT, padx=(0, 4))
             tk.Button(
-                self.node_nav_frame, text="+ New Node", bg="#3a3a3a", fg=DARK_FG,
-                relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-                command=self.create_node
+                self.node_nav_frame,
+                text="+ New Node",
+                bg="#3a3a3a",
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=("Segoe UI", 9),
+                command=self.create_node,
             ).pack(side=tk.LEFT)
 
     def code_visible(self):
@@ -221,8 +294,7 @@ class LayersMixin:
             if self.view_mode != "files" or self.files_view_code_mode:
                 self.switch_to_files_view()
         elif name == "nodes":
-            if (self.view_mode != "file" or self.file_view_code_mode
-                    or tab.get("file_view_path")):
+            if self.view_mode != "file" or self.file_view_code_mode or tab.get("file_view_path"):
                 self.switch_to_file_view()
         elif name == "blocks":
             if self.view_mode != "node":
@@ -247,9 +319,12 @@ class LayersMixin:
         code_on = self.code_visible()
         for key, b in self._layer_buttons.items():
             active = (key == current) or (key == "code" and code_on)
-            b.config(bg=DARK_ACCENT if active else "#3a3a3a",
-                     fg="#ffffff" if active else DARK_FG,
-                     activebackground=DARK_HOVER, activeforeground="#ffffff")
+            b.config(
+                bg=DARK_ACCENT if active else "#3a3a3a",
+                fg="#ffffff" if active else DARK_FG,
+                activebackground=DARK_HOVER,
+                activeforeground="#ffffff",
+            )
 
     def get_keybinds(self):
         binds = dict(DEFAULT_SETTINGS["keybinds"])
@@ -408,7 +483,7 @@ class LayersMixin:
         node = find_node_by_id(tab["nodes"], node_id)
         if node is None:
             return
-        self._behaviour_id = None                 # a UI window opens in the designer, not in Behaviour
+        self._behaviour_id = None  # a UI window opens in the designer, not in Behaviour
         self.selected_nodes().clear()
         if node.get("kind") in ("class", "category"):
             tab.setdefault("file_view_path", []).append(node_id)
@@ -428,15 +503,12 @@ class LayersMixin:
         made, not by round-tripping through the file view."""
         tab = self.tabs[self.active_tab_index]
         target_list = self.get_current_node_list(tab) if self.view_mode == "file" else tab["nodes"]
-        name = simpledialog.askstring(
-            "New Node", "Node name:", initialvalue=f"Node {len(target_list) + 1}"
-        )
+        name = simpledialog.askstring("New Node", "Node name:", initialvalue=f"Node {len(target_list) + 1}")
         if name is None:
             return
         name = name.strip() or f"Node {len(target_list) + 1}"
         normalize_orders(tab["nodes"])
-        new_node = make_node(name, node_id=str(uuid.uuid4())[:8], blocks=[],
-                             order=next_order(tab["nodes"]))
+        new_node = make_node(name, node_id=str(uuid.uuid4())[:8], blocks=[], order=next_order(tab["nodes"]))
         target_list.append(new_node)
         self.mark_active_tab_dirty()
         if pos is not None:
@@ -447,9 +519,14 @@ class LayersMixin:
             return
         self.open_node(new_node["id"])
 
-    STARTER_NODES = (("function", "Empty function"), ("class", "Class"),
-                     ("category", "Category"), ("raw", "Raw code"),
-                     ("ui", "UI window"), ("ui_popup", "UI popup window"))
+    STARTER_NODES = (
+        ("function", "Empty function"),
+        ("class", "Class"),
+        ("category", "Category"),
+        ("raw", "Raw code"),
+        ("ui", "UI window"),
+        ("ui_popup", "UI popup window"),
+    )
 
     def create_starter_node(self, key, pos, wire_from=None):
         """Create a ready-made node at pos on the Nodes layer without a
@@ -476,14 +553,13 @@ class LayersMixin:
                 if bid and pn:
                     blocks = [(bid, {pn: ""})]
             name = f"Raw code {n}" if key == "raw" else f"Function {n}"
-            node = make_node(name, node_id=str(uuid.uuid4())[:8], blocks=blocks,
-                             order=next_order(tab["nodes"]))
+            node = make_node(name, node_id=str(uuid.uuid4())[:8], blocks=blocks, order=next_order(tab["nodes"]))
         node["canvas_x"], node["canvas_y"] = pos
         target_list.append(node)
         self.regenerate_ui_nodes()
         self.mark_active_tab_dirty()
         if wire_from is not None and node.get("kind", "function") == "function":
-            self.add_wire_by_drag(wire_from, node["id"], notify=False)   # also refreshes
+            self.add_wire_by_drag(wire_from, node["id"], notify=False)  # also refreshes
         else:
             self.refresh_after_node_added(node, target_list)
         return node
@@ -498,15 +574,11 @@ class LayersMixin:
         function's block editor."""
         tab = self.tabs[self.active_tab_index]
         target_list = self.get_current_node_list(tab)
-        name = simpledialog.askstring(
-            "New Category", "Category name:", initialvalue=f"Category {len(target_list) + 1}"
-        )
+        name = simpledialog.askstring("New Category", "Category name:", initialvalue=f"Category {len(target_list) + 1}")
         if name is None:
             return
         name = name.strip() or f"Category {len(target_list) + 1}"
-        new_category = make_node(
-            name, node_id=str(uuid.uuid4())[:8], kind="category", child_nodes=[]
-        )
+        new_category = make_node(name, node_id=str(uuid.uuid4())[:8], kind="category", child_nodes=[])
         target_list.append(new_category)
         self.mark_active_tab_dirty()
         if pos is not None:
@@ -534,16 +606,14 @@ class LayersMixin:
     def _sync_code_strip(self):
         """Show the right strip only at the Blocks layer (the only place
         the code panel exists); its glyph points at what a click does."""
-        want = (self.view_mode == "node")
+        want = self.view_mode == "node"
         if want and not self._code_strip_shown:
-            self.code_strip.pack(side=tk.RIGHT, fill=tk.Y, padx=(3, 0),
-                                before=self.panels.paned)
+            self.code_strip.pack(side=tk.RIGHT, fill=tk.Y, padx=(3, 0), before=self.panels.paned)
             self._code_strip_shown = True
         elif not want and self._code_strip_shown:
             self.code_strip.pack_forget()
             self._code_strip_shown = False
-        self.code_strip_glyph.config(
-            text="\u25b8" if self.panels.is_visible("code") else "\u25c2")
+        self.code_strip_glyph.config(text="\u25b8" if self.panels.is_visible("code") else "\u25c2")
 
     def can_drop_block_at(self, x_root, y_root):
         """True if a palette block dropped at this screen position should
@@ -567,8 +637,7 @@ class LayersMixin:
         the window rows aren't BlockWidgets, so neither is included.
         Not filtered by winfo_ismapped: Tk unmaps canvas windows that are
         scrolled out of view, but their layout (winfo_y) is still valid."""
-        return [w for w in self.workspace_frame.winfo_children()
-                if isinstance(w, (BlockWidget, NodeMarkerRow)) and w.winfo_exists()]
+        return [w for w in self.workspace_frame.winfo_children() if isinstance(w, (BlockWidget, NodeMarkerRow)) and w.winfo_exists()]
 
     def drop_target(self, y_root):
         """Where a palette block released at screen y should go.
@@ -680,9 +749,7 @@ class LayersMixin:
         - self.code_text is kept current regardless (update_generated_code()
         now runs unconditionally in refresh_workspace), a Tk widget's
         .get() works whether or not it's currently on screen."""
-        self.panels.set_visible(
-            "code",
-            self.view_mode == "node" and not getattr(self, "_code_panel_user_hidden", False))
+        self.panels.set_visible("code", self.view_mode == "node" and not getattr(self, "_code_panel_user_hidden", False))
         self._sync_code_strip()
         self._sync_palette_for_layer()
 
@@ -698,8 +765,7 @@ class LayersMixin:
             self.palette_strip.pack_forget()
             self._palette_hidden_by_layer = True
         elif not on_nodes and hidden:
-            self.palette_strip.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 3),
-                                    before=self.panels.paned)
+            self.palette_strip.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 3), before=self.panels.paned)
             self.panels.set_visible("palette", getattr(self, "_palette_was_visible", True))
             self._palette_hidden_by_layer = False
 
@@ -751,8 +817,8 @@ class LayersMixin:
         self.update_generated_code()
         self.update_right_panel_visibility()
 
-        self._more_footer = None   # before destroying: scroll events must not touch dead widgets
-        self._selected_block_set = set()               # block numbers shift on every redraw
+        self._more_footer = None  # before destroying: scroll events must not touch dead widgets
+        self._selected_block_set = set()  # block numbers shift on every redraw
         self._block_pending = None
         self._update_multi_bar()
         for widget in self.workspace_frame.winfo_children():
@@ -774,7 +840,7 @@ class LayersMixin:
         self.workspace_canvas.delete("fileview")
         self.workspace_canvas.delete("grid")
         self._wire_kinds_seen = set()
-        self._update_wire_legend()      # no wires yet: removes the old key
+        self._update_wire_legend()  # no wires yet: removes the old key
 
         # Tk canvas window items (like the one embedding workspace_frame)
         # always paint on top of drawn items (lines/ovals) regardless of
@@ -880,8 +946,8 @@ class LayersMixin:
             return
         start, end = self._win_start, self._win_end
         if n > self._win_len and end >= self._win_len:
-            end = n                      # was viewing the tail: new blocks join the window
-        if start >= n:                   # the whole window was deleted/shrunk away: show the tail
+            end = n  # was viewing the tail: new blocks join the window
+        if start >= n:  # the whole window was deleted/shrunk away: show the tail
             start, end = max(0, n - BLOCK_CHUNK), n
         end = min(end, n)
         self._win_start, self._win_end, self._win_len = start, end, n
@@ -906,9 +972,9 @@ class LayersMixin:
         block_module = self.blocks.get(block_id)
         if not block_module:
             return None
-        w = BlockWidget(self.workspace_frame, block_id, block_module,
-                        params if isinstance(params, dict) else dict(params),
-                        i, self.project_blocks, self)
+        w = BlockWidget(
+            self.workspace_frame, block_id, block_module, params if isinstance(params, dict) else dict(params), i, self.project_blocks, self
+        )
         return w
 
     def _render_block_window(self):
@@ -916,7 +982,8 @@ class LayersMixin:
         if self._win_start > 0:
             self._earlier_row = self._make_window_row(
                 f"\u25b2 {self._win_start} earlier block{'s' if self._win_start != 1 else ''}",
-                [("Show earlier", self._show_earlier_blocks)])
+                [("Show earlier", self._show_earlier_blocks)],
+            )
             self._earlier_row.pack(fill=tk.X, pady=4, padx=10)
         for i in range(self._win_start, self._win_end):
             w = self._make_block_widget(i)
@@ -931,8 +998,9 @@ class LayersMixin:
         row = tk.Frame(self.workspace_frame, bg=DARK_BG)
         tk.Label(row, text=text, bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(side=tk.LEFT, padx=(4, 10))
         for label, cmd in buttons:
-            tk.Button(row, text=label, bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT,
-                      cursor="hand2", font=("Segoe UI", 9), command=cmd).pack(side=tk.LEFT, padx=3)
+            tk.Button(row, text=label, bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), command=cmd).pack(
+                side=tk.LEFT, padx=3
+            )
         return row
 
     def _update_more_footer(self):
@@ -948,8 +1016,11 @@ class LayersMixin:
         if remaining > 0:
             self._more_footer = self._make_window_row(
                 f"\u25bc {remaining} more block{'s' if remaining != 1 else ''}",
-                [(f"Show next {min(BLOCK_CHUNK, remaining)}", self._show_more_blocks),
-                 ("Show all", lambda: self._show_more_blocks(all_remaining=True))])
+                [
+                    (f"Show next {min(BLOCK_CHUNK, remaining)}", self._show_more_blocks),
+                    ("Show all", lambda: self._show_more_blocks(all_remaining=True)),
+                ],
+            )
             self._more_footer.pack(fill=tk.X, pady=4, padx=10)
 
     def _show_more_blocks(self, all_remaining=False):
@@ -1003,8 +1074,8 @@ class LayersMixin:
             self._earlier_row = None
         if new_start > 0:
             self._earlier_row = self._make_window_row(
-                f"\u25b2 {new_start} earlier block{'s' if new_start != 1 else ''}",
-                [("Show earlier", self._show_earlier_blocks)])
+                f"\u25b2 {new_start} earlier block{'s' if new_start != 1 else ''}", [("Show earlier", self._show_earlier_blocks)]
+            )
             self._earlier_row.pack(fill=tk.X, pady=4, padx=10, before=self.workspace_frame.pack_slaves()[0])
         self.update_idletasks()
         try:
@@ -1022,8 +1093,7 @@ class LayersMixin:
     def _on_workspace_yscroll(self, first, last):
         """Scrollbar feed + auto-load the next chunk when scrolled to the bottom."""
         self.workspace_scrollbar.set(first, last)
-        if (getattr(self, "_more_footer", None) is None or self.view_mode != "node"
-                or getattr(self, "_auto_loading", False)):
+        if getattr(self, "_more_footer", None) is None or self.view_mode != "node" or getattr(self, "_auto_loading", False):
             return
         try:
             near_bottom = float(last) >= 0.97
@@ -1039,6 +1109,6 @@ class LayersMixin:
         try:
             if self._more_footer.winfo_exists() and float(self.workspace_canvas.yview()[1]) >= 0.97:
                 self._show_more_blocks()
-                self.update_idletasks()   # settle the scrollregion before re-arming
+                self.update_idletasks()  # settle the scrollregion before re-arming
         finally:
             self._auto_loading = False

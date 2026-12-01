@@ -6,9 +6,20 @@
     feedback_form(pygame, display, cfg)
 
 The core (this package minus pygame_ui) has no third-party imports, so any other UI can reuse it."""
+
 from .core import FeedbackConfig, REPORT_TYPES, Report, validate, build_subject, build_body
 from .sysinfo import collect_system_info, format_system_info
 from .transport import send_report, SendResult
 
-__all__ = ["FeedbackConfig", "REPORT_TYPES", "Report", "validate", "build_subject", "build_body",
-           "collect_system_info", "format_system_info", "send_report", "SendResult"]
+__all__ = [
+    "FeedbackConfig",
+    "REPORT_TYPES",
+    "Report",
+    "validate",
+    "build_subject",
+    "build_body",
+    "collect_system_info",
+    "format_system_info",
+    "send_report",
+    "SendResult",
+]

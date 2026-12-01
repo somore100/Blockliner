@@ -1,5 +1,6 @@
 """Code panel (right side) -> blocks sync: when and how edits typed in the
 panel become blocks. Pure diff logic lives in code_sync.py."""
+
 import tkinter as tk
 from tkinter import messagebox
 
@@ -8,7 +9,7 @@ import portable
 from nodes_model import function_nodes_in_tree_order, make_node, skipped_names, strip_skipped_calls
 from ui_common import DARK_BG, DARK_FG, DARK_PANEL, safe_grab_set
 
-SYNC_BANNER_BG = "#5a4500"     # amber: "this needs your decision"
+SYNC_BANNER_BG = "#5a4500"  # amber: "this needs your decision"
 SYNC_BLUE = "#0e639c"
 
 
@@ -41,7 +42,8 @@ class CodeSyncMixin:
             "Editing raw code",
             "Modifying raw code can lead to mistakes, so be careful.\n\n"
             "What you type here is turned into blocks (you choose when, in Settings). "
-            "This message is shown only once.")
+            "This message is shown only once.",
+        )
         return True
 
     def on_code_panel_edited(self, args):
@@ -115,8 +117,16 @@ class CodeSyncMixin:
         old_text = self.generate_portable_for_tab(tab, lang, embed_meta=False)
         old = self._chunks_by_id(old_text, lang)
         nodes = {n["id"]: n for n in function_nodes_in_tree_order(tab["nodes"])}
-        plan = {"status": "ok", "tab": tab, "lang": lang, "nodes": [], "adds": [], "hunks": [],
-                "missing": [i for i in nodes if i not in panel], "frozen": []}
+        plan = {
+            "status": "ok",
+            "tab": tab,
+            "lang": lang,
+            "nodes": [],
+            "adds": [],
+            "hunks": [],
+            "missing": [i for i in nodes if i not in panel],
+            "frozen": [],
+        }
         skipped = skipped_names(tab["nodes"])
         can_import = self.get_raw_code_block_id(lang) is not None
         with self._language_scope(lang):
@@ -131,8 +141,7 @@ class CodeSyncMixin:
                 if node.get("frozen"):
                     plan["frozen"].append(node.get("name") or node_id)
                     continue
-                if skipped and (node.get("skipped") or
-                                strip_skipped_calls(node.get("blocks", []), skipped) != node.get("blocks", [])):
+                if skipped and (node.get("skipped") or strip_skipped_calls(node.get("blocks", []), skipped) != node.get("blocks", [])):
                     # shown as ## comments: reading them back would turn real
                     # blocks into comments, so these edits are not synced
                     plan["frozen"].append(node.get("name") or node_id)
@@ -148,11 +157,19 @@ class CodeSyncMixin:
                 plan["nodes"].append(entry)
                 for n, (tag, i1, i2, j1, j2) in enumerate(ops):
                     if tag in ("replace", "delete"):
-                        plan["hunks"].append({
-                            "entry": entry, "op": n,
-                            "message": code_sync.describe_change(
-                                node.get("name") or node_id, tag,
-                                code_sync.line_of_block(old_sigs, i1), old_sigs[i1:i2], new_sigs[j1:j2])})
+                        plan["hunks"].append(
+                            {
+                                "entry": entry,
+                                "op": n,
+                                "message": code_sync.describe_change(
+                                    node.get("name") or node_id,
+                                    tag,
+                                    code_sync.line_of_block(old_sigs, i1),
+                                    old_sigs[i1:i2],
+                                    new_sigs[j1:j2],
+                                ),
+                            }
+                        )
         return plan
 
     PLACEHOLDER_LINES = ("# No code generated yet", "# Add blocks from the palette!")
@@ -172,15 +189,22 @@ class CodeSyncMixin:
         if node is None:
             return None
         if node.get("frozen"):
-            return {"status": "ok", "tab": tab, "lang": lang, "nodes": [], "adds": [], "hunks": [],
-                    "missing": [], "frozen": [node.get("name") or node["id"]]}
+            return {
+                "status": "ok",
+                "tab": tab,
+                "lang": lang,
+                "nodes": [],
+                "adds": [],
+                "hunks": [],
+                "missing": [],
+                "frozen": [node.get("name") or node["id"]],
+            }
         with self._language_scope(lang):
             new_blocks = self.import_code_to_blocks(typed)[0]
         old_blocks = node.get("blocks", [])
         old_sigs, new_sigs = self._block_sigs(lang, old_blocks), self._block_sigs(lang, new_blocks)
         entry = {"node": node, "old": old_blocks, "new": new_blocks, "ops": code_sync.diff_blocks(old_sigs, new_sigs)}
-        return {"status": "ok", "tab": tab, "lang": lang, "nodes": [entry], "adds": [], "hunks": [],
-                "missing": [], "frozen": []}
+        return {"status": "ok", "tab": tab, "lang": lang, "nodes": [entry], "adds": [], "hunks": [], "missing": [], "frozen": []}
 
     # --- running ---------------------------------------------------------
 
@@ -198,13 +222,17 @@ class CodeSyncMixin:
                     messagebox.showinfo(
                         "Nothing to sync",
                         "Turn on \u201cShow markers\u201d to sync code edits to blocks."
-                        if status == "hidden" else "The code panel has no node markers to sync.")
+                        if status == "hidden"
+                        else "The code panel has no node markers to sync.",
+                    )
                 return
             self._code_dirty = False
             if plan.get("frozen"):
-                self.maybe_notify("Skipped code not synced", "Edits to " + ", ".join(plan["frozen"]) +
-                                  " were not synced: it is skipped (or calls a skipped node). "
-                                  "Stop skipping to edit it.")
+                self.maybe_notify(
+                    "Skipped code not synced",
+                    "Edits to " + ", ".join(plan["frozen"]) + " were not synced: it is skipped (or calls a skipped node). "
+                    "Stop skipping to edit it.",
+                )
             if not plan["nodes"] and not plan["adds"]:
                 self.hide_sync_banner()
                 if manual:
@@ -232,15 +260,14 @@ class CodeSyncMixin:
             return
         self.record_project_undo("Code edit")
         tab = plan["tab"]
-        caret = self.code_text.index("insert")   # refresh_workspace() rewrites the panel
+        caret = self.code_text.index("insert")  # refresh_workspace() rewrites the panel
         top = self.code_text.yview()[0]
         for entry in plan["nodes"]:
             keep_ops = {op for (eid, op) in keep if eid == id(entry)}
             merged = code_sync.merge_blocks(entry["old"], entry["new"], entry["ops"], keep_ops)
             self._replace_node_blocks(tab, entry["node"], merged)
         if plan["adds"]:
-            orders = [n.get("order") for n in function_nodes_in_tree_order(tab["nodes"])
-                      if isinstance(n.get("order"), int)]
+            orders = [n.get("order") for n in function_nodes_in_tree_order(tab["nodes"]) if isinstance(n.get("order"), int)]
             nxt = (max(orders) + 1) if orders else 1
             for node_id, blocks in plan["adds"]:
                 tab["nodes"].append(make_node(node_id, node_id=node_id, blocks=blocks, order=nxt))
@@ -272,24 +299,41 @@ class CodeSyncMixin:
         self.hide_sync_banner()
         self._sync_pending = plan
         hunks = plan["hunks"]
-        text = hunks[0]["message"] if len(hunks) == 1 else (
-            f"{len(hunks)} changes in your code replace or remove blocks. First: {hunks[0]['message']}")
+        text = (
+            hunks[0]["message"]
+            if len(hunks) == 1
+            else (f"{len(hunks)} changes in your code replace or remove blocks. First: {hunks[0]['message']}")
+        )
         text += "\nContinue?"
         bar = tk.Frame(self.right_panel, bg=SYNC_BANNER_BG)
         bar.pack(fill=tk.X, padx=10, pady=(6, 0), before=self.code_text)
-        tk.Button(bar, text="\u2715", command=self.hide_sync_banner, bg=SYNC_BANNER_BG, fg="#ffffff",
-                  relief=tk.FLAT, bd=0, cursor="hand2", font=("Segoe UI", 9),
-                  activebackground=SYNC_BANNER_BG, activeforeground="#ffffff").pack(side=tk.RIGHT, anchor="n", padx=4, pady=2)
-        tk.Label(bar, text=text, bg=SYNC_BANNER_BG, fg="#ffffff", justify=tk.LEFT,
-                 anchor="w", wraplength=380, font=("Segoe UI", 9)).pack(fill=tk.X, padx=8, pady=(6, 4))
+        tk.Button(
+            bar,
+            text="\u2715",
+            command=self.hide_sync_banner,
+            bg=SYNC_BANNER_BG,
+            fg="#ffffff",
+            relief=tk.FLAT,
+            bd=0,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            activebackground=SYNC_BANNER_BG,
+            activeforeground="#ffffff",
+        ).pack(side=tk.RIGHT, anchor="n", padx=4, pady=2)
+        tk.Label(bar, text=text, bg=SYNC_BANNER_BG, fg="#ffffff", justify=tk.LEFT, anchor="w", wraplength=380, font=("Segoe UI", 9)).pack(
+            fill=tk.X, padx=8, pady=(6, 4)
+        )
         row = tk.Frame(bar, bg=SYNC_BANNER_BG)
         row.pack(fill=tk.X, padx=8, pady=(0, 6))
-        tk.Button(row, text="Replace all", bg=SYNC_BLUE, fg="#ffffff", relief=tk.FLAT, padx=8,
-                  command=lambda: self.apply_sync_plan(plan)).pack(side=tk.LEFT, padx=(0, 4))
-        tk.Button(row, text="Keep blocks", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, padx=8,
-                  command=self.keep_blocks_instead).pack(side=tk.LEFT, padx=4)
-        tk.Button(row, text="See all\u2026", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, padx=8,
-                  command=lambda: self.open_sync_review(plan)).pack(side=tk.LEFT, padx=4)
+        tk.Button(
+            row, text="Replace all", bg=SYNC_BLUE, fg="#ffffff", relief=tk.FLAT, padx=8, command=lambda: self.apply_sync_plan(plan)
+        ).pack(side=tk.LEFT, padx=(0, 4))
+        tk.Button(row, text="Keep blocks", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, padx=8, command=self.keep_blocks_instead).pack(
+            side=tk.LEFT, padx=4
+        )
+        tk.Button(
+            row, text="See all\u2026", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, padx=8, command=lambda: self.open_sync_review(plan)
+        ).pack(side=tk.LEFT, padx=4)
         self.sync_banner = bar
 
     def keep_blocks_instead(self):
@@ -305,16 +349,32 @@ class CodeSyncMixin:
         dialog.title("Review code changes")
         dialog.configure(bg=DARK_PANEL)
         dialog.transient(self)
-        tk.Label(dialog, text="Tick the changes where your code should win.\nUnticked ones keep their blocks.",
-                 bg=DARK_PANEL, fg=DARK_FG, justify=tk.LEFT, font=("Segoe UI", 9)).pack(anchor="w", padx=12, pady=(10, 6))
+        tk.Label(
+            dialog,
+            text="Tick the changes where your code should win.\nUnticked ones keep their blocks.",
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            justify=tk.LEFT,
+            font=("Segoe UI", 9),
+        ).pack(anchor="w", padx=12, pady=(10, 6))
         vars_ = []
         for hunk in plan["hunks"]:
             var = tk.BooleanVar(value=True)
             vars_.append((hunk, var))
-            tk.Checkbutton(dialog, text=hunk["message"], variable=var, bg=DARK_PANEL, fg=DARK_FG,
-                           selectcolor=DARK_BG, activebackground=DARK_PANEL, activeforeground=DARK_FG,
-                           anchor="w", justify=tk.LEFT, wraplength=520, font=("Segoe UI", 9)
-                           ).pack(fill=tk.X, padx=12, pady=2)
+            tk.Checkbutton(
+                dialog,
+                text=hunk["message"],
+                variable=var,
+                bg=DARK_PANEL,
+                fg=DARK_FG,
+                selectcolor=DARK_BG,
+                activebackground=DARK_PANEL,
+                activeforeground=DARK_FG,
+                anchor="w",
+                justify=tk.LEFT,
+                wraplength=520,
+                font=("Segoe UI", 9),
+            ).pack(fill=tk.X, padx=12, pady=2)
 
         def apply_selected():
             keep = {(id(h["entry"]), h["op"]) for h, v in vars_ if not v.get()}
@@ -323,10 +383,12 @@ class CodeSyncMixin:
 
         row = tk.Frame(dialog, bg=DARK_PANEL)
         row.pack(fill=tk.X, padx=12, pady=10)
-        tk.Button(row, text="Apply", bg=SYNC_BLUE, fg="#ffffff", relief=tk.FLAT, padx=12,
-                  command=apply_selected).pack(side=tk.RIGHT, padx=4)
-        tk.Button(row, text="Cancel", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, padx=12,
-                  command=dialog.destroy).pack(side=tk.RIGHT, padx=4)
+        tk.Button(row, text="Apply", bg=SYNC_BLUE, fg="#ffffff", relief=tk.FLAT, padx=12, command=apply_selected).pack(
+            side=tk.RIGHT, padx=4
+        )
+        tk.Button(row, text="Cancel", bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, padx=12, command=dialog.destroy).pack(
+            side=tk.RIGHT, padx=4
+        )
         dialog.apply_selected = apply_selected
         dialog.review_vars = vars_
         safe_grab_set(dialog)

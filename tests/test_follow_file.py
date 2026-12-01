@@ -1,4 +1,5 @@
 """Follow a File: only that file is opened, other files in the folder are ignored, edits are written back to it."""
+
 import os
 import sys
 import tempfile

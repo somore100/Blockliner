@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): right-click > Make this node a function turns the node into a
 Define Function, nodes that used its output call it, the program prints the same, and Undo brings it back."""
+
 import contextlib
 import io
 import os
@@ -47,9 +48,16 @@ def main():
         start = app.get_active_node(tab)
         start["name"], start["order"] = "start", 0
         start["blocks"][:] = [("assign_variable", {"variable": "base", "value": "'a'"})]
-        maker = make_node("maker", node_id="mk", order=1, blocks=[
-            ("node_input", {"name": "base"}), ("assign_variable", {"variable": "raw", "value": "base + 'bc'"}),
-            ("node_output", {"name": "text", "value": "raw.upper()"})])
+        maker = make_node(
+            "maker",
+            node_id="mk",
+            order=1,
+            blocks=[
+                ("node_input", {"name": "base"}),
+                ("assign_variable", {"variable": "raw", "value": "base + 'bc'"}),
+                ("node_output", {"name": "text", "value": "raw.upper()"}),
+            ],
+        )
         taker = make_node("taker", node_id="tk", order=2, blocks=[("print_output", {"value": "text"})])
         tab["nodes"].extend([maker, taker])
         app.refresh_workspace()
@@ -79,9 +87,11 @@ def main():
 
         check("Undo brings the old blocks back", app.undo_project())
         settle(app)
-        maker = find_node_by_id(app.tabs[app.active_tab_index]["nodes"], "mk")      # undo swaps in fresh node objects
-        check("after undo it is an ordinary node again", not node_ports.has_function(maker)
-              and [b[0] for b in maker["blocks"]] == ["node_input", "assign_variable", "node_output"])
+        maker = find_node_by_id(app.tabs[app.active_tab_index]["nodes"], "mk")  # undo swaps in fresh node objects
+        check(
+            "after undo it is an ordinary node again",
+            not node_ports.has_function(maker) and [b[0] for b in maker["blocks"]] == ["node_input", "assign_variable", "node_output"],
+        )
         check("and the program still prints ABC", run(app)[0] == ["ABC"])
     finally:
         app.destroy()

@@ -1,4 +1,5 @@
 """Node and file operations: rename, move, delete, order, reference tracking, code editing."""
+
 import tkinter as tk
 from tkinter import messagebox, simpledialog
 import contextlib
@@ -15,7 +16,6 @@ from ui_common import BLOCK_BG, DARK_BG, DARK_BORDER, DARK_FG, LANGUAGE_EXTENSIO
 
 
 class NodeOpsMixin:
-
     @staticmethod
     def _language_with_ending(language):
         """'python (.py)': the language and the ending its files get."""
@@ -41,46 +41,43 @@ class NodeOpsMixin:
 
             header = tk.Frame(self.workspace_frame, bg=DARK_BG)
             header.pack(fill=tk.X, padx=4, pady=(4, 4))
-            tk.Label(
-                header, text=f"\U0001F4C4 {tab['title']}", bg=DARK_BG, fg=DARK_FG,
-                font=("Segoe UI", 10, "bold"), anchor="w"
-            ).pack(side=tk.LEFT)
-            tk.Label(
-                header, text=self._language_with_ending(tab["language"]), bg=DARK_BG, fg="#888888",
-                font=("Segoe UI", 9)
-            ).pack(side=tk.RIGHT)
+            tk.Label(header, text=f"\U0001f4c4 {tab['title']}", bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 10, "bold"), anchor="w").pack(
+                side=tk.LEFT
+            )
+            tk.Label(header, text=self._language_with_ending(tab["language"]), bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(
+                side=tk.RIGHT
+            )
 
             with self._language_scope(tab["language"]):
                 for node, path in self.iter_tab_nodes(tab):
                     kind = node.get("kind", "function")
                     label = " \u203a ".join(path + [node["name"]])
                     if kind in ("class", "category"):
-                        icon = "\U0001F4C1" if kind == "category" else "\U0001F3DB"
+                        icon = "\U0001f4c1" if kind == "category" else "\U0001f3db"
                         tk.Label(
-                            self.workspace_frame, text=f"{icon} {label}", bg=DARK_BG,
-                            fg="#888888", font=("Segoe UI", 9), anchor="w"
+                            self.workspace_frame, text=f"{icon} {label}", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9), anchor="w"
                         ).pack(fill=tk.X, padx=12, pady=(4, 0))
                         continue
 
                     tk.Label(
-                        self.workspace_frame, text=f"\U0001F9E9 {label}", bg=DARK_BG,
-                        fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w"
+                        self.workspace_frame, text=f"\U0001f9e9 {label}", bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w"
                     ).pack(fill=tk.X, padx=12, pady=(6, 2))
                     code = self.generate_code_for_node(node, tab["language"])
                     text_widget = tk.Text(
-                        self.workspace_frame, bg=BLOCK_BG, fg=DARK_FG,
-                        insertbackground=DARK_FG, relief=tk.FLAT, wrap=tk.NONE,
-                        font=("Consolas", 10), height=max(3, min(30, code.count("\n") + 2))
+                        self.workspace_frame,
+                        bg=BLOCK_BG,
+                        fg=DARK_FG,
+                        insertbackground=DARK_FG,
+                        relief=tk.FLAT,
+                        wrap=tk.NONE,
+                        font=("Consolas", 10),
+                        height=max(3, min(30, code.count("\n") + 2)),
                     )
                     text_widget.pack(fill=tk.X, padx=12, pady=(0, 4))
                     self.attach_autoclose(text_widget)
                     if code:
                         text_widget.insert("1.0", code)
-                    text_widget.bind(
-                        "<FocusOut>",
-                        lambda _e, t=tab, n=node, w=text_widget:
-                            self._on_files_node_code_focus_out(t, n, w)
-                    )
+                    text_widget.bind("<FocusOut>", lambda _e, t=tab, n=node, w=text_widget: self._on_files_node_code_focus_out(t, n, w))
 
     def render_file_code_view(self):
         """Nodes layer 'View Code' toggle: one editable Text widget PER
@@ -113,41 +110,43 @@ class NodeOpsMixin:
                 tk.Frame(self.workspace_frame, bg=DARK_BORDER, height=2).pack(fill=tk.X, pady=(10, 10))
 
             kind = node.get("kind", "function")
-            icon = "\U0001F4C1" if kind == "category" else "\U0001F3DB" if kind == "class" else "\U0001F9E9"
+            icon = "\U0001f4c1" if kind == "category" else "\U0001f3db" if kind == "class" else "\U0001f9e9"
 
             header = tk.Frame(self.workspace_frame, bg=DARK_BG)
             header.pack(fill=tk.X, padx=4, pady=(4, 4))
-            tk.Label(
-                header, text=f"{icon} {node['name']}", bg=DARK_BG, fg=DARK_FG,
-                font=("Segoe UI", 10, "bold"), anchor="w"
-            ).pack(side=tk.LEFT)
+            tk.Label(header, text=f"{icon} {node['name']}", bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 10, "bold"), anchor="w").pack(
+                side=tk.LEFT
+            )
             if node.get("locked"):
-                tk.Label(
-                    header, text="\U0001F512", bg=DARK_BG, fg="#888888"
-                ).pack(side=tk.RIGHT)
+                tk.Label(header, text="\U0001f512", bg=DARK_BG, fg="#888888").pack(side=tk.RIGHT)
 
             if kind in ("class", "category"):
                 tk.Label(
                     self.workspace_frame,
                     text="Holds other nodes, not code of its own - open it to view/edit them.",
-                    bg=DARK_BG, fg="#888888", font=("Segoe UI", 9), anchor="w"
+                    bg=DARK_BG,
+                    fg="#888888",
+                    font=("Segoe UI", 9),
+                    anchor="w",
                 ).pack(fill=tk.X, padx=4, pady=(0, 4))
                 continue
 
             code = self.generate_code_for_node(node, tab["language"])
             text_widget = tk.Text(
-                self.workspace_frame, bg=BLOCK_BG, fg=DARK_FG,
-                insertbackground=DARK_FG, relief=tk.FLAT, wrap=tk.NONE,
-                font=("Consolas", 10), height=max(3, min(30, code.count("\n") + 2))
+                self.workspace_frame,
+                bg=BLOCK_BG,
+                fg=DARK_FG,
+                insertbackground=DARK_FG,
+                relief=tk.FLAT,
+                wrap=tk.NONE,
+                font=("Consolas", 10),
+                height=max(3, min(30, code.count("\n") + 2)),
             )
             text_widget.pack(fill=tk.X, padx=4, pady=(0, 4))
             self.attach_autoclose(text_widget)
             if code:
                 text_widget.insert("1.0", code)
-            text_widget.bind(
-                "<FocusOut>",
-                lambda _e, n=node, w=text_widget: self._on_node_code_focus_out(n, w)
-            )
+            text_widget.bind("<FocusOut>", lambda _e, n=node, w=text_widget: self._on_node_code_focus_out(n, w))
 
     @contextlib.contextmanager
     def _language_scope(self, lang):
@@ -161,25 +160,25 @@ class NodeOpsMixin:
         if lang == self.current_language:
             yield
             return
-        saved = (self.blocks, self.node_types, self.blocks_by_category,
-                 self.current_language, getattr(self, "custom_blocks", None))
+        saved = (self.blocks, self.node_types, self.blocks_by_category, self.current_language, getattr(self, "custom_blocks", None))
         try:
             self.current_language = lang
             self.load_blocks_for_language(lang, verbose=False)
             self.load_and_merge_custom_blocks()
             yield
         finally:
-            (self.blocks, self.node_types, self.blocks_by_category,
-             self.current_language, self.custom_blocks) = saved
+            (self.blocks, self.node_types, self.blocks_by_category, self.current_language, self.custom_blocks) = saved
 
     def iter_tab_nodes(self, tab):
         """Depth-first (node, path_names) over every node in a tab,
         including those inside class/category child_nodes. path_names
         is the chain of ancestor names, for 'Category > method' labels."""
+
         def walk(nodes, path):
             for node in nodes:
                 yield node, path
                 yield from walk(node.get("child_nodes", []), path + [node["name"]])
+
         return walk(tab.get("nodes", []), [])
 
     def _replace_node_blocks(self, tab, node, new_blocks):
@@ -191,12 +190,11 @@ class NodeOpsMixin:
         pointer would silently revert the edit."""
         node["blocks"] = new_blocks
         if self.multi_active(tab) and any(n is node for n in self.multi_nodes()):
-            self.multi_rebuild()   # the combined view re-reads its nodes
+            self.multi_rebuild()  # the combined view re-reads its nodes
             tab["dirty"] = True
             self.refresh_tab_bar()
             return
-        if (getattr(self, "tabs", None) and tab is self.tabs[self.active_tab_index]
-                and self.get_active_node(tab) is node):
+        if getattr(self, "tabs", None) and tab is self.tabs[self.active_tab_index] and self.get_active_node(tab) is node:
             self.project_blocks = new_blocks
         tab["dirty"] = True
         self.refresh_tab_bar()
@@ -208,8 +206,7 @@ class NodeOpsMixin:
         if not getattr(self, "tabs", None) or not any(t is tab for t in self.tabs):
             return False
         if layer == "file":
-            if (self.view_mode != "file" or not self.file_view_code_mode
-                    or tab is not self.tabs[self.active_tab_index]):
+            if self.view_mode != "file" or not self.file_view_code_mode or tab is not self.tabs[self.active_tab_index]:
                 return False
         elif layer == "files":
             if self.view_mode != "files" or not self.files_view_code_mode:
@@ -340,8 +337,11 @@ class NodeOpsMixin:
                             # a function node and would be written after the code that calls it
                             params["name"] = new_name
                             updated += 1
-                        elif bid != "func_def" and other["name"] not in self._rename_text_mentions and any(
-                                isinstance(v, str) and call_text.search(v) for v in params.values()):
+                        elif (
+                            bid != "func_def"
+                            and other["name"] not in self._rename_text_mentions
+                            and any(isinstance(v, str) and call_text.search(v) for v in params.values())
+                        ):
                             self._rename_text_mentions.append(other["name"])
         node["name"] = new_name
         self.mark_active_tab_dirty()
@@ -444,8 +444,7 @@ class NodeOpsMixin:
             return False, "The name can't be empty.", 0
         if new_title == old:
             return True, "", 0
-        if any(i != index and t["title"].strip().lower() == new_title.lower()
-               for i, t in enumerate(self.tabs)):
+        if any(i != index and t["title"].strip().lower() == new_title.lower() for i, t in enumerate(self.tabs)):
             return False, f"Another open file is already called '{new_title}'.", 0
         updated = 0
         for i, t in enumerate(self.tabs):
@@ -455,8 +454,7 @@ class NodeOpsMixin:
             with self._language_scope(t["language"]):
                 for fn in self.all_function_nodes(t):
                     for bid, params in self.iter_all_blocks_recursive(fn["blocks"]):
-                        if (bid == "import_module"
-                                and (params.get("module") or "").strip().lower() == old.strip().lower()):
+                        if bid == "import_module" and (params.get("module") or "").strip().lower() == old.strip().lower():
                             params["module"] = new_title
                             updated += 1
                             changed = True
@@ -489,8 +487,7 @@ class NodeOpsMixin:
         old = node.get("order")
         if old == value:
             return True, "", None
-        holder = next((n for n in function_nodes_in_tree_order(tab["nodes"])
-                       if n is not node and n.get("order") == value), None)
+        holder = next((n for n in function_nodes_in_tree_order(tab["nodes"]) if n is not node and n.get("order") == value), None)
         if holder is not None:
             if nodes_model.is_protected(holder):
                 return False, f"{value} belongs to the locked node '{holder['name']}'.", None
@@ -512,9 +509,7 @@ class NodeOpsMixin:
             return
         normalize_orders(tab["nodes"])
         cur = node.get("order")
-        raw = simpledialog.askstring(
-            "Execution order", f"Order number for '{node['name']}':",
-            initialvalue="" if cur is None else str(cur))
+        raw = simpledialog.askstring("Execution order", f"Order number for '{node['name']}':", initialvalue="" if cur is None else str(cur))
         if raw is None:
             return
         try:
@@ -537,7 +532,8 @@ class NodeOpsMixin:
             f"{value} is already used by '{holder['name']}'.\n\n"
             f"Yes = swap (it takes your old number)\n"
             f"No = take {value} (it becomes unassigned, shown red)\n"
-            f"Cancel = keep things as they are")
+            f"Cancel = keep things as they are",
+        )
         if answer is None:
             return
         self.set_node_order(tab, node, value, on_conflict="swap" if answer else "take")
@@ -555,12 +551,13 @@ class NodeOpsMixin:
             return
         name = node.get("name") or node["id"]
         if not messagebox.askyesno(
-                "Make a function",
-                f"Turn \u2018{name}\u2019 into a function?\n\n"
-                "\u2022 Its Node Input blocks become the function's parameters.\n"
-                "\u2022 Its Node Output blocks (or, with none, the variables it sets) become what it returns.\n"
-                "\u2022 Everything else becomes the body. Nodes that used its outputs get a call, so the program does the same thing.\n\n"
-                "You can undo this with Ctrl+Z."):
+            "Make a function",
+            f"Turn \u2018{name}\u2019 into a function?\n\n"
+            "\u2022 Its Node Input blocks become the function's parameters.\n"
+            "\u2022 Its Node Output blocks (or, with none, the variables it sets) become what it returns.\n"
+            "\u2022 Everything else becomes the body. Nodes that used its outputs get a call, so the program does the same thing.\n\n"
+            "You can undo this with Ctrl+Z.",
+        ):
             return
         self.record_project_undo(f"Make {name} a function")
         info = node_function.make_function(tab["nodes"], node)
@@ -605,8 +602,9 @@ class NodeOpsMixin:
         except Exception:
             return False
         if node is not None and node.get("frozen"):
-            messagebox.showinfo("Frozen", f"'{node['name']}' is frozen, so its blocks can't be changed.\n\n"
-                                "Right-click the node > Unfreeze to edit it.")
+            messagebox.showinfo(
+                "Frozen", f"'{node['name']}' is frozen, so its blocks can't be changed.\n\nRight-click the node > Unfreeze to edit it."
+            )
             return True
         return False
 
@@ -643,8 +641,7 @@ class NodeOpsMixin:
             text += f"\n\nThis also deletes the {inner} node{'s' if inner != 1 else ''} inside it."
         calls = self.count_calls_to(tab, node)
         if calls:
-            text += (f"\n\n{calls} call{'s' if calls != 1 else ''} in other nodes point at it. "
-                     "They stay in the code but become unresolved.")
+            text += f"\n\n{calls} call{'s' if calls != 1 else ''} in other nodes point at it. They stay in the code but become unresolved."
         if not messagebox.askyesno("Delete", text):
             return
         ok, msg, _n = self.delete_node(tab, node)
@@ -654,8 +651,7 @@ class NodeOpsMixin:
     def rename_file_dialog(self, index):
         if not (0 <= index < len(self.tabs)):
             return
-        name = simpledialog.askstring("Rename file", "New name:",
-                                      initialvalue=self.tabs[index]["title"])
+        name = simpledialog.askstring("Rename file", "New name:", initialvalue=self.tabs[index]["title"])
         if name is None:
             return
         ok, msg, _n = self.rename_file(index, name)
@@ -723,14 +719,11 @@ class NodeOpsMixin:
                     refs.append(target_id)
             node["references"] = refs
             kinds = wire_kinds.call_kinds(node["blocks"])
-            node["ref_kinds"] = {t: kinds.get(n, "call") for n, t in name_to_id.items()
-                                 if t in refs}
+            node["ref_kinds"] = {t: kinds.get(n, "call") for n, t in name_to_id.items() if t in refs}
             branches = branch_labels.call_branches(node["blocks"])
-            node["ref_branches"] = {t: branches[n] for n, t in name_to_id.items()
-                                    if t in refs and n in branches}
+            node["ref_branches"] = {t: branches[n] for n, t in name_to_id.items() if t in refs and n in branches}
             node["data_uses"] = []
-        live = [n for n in nodes_model.sorted_function_nodes(tab.get("nodes", []))
-                if not n.get("skipped")]
+        live = [n for n in nodes_model.sorted_function_nodes(tab.get("nodes", [])) if not n.get("skipped")]
         by_id = {n["id"]: n for n in live}
         for producer_id, user_id, names in node_ports.data_wires(live):
             by_id[user_id]["data_uses"].append({"id": producer_id, "vars": names})

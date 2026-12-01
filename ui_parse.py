@@ -9,6 +9,7 @@ the first difference is reported. So a successful read never loses anything the
 user wrote, and edits to values, names, layout numbers and event links in the
 code do come through.
 """
+
 import ast
 import re
 import string
@@ -108,15 +109,16 @@ def parse(text, pack, handler_id=None, previous=None):
     creators = []
     for wtype, w in pack.widgets.items():
         if w["code"]:
-            creators.append((wtype, w, _regex(w["code"][0]),
-                             [(_regex(c), ui_gen.needs_unset_prop(c, w["props"], {})) for c in w["code"][1:]]))
+            creators.append(
+                (wtype, w, _regex(w["code"][0]), [(_regex(c), ui_gen.needs_unset_prop(c, w["props"], {})) for c in w["code"][1:]])
+            )
     layouts = {m: (spec, _regex(spec["code"][0])) for m, spec in pack.layouts.items() if len(spec["code"]) == 1}
-    events = {}                                       # type -> [(event, regex)]
+    events = {}  # type -> [(event, regex)]
     for wtype, w in pack.widgets.items():
         events[wtype] = [(ev, _regex(ev["code"][0])) for ev in w["events"] if len(ev["code"]) == 1]
 
     tree, by_name, problems = None, {}, []
-    late, late_values = [], {}                       # lines that link widgets, written after all of them
+    late, late_values = [], {}  # lines that link widgets, written after all of them
     screen_names = []
     i = 0
     while i < len(lines):
@@ -124,7 +126,7 @@ def parse(text, pack, handler_id=None, previous=None):
         i += 1
         made = False
         m_screens = re.match(r"screens = \[(.*)\]\Z", text_line)
-        if m_screens:                                    # the generated list of screens (see ui_gen._visibility_lines)
+        if m_screens:  # the generated list of screens (see ui_gen._visibility_lines)
             try:
                 screen_names = [x for x in ast.literal_eval("[" + m_screens.group(1) + "]") if isinstance(x, str)]
             except (ValueError, SyntaxError):
@@ -141,8 +143,8 @@ def parse(text, pack, handler_id=None, previous=None):
             name = m.group("name")
             captured = dict(m.groupdict())
             ok = True
-            for extra, optional in rest:              # the creation's further lines, e.g. title, size
-                if optional:                          # written after all widgets (links to others): found later
+            for extra, optional in rest:  # the creation's further lines, e.g. title, size
+                if optional:  # written after all widgets (links to others): found later
                     late.append((extra, name, wtype))
                     continue
                 if i < len(lines) and (m2 := extra.match(lines[i])) and m2.groupdict().get("name", name) == name:
@@ -157,7 +159,7 @@ def parse(text, pack, handler_id=None, previous=None):
             for p in w["props"]:
                 if p["inline"] and p["key"] in captured:
                     props[p["key"]] = _value(p["kind"], captured[p["key"]])
-            extra_args = captured.get("opts") if "opts" in captured else captured.get("args")      # {args} packs (kivy) take the same
+            extra_args = captured.get("opts") if "opts" in captured else captured.get("args")  # {args} packs (kivy) take the same
             opts = _kwargs(extra_args) if extra_args is not None else {}
             if opts is None or not _set_by_arg(w["props"], opts, props, skip_inline=True):
                 problems.append(f"can't read the options in: {text_line}")
@@ -169,8 +171,7 @@ def parse(text, pack, handler_id=None, previous=None):
                 if wtype not in pack.root_types:
                     problems.append(f"the first widget must be a window, not '{wtype}'")
                     return None, problems
-                tree = UITree.new(pack.id, root_type=wtype, root_name=name, props=props,
-                                  is_container=pack.is_container)
+                tree = UITree.new(pack.id, root_type=wtype, root_name=name, props=props, is_container=pack.is_container)
                 by_name[name] = (tree.root["id"], wtype)
             elif parent in by_name and wtype not in pack.root_types:
                 try:
@@ -200,11 +201,16 @@ def parse(text, pack, handler_id=None, previous=None):
         for name, (wid, wtype) in by_name.items():
             for ev, rx in events.get(wtype, []):
                 m = rx.match(text_line)
-                if m and "name" not in m.groupdict():           # a line that names no widget (a menu item's): found by its parent and own values
+                if m and "name" not in m.groupdict():  # a line that names no widget (a menu item's): found by its parent and own values
                     par = tree.parent_of(wid)
                     own = tree.find(wid)
-                    if par is not None and par["name"] == m.groupdict().get("parent") and all(
-                            own["props"].get(k) == _value("string", v) for k, v in m.groupdict().items() if k not in ("parent", "handler")):
+                    if (
+                        par is not None
+                        and par["name"] == m.groupdict().get("parent")
+                        and all(
+                            own["props"].get(k) == _value("string", v) for k, v in m.groupdict().items() if k not in ("parent", "handler")
+                        )
+                    ):
                         m = None if tree.find(wid)["events"].get(ev["key"]) is not None else m
                         if m is not None:
                             target = handler_id(m.group("handler")) if handler_id else None

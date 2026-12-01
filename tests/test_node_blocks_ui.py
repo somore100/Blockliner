@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): Node Output / Node Input blocks give a node real ports and a data wire,
 and the generated code runs."""
+
 import contextlib
 import io
 import os
@@ -31,20 +32,34 @@ def main():
     app.geometry("1400x900+0+0")
     try:
         settle(app)
-        check("the palette has a Nodes category with both blocks", {"node_output", "node_input"} <= {
-            b.get("block_id") for b in app.blocks_by_category.get("Nodes", [])})
+        check(
+            "the palette has a Nodes category with both blocks",
+            {"node_output", "node_input"} <= {b.get("block_id") for b in app.blocks_by_category.get("Nodes", [])},
+        )
         tab = app.tabs[app.active_tab_index]
         a = app.get_active_node(tab)
         a["name"] = "maker"
-        a["blocks"][:] = [("assign_variable", {"variable": "raw", "value": "'abc'"}),
-                          ("node_output", {"name": "text", "value": "raw.upper()"})]
-        b = make_node("taker", node_id="tk", blocks=[("node_input", {"name": "text"}),
-                                                     ("print_output", {"value": "text"})], order=next_order(tab["nodes"]))
+        a["blocks"][:] = [
+            ("assign_variable", {"variable": "raw", "value": "'abc'"}),
+            ("node_output", {"name": "text", "value": "raw.upper()"}),
+        ]
+        b = make_node(
+            "taker",
+            node_id="tk",
+            blocks=[("node_input", {"name": "text"}), ("print_output", {"value": "text"})],
+            order=next_order(tab["nodes"]),
+        )
         tab["nodes"].append(b)
         app.refresh_workspace()
         settle(app)
-        check("the maker's output port is named after its Node Output", [p["name"] for p in node_ports.node_ports(a) if p["side"] == "out"] == ["text"])
-        check("the taker's input port is named after its Node Input", [p["name"] for p in node_ports.node_ports(b) if p["side"] == "in"] == ["text"])
+        check(
+            "the maker's output port is named after its Node Output",
+            [p["name"] for p in node_ports.node_ports(a) if p["side"] == "out"] == ["text"],
+        )
+        check(
+            "the taker's input port is named after its Node Input",
+            [p["name"] for p in node_ports.node_ports(b) if p["side"] == "in"] == ["text"],
+        )
         uses = b.get("data_uses") or []
         check("the taker has a data wire from the maker", len(uses) == 1 and uses[0]["id"] == a["id"] and uses[0]["vars"] == ["text"])
 

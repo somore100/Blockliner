@@ -15,6 +15,7 @@ and the command line, where an element that is exactly "{tool}" becomes the chos
 and the other elements can use {file}, {exe}, {dir}, {name} and {class}. Steps run in order and must succeed; the step
 marked "start" is the program itself and runs in a terminal. A language without a recipe can't be run from here.
 """
+
 import os
 import re
 import shlex
@@ -37,7 +38,11 @@ def clean(recipe):
         if not isinstance(step, dict):
             return None
         tools, argv = step.get("tools"), step.get("argv")
-        if not isinstance(tools, list) or not tools or not all(isinstance(t, list) and t and all(isinstance(x, str) for x in t) for t in tools):
+        if (
+            not isinstance(tools, list)
+            or not tools
+            or not all(isinstance(t, list) and t and all(isinstance(x, str) for x in t) for t in tools)
+        ):
             return None
         if not isinstance(argv, list) or not argv or not all(isinstance(x, str) for x in argv):
             return None
@@ -76,8 +81,8 @@ def expand(argv, values, tool):
 class Plan:
     def __init__(self):
         self.filename = None
-        self.steps = []          # [(argv, label, start)]
-        self.missing = None      # a message when a program wasn't found
+        self.steps = []  # [(argv, label, start)]
+        self.missing = None  # a message when a program wasn't found
 
 
 def plan(recipe, code, folder, ext, preferred=None, which=shutil.which):
@@ -91,8 +96,9 @@ def plan(recipe, code, folder, ext, preferred=None, which=shutil.which):
     for i, step in enumerate(recipe["steps"]):
         candidates = [expand(t, values, []) for t in step["tools"]]
         # the program a compile step is about to build can't be looked for yet
-        tool = ([candidates[0]] if candidates[0][0] == values["exe"] else [None])[0] or \
-            find_tool(candidates, which, preferred if i == 0 else None)
+        tool = ([candidates[0]] if candidates[0][0] == values["exe"] else [None])[0] or find_tool(
+            candidates, which, preferred if i == 0 else None
+        )
         if tool is None:
             tried = ", ".join(c[0] for c in candidates)
             p.missing = f"Couldn't find {tried} on this computer." + (" " + recipe["install"] if recipe.get("install") else "")
@@ -103,7 +109,12 @@ def plan(recipe, code, folder, ext, preferred=None, which=shutil.which):
 
 def describe(recipe, filename):
     """The same thing as one line a person could type (for Export & Run), using each step's first program."""
-    values = {"dir": ".", "file": filename, "name": os.path.splitext(filename)[0], "exe": "./output",
-              "class": os.path.splitext(filename)[0], "ext": os.path.splitext(filename)[1].lstrip(".")}
-    return " && ".join(" ".join(expand(s["argv"], values, expand(s["tools"][0], values, [])))
-                       for s in recipe["steps"])
+    values = {
+        "dir": ".",
+        "file": filename,
+        "name": os.path.splitext(filename)[0],
+        "exe": "./output",
+        "class": os.path.splitext(filename)[0],
+        "ext": os.path.splitext(filename)[1].lstrip("."),
+    }
+    return " && ".join(" ".join(expand(s["argv"], values, expand(s["tools"][0], values, []))) for s in recipe["steps"])

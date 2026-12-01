@@ -19,6 +19,7 @@ A language pack may hold a `libraries/` folder with one JSON file per library:
 Presets are named lists of library names ("App basic: tkinter, math, time").
 Nothing here edits a file: the functions return lists and lines for the caller.
 """
+
 import importlib.util
 import json
 import os
@@ -47,18 +48,26 @@ def _clean_library(raw, where, notes):
     for c in raw.get("commands") or []:
         if isinstance(c, dict) and isinstance(c.get("name"), str) and c["name"].strip():
             use = c["use"] if isinstance(c.get("use"), str) and c["use"].strip() else c["name"]
-            commands.append({"name": c["name"], "use": use,
-                             "signature": c["signature"] if isinstance(c.get("signature"), str) else use + "()",
-                             "example": c["example"] if isinstance(c.get("example"), str) and c["example"].strip() else "",
-                             "does": c["does"] if isinstance(c.get("does"), str) else ""})
+            commands.append(
+                {
+                    "name": c["name"],
+                    "use": use,
+                    "signature": c["signature"] if isinstance(c.get("signature"), str) else use + "()",
+                    "example": c["example"] if isinstance(c.get("example"), str) and c["example"].strip() else "",
+                    "does": c["does"] if isinstance(c.get("does"), str) else "",
+                }
+            )
         else:
             notes.append(f"{where}: a command without a name was skipped")
-    return {"name": name, "import": line.strip(),
-            "aliases": [a.strip() for a in raw.get("aliases") or [] if isinstance(a, str)],
-            "namespace": raw["namespace"] if isinstance(raw.get("namespace"), str) else "",
-            "description": raw["description"] if isinstance(raw.get("description"), str) else "",
-            "installed_module": raw["installed_module"] if isinstance(raw.get("installed_module"), str) else "",
-            "commands": commands}
+    return {
+        "name": name,
+        "import": line.strip(),
+        "aliases": [a.strip() for a in raw.get("aliases") or [] if isinstance(a, str)],
+        "namespace": raw["namespace"] if isinstance(raw.get("namespace"), str) else "",
+        "description": raw["description"] if isinstance(raw.get("description"), str) else "",
+        "installed_module": raw["installed_module"] if isinstance(raw.get("installed_module"), str) else "",
+        "commands": commands,
+    }
 
 
 def load_libraries(folder):
@@ -88,8 +97,11 @@ def load_presets(*paths):
         items = data.get("presets") if isinstance(data, dict) else data
         for p in items if isinstance(items, list) else []:
             if isinstance(p, dict) and isinstance(p.get("name"), str) and isinstance(p.get("libraries"), list):
-                found[p["name"]] = {"name": p["name"], "description": str(p.get("description") or ""),
-                                    "libraries": [n for n in p["libraries"] if isinstance(n, str)]}
+                found[p["name"]] = {
+                    "name": p["name"],
+                    "description": str(p.get("description") or ""),
+                    "libraries": [n for n in p["libraries"] if isinstance(n, str)],
+                }
     return list(found.values())
 
 
@@ -188,11 +200,11 @@ def _uses(lib, code):
 def tidy_report(libs, code_lines):
     """What a file's imports need, as lists the caller can show and offer to fix:
 
-        missing     libraries the code uses but does not import
-        unused      imported libraries the code never uses (only judged when the
-                    library has a namespace, because otherwise Blockliner can't
-                    know every command it offers)
-        duplicates  import lines that appear more than once
+    missing     libraries the code uses but does not import
+    unused      imported libraries the code never uses (only judged when the
+                library has a namespace, because otherwise Blockliner can't
+                know every command it offers)
+    duplicates  import lines that appear more than once
     """
     import_set = {_norm(lib["import"]) for lib in libs.values()}
     for lib in libs.values():
@@ -236,7 +248,7 @@ def qualified_index(libs):
         entry = index.setdefault(ns, {"lib": name, "methods": set()})
         for c in lib["commands"]:
             if c["use"].startswith(ns + "."):
-                entry["methods"].add(c["use"][len(ns) + 1:].split(".")[0])
+                entry["methods"].add(c["use"][len(ns) + 1 :].split(".")[0])
     return index
 
 
@@ -270,10 +282,12 @@ def project_overview(libs_by_language, files):
             continue
         report = tidy_report(libs, f["code_lines"])
         importing = set(imported_names(libs, f["code_lines"]))
-        for name, field in [(n, "importing") for n in importing] + \
-                [(n, "missing") for n in report["missing"]] + [(n, "unused") for n in report["unused"]]:
-            row = rows.setdefault((f["language"], name), {"library": name, "language": f["language"],
-                                                         "importing": [], "missing": [], "unused": []})
+        for name, field in (
+            [(n, "importing") for n in importing] + [(n, "missing") for n in report["missing"]] + [(n, "unused") for n in report["unused"]]
+        ):
+            row = rows.setdefault(
+                (f["language"], name), {"library": name, "language": f["language"], "importing": [], "missing": [], "unused": []}
+            )
             if f["title"] not in row[field]:
                 row[field].append(f["title"])
     return [rows[k] for k in sorted(rows)]

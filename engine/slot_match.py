@@ -77,8 +77,8 @@ def try_match_expression(text, lang="python"):
     if name_node is None or args_node is None:
         return None
 
-    name_text = source[name_node.start_byte:name_node.end_byte].decode("utf-8")
-    args_text = source[args_node.start_byte:args_node.end_byte].decode("utf-8")
+    name_text = source[name_node.start_byte : name_node.end_byte].decode("utf-8")
+    args_text = source[args_node.start_byte : args_node.end_byte].decode("utf-8")
 
     # "arguments" is the whole parenthesized argument_list (e.g.
     # "(5, x)") - func_call's own template already supplies the

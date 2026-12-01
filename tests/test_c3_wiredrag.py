@@ -10,6 +10,7 @@ target canvas-space point, which is the exact inverse of what
 _canvas_coords_from_event does - valid as long as the canvas hasn't
 been scrolled (true here, fresh render, no scrolling triggered).
 """
+
 import os
 import sys
 from types import SimpleNamespace
@@ -45,7 +46,7 @@ def to_root_event(app, cx, cy):
 
 def main():
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
-    app.show_drop_menu = lambda *a, **k: None   # empty-space release opens a menu; tested in test_pan_dropmenu
+    app.show_drop_menu = lambda *a, **k: None  # empty-space release opens a menu; tested in test_pan_dropmenu
     app.update()
 
     tab = app.tabs[app.active_tab_index]
@@ -59,10 +60,8 @@ def main():
     app.update()
     app.update_idletasks()
 
-    check("no func_call in node A before drag",
-          not any(b[0] == "func_call" for b in node_a["blocks"]))
-    check("node A has a wire-drag port (func_call exists for python)",
-          "func_call" in app.blocks)
+    check("no func_call in node A before drag", not any(b[0] == "func_call" for b in node_a["blocks"]))
+    check("node A has a wire-drag port (func_call exists for python)", "func_call" in app.blocks)
 
     # --- Drag: press on node A's port, drag over node B, release on it ---
     app._port_press(SimpleNamespace(x_root=0, y_root=0), node_a["id"])
@@ -78,14 +77,16 @@ def main():
     check("temp line removed after release", app._wire_drag_temp_id is None)
     check("hover highlight cleared after release", app._wire_drag_hover_id is None)
 
-    check("func_call block inserted into node A targeting helper",
-          any(b[0] == "func_call" and b[1].get("name") == "helper" for b in node_a["blocks"]))
+    check(
+        "func_call block inserted into node A targeting helper",
+        any(b[0] == "func_call" and b[1].get("name") == "helper" for b in node_a["blocks"]),
+    )
 
     app.update()
-    check("recompute_references resolved main -> helper after drag",
-          node_b["id"] in find_node_by_id(tab["nodes"], node_a["id"])["references"])
-    check("a wire was drawn for the drag-created reference",
-          len(app.workspace_canvas.find_withtag("wire")) > 0)
+    check(
+        "recompute_references resolved main -> helper after drag", node_b["id"] in find_node_by_id(tab["nodes"], node_a["id"])["references"]
+    )
+    check("a wire was drawn for the drag-created reference", len(app.workspace_canvas.find_withtag("wire")) > 0)
 
     # --- Dropping in empty space should not create a second call ---
     calls_before = sum(1 for b in node_a["blocks"] if b[0] == "func_call")
@@ -106,16 +107,15 @@ def main():
     app.update()
     try:
         import subprocess
-        subprocess.run(["import", "-window", "root", "/tmp/c3_wiredrag.png"],
-                        check=False, timeout=10)
+
+        subprocess.run(["import", "-window", "root", "/tmp/c3_wiredrag.png"], check=False, timeout=10)
     except Exception as e:
         print("screenshot skipped:", e)
 
     # --- Regression: switching to node view and back still works ---
     app.open_node(node_a["id"])
     app.update()
-    check("node view still opens cleanly after wire-drag work",
-          len(app.workspace_canvas.find_withtag("fileview")) == 0)
+    check("node view still opens cleanly after wire-drag work", len(app.workspace_canvas.find_withtag("fileview")) == 0)
 
     print()
     if FAILURES:

@@ -45,5 +45,5 @@ def statement_end(lines, i):
         break
     j = min(j, len(lines) - 1)
     if j > i and lines[j].split("#", 1)[0].rstrip().endswith(":") and not triple:
-        return i                                   # a compound header spread over lines: keep the line-by-line behaviour
+        return i  # a compound header spread over lines: keep the line-by-line behaviour
     return j

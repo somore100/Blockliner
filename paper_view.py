@@ -5,10 +5,11 @@ the canvas). With no manual view the paper is fitted (shrunk, never grown, and
 centred). Zooming keeps the point under the pointer still; panning moves the
 origin; the origin is kept so that some of the paper always stays in view.
 """
+
 ZOOM_MIN = 0.2
 ZOOM_MAX = 4.0
-BUTTON_STEP = 1.25          # one press of the + / - buttons
-KEEP = 80                   # px of paper that must stay on screen
+BUTTON_STEP = 1.25  # one press of the + / - buttons
+KEEP = 80  # px of paper that must stay on screen
 
 
 def clamp_scale(s):

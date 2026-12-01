@@ -5,14 +5,15 @@ The boxes are real widgets (about 14 each). Resizing all of them on every wheel 
 6-8% off the positions. While the wheel is turning, the boxes are therefore hidden and drawn as flat stand-ins
 (frame, title strip, name) whose size is exactly model size x zoom; wires and groups are scaled with the canvas
 and the grid is redrawn. apply_zoom() puts the real boxes back once at the final zoom."""
+
 import tkinter as tk
 
-HEADER_H = 36                   # a box's title strip, in model units
+HEADER_H = 36  # a box's title strip, in model units
 TITLE_MAX = 30
 
 
 class ZoomPreviewMixin:
-    _zprev = None               # while a preview shows: {"entries": [...], "zoom": the zoom the canvas items are at}
+    _zprev = None  # while a preview shows: {"entries": [...], "zoom": the zoom the canvas items are at}
 
     def shown_canvas_zoom(self):
         """The zoom the items on the canvas are at right now (a preview may be ahead of the real boxes)."""
@@ -31,7 +32,7 @@ class ZoomPreviewMixin:
         while todo:
             w = todo.pop(0)
             if w.winfo_class() == "Label" and w.cget("text"):
-                return str(w.cget("text")).replace("\U0001F4C4 ", "")[:TITLE_MAX]
+                return str(w.cget("text")).replace("\U0001f4c4 ", "")[:TITLE_MAX]
             todo.extend(w.winfo_children())
         return ""
 
@@ -43,7 +44,7 @@ class ZoomPreviewMixin:
             try:
                 x, y = c.coords(win)
                 w, h = box.winfo_width(), box.winfo_height()
-                if w < 20 or h < 10:                      # never shown yet: use what it asked for
+                if w < 20 or h < 10:  # never shown yet: use what it asked for
                     w, h = box.winfo_reqwidth(), box.winfo_reqheight()
                 kids = box.winfo_children()
                 strip = kids[0].cget("bg") if kids else "#2a5a8a"
@@ -56,8 +57,7 @@ class ZoomPreviewMixin:
             band = c.create_rectangle(0, 0, 1, 1, fill=strip, outline="", tags=("zprev",))
             name = c.create_text(0, 0, text=title, anchor="w", fill="#ffffff", tags=("zprev",))
             c.itemconfigure(win, state="hidden")
-            entries.append({"win": win, "x": x / rz, "y": y / rz, "w": w / rz, "h": h / rz,
-                            "frame": frame, "band": band, "name": name})
+            entries.append({"win": win, "x": x / rz, "y": y / rz, "w": w / rz, "h": h / rz, "frame": frame, "band": band, "name": name})
         self._zprev = {"entries": entries, "zoom": rz}
 
     def zoom_preview_update(self, mx, my, sx, sy, z):

@@ -1,13 +1,18 @@
 """Document type detection and the 'type' key on saves."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import doc_types, project_file
 from nodes_model import make_node
 
 fails = []
+
+
 def check(name, cond):
     if not cond:
         fails.append(name)
+
 
 CB = doc_types.CODEBUILDER
 check("type key wins", doc_types.detect({"type": "multiscript.workflow", "nodes": []}) == "multiscript.workflow")

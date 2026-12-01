@@ -57,21 +57,21 @@ def on_keypress(w, event, enabled=True):
     if sel:
         return None
     nxt = _char(w, "insert")
-    if ch in CLOSERS and nxt == ch:           # step over an existing closer
+    if ch in CLOSERS and nxt == ch:  # step over an existing closer
         w.mark_set("insert", "insert+1c")
         return "break"
     if ch in PAIRS:
         prev = _prev(w)
         if ch in "\"'":
             before = w.get("insert linestart", "insert")
-            prefix = prev.isalnum() and string_prefix_before(before)      # f"  r'  b"  open a string
+            prefix = prev.isalnum() and string_prefix_before(before)  # f"  r'  b"  open a string
             if (prev.isalnum() and not prefix) or prev == ch or prev == "\\" or inside_string(before, ch):
-                return None                    # don't, it's, ''', the closing quote  ->  plain char
+                return None  # don't, it's, ''', the closing quote  ->  plain char
         if ch in "([{" and nxt and not nxt.isspace() and nxt not in CLOSERS:
-            return None                        # typing before a word: plain
+            return None  # typing before a word: plain
         at = w.index("insert")
         w.insert("insert", ch + PAIRS[ch])
-        if w.get(at, at + "+2c") != ch + PAIRS[ch]:   # edit was refused (guard)
+        if w.get(at, at + "+2c") != ch + PAIRS[ch]:  # edit was refused (guard)
             return "break"
         w.mark_set("insert", at + "+1c")
         return "break"

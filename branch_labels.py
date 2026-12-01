@@ -10,6 +10,7 @@ the blocks every time, never stored in the file.
   - a name that is also called somewhere outside every branch gets no label,
     because it runs whatever the condition says.
 """
+
 import wire_kinds
 
 MAX_COND = 18
@@ -25,12 +26,12 @@ def _condition_text(value):
     else:
         text = " ".join(str(value or "").split())
     if len(text) > MAX_COND:
-        text = text[:MAX_COND - 1] + "…"
+        text = text[: MAX_COND - 1] + "…"
     return text
 
 
 def branch_name(block_id, params):
-    """"if x" / "elif x" / "else" for a branch block, else None."""
+    """ "if x" / "elif x" / "else" for a branch block, else None."""
     if block_id == "if_statement":
         return ("if " + _condition_text((params or {}).get("condition"))).strip()
     if block_id == "elif_statement":
@@ -42,7 +43,7 @@ def branch_name(block_id, params):
 
 def call_branches(blocks):
     """{called name: label} for every call that only runs inside branches."""
-    inside = {}                     # name -> labels in order of appearance
+    inside = {}  # name -> labels in order of appearance
     outside = set()
 
     def note(name, label):

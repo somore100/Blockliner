@@ -65,10 +65,7 @@ ROOT = Path(__file__).parent.resolve()
 DIST_DIR = ROOT / "dist"
 BUILD_TOOLS_DIR = ROOT / "build_tools"
 APPIMAGE_TOOL = BUILD_TOOLS_DIR / "appimagetool.AppImage"
-APPIMAGETOOL_URL = (
-    "https://github.com/AppImage/AppImageKit/releases/download/"
-    "continuous/appimagetool-x86_64.AppImage"
-)
+APPIMAGETOOL_URL = "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
 
 
 def find_logo():
@@ -92,6 +89,7 @@ def banner(text):
 def ensure_pyinstaller():
     try:
         import PyInstaller  # noqa: F401
+
         print("✓ PyInstaller found")
     except ImportError:
         print("✗ PyInstaller not found, installing...")
@@ -134,6 +132,7 @@ def make_windows_icon():
         return icon_path
     try:
         from PIL import Image
+
         img = Image.open(logo_path)
         img.save(icon_path, format="ICO", sizes=[(256, 256)])
         print(f"✓ Created {icon_path.name}")
@@ -154,6 +153,7 @@ def make_mac_icon():
         return icon_path
     try:
         from PIL import Image
+
         img = Image.open(logo_path).convert("RGBA")
         img.save(icon_path, format="ICNS")
         print(f"✓ Created {icon_path.name}")
@@ -170,7 +170,9 @@ def run_pyinstaller(windowed: bool, icon_path: Path | None, mac_app: bool = Fals
     sep = ";" if platform.system() == "Windows" else ":"
 
     cmd = [
-        sys.executable, "-m", "PyInstaller",
+        sys.executable,
+        "-m",
+        "PyInstaller",
         # a macOS .app is built as a folder bundle (starts faster than a one-file app)
         "--onedir" if mac_app else "--onefile",
         f"--name={APP_NAME}",
@@ -201,13 +203,15 @@ def run_pyinstaller(windowed: bool, icon_path: Path | None, mac_app: bool = Fals
     if logo_path:
         cmd.append(f"--add-data={logo_path}{sep}.")
 
-    cmd.extend([
-        "--hidden-import=tkinter",
-        "--hidden-import=tkinter.ttk",
-        "--hidden-import=PIL",
-        "--hidden-import=PIL.Image",
-        "--hidden-import=PIL.ImageTk",
-    ])
+    cmd.extend(
+        [
+            "--hidden-import=tkinter",
+            "--hidden-import=tkinter.ttk",
+            "--hidden-import=PIL",
+            "--hidden-import=PIL.Image",
+            "--hidden-import=PIL.ImageTk",
+        ]
+    )
 
     cmd.append(str(ROOT / MAIN_SCRIPT))
 
@@ -236,8 +240,10 @@ def package_mac_app(app_path: Path):
     this is not a developer signature, so Gatekeeper still asks once) and zip it with `ditto`,
     which keeps the permissions and links a plain zip would lose. Returns the zip path."""
     import plistlib
+
     try:
         from about_info import APP_VERSION
+
         plist_path = app_path / "Contents" / "Info.plist"
         with open(plist_path, "rb") as f:
             info = plistlib.load(f)
@@ -269,9 +275,7 @@ def has_libfuse2():
     itself, since it's also an AppImage). Newer Ubuntu/Mint/Pop!_OS bases
     (22.04+) don't ship it by default."""
     try:
-        result = subprocess.run(
-            ["ldconfig", "-p"], capture_output=True, text=True, check=False
-        )
+        result = subprocess.run(["ldconfig", "-p"], capture_output=True, text=True, check=False)
         return "libfuse.so.2" in result.stdout
     except FileNotFoundError:
         # ldconfig itself missing - assume unknown, let it try normally
@@ -321,6 +325,7 @@ def build_appimage(binary_path: Path):
     elif logo_path:
         try:
             from PIL import Image
+
             Image.open(logo_path).convert("RGBA").save(icon_dest, format="PNG")
             print(f"✓ Converted {logo_path.name} -> {icon_dest.name} for the AppImage icon")
         except Exception as e:
@@ -393,6 +398,7 @@ def build_linux_packages(binary_path: Path):
         sys.exit(1)
     sys.path.insert(0, str(ROOT))
     from about_info import APP_VERSION
+
     root = DIST_DIR / "pkgroot"
     if root.exists():
         shutil.rmtree(root)
@@ -403,19 +409,39 @@ def build_linux_packages(binary_path: Path):
     exe.chmod(0o755)
     (root / "usr" / "share" / "applications" / f"{APP_NAME.lower()}.desktop").write_text(
         f"[Desktop Entry]\nType=Application\nName={APP_NAME}\nExec={APP_NAME.lower()}\n"
-        f"Icon={APP_NAME.lower()}\nCategories=Development;\nTerminal=false\n")
+        f"Icon={APP_NAME.lower()}\nCategories=Development;\nTerminal=false\n"
+    )
     logo = find_logo()
     if logo and logo.suffix.lower() == ".png":
         icons = root / "usr" / "share" / "icons" / "hicolor" / "256x256" / "apps"
         icons.mkdir(parents=True)
         shutil.copy2(logo, icons / f"{APP_NAME.lower()}.png")
     for kind in ("deb", "rpm"):
-        subprocess.run([
-            "fpm", "-s", "dir", "-t", kind, "-n", APP_NAME.lower(), "-v", APP_VERSION,
-            "--description", "Blockliner - a visual block-based code builder",
-            "--license", "see LICENSE.md", "--url", "https://github.com/", "-p", str(DIST_DIR),
-            "-C", str(root), "usr",
-        ], check=True)
+        subprocess.run(
+            [
+                "fpm",
+                "-s",
+                "dir",
+                "-t",
+                kind,
+                "-n",
+                APP_NAME.lower(),
+                "-v",
+                APP_VERSION,
+                "--description",
+                "Blockliner - a visual block-based code builder",
+                "--license",
+                "see LICENSE.md",
+                "--url",
+                "https://github.com/",
+                "-p",
+                str(DIST_DIR),
+                "-C",
+                str(root),
+                "usr",
+            ],
+            check=True,
+        )
     shutil.rmtree(root)
     for f in sorted(DIST_DIR.glob("blockliner*")):
         if f.suffix in (".deb", ".rpm"):
@@ -429,10 +455,10 @@ def main():
         choices=["auto", "exe", "appimage", "binary-only", "macapp", "linux-all", "packages"],
         default="auto",
         help="auto: best default for this OS. exe: Windows onefile exe. "
-             "appimage: Linux onefile binary + .AppImage. "
-             "linux-all: binary + .AppImage + .deb + .rpm. packages: binary + .deb + .rpm. "
-             "binary-only: just the raw PyInstaller onefile binary. "
-             "macapp: macOS only, a Blockliner.app bundle zipped as Blockliner-macOS-<kind>.zip.",
+        "appimage: Linux onefile binary + .AppImage. "
+        "linux-all: binary + .AppImage + .deb + .rpm. packages: binary + .deb + .rpm. "
+        "binary-only: just the raw PyInstaller onefile binary. "
+        "macapp: macOS only, a Blockliner.app bundle zipped as Blockliner-macOS-<kind>.zip.",
     )
     args = parser.parse_args()
 
@@ -440,9 +466,7 @@ def main():
     banner(f"Building {APP_NAME} - detected OS: {system}")
 
     if args.target == "auto":
-        target = "exe" if system == "Windows" else (
-            "appimage" if system == "Linux" else "macapp"
-        )
+        target = "exe" if system == "Windows" else ("appimage" if system == "Linux" else "macapp")
         print(f"--target auto -> using '{target}' for {system}")
     else:
         target = args.target

@@ -5,21 +5,21 @@ extension's edit, a code-to-blocks sync). Undo swaps the project back to the
 last snapshot and keeps the state it replaced for redo. Snapshots are deep
 copies, so they never change afterwards. `limit` keeps memory in check.
 """
+
 import copy
 
 DEFAULT_LIMIT = 20
 
 
 class UndoStack:
-
     def __init__(self, limit=DEFAULT_LIMIT):
         self.limit = limit
-        self._undo, self._redo = [], []          # [(label, state)]
+        self._undo, self._redo = [], []  # [(label, state)]
 
     def record(self, label, state):
         """Remember `state` (what the project looks like BEFORE the change)."""
         self._undo.append((label, copy.deepcopy(state)))
-        del self._undo[:-self.limit]
+        del self._undo[: -self.limit]
         self._redo.clear()
 
     def can_undo(self):

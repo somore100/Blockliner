@@ -8,6 +8,7 @@ that explains a doubtful line and offers the fix. The judging itself is pure
     red triangle   a language check (language_checks.py): unmatched bracket,
                    memory never freed, missing semicolon; click for why
 """
+
 import os
 import tkinter as tk
 
@@ -23,15 +24,14 @@ RAW_COLOR = "#808080"
 WARN_COLOR = "#e5534b"
 GUTTER_WIDTH = 22
 MAX_CHECKED_LINES = 4000
-DEFAULT_SENSITIVITY = 70      # percent: lowest name similarity still called a typo
+DEFAULT_SENSITIVITY = 70  # percent: lowest name similarity still called a typo
 
 
 class LineCheckMixin:
-
     def install_line_check(self):
         self._lc_after = None
-        self._lc_results = {}          # line number -> Check
-        self._lc_cache = None          # ((lang, block count), matchers, words)
+        self._lc_results = {}  # line number -> Check
+        self._lc_cache = None  # ((lang, block count), matchers, words)
         self.code_gutter = tk.Canvas(self.code_text.master, width=GUTTER_WIDTH, bg=DARK_BG, highlightthickness=0)
         self.code_gutter.pack(side=tk.LEFT, fill=tk.Y, pady=10, before=self.code_text)
         self.code_text.tag_configure("lc_typo", foreground=TYPO_COLOR, underline=True)
@@ -87,10 +87,18 @@ class LineCheckMixin:
         words = words | {n["name"] for n, _p in self.iter_tab_nodes(tab) if n.get("name")}
         libs = self.libraries_for(tab["language"])
         words = words | {c["use"] for lib in libs.values() for c in lib["commands"] if c["use"].isidentifier()}
-        lib_info = {"index": libraries.qualified_index(libs),
-                    "imported": set(self.tab_imports(tab)) | set(libraries.imported_names(libs, lines))}
-        checks = line_check.analyse_text(lines, matchers, words, set(self.settings.get("code_ignored_words", [])),
-                                         self.typo_threshold(), lib_info if lib_info["index"] else None)
+        lib_info = {
+            "index": libraries.qualified_index(libs),
+            "imported": set(self.tab_imports(tab)) | set(libraries.imported_names(libs, lines)),
+        }
+        checks = line_check.analyse_text(
+            lines,
+            matchers,
+            words,
+            set(self.settings.get("code_ignored_words", [])),
+            self.typo_threshold(),
+            lib_info if lib_info["index"] else None,
+        )
         skip = portable.protected_line_numbers(lines)
         for number, check in enumerate(checks, 1):
             if number in skip or check.state == line_check.NONE:
@@ -154,15 +162,35 @@ class LineCheckMixin:
         win.transient(self)
         win.geometry(f"+{int(x_root) + 12}+{int(y_root) - 10}")
         line = self.code_text.get(f"{number}.0", f"{number}.end")
-        tk.Label(win, text=f"Line {number}:  {line.strip()}", bg=DARK_PANEL, fg=DARK_FG, anchor="w",
-                 font=("Consolas", 9)).pack(fill=tk.X, padx=12, pady=(10, 4))
-        tk.Label(win, text=line_check.describe(check), bg=DARK_PANEL, fg=RAW_COLOR if check.state == line_check.UNVERIFIED else WARN_COLOR if check.state == line_check.WARN else TYPO_COLOR,
-                 anchor="w", justify=tk.LEFT, wraplength=360, font=("Segoe UI", 9)).pack(fill=tk.X, padx=12, pady=(0, 8))
+        tk.Label(win, text=f"Line {number}:  {line.strip()}", bg=DARK_PANEL, fg=DARK_FG, anchor="w", font=("Consolas", 9)).pack(
+            fill=tk.X, padx=12, pady=(10, 4)
+        )
+        tk.Label(
+            win,
+            text=line_check.describe(check),
+            bg=DARK_PANEL,
+            fg=RAW_COLOR if check.state == line_check.UNVERIFIED else WARN_COLOR if check.state == line_check.WARN else TYPO_COLOR,
+            anchor="w",
+            justify=tk.LEFT,
+            wraplength=360,
+            font=("Segoe UI", 9),
+        ).pack(fill=tk.X, padx=12, pady=(0, 8))
 
         def button(text, command):
-            tk.Button(win, text=text, command=command, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                      activebackground=DARK_BORDER, activeforeground=DARK_FG, font=("Segoe UI", 9),
-                      anchor="w", padx=8).pack(fill=tk.X, padx=12, pady=2)
+            tk.Button(
+                win,
+                text=text,
+                command=command,
+                bg=DARK_BG,
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                activebackground=DARK_BORDER,
+                activeforeground=DARK_FG,
+                font=("Segoe UI", 9),
+                anchor="w",
+                padx=8,
+            ).pack(fill=tk.X, padx=12, pady=2)
 
         if check.state == line_check.TYPO:
             for name, score in check.suggestions:
@@ -181,7 +209,7 @@ class LineCheckMixin:
         """Replace just the doubtful word, through the normal edit path, so the
         usual code -> blocks sync picks it up."""
         line = self.code_text.get(f"{number}.0", f"{number}.end")
-        if line[check.start:check.end] != check.word:       # the line changed since it was checked
+        if line[check.start : check.end] != check.word:  # the line changed since it was checked
             win.destroy()
             self.schedule_line_check(0)
             return

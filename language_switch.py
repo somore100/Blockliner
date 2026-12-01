@@ -5,6 +5,7 @@ node's design belongs to one language and one UI library, so neither can be
 converted by flipping the dropdown. assess() says what would be lost, so the
 window can refuse or ask first instead of leaving a half-converted file.
 """
+
 import ui_node
 
 
@@ -26,7 +27,7 @@ def assess(tab, new_language):
 
 
 def verdict(info):
-    """"nothing" (just switch), "ask" (content would be cleared) or "refuse"
+    """ "nothing" (just switch), "ask" (content would be cleared) or "refuse"
     (a UI design would be left behind)."""
     if info["same"]:
         return "nothing"

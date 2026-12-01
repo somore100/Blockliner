@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): Run opens a window, output streams in, input() is answered from the box,
 Stop ends a loop, errors show, Run again works, closing the window ends the program."""
+
 import os
 import sys
 import time
@@ -51,28 +52,42 @@ def main():
 
         view = app.run_code()
         check("Run opens a window", view is not None and view.win.winfo_exists())
-        check("the program's output appears and the run is marked finished",
-              wait(app, lambda: view.status_text == "Finished") and "hello from a program" in view.contents())
-        check("Stop is greyed out and Run again is on once it is over", str(view.stop_btn["state"]) == "disabled" and str(view.again_btn["state"]) == "normal")
+        check(
+            "the program's output appears and the run is marked finished",
+            wait(app, lambda: view.status_text == "Finished") and "hello from a program" in view.contents(),
+        )
+        check(
+            "Stop is greyed out and Run again is on once it is over",
+            str(view.stop_btn["state"]) == "disabled" and str(view.again_btn["state"]) == "normal",
+        )
         check("sys.stdout in the app was never touched", sys.stdout is sys.__stdout__)
 
         # input(): the prompt shows, the typed line goes to the program
-        node["blocks"][:] = [("assign_variable", {"variable": "name", "value": "input('Your name? ')"}),
-                             ("print_output", {"value": "'Hi ' + name"})]
+        node["blocks"][:] = [
+            ("assign_variable", {"variable": "name", "value": "input('Your name? ')"}),
+            ("print_output", {"value": "'Hi ' + name"}),
+        ]
         app.update_generated_code()
         view.again()
         check("a prompt shows before anything is typed", wait(app, lambda: "Your name?" in view.contents()))
-        check("the answer box is on while the program waits", str(view.entry["state"]) == "normal" and str(view.stop_btn["state"]) == "normal")
+        check(
+            "the answer box is on while the program waits", str(view.entry["state"]) == "normal" and str(view.stop_btn["state"]) == "normal"
+        )
         view.entry.insert(0, "Ada")
         view.send()
-        check("the typed answer is echoed and the program replies",
-              wait(app, lambda: view.status_text == "Finished") and "Hi Ada" in view.contents())
+        check(
+            "the typed answer is echoed and the program replies",
+            wait(app, lambda: view.status_text == "Finished") and "Hi Ada" in view.contents(),
+        )
 
         # a loop that never ends can be stopped
         node["blocks"][:] = [("loop_while", {"condition": "True", "_children": [("print_output", {"value": "'tick'"})]})]
         app.update_generated_code()
         view.again()
-        check("a never-ending loop streams its output while running", wait(app, lambda: view.contents().count("tick") > 3) and view.run.running)
+        check(
+            "a never-ending loop streams its output while running",
+            wait(app, lambda: view.contents().count("tick") > 3) and view.run.running,
+        )
         view.stop()
         check("Stop ends the loop and says so", wait(app, lambda: view.status_text == "Stopped") and "Stopped" in view.contents())
         check("the window is still alive and usable after a stop", view.win.winfo_exists() and str(view.again_btn["state"]) == "normal")
@@ -81,8 +96,10 @@ def main():
         node["blocks"][:] = [("print_output", {"value": "undefined_thing"})]
         app.update_generated_code()
         view.again()
-        check("an error shows its traceback, not a silent blank window",
-              wait(app, lambda: view.status_text.startswith("Exit code")) and "NameError" in view.contents() and "line" in view.contents())
+        check(
+            "an error shows its traceback, not a silent blank window",
+            wait(app, lambda: view.status_text.startswith("Exit code")) and "NameError" in view.contents() and "line" in view.contents(),
+        )
 
         # two windows do not mix
         node["blocks"][:] = [("print_output", {"value": "'AAA'"})]
@@ -100,7 +117,8 @@ def main():
         third.close()
         check("closing the window ends the program", wait(app, lambda: proc.poll() is not None, 10))
         check("no temp folder is left behind", third.run is None)
-        second.close(); view.close()
+        second.close()
+        view.close()
     finally:
         app.destroy()
     print("ALL OK" if not FAILURES else f"{len(FAILURES)} FAILED")

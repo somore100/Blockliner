@@ -1,4 +1,5 @@
 """Code generation, project save/load, export and run."""
+
 import tkinter as tk
 from tkinter import filedialog, messagebox
 import os
@@ -11,11 +12,21 @@ import doc_types
 import code_autoclose
 import export_helpers
 import safe_write
-from ui_common import BLOCKLINER_SAVES_PATH, LANGUAGE_EXTENSIONS, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL, get_block_attr, safe_grab_set
+from ui_common import (
+    BLOCKLINER_SAVES_PATH,
+    LANGUAGE_EXTENSIONS,
+    DARK_ACCENT,
+    DARK_BG,
+    DARK_BORDER,
+    DARK_FG,
+    DARK_HOVER,
+    DARK_PANEL,
+    get_block_attr,
+    safe_grab_set,
+)
 
 
 class CodegenMixin:
-
     def collect_tab_blocks(self, tab):
         """All blocks across every node in the given tab, concatenated
         in node order - including blocks nested inside a class node's
@@ -79,9 +90,14 @@ class CodegenMixin:
             return [(raw_id, {"code": text.rstrip("\n"), "_skip_comment": True})] if text else []
         if raw_id is None:
             return strip_skipped_calls(blocks, skipped)
-        return strip_skipped_calls(blocks, skipped, replace=lambda entry: (
-            raw_id, {"code": self._comment_out("".join(self.render_block_list([entry], lang)), lang).rstrip("\n"),
-                     "_skip_comment": True}))
+        return strip_skipped_calls(
+            blocks,
+            skipped,
+            replace=lambda entry: (
+                raw_id,
+                {"code": self._comment_out("".join(self.render_block_list([entry], lang)), lang).rstrip("\n"), "_skip_comment": True},
+            ),
+        )
 
     def all_tab_blocks_concatenated(self):
         """All blocks across every node in the active tab, concatenated
@@ -153,8 +169,7 @@ class CodegenMixin:
 
         if lang == "cpp":
             has_iostream = any(
-                get_block_attr(self.blocks.get(bid), "block_id") == "include_cpp"
-                for bid, _ in self.iter_all_blocks_recursive(all_blocks)
+                get_block_attr(self.blocks.get(bid), "block_id") == "include_cpp" for bid, _ in self.iter_all_blocks_recursive(all_blocks)
             )
             if not has_iostream:
                 code += "#include <iostream>\n"
@@ -189,6 +204,7 @@ class CodegenMixin:
         cache = self.__dict__.setdefault("_comment_tokens", {})
         if lang not in cache:
             from engine.loader import load_language_pack
+
             try:
                 manifest, _ = load_language_pack(os.path.join(self.languages_path, lang), verbose=False)
             except Exception:
@@ -218,7 +234,7 @@ class CodegenMixin:
         tail = self.WRAPPER_TAIL.get(lang, "")
         if not (clean.endswith(body + tail) and len(clean) >= len(body) + len(tail)):
             return clean
-        head = clean[:len(clean) - len(body) - len(tail)]
+        head = clean[: len(clean) - len(body) - len(tail)]
         meta_block = ""
         if embed_meta:
             meta = portable.build_metadata(nodes, lang, tab.get("active_node_id"), hashes)
@@ -242,8 +258,7 @@ class CodegenMixin:
         return chunks, hashes
 
     def node_hashes_for_tab(self, tab, lang):
-        return self._portable_chunks(tab.get("nodes") or [], lang, self.WRAPPER_INDENT.get(lang, ""),
-                                     self.get_comment_token(lang))[1]
+        return self._portable_chunks(tab.get("nodes") or [], lang, self.WRAPPER_INDENT.get(lang, ""), self.get_comment_token(lang))[1]
 
     # --- code panel options: safe mode + show markers ---------------------
 
@@ -255,18 +270,26 @@ class CodegenMixin:
         self.show_markers_var = tk.BooleanVar(value=bool(self.settings.get("show_markers", True)))
         self.autoclose_var = tk.BooleanVar(value=self.autoclose_setting())
         # The three checkboxes live in the menu so a narrow panel never clips them.
-        flat = dict(bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, font=("Segoe UI", 8), cursor="hand2",
-                    activebackground=DARK_HOVER, activeforeground=DARK_FG)
+        flat = dict(
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+            activebackground=DARK_HOVER,
+            activeforeground=DARK_FG,
+        )
         tk.Button(title_row, text="\u2715", command=self.toggle_code_panel, **flat).pack(side=tk.RIGHT, padx=(2, 8))
         self.line_count_label.pack(side=tk.RIGHT, padx=5)
         tools = tk.Frame(lang_row.master, bg=DARK_PANEL)
-        tk.Button(tools, text="\U0001F504 Sync", command=self.sync_code_now, **flat).pack(side=tk.RIGHT, padx=2)
+        tk.Button(tools, text="\U0001f504 Sync", command=self.sync_code_now, **flat).pack(side=tk.RIGHT, padx=2)
         options = tk.Menubutton(tools, text="\u22ef Options", **flat)
-        menu = tk.Menu(options, tearoff=0, bg=DARK_PANEL, fg=DARK_FG, activebackground=DARK_HOVER,
-                       selectcolor=DARK_ACCENT)
-        for text, var, cmd in (("Show markers", self.show_markers_var, self.on_show_markers_toggle),
-                               ("Safe mode", self.safe_mode_var, self.on_safe_mode_toggle),
-                               ("Auto-close ( [ { \" '", self.autoclose_var, self.on_autoclose_toggle)):
+        menu = tk.Menu(options, tearoff=0, bg=DARK_PANEL, fg=DARK_FG, activebackground=DARK_HOVER, selectcolor=DARK_ACCENT)
+        for text, var, cmd in (
+            ("Show markers", self.show_markers_var, self.on_show_markers_toggle),
+            ("Safe mode", self.safe_mode_var, self.on_safe_mode_toggle),
+            ("Auto-close ( [ { \" '", self.autoclose_var, self.on_autoclose_toggle),
+        ):
             menu.add_checkbutton(label=text, variable=var, command=cmd)
         options.config(menu=menu)
         options.pack(side=tk.RIGHT, padx=2)
@@ -345,27 +368,30 @@ class CodegenMixin:
 
     def code_edit_blocked(self, orig, args):
         call = self.code_text.tk.call
+
         def idx(i):
             return call(orig, "index", i)
+
         # pasting/typing marker or metadata tags would duplicate structure
-        new_text = args[2] if args[0] == "insert" and len(args) > 2 else (
-            args[3] if args[0] == "replace" and len(args) > 3 else "")
-        if isinstance(new_text, str) and (portable.NODE_MARKER_RE.search(new_text)
-                                          or portable.META_START_TAG in new_text
-                                          or portable.META_END_TAG in new_text):
+        new_text = args[2] if args[0] == "insert" and len(args) > 2 else (args[3] if args[0] == "replace" and len(args) > 3 else "")
+        if isinstance(new_text, str) and (
+            portable.NODE_MARKER_RE.search(new_text) or portable.META_START_TAG in new_text or portable.META_END_TAG in new_text
+        ):
             return True
         text = call(orig, "get", "1.0", "end-1c")
         lines = text.split("\n")
         protected = portable.protected_line_numbers(lines)
         if not protected:
             return False
+
         def line_col(i):
             ln, col = str(idx(i)).split(".")
             return int(ln), int(col)
+
         if args[0] == "insert":
             ln, col = line_col(args[1])
             if ln in protected:
-                return col > 0   # col 0 only pushes the marker down a line
+                return col > 0  # col 0 only pushes the marker down a line
             return False
         a = line_col(args[1])
         b = line_col(args[2]) if len(args) > 2 and args[2] not in ("",) else (a[0], a[1] + 1)
@@ -377,7 +403,7 @@ class CodegenMixin:
             if ln not in protected:
                 continue
             start = (ln, 0)
-            end = (ln + 1, 0)   # the line plus its newline
+            end = (ln + 1, 0)  # the line plus its newline
             if a < end and b > start:
                 return True
         # deleting just the newline in front of a marker line would glue it to code
@@ -388,6 +414,7 @@ class CodegenMixin:
     def embed_meta_setting(self):
         """True when node data goes inside the code file (setting 'save_format')."""
         from ui_common import normalize_save_format
+
         return normalize_save_format(self.settings.get("save_format")) == "embedded"
 
     def nodes_from_portable_text(self, text, lang, sidecar_meta=None, sidecar_notes=()):
@@ -396,7 +423,8 @@ class CodegenMixin:
         followed file (see ui_follow)."""
         wrapper = self.generate_code_for_tab({"language": lang, "nodes": []}, lang)
         nodes, active, diagnostics = portable.rebuild_nodes(
-            text, lang, self.WRAPPER_INDENT.get(lang, ""), wrapper, meta_override=sidecar_meta)
+            text, lang, self.WRAPPER_INDENT.get(lang, ""), wrapper, meta_override=sidecar_meta
+        )
         diagnostics = list(sidecar_notes) + diagnostics
 
         can_import = self.get_raw_code_block_id(lang) is not None
@@ -409,6 +437,7 @@ class CodegenMixin:
             for node in level:
                 codes[node["id"]] = node.get("code", "")
                 collect(node["child_nodes"])
+
         collect(nodes)
 
         def fill(level):
@@ -417,6 +446,7 @@ class CodegenMixin:
                 if can_import and code.strip():
                     node["blocks"] = self.import_code_to_blocks(code)[0]
                 fill(node["child_nodes"])
+
         fill(nodes)
         self.reconcile_imported_ui_nodes(nodes, codes)
 
@@ -443,10 +473,16 @@ class CodegenMixin:
 
         self.sync_active_tab_state()
         placeholder = make_node("main", node_id="main", blocks=[])
-        self.tabs.append({
-            "title": title, "language": lang, "nodes": [placeholder],
-            "active_node_id": "main", "filepath": None, "dirty": False,
-        })
+        self.tabs.append(
+            {
+                "title": title,
+                "language": lang,
+                "nodes": [placeholder],
+                "active_node_id": "main",
+                "filepath": None,
+                "dirty": False,
+            }
+        )
         self.switch_to_tab(len(self.tabs) - 1)  # loads the language + palette
 
         nodes, active, diagnostics = self.nodes_from_portable_text(text, lang, sidecar_meta, sidecar_notes)
@@ -474,14 +510,16 @@ class CodegenMixin:
         view reuses that same logic for other tabs)."""
         lang = self.lang_var.get()
         tab = self.tabs[self.active_tab_index] if getattr(self, "tabs", None) else None
-        code = self.generate_code_for_tab(tab, lang) if tab is not None else self.generate_code_for_tab({"language": lang, "nodes": []}, lang)
+        code = (
+            self.generate_code_for_tab(tab, lang) if tab is not None else self.generate_code_for_tab({"language": lang, "nodes": []}, lang)
+        )
         if tab is not None and code.strip() and self.show_markers_setting():
             code_shown = self.generate_portable_for_tab(tab, lang, embed_meta=self.embed_meta_setting())
         else:
             code_shown = code
 
         if getattr(self, "sync_banner", None) is not None:
-            self.hide_sync_banner()   # the panel is being rewritten from blocks
+            self.hide_sync_banner()  # the panel is being rewritten from blocks
         self._code_internal = True
         try:
             self.code_text.delete(1.0, tk.END)
@@ -496,7 +534,7 @@ class CodegenMixin:
             self.schedule_line_check(50)
         line_count = len([l for l in code.split('\n') if l.strip()])
         self.line_count_label.config(text=f"{line_count} lines")
-    
+
     def save_project(self):
         """Save (Ctrl+S): straight to the file this project already lives in; a project
         that has no file yet asks where (Save As)."""
@@ -517,8 +555,7 @@ class CodegenMixin:
             messagebox.showinfo("Nothing to Save", "Add some blocks first!")
             return
         ws = self.workspaces[self.active_ws_index]
-        default_name = (os.path.splitext(os.path.basename(ws["filepath"]))[0]
-                        if ws.get("filepath") else f"project_{self.current_language}")
+        default_name = os.path.splitext(os.path.basename(ws["filepath"]))[0] if ws.get("filepath") else f"project_{self.current_language}"
 
         dialog = tk.Toplevel(self)
         dialog.title("Save Project")
@@ -532,29 +569,20 @@ class CodegenMixin:
         y = (dialog.winfo_screenheight() // 2) - (dialog.winfo_height() // 2)
         dialog.geometry(f"+{x}+{y}")
 
-        tk.Label(
-            dialog, text="\U0001F4BE Save Project", bg=DARK_PANEL, fg=DARK_FG,
-            font=("Segoe UI", 12, "bold")
-        ).pack(pady=(15, 10))
+        tk.Label(dialog, text="\U0001f4be Save Project", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 12, "bold")).pack(pady=(15, 10))
 
         name_frame = tk.Frame(dialog, bg=DARK_PANEL)
         name_frame.pack(fill=tk.X, padx=20)
-        tk.Label(
-            name_frame, text="File name:", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9)
-        ).pack(side=tk.LEFT)
-        name_entry = tk.Entry(
-            name_frame, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT,
-            highlightthickness=1, highlightbackground=DARK_BORDER
-        )
+        tk.Label(name_frame, text="File name:", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9)).pack(side=tk.LEFT)
+        name_entry = tk.Entry(name_frame, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, highlightthickness=1, highlightbackground=DARK_BORDER)
         name_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(8, 0), ipady=4)
         name_entry.insert(0, default_name)
         name_entry.focus_set()
         name_entry.select_range(0, tk.END)
 
-        tk.Label(
-            dialog, text=f"App folder is: {BLOCKLINER_SAVES_PATH}",
-            bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8, "italic")
-        ).pack(pady=(12, 2))
+        tk.Label(dialog, text=f"App folder is: {BLOCKLINER_SAVES_PATH}", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8, "italic")).pack(
+            pady=(12, 2)
+        )
 
         def do_save_to_app_folder():
             name = name_entry.get().strip()
@@ -565,9 +593,15 @@ class CodegenMixin:
                 name += ".json"
             os.makedirs(BLOCKLINER_SAVES_PATH, exist_ok=True)
             filepath = os.path.join(BLOCKLINER_SAVES_PATH, name)
-            if (os.path.exists(filepath) and os.path.abspath(filepath) != os.path.abspath(ws.get("filepath") or "")
-                    and not messagebox.askyesno("Replace file?", f"'{name}' already exists in the app folder.\n\n"
-                                                "Replace it? (the old version is kept next to it as a .bak file)", parent=dialog)):
+            if (
+                os.path.exists(filepath)
+                and os.path.abspath(filepath) != os.path.abspath(ws.get("filepath") or "")
+                and not messagebox.askyesno(
+                    "Replace file?",
+                    f"'{name}' already exists in the app folder.\n\nReplace it? (the old version is kept next to it as a .bak file)",
+                    parent=dialog,
+                )
+            ):
                 return
             if self._write_project_file(filepath):
                 dialog.destroy()
@@ -580,7 +614,7 @@ class CodegenMixin:
                 initialfile=name,
                 defaultextension=".json",
                 filetypes=[("Blockliner Project", "*.json"), ("All Files", "*.*")],
-                title="Save Blockliner Project"
+                title="Save Blockliner Project",
             )
             if filepath and self._write_project_file(filepath):
                 dialog.destroy()
@@ -588,28 +622,40 @@ class CodegenMixin:
         btn_frame = tk.Frame(dialog, bg=DARK_PANEL)
         btn_frame.pack(pady=12)
         tk.Button(
-            btn_frame, text="\U0001F4C1 Save to App Folder", bg="#4ec9b0", fg="#000000",
-            relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9, "bold"),
-            command=do_save_to_app_folder, padx=12, pady=7
+            btn_frame,
+            text="\U0001f4c1 Save to App Folder",
+            bg="#4ec9b0",
+            fg="#000000",
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9, "bold"),
+            command=do_save_to_app_folder,
+            padx=12,
+            pady=7,
         ).pack(side=tk.LEFT, padx=5)
         tk.Button(
-            btn_frame, text="\U0001F5C2 Choose Custom Location...", bg="#3a3a3a", fg=DARK_FG,
-            relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9),
-            command=do_save_custom_location, padx=12, pady=7
+            btn_frame,
+            text="\U0001f5c2 Choose Custom Location...",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            command=do_save_custom_location,
+            padx=12,
+            pady=7,
         ).pack(side=tk.LEFT, padx=5)
 
-        tk.Button(
-            dialog, text="Cancel", bg="#888888", fg="white", relief=tk.FLAT,
-            cursor="hand2", command=dialog.destroy
-        ).pack(pady=(2, 10))
+        tk.Button(dialog, text="Cancel", bg="#888888", fg="white", relief=tk.FLAT, cursor="hand2", command=dialog.destroy).pack(
+            pady=(2, 10)
+        )
 
         dialog.bind("<Escape>", lambda e: dialog.destroy())
         dialog.bind("<Return>", lambda e: do_save_to_app_folder())
 
     def _file_is_blank(self, tab):
         """No blocks anywhere and a single node: nothing worth saving."""
-        return len(tab["nodes"]) < 2 and not any(
-            n["blocks"] for n in self.all_function_nodes(tab))
+        return len(tab["nodes"]) < 2 and not any(n["blocks"] for n in self.all_function_nodes(tab))
 
     def _write_project_file(self, filepath, quiet=False):
         """Write the whole workspace (every file in this tab) as JSON, all at once (a crash
@@ -619,14 +665,19 @@ class CodegenMixin:
             self.sync_active_tab_state()
             ws = self.workspaces[self.active_ws_index]
             newer = project_file.file_newer_version(filepath)
-            if newer and ws.get("newer_ok") != (filepath, newer) and not messagebox.askyesno(
+            if (
+                newer
+                and ws.get("newer_ok") != (filepath, newer)
+                and not messagebox.askyesno(
                     "Newer project file",
                     f"{os.path.basename(filepath)} was saved by a newer Blockliner (file format {newer}; this one writes "
                     f"{project_file.WORKSPACE_VERSION}).\n\nSaving over it drops whatever the newer version added. "
-                    "(The old file stays beside it as a .bak.)\n\nSave over it anyway? Choose No, then use Save As to keep both."):
+                    "(The old file stays beside it as a .bak.)\n\nSave over it anyway? Choose No, then use Save As to keep both.",
+                )
+            ):
                 return False
             if newer:
-                ws["newer_ok"] = (filepath, newer)             # asked once per file
+                ws["newer_ok"] = (filepath, newer)  # asked once per file
             text = project_file.dumps_workspace(ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"))
             safe_write.write_text_atomic(filepath, text, keep_backup=True)
 
@@ -651,9 +702,7 @@ class CodegenMixin:
         Either way it lands on the Files layer."""
         initial_dir = BLOCKLINER_SAVES_PATH if os.path.isdir(BLOCKLINER_SAVES_PATH) else "."
         filename = filedialog.askopenfilename(
-            filetypes=[("Blockliner Project", "*.json"), ("All Files", "*.*")],
-            title="Load Blockliner Project",
-            initialdir=initial_dir
+            filetypes=[("Blockliner Project", "*.json"), ("All Files", "*.*")], title="Load Blockliner Project", initialdir=initial_dir
         )
         if filename:
             try:
@@ -664,7 +713,8 @@ class CodegenMixin:
                     messagebox.showerror("Load Error", problem)
                     return
                 files, active_index, notes = project_file.parse_workspace_data(
-                    project_data, self.get_available_languages(), self.current_language)
+                    project_data, self.get_available_languages(), self.current_language
+                )
                 stem = os.path.splitext(os.path.basename(filename))[0]
                 for i, fl in enumerate(files):
                     fl["filepath"] = None
@@ -674,26 +724,34 @@ class CodegenMixin:
 
                 self.sync_active_tab_state()
                 ws = self.workspaces[self.active_ws_index]
-                blank = (len(ws["files"]) == 1 and not self.workspace_dirty(ws)
-                         and self._file_is_blank(ws["files"][0]))
+                blank = len(ws["files"]) == 1 and not self.workspace_dirty(ws) and self._file_is_blank(ws["files"][0])
                 if blank:
-                    ws.update({"files": files, "active_index": active_index,
-                               "title": stem, "filepath": filename,
-                               "groups": project_file.parse_workspace_groups(project_data),
-                               "requirements": project_file.parse_workspace_requirements(project_data)})
+                    ws.update(
+                        {
+                            "files": files,
+                            "active_index": active_index,
+                            "title": stem,
+                            "filepath": filename,
+                            "groups": project_file.parse_workspace_groups(project_data),
+                            "requirements": project_file.parse_workspace_requirements(project_data),
+                        }
+                    )
                     self._show_active_file("files")
                 else:
-                    self.new_workspace(files=files, title=stem, filepath=filename,
-                                       active_index=active_index,
-                                       groups=project_file.parse_workspace_groups(project_data),
-                                       requirements=project_file.parse_workspace_requirements(project_data))
+                    self.new_workspace(
+                        files=files,
+                        title=stem,
+                        filepath=filename,
+                        active_index=active_index,
+                        groups=project_file.parse_workspace_groups(project_data),
+                        requirements=project_file.parse_workspace_requirements(project_data),
+                    )
                 msg = f"Project loaded from:\n{filename}"
                 if notes:
                     msg += "\n\n" + "\n".join(sorted(set(notes)))
                 self.maybe_notify("Loaded", msg)
             except Exception as e:
                 messagebox.showerror("Load Error", f"Failed to load: {e}")
-
 
     EXPORT_FORMS = ("plain", "markers", "full")
 
@@ -711,19 +769,16 @@ class CodegenMixin:
     def export_code(self, form=None):
         """Export generated code to file. `form` = "plain" / "markers" / "full" picks the shape;
         None follows the Settings (show markers, save format)."""
-        code = (self.export_text_for(form) if form in self.EXPORT_FORMS
-                else self.code_text.get(1.0, tk.END).strip())
+        code = self.export_text_for(form) if form in self.EXPORT_FORMS else self.code_text.get(1.0, tk.END).strip()
         if not code or code.startswith("# No code"):
             messagebox.showinfo("Nothing to Export", "Generate some code first!")
             return
-        
+
         lang = self.lang_var.get()
         ext = export_helpers.file_ending(lang, LANGUAGE_EXTENSIONS)
-        
+
         filename = filedialog.asksaveasfilename(
-            defaultextension=ext,
-            filetypes=[("Source Code", f"*{ext}"), ("All Files", "*.*")],
-            title=f"Export {lang.title()} Code"
+            defaultextension=ext, filetypes=[("Source Code", f"*{ext}"), ("All Files", "*.*")], title=f"Export {lang.title()} Code"
         )
         if filename:
             try:
@@ -731,8 +786,11 @@ class CodegenMixin:
                     f.write(code)
                 note = ""
                 if form in self.EXPORT_FORMS:
-                    note = {"plain": "\n(plain code, no node data)", "markers": "\n(node markers only, no layout data)",
-                            "full": "\n(with node markers and layout data)"}[form]
+                    note = {
+                        "plain": "\n(plain code, no node data)",
+                        "markers": "\n(node markers only, no layout data)",
+                        "full": "\n(with node markers and layout data)",
+                    }[form]
                 elif not self.show_markers_setting():
                     note = "\n(markers hidden - exported plain code, no node data)"
                 elif not self.embed_meta_setting():
@@ -740,7 +798,7 @@ class CodegenMixin:
                 self.maybe_notify("Exported", f"Code exported to:\n{filename}{note}")
             except Exception as e:
                 messagebox.showerror("Export Error", f"Failed to export: {e}")
-    
+
     def write_sidecar_for_active_tab(self, code_path, lang):
         """Write <code_path>.blockliner.json for the active tab's nodes (or
         remove a stale one when there are no nodes). Returns a note for the
@@ -768,6 +826,7 @@ class CodegenMixin:
         """The language pack's validated "run" recipe (see run_recipe.py), or None."""
         import run_recipe
         from engine.loader import load_language_pack
+
         try:
             manifest, _ = load_language_pack(os.path.join(self.languages_path, lang), verbose=False)
         except Exception:
@@ -777,6 +836,7 @@ class CodegenMixin:
     def run_in_terminal(self):
         """Run code in an external terminal, following the language pack's run recipe."""
         import run_recipe
+
         code = self.get_clean_code()
         if not code or code.startswith("# No code"):
             messagebox.showwarning("No Code", "Generate some code first!")
@@ -799,8 +859,7 @@ class CodegenMixin:
                 if not start:
                     done = subprocess.run(argv, capture_output=True, text=True, cwd=folder)
                     if done.returncode != 0:
-                        messagebox.showerror(label or "Build Error",
-                                             f"{label or 'Step'} failed:\n\n{done.stderr or done.stdout}")
+                        messagebox.showerror(label or "Build Error", f"{label or 'Step'} failed:\n\n{done.stderr or done.stdout}")
                         return
                 elif os.name == "nt":
                     subprocess.Popen(["cmd", "/K"] + argv, cwd=folder)
@@ -819,17 +878,16 @@ class CodegenMixin:
         if not code or code.startswith("# No code"):
             messagebox.showwarning("No Code", "Generate some code first!")
             return
-        
+
         try:
             lang = self.lang_var.get()
             ext = export_helpers.file_ending(lang, LANGUAGE_EXTENSIONS)
-            
+
             # Create a temp file
             temp_file = os.path.join(export_helpers.private_folder(), f"blockliner_script{ext}")
             token = self.get_comment_token(lang)
-            export_helpers.write_text(temp_file, export_helpers.header(
-                token, lang, [f"Project blocks: {len(self.project_blocks)}"]) + code)
-            
+            export_helpers.write_text(temp_file, export_helpers.header(token, lang, [f"Project blocks: {len(self.project_blocks)}"]) + code)
+
             # Try to open in VS Code
             try:
                 subprocess.Popen(['code', temp_file])
@@ -848,39 +906,36 @@ class CodegenMixin:
         except FileNotFoundError:
             messagebox.showerror(
                 "VS Code Not Found",
-                "Could not find VS Code.\n\nPlease install VS Code or add it to your PATH.\n\nAlternatively, use 'Export Code' to save the file manually."
+                "Could not find VS Code.\n\nPlease install VS Code or add it to your PATH.\n\nAlternatively, use 'Export Code' to save the file manually.",
             )
         except Exception as e:
             messagebox.showerror("Error", f"Could not open VS Code:\n{e}")
-    
+
     def export_and_run(self):
         """Export code and provide run instructions"""
         code = self.get_clean_code()
         if not code or code.startswith("# No code"):
             messagebox.showwarning("No Code", "Generate some code first!")
             return
-        
+
         lang = self.lang_var.get()
         ext = export_helpers.file_ending(lang, LANGUAGE_EXTENSIONS)
-        
+
         filename = filedialog.asksaveasfilename(
-            defaultextension=ext,
-            filetypes=[("Source Code", f"*{ext}"), ("All Files", "*.*")],
-            title=f"Export {lang.title()} Code"
+            defaultextension=ext, filetypes=[("Source Code", f"*{ext}"), ("All Files", "*.*")], title=f"Export {lang.title()} Code"
         )
-        
+
         if filename:
             try:
                 export_helpers.write_text(filename, export_helpers.header(self.get_comment_token(lang), lang) + code)
-                
-                import run_recipe
-                recipe = self.run_recipe_for(lang)
-                instruction = (run_recipe.describe(recipe, os.path.basename(filename)) if recipe
-                               else "Run with appropriate compiler/interpreter")
 
-                messagebox.showinfo(
-                    "Exported!",
-                    f"Code exported to:\n{filename}\n\nTo run:\n{instruction}"
+                import run_recipe
+
+                recipe = self.run_recipe_for(lang)
+                instruction = (
+                    run_recipe.describe(recipe, os.path.basename(filename)) if recipe else "Run with appropriate compiler/interpreter"
                 )
+
+                messagebox.showinfo("Exported!", f"Code exported to:\n{filename}\n\nTo run:\n{instruction}")
             except Exception as e:
                 messagebox.showerror("Export Error", f"Failed to export: {e}")

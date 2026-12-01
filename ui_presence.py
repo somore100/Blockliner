@@ -1,6 +1,7 @@
 """Team editing, phase B (docs/team-editing.md): see who else is in the followed folder and which node (and line)
 they are editing. It is the built-in extension "Who is editing" (extensions/builtin/presence), off until switched on in the
 extension manager. The pure part is presence.py."""
+
 import getpass
 import secrets
 import time
@@ -15,6 +16,7 @@ class PresenceMixin:
 
     def presence_enabled(self):
         import extensions as X
+
         return any(e["manifest"]["id"] == "blockliner/presence" for e in X.active(self._ext_all, self.settings))
 
     def presence_sync(self):
@@ -68,9 +70,18 @@ class PresenceMixin:
         if f is None or not self.presence_enabled() or self._presence is not None:
             return False
         user = self.presence_user()
-        self._presence = {"id": f"{presence.clean_name(user)}-{secrets.token_hex(2)}", "user": user,
-                          "color": presence.color_for(user), "root": f["folder"], "written": 0.0, "last": None,
-                          "edit": {}, "others": {}, "tags": {}, "warned": {}}
+        self._presence = {
+            "id": f"{presence.clean_name(user)}-{secrets.token_hex(2)}",
+            "user": user,
+            "color": presence.color_for(user),
+            "root": f["folder"],
+            "written": 0.0,
+            "last": None,
+            "edit": {},
+            "others": {},
+            "tags": {},
+            "warned": {},
+        }
         presence.ensure_git_excluded(f["folder"])
         self.presence_tick()
         return True
@@ -121,8 +132,7 @@ class PresenceMixin:
         if others and time.time() - p["warned"].get((rel, nid), 0) > TICK_NOTICE_SECONDS:
             p["warned"][(rel, nid)] = time.time()
             who = ", ".join(q["user"] for q in others)
-            self.show_change_bar(f"{who} is editing this node too. Your edits will be merged when the file is written.",
-                                 undo=False)
+            self.show_change_bar(f"{who} is editing this node too. Your edits will be merged when the file is written.", undo=False)
 
     def presence_tick(self):
         """Refresh our file when something changed (or on the heartbeat) and read the others'. Redraws the canvas only

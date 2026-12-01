@@ -3,6 +3,7 @@ Scripted UI test (run under Xvfb): the Behaviour view of a UI window. It lists
 each linked event with the blocks of the function it runs, edits go to that
 function (never to the window's generated code), and Back returns to the designer.
 """
+
 import os
 import sys
 from tkinter import messagebox
@@ -36,6 +37,7 @@ def widgets_of(root, kind):
             if isinstance(c, kind):
                 out.append(c)
             walk(c)
+
     walk(root)
     return out
 

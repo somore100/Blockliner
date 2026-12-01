@@ -1,4 +1,5 @@
 """The HTML block pack: every block loads, renders with its defaults, and the tags it opens are closed."""
+
 import os
 import sys
 from html.parser import HTMLParser
@@ -56,7 +57,10 @@ def main():
     for p in blocks["input"]["params"]:
         if p["name"] == "type":
             check("input offers choices", "checkbox" in p["choices"])
-    check("categories are grouped", {"Layout", "Text", "Lists", "Table", "Forms", "Media", "Head"} <= {b.get("category") for b in blocks.values()})
+    check(
+        "categories are grouped",
+        {"Layout", "Text", "Lists", "Table", "Forms", "Media", "Head"} <= {b.get("category") for b in blocks.values()},
+    )
     print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")
     sys.exit(1 if FAILURES else 0)
 

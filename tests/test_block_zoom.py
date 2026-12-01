@@ -1,4 +1,5 @@
 """Pure test: block zoom steps and the wheel choice (block_zoom.py)."""
+
 import os
 import sys
 

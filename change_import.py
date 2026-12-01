@@ -21,6 +21,7 @@ text template instead, where every change names a NODE (a function) and says wha
 `Class.method` names a method node; a plain name works when only one node has it (the node id works too).
 `plan` checks every change against the current code and says what would happen; nothing is applied here.
 """
+
 import re
 import textwrap
 from dataclasses import dataclass, field
@@ -54,20 +55,20 @@ _FENCE_RE = re.compile(r"^\s*```\w*\s*$")
 
 @dataclass
 class Op:
-    kind: str                  # "edit" | "replace" | "new"
-    node: str                  # the name the change gave
-    edits: list = field(default_factory=list)      # edit: [(search, replacement)]
-    code: str = ""             # replace / new
-    line: int = 0              # where it starts in the pasted text (1-based)
+    kind: str  # "edit" | "replace" | "new"
+    node: str  # the name the change gave
+    edits: list = field(default_factory=list)  # edit: [(search, replacement)]
+    code: str = ""  # replace / new
+    line: int = 0  # where it starts in the pasted text (1-based)
 
 
 @dataclass
 class Change:
     op: Op
-    node: object = None        # the node dict (None for a new node)
+    node: object = None  # the node dict (None for a new node)
     old: str = ""
     new: str = ""
-    error: str = ""            # why it can't be applied (empty = ok)
+    error: str = ""  # why it can't be applied (empty = ok)
 
     @property
     def ok(self):
@@ -151,6 +152,7 @@ def _parse_edits(body):
 
 # --- matching ---------------------------------------------------------------
 
+
 def _lines_key(text):
     return [ln.strip() for ln in text.split("\n") if ln.strip()]
 
@@ -165,26 +167,27 @@ def apply_edit(code, search, replacement):
         raise ValueError(f"the SEARCH text appears {code.count(search)} times - add a neighbouring line to make it unique")
     want = _lines_key(search)
     lines = code.split("\n")
-    idx = [i for i, ln in enumerate(lines) if ln.strip()]       # the non-blank lines
+    idx = [i for i, ln in enumerate(lines) if ln.strip()]  # the non-blank lines
     keys = [lines[i].strip() for i in idx]
-    hits = [k for k in range(len(keys) - len(want) + 1) if keys[k:k + len(want)] == want]
+    hits = [k for k in range(len(keys) - len(want) + 1) if keys[k : k + len(want)] == want]
     if not hits:
         raise ValueError(f"the SEARCH text was not found (first line: {want[0][:60]!r})")
     if len(hits) > 1:
         raise ValueError(f"the SEARCH text appears {len(hits)} times (ignoring indentation) - make it unique")
     a, b = idx[hits[0]], idx[hits[0] + len(want) - 1]
-    base = lines[a][:len(lines[a]) - len(lines[a].lstrip())]
+    base = lines[a][: len(lines[a]) - len(lines[a].lstrip())]
     first = next((ln for ln in search.split("\n") if ln.strip()), "")
-    given = first[:len(first) - len(first.lstrip())]
+    given = first[: len(first) - len(first.lstrip())]
     new_lines = []
     for ln in replacement.split("\n"):
         if ln.strip() and ln.startswith(given):
-            ln = base + ln[len(given):]
+            ln = base + ln[len(given) :]
         new_lines.append(ln)
-    return "\n".join(lines[:a] + new_lines + lines[b + 1:])
+    return "\n".join(lines[:a] + new_lines + lines[b + 1 :])
 
 
 # --- planning -----------------------------------------------------------------
+
 
 def _walk(nodes, path=()):
     for n in nodes:
@@ -213,7 +216,7 @@ def resolve(nodes, ref):
 def plan(nodes, ops, node_code, is_locked=lambda node: ""):
     """[Change] for the ops. `node_code(node)` is the node's current code as text; `is_locked(node)` returns a
     reason (text) when the node can't be changed by code (a window layout node, say), else ''."""
-    out, created, latest = [], set(), {}      # latest: a node changed twice builds on its first change
+    out, created, latest = [], set(), {}  # latest: a node changed twice builds on its first change
     for op in ops:
         node, err = resolve(nodes, op.node)
         if op.kind == "new":

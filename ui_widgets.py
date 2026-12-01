@@ -1,12 +1,27 @@
 """Reusable widgets: palette item, block widget, expression slot."""
+
 import tkinter as tk
 from tkinter import ttk
 import block_zoom
-from ui_common import BLOCK_BG, BLOCK_HOVER, CATEGORY_COLORS, DIVIDER_COLORS, DARK_BG, DARK_ACCENT, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL, get_block_attr, safe_grab_set
+from ui_common import (
+    BLOCK_BG,
+    BLOCK_HOVER,
+    CATEGORY_COLORS,
+    DIVIDER_COLORS,
+    DARK_BG,
+    DARK_ACCENT,
+    DARK_BORDER,
+    DARK_FG,
+    DARK_HOVER,
+    DARK_PANEL,
+    get_block_attr,
+    safe_grab_set,
+)
 
 
 class PaletteBlockItem(tk.Frame):
     """Block item in palette - click to add"""
+
     def __init__(self, parent, block_module, on_add, can_drop=None, on_drop=None, drag_feedback=None):
         super().__init__(parent, bg=DARK_PANEL, cursor="hand2", relief=tk.FLAT)
         self.block_module = block_module
@@ -20,32 +35,25 @@ class PaletteBlockItem(tk.Frame):
         # dragging over a valid target, drag_feedback(None, None) to clear.
         self.on_drop = on_drop
         self.drag_feedback = drag_feedback
-        
+
         # Handle both dict (custom blocks) and module objects
         category = get_block_attr(block_module, "category", "Basic")
         display_name = get_block_attr(block_module, "display_name", "Unknown")
         description = get_block_attr(block_module, "block_ui_description", {}).get("description", "")
-        
+
         self.color = CATEGORY_COLORS.get(category, "#ffffff")
-        
+
         # Color indicator
         indicator = tk.Frame(self, bg=self.color, width=4)
         indicator.pack(side=tk.LEFT, fill=tk.Y)
-        
+
         # Block info
         info_frame = tk.Frame(self, bg=DARK_PANEL)
         info_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=8, pady=6)
-        
-        self.name_label = tk.Label(
-            info_frame,
-            text=display_name,
-            bg=DARK_PANEL,
-            fg=DARK_FG,
-            font=("Segoe UI", 9, "bold"),
-            anchor="w"
-        )
+
+        self.name_label = tk.Label(info_frame, text=display_name, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w")
         self.name_label.pack(anchor="w")
-        
+
         if description:
             self.desc_label = tk.Label(
                 info_frame,
@@ -54,22 +62,15 @@ class PaletteBlockItem(tk.Frame):
                 fg="#888888",
                 font=("Segoe UI", 8),
                 anchor="w",
-                wraplength=180
+                wraplength=180,
             )
             self.desc_label.pack(anchor="w")
-        
+
         # Add button
-        add_btn = tk.Label(
-            self,
-            text="＋",
-            bg=DARK_PANEL,
-            fg=self.color,
-            font=("Segoe UI", 14, "bold"),
-            cursor="hand2"
-        )
+        add_btn = tk.Label(self, text="＋", bg=DARK_PANEL, fg=self.color, font=("Segoe UI", 14, "bold"), cursor="hand2")
         add_btn.pack(side=tk.RIGHT, padx=8)
-        self.add_button = add_btn          # the guided tour points at it
-        
+        self.add_button = add_btn  # the guided tour points at it
+
         # Bind events: a plain click still adds the block; pressing and
         # dragging past a small threshold drags it onto the workspace
         # instead (see _drag_motion/_drag_release).
@@ -83,10 +84,10 @@ class PaletteBlockItem(tk.Frame):
             w.bind("<ButtonPress-1>", self._drag_press)
             w.bind("<B1-Motion>", self._drag_motion)
             w.bind("<ButtonRelease-1>", self._drag_release)
-        
+
         self.bind("<Enter>", self.on_hover)
         self.bind("<Leave>", self.on_leave)
-    
+
     def _drag_press(self, e):
         self._press_xy = (e.x_root, e.y_root)
         self._drag = False
@@ -95,8 +96,7 @@ class PaletteBlockItem(tk.Frame):
         if self._press_xy is None:
             return
         if not self._drag:
-            if (abs(e.x_root - self._press_xy[0]) <= 5
-                    and abs(e.y_root - self._press_xy[1]) <= 5):
+            if abs(e.x_root - self._press_xy[0]) <= 5 and abs(e.y_root - self._press_xy[1]) <= 5:
                 return
             self._drag = True
             self._make_ghost()
@@ -106,9 +106,8 @@ class PaletteBlockItem(tk.Frame):
         if self._ghost is not None:
             name = get_block_attr(self.block_module, "display_name", "Block")
             self._ghost_label.config(
-                text=name if ok else "\u2715  " + name,
-                bg=self.color if ok else "#555555",
-                fg="#000000" if ok else "#dddddd")
+                text=name if ok else "\u2715  " + name, bg=self.color if ok else "#555555", fg="#000000" if ok else "#dddddd"
+            )
             self._ghost.geometry(f"+{e.x_root + 14}+{e.y_root + 10}")
 
     def _drag_release(self, e):
@@ -137,9 +136,14 @@ class PaletteBlockItem(tk.Frame):
             except tk.TclError:
                 pass
             self._ghost_label = tk.Label(
-                ghost, text=get_block_attr(self.block_module, "display_name", "Block"),
-                bg=self.color, fg="#000000", font=("Segoe UI", 10, "bold"),
-                padx=14, pady=6)
+                ghost,
+                text=get_block_attr(self.block_module, "display_name", "Block"),
+                bg=self.color,
+                fg="#000000",
+                font=("Segoe UI", 10, "bold"),
+                padx=14,
+                pady=6,
+            )
             self._ghost_label.pack()
             self._ghost = ghost
         except tk.TclError:
@@ -158,17 +162,19 @@ class PaletteBlockItem(tk.Frame):
         for child in self.winfo_children():
             if isinstance(child, (tk.Frame, tk.Label)) and child.winfo_width() > 4:
                 child.configure(bg=DARK_HOVER)
-    
+
     def on_leave(self, event):
         self.configure(bg=DARK_PANEL, relief=tk.FLAT)
         for child in self.winfo_children():
             if isinstance(child, (tk.Frame, tk.Label)) and child.winfo_width() > 4:
                 child.configure(bg=DARK_PANEL)
 
+
 class BlockWidget(tk.Frame):
     """Visual representation of a block in the workspace. Also renders
     container blocks (like If) with a nested, indented body of child
     BlockWidgets and a way to add more blocks into that body."""
+
     def __init__(self, parent, block_id, block_module, params, index, container_list, app):
         # The outline is always 3 px thick (only its colour changes on hover/selection): a thickness that
         # changed on hover moved the layout under a resting pointer, which flickered forever.
@@ -182,11 +188,11 @@ class BlockWidget(tk.Frame):
 
         self.is_container = get_block_attr(block_module, "is_container", False)
         self.is_collapsed = bool(self.params.get("_collapsed", False))
-        
+
         # Get category color
         category = get_block_attr(block_module, "category", "Basic")
         self.category_color = CATEGORY_COLORS.get(category, "#ffffff")
-        
+
         self.create_widgets()
         self.bind("<Enter>", self.on_hover)
         self.bind("<Leave>", self.on_leave)
@@ -211,8 +217,7 @@ class BlockWidget(tk.Frame):
         """The number in the header. Normally index + 1; in the Open-together
         view the separator rows are not blocks, so top-level numbers skip them."""
         app = self.app
-        if (self.container_list is getattr(app, "project_blocks", None)
-                and getattr(app, "multi_active", None) and app.multi_active()):
+        if self.container_list is getattr(app, "project_blocks", None) and getattr(app, "multi_active", None) and app.multi_active():
             return app.block_number_at(self.index)
         return self.index + 1
 
@@ -233,8 +238,7 @@ class BlockWidget(tk.Frame):
         if self._drag_press_xy is None:
             return
         if not self._dragging:
-            if (abs(e.x_root - self._drag_press_xy[0]) <= 5
-                    and abs(e.y_root - self._drag_press_xy[1]) <= 5):
+            if abs(e.x_root - self._drag_press_xy[0]) <= 5 and abs(e.y_root - self._drag_press_xy[1]) <= 5:
                 return
             self._dragging = True
             self.configure(highlightbackground=DARK_ACCENT, highlightthickness=3)
@@ -254,17 +258,18 @@ class BlockWidget(tk.Frame):
     def toggle_collapsed(self):
         self.params["_collapsed"] = not self.is_collapsed
         self.app.refresh_workspace()
-        
+
     def _create_divider(self):
         """A divider is one slim coloured line with its title on it and the usual buttons."""
         color = DIVIDER_COLORS.get(str(self.params.get("color", "yellow")), DIVIDER_COLORS["yellow"])
-        self.category_color = color                       # hover outline and buttons follow the line
+        self.category_color = color  # hover outline and buttons follow the line
         line = tk.Frame(self, bg=color, height=self._px(26))
         line.pack(fill=tk.X, padx=2, pady=2)
         line.pack_propagate(False)
         title = str(self.params.get("title", "")).strip() or "Divider"
-        tk.Label(line, text=f"\u2500\u2500 {title}", bg=color, fg="#000000", anchor="w",
-                 font=self._f("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(10, 4), fill=tk.X, expand=True)
+        tk.Label(line, text=f"\u2500\u2500 {title}", bg=color, fg="#000000", anchor="w", font=self._f("Segoe UI", 10, "bold")).pack(
+            side=tk.LEFT, padx=(10, 4), fill=tk.X, expand=True
+        )
         cfg = {"bg": color, "fg": "#000000", "relief": tk.FLAT, "width": 2, "cursor": "hand2"}
         tk.Button(line, text="\u25b2", font=self._f("Segoe UI", 8), command=self._move_up, **cfg).pack(side=tk.RIGHT, padx=1)
         tk.Button(line, text="\u25bc", font=self._f("Segoe UI", 8), command=self._move_down, **cfg).pack(side=tk.RIGHT, padx=1)
@@ -279,28 +284,28 @@ class BlockWidget(tk.Frame):
         header = tk.Frame(self, bg=self.category_color, height=self._px(32))
         header.pack(fill=tk.X, padx=2, pady=2)
         header.pack_propagate(False)
-        
+
         # Block index number
         tk.Label(
-            header,
-            text=f"{self.display_number()}",
-            bg=self.category_color,
-            fg="#000000",
-            font=self._f("Segoe UI", 9, "bold"),
-            width=3
+            header, text=f"{self.display_number()}", bg=self.category_color, fg="#000000", font=self._f("Segoe UI", 9, "bold"), width=3
         ).pack(side=tk.LEFT, padx=(8, 4))
 
         # Collapse/expand toggle - lets a big block (especially a
         # container with a long body, or eventually a function
         # definition) shrink down to just its header row.
         collapse_btn = tk.Button(
-            header, text=("\u25B6" if self.is_collapsed else "\u25BC"),
-            font=self._f("Segoe UI", 8), bg=self.category_color, fg="#000000",
-            relief=tk.FLAT, width=2, cursor="hand2",
-            command=self.toggle_collapsed
+            header,
+            text=("\u25b6" if self.is_collapsed else "\u25bc"),
+            font=self._f("Segoe UI", 8),
+            bg=self.category_color,
+            fg="#000000",
+            relief=tk.FLAT,
+            width=2,
+            cursor="hand2",
+            command=self.toggle_collapsed,
         )
         collapse_btn.pack(side=tk.LEFT, padx=(0, 2))
-        
+
         # Block name (with optional nickname). When a nickname is set,
         # it's shown as the PRIMARY label, not the type name - a
         # nickname exists specifically to explain what an otherwise
@@ -310,14 +315,9 @@ class BlockWidget(tk.Frame):
         # what a user's eye lands on first, not buried after the type.
         base_name = get_block_attr(self.block_module, "display_name", "Unknown")
         nickname = self.params.get("_nickname", "").strip()
-        prefix = "\U0001F9E9 " if self.is_container else ""
+        prefix = "\U0001f9e9 " if self.is_container else ""
 
-        name_label = tk.Label(
-            header,
-            bg=self.category_color,
-            fg="#000000",
-            anchor="w"
-        )
+        name_label = tk.Label(header, bg=self.category_color, fg="#000000", anchor="w")
         name_label.pack(side=tk.LEFT, padx=4, fill=tk.X, expand=True)
 
         if nickname:
@@ -325,22 +325,15 @@ class BlockWidget(tk.Frame):
             # Small secondary tag showing the underlying block type, so
             # the type is still visible on a glance/hover - just not
             # competing with the nickname for attention.
-            tk.Label(
-                header, text=f"({base_name})", bg=self.category_color,
-                fg="#3a3a3a", font=self._f("Segoe UI", 8)
-            ).pack(side=tk.LEFT, padx=(0, 4))
+            tk.Label(header, text=f"({base_name})", bg=self.category_color, fg="#3a3a3a", font=self._f("Segoe UI", 8)).pack(
+                side=tk.LEFT, padx=(0, 4)
+            )
         else:
             name_label.config(text=f'{prefix}{base_name}', font=self._f("Segoe UI", 10, "bold"))
-        
+
         # Control buttons
-        btn_config = {
-            "bg": self.category_color,
-            "fg": "#000000",
-            "relief": tk.FLAT,
-            "width": 2,
-            "cursor": "hand2"
-        }
-        
+        btn_config = {"bg": self.category_color, "fg": "#000000", "relief": tk.FLAT, "width": 2, "cursor": "hand2"}
+
         tk.Button(header, text="▲", font=self._f("Segoe UI", 8), command=self._move_up, **btn_config).pack(side=tk.RIGHT, padx=1)
         tk.Button(header, text="▼", font=self._f("Segoe UI", 8), command=self._move_down, **btn_config).pack(side=tk.RIGHT, padx=1)
         tk.Button(header, text="✎", font=self._f("Segoe UI", 10), command=self._edit, **btn_config).pack(side=tk.RIGHT, padx=2)
@@ -354,37 +347,26 @@ class BlockWidget(tk.Frame):
         if visible_params:
             params_frame = tk.Frame(self, bg=BLOCK_BG)
             params_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=6)
-            
+
             for name, value in visible_params.items():
                 param_row = tk.Frame(params_frame, bg=BLOCK_BG)
                 param_row.pack(fill=tk.X, pady=2)
-                
-                tk.Label(
-                    param_row,
-                    text=f"{name}:",
-                    bg=BLOCK_BG,
-                    fg="#888888",
-                    font=self._f("Consolas", 9),
-                    anchor="w",
-                    width=15
-                ).pack(side=tk.LEFT)
-                
+
+                tk.Label(param_row, text=f"{name}:", bg=BLOCK_BG, fg="#888888", font=self._f("Consolas", 9), anchor="w", width=15).pack(
+                    side=tk.LEFT
+                )
+
                 # Truncate long values
                 display_value = str(value)
-                if "\n" in display_value:                      # several lines (a docstring, a long call): first line + count
+                if "\n" in display_value:  # several lines (a docstring, a long call): first line + count
                     first, _sep, rest = display_value.partition("\n")
-                    display_value = f"{first[:30]}  \u23CE +{rest.count(chr(10)) + 1} lines"
+                    display_value = f"{first[:30]}  \u23ce +{rest.count(chr(10)) + 1} lines"
                 if len(display_value) > 40:
                     display_value = display_value[:37] + "..."
-                
-                tk.Label(
-                    param_row,
-                    text=display_value,
-                    bg=BLOCK_BG,
-                    fg=DARK_FG,
-                    font=self._f("Consolas", 9, "bold"),
-                    anchor="w"
-                ).pack(side=tk.LEFT, padx=4)
+
+                tk.Label(param_row, text=display_value, bg=BLOCK_BG, fg=DARK_FG, font=self._f("Consolas", 9, "bold"), anchor="w").pack(
+                    side=tk.LEFT, padx=4
+                )
 
         if self.is_container:
             self._build_body()
@@ -399,10 +381,7 @@ class BlockWidget(tk.Frame):
         body_outer = tk.Frame(self, bg=BLOCK_BG)
         body_outer.pack(fill=tk.X, padx=(28, 8), pady=(0, 8))
 
-        tk.Label(
-            body_outer, text="Body:", bg=BLOCK_BG, fg="#888888",
-            font=self._f("Segoe UI", 8, "bold")
-        ).pack(anchor="w")
+        tk.Label(body_outer, text="Body:", bg=BLOCK_BG, fg="#888888", font=self._f("Segoe UI", 8, "bold")).pack(anchor="w")
 
         body_frame = tk.Frame(body_outer, bg=DARK_BG, highlightthickness=1, highlightbackground=DARK_BORDER)
         body_frame.pack(fill=tk.X, pady=(2, 4))
@@ -412,26 +391,33 @@ class BlockWidget(tk.Frame):
                 child_module = self.app.blocks.get(child_id)
                 if not child_module:
                     tk.Label(
-                        body_frame, text=f"\u26A0 Block '{child_id}' not found",
-                        bg=DARK_BG, fg="#ff5555", font=self._f("Consolas", 9)
+                        body_frame, text=f"\u26a0 Block '{child_id}' not found", bg=DARK_BG, fg="#ff5555", font=self._f("Consolas", 9)
                     ).pack(anchor="w", padx=6, pady=3)
                     continue
                 child_widget = BlockWidget(
-                    body_frame, child_id, child_module,
+                    body_frame,
+                    child_id,
+                    child_module,
                     child_params if isinstance(child_params, dict) else dict(child_params),
-                    i, children_list, self.app
+                    i,
+                    children_list,
+                    self.app,
                 )
                 child_widget.pack(fill=tk.X, padx=6, pady=4)
         else:
             tk.Label(
-                body_frame, text="(empty - click below to add a block)",
-                bg=DARK_BG, fg="#555555", font=self._f("Segoe UI", 9, "italic")
+                body_frame, text="(empty - click below to add a block)", bg=DARK_BG, fg="#555555", font=self._f("Segoe UI", 9, "italic")
             ).pack(anchor="w", padx=6, pady=8)
 
         tk.Button(
-            body_outer, text="+ Add Block", bg="#3a3a3a", fg=DARK_FG,
-            relief=tk.FLAT, cursor="hand2", font=self._f("Segoe UI", 9),
-            command=lambda: self.app.open_block_chooser_dialog(children_list)
+            body_outer,
+            text="+ Add Block",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=self._f("Segoe UI", 9),
+            command=lambda: self.app.open_block_chooser_dialog(children_list),
         ).pack(anchor="w", pady=(2, 0))
 
     def _delete(self):
@@ -445,10 +431,10 @@ class BlockWidget(tk.Frame):
 
     def _move_down(self):
         self.app.move_block_down(self.index, self.container_list)
-    
+
     def on_hover(self, event):
         self.configure(bg=BLOCK_HOVER, highlightbackground=self.category_color, highlightthickness=3)
-    
+
     def on_leave(self, event):
         self.configure(bg=BLOCK_BG, highlightbackground=DARK_BORDER, highlightthickness=3)
         self.refresh_selection_border()
@@ -460,6 +446,7 @@ class BlockWidget(tk.Frame):
             self.configure(highlightbackground="#00e5ff", highlightthickness=3)
         else:
             self.configure(highlightbackground=DARK_BORDER, highlightthickness=3)
+
 
 class EventRowWidget(BlockWidget):
     """One line of a UI window's Behaviour view: "When <widget> <event>", the
@@ -473,10 +460,16 @@ class EventRowWidget(BlockWidget):
         handler = row["handler"]
         blocks = handler["blocks"] if handler and not row["is_window"] and isinstance(handler.get("blocks"), list) else None
         self.body_list = blocks
-        module = {"display_name": f"When {row['widget']}", "category": "GUI", "is_container": blocks is not None,
-                  "params": [], "block_ui_description": {}}
-        super().__init__(parent, "_event_row", module, {"_children": blocks if blocks is not None else []},
-                         -1, blocks if blocks is not None else [], app)
+        module = {
+            "display_name": f"When {row['widget']}",
+            "category": "GUI",
+            "is_container": blocks is not None,
+            "params": [],
+            "block_ui_description": {},
+        }
+        super().__init__(
+            parent, "_event_row", module, {"_children": blocks if blocks is not None else []}, -1, blocks if blocks is not None else [], app
+        )
 
     def create_widgets(self):
         row, app = self.row, self.app
@@ -484,8 +477,9 @@ class EventRowWidget(BlockWidget):
         header.pack(fill=tk.X, padx=2, pady=2)
         header.pack_propagate(False)
         what = f"When {row['widget']}  \u00b7  {row['label']}"
-        tk.Label(header, text=what, bg=self.category_color, fg="#000000", font=self._f("Segoe UI", 10, "bold"),
-                 anchor="w").pack(side=tk.LEFT, padx=(8, 12))
+        tk.Label(header, text=what, bg=self.category_color, fg="#000000", font=self._f("Segoe UI", 10, "bold"), anchor="w").pack(
+            side=tk.LEFT, padx=(8, 12)
+        )
         handler = row["handler"]
         if handler is None:
             note = "\u26a0 the function is missing"
@@ -493,11 +487,18 @@ class EventRowWidget(BlockWidget):
             note = f"opens the window {handler['name']}"
         else:
             note = f"runs {handler['name']}"
-        tk.Label(header, text=note, bg=self.category_color, fg="#222222", font=self._f("Segoe UI", 9),
-                 anchor="w").pack(side=tk.LEFT)
+        tk.Label(header, text=note, bg=self.category_color, fg="#222222", font=self._f("Segoe UI", 9), anchor="w").pack(side=tk.LEFT)
         if handler is not None:
-            tk.Button(header, text="Open", relief=tk.FLAT, cursor="hand2", font=self._f("Segoe UI", 9), bg="#3a3a3a",
-                      fg=DARK_FG, command=lambda: app.open_node(row["handler_id"])).pack(side=tk.RIGHT, padx=4, pady=3)
+            tk.Button(
+                header,
+                text="Open",
+                relief=tk.FLAT,
+                cursor="hand2",
+                font=self._f("Segoe UI", 9),
+                bg="#3a3a3a",
+                fg=DARK_FG,
+                command=lambda: app.open_node(row["handler_id"]),
+            ).pack(side=tk.RIGHT, padx=4, pady=3)
         if self.body_list is not None:
             for w in (self, header):
                 w.bind("<Button-1>", lambda e: app.set_behaviour_target(self.body_list), add="+")
@@ -595,7 +596,7 @@ class ExpressionSlot(tk.Frame):
     def _on_focus_out(self, event=None):
         try:
             from engine.slot_match import try_match_expression
-        except ImportError:          # tree-sitter not installed: keep the text as typed
+        except ImportError:  # tree-sitter not installed: keep the text as typed
             return
         match = try_match_expression(self._entry.get(), lang="python")
         if match:
@@ -611,14 +612,13 @@ class ExpressionSlot(tk.Frame):
         self._entry = None
         self._chip_value = chip_value
 
-        chip = tk.Frame(self, bg=DARK_BG, highlightthickness=1,
-                         highlightbackground=self._header_color)
+        chip = tk.Frame(self, bg=DARK_BG, highlightthickness=1, highlightbackground=self._header_color)
         chip.pack(fill=tk.X, pady=(3, 0))
 
-        tk.Label(chip, text="\u25c9 Call Function", bg=DARK_BG, fg=self._header_color,
-                 font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT, padx=(8, 4), pady=6)
-        tk.Label(chip, text=self._preview_text(chip_value), bg=DARK_BG, fg=DARK_FG,
-                 font=("Consolas", 9)).pack(side=tk.LEFT, padx=4, pady=6)
+        tk.Label(chip, text="\u25c9 Call Function", bg=DARK_BG, fg=self._header_color, font=("Segoe UI", 9, "bold")).pack(
+            side=tk.LEFT, padx=(8, 4), pady=6
+        )
+        tk.Label(chip, text=self._preview_text(chip_value), bg=DARK_BG, fg=DARK_FG, font=("Consolas", 9)).pack(side=tk.LEFT, padx=4, pady=6)
 
         ttk.Button(chip, text="Edit", width=5, command=self._edit_chip).pack(side=tk.RIGHT, padx=(0, 4), pady=4)
         ttk.Button(chip, text="\u21a9 Text", width=6, command=self._revert_to_text).pack(side=tk.RIGHT, padx=4, pady=4)
@@ -647,10 +647,12 @@ class ExpressionSlot(tk.Frame):
         args_entry.insert(0, p.get("args", ""))
 
         def save():
-            self._show_chip({
-                "_nested_block": "func_call",
-                "_nested_params": {"name": name_entry.get(), "args": args_entry.get()},
-            })
+            self._show_chip(
+                {
+                    "_nested_block": "func_call",
+                    "_nested_params": {"name": name_entry.get(), "args": args_entry.get()},
+                }
+            )
             win.destroy()
 
         btns = tk.Frame(win, bg=DARK_PANEL)

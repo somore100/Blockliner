@@ -1,26 +1,36 @@
 """Top bar menus, About window, single version source. Headless (Xvfb)."""
+
 import os, sys, tempfile
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from ui import BlocklinerUI
 import about_info
 import ui_common
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 def walk(w):
     yield w
-    for c in w.winfo_children(): yield from walk(c)
+    for c in w.winfo_children():
+        yield from walk(c)
+
 
 def labels(menu):
     return [menu.entrycget(i, "label") for i in range(menu.index("end") + 1) if menu.type(i) in ("command", "cascade")]
 
+
 def main():
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
     app.save_app_settings = lambda: None
-    app.geometry("1400x800"); app.update()
+    app.geometry("1400x800")
+    app.update()
 
     # version: one source
     check("ui_common reads version from about_info", ui_common.APP_VERSION == about_info.APP_VERSION)
@@ -30,11 +40,49 @@ def main():
     # menus
     m = app.topbar_menus
     check("menus: burger + File Run Tools Help", set(m) == {"☰", "File", "Run", "Tools", "Help"})
-    def starts_with(menu, expected):          # extensions may add entries after the app's own
-        return labels(menu)[:len(expected)] == expected
-    check("File menu entries", starts_with(m["File"], ["Undo", "Redo", "Save", "Save As...", "Open Blockliner File...", "Open Project Folder...", "Import Code File...", "Paste Code as Nodes...", "Import GitHub Workflow...", "Apply AI Changes...", "Follow a Folder...", "Follow a File...", "Update Source Files", "Resolve Conflicts...", "Stop Following the Folder", "Export Code...", "Export Plain Code...", "Export with Node Markers...", "Export with Markers and Layout...", "Clean Project..."]))
-    check("Tools menu entries", starts_with(m["Tools"], ["Manage Custom Blocks...", "Imports...", "Extensions...", "AI tools connection...", "Settings", "Command palette..."]))
-    check("Help has the structure, the tour, Feedback and About", starts_with(m["Help"], ["How is a project built?", "Take the tour", "Leave Feedback...", "About Blockliner"]))
+
+    def starts_with(menu, expected):  # extensions may add entries after the app's own
+        return labels(menu)[: len(expected)] == expected
+
+    check(
+        "File menu entries",
+        starts_with(
+            m["File"],
+            [
+                "Undo",
+                "Redo",
+                "Save",
+                "Save As...",
+                "Open Blockliner File...",
+                "Open Project Folder...",
+                "Import Code File...",
+                "Paste Code as Nodes...",
+                "Import GitHub Workflow...",
+                "Apply AI Changes...",
+                "Follow a Folder...",
+                "Follow a File...",
+                "Update Source Files",
+                "Resolve Conflicts...",
+                "Stop Following the Folder",
+                "Export Code...",
+                "Export Plain Code...",
+                "Export with Node Markers...",
+                "Export with Markers and Layout...",
+                "Clean Project...",
+            ],
+        ),
+    )
+    check(
+        "Tools menu entries",
+        starts_with(
+            m["Tools"],
+            ["Manage Custom Blocks...", "Imports...", "Extensions...", "AI tools connection...", "Settings", "Command palette..."],
+        ),
+    )
+    check(
+        "Help has the structure, the tour, Feedback and About",
+        starts_with(m["Help"], ["How is a project built?", "Take the tour", "Leave Feedback...", "About Blockliner"]),
+    )
     check("Run menu has Run + Clear", "Run in Blockliner" in labels(m["Run"]) and "Clear" in labels(m["Run"]))
     check("burger holds all four as cascades", labels(m["☰"]) == ["File", "Run", "Tools", "Help"])
 
@@ -49,7 +97,7 @@ def main():
     texts = {w.cget("text") for w in walk(app) if w.winfo_class() in ("Button", "TButton") and "text" in w.keys()}
     check("Run button still visible", any("Run" in t for t in texts))
     check("Clear button still visible", any("Clear" in t for t in texts))
-    check("old toolbar Save button is gone", not any("Save" == t.split()[-1] and t.startswith("\U0001F4BE") for t in texts))
+    check("old toolbar Save button is gone", not any("Save" == t.split()[-1] and t.startswith("\U0001f4be") for t in texts))
     check("plugin icon strip exists (extensions pin their icons there)", app.plugin_bar.winfo_exists())
 
     # footer gone
@@ -58,26 +106,34 @@ def main():
     check("old 'by domore100' toolbar label is gone", "by domore100" not in lbls)
 
     # About window
-    w = app.show_about(); app.update()
+    w = app.show_about()
+    app.update()
     check("About window opens", w.winfo_exists())
     check("About shows version", any(about_info.APP_VERSION in str(c.cget("text")) for c in walk(w) if c.winfo_class() == "Label"))
     check("About tab text has description", "block" in w._text.get("1.0", "end").lower())
-    app.show_about("Credits"); app.update()
+    app.show_about("Credits")
+    app.update()
     check("same window reused", app._about_win is w)
     check("Credits tab text", "somore100" in w._text.get("1.0", "end"))
-    app.show_about("License"); app.update()
+    app.show_about("License")
+    app.update()
     check("License tab shows LICENSE.md", "License" in w._text.get("1.0", "end") and len(w._text.get("1.0", "end")) > 500)
     check("About text is read-only", str(w._text.cget("state")) == "disabled")
-    w.focus_force(); app.update(); w.event_generate("<Escape>"); app.update()
+    w.focus_force()
+    app.update()
+    w.event_generate("<Escape>")
+    app.update()
     check("Esc closes About", not w.winfo_exists())
-    w2 = app.show_about(); app.update()
+    w2 = app.show_about()
+    app.update()
     check("About can be reopened after closing", w2.winfo_exists() and w2 is not w)
     w2.destroy()
 
     # blue label opens About
     title = [c for c in walk(app) if c.winfo_class() == "Label" and "Blockliner" in str(c.cget("text")) and "⬢" in str(c.cget("text"))]
     check("blue Blockliner label exists", len(title) == 1)
-    title[0].event_generate("<Button-1>"); app.update()
+    title[0].event_generate("<Button-1>")
+    app.update()
     check("clicking the blue label opens About", app._about_win.winfo_exists())
     app._about_win.destroy()
 
@@ -88,5 +144,6 @@ def main():
     app.destroy()
     print(f"\n{len(FAILURES)} failure(s)")
     sys.exit(1 if FAILURES else 0)
+
 
 main()

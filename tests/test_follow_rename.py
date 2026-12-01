@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): renaming a node while following a folder with write-back renames the function in
 its file (Python and JavaScript) and, for Python, fixes the files that import it."""
+
 import os
 import sys
 import tempfile
@@ -66,11 +67,12 @@ def main():
             ok, _m, _n = app.rename_node(tab, node, "helper")
             check("the rename is written", ok and app.follow_write_back(tab) is True)
             lib = get(p_lib)
-            check("lib.py: definition and call renamed", "def helper(x)" in lib and "return helper(2)" in lib
-                  and "util" not in lib)
+            check("lib.py: definition and call renamed", "def helper(x)" in lib and "return helper(2)" in lib and "util" not in lib)
             m = get(p_main)
-            check("main.py: import, module attribute and bare use renamed, the string is not",
-                  "from pkg.lib import helper" in m and "lib.helper(1)" in m and "helper(2)" in m and "'util'" in m)
+            check(
+                "main.py: import, module attribute and bare use renamed, the string is not",
+                "from pkg.lib import helper" in m and "lib.helper(1)" in m and "helper(2)" in m and "'util'" in m,
+            )
             u = get(p_from)
             check("pkg/user.py: relative imports", "from .lib import helper as u" in u and "lib.helper(3)" in u)
             check("the user is told which files changed", any("main.py" in s and "user.py" in s for s in shown))
@@ -83,9 +85,12 @@ def main():
             shown.clear()
             app.rename_node(tab, node, "better")
             app.follow_write_back(tab)
-            check("a clash in an importer is reported and that file is left alone",
-                  "lib.helper(3)" in get(p_from) and "better = 1" in get(p_from)
-                  and any("Not changed" in s and "user.py" in s for s in shown))
+            check(
+                "a clash in an importer is reported and that file is left alone",
+                "lib.helper(3)" in get(p_from)
+                and "better = 1" in get(p_from)
+                and any("Not changed" in s and "user.py" in s for s in shown),
+            )
 
             # JavaScript
             jt = app._follow_tab("app.js")
@@ -96,8 +101,10 @@ def main():
             app.rename_node(jt, node, "fresh")
             check("a JS rename is written", app.follow_write_back(jt) is True)
             js = get(p_js)
-            check("JS: definition and call renamed, the string is not", "function fresh(a)" in js
-                  and "console.log(fresh(1)" in js and '"old"' in js)
+            check(
+                "JS: definition and call renamed, the string is not",
+                "function fresh(a)" in js and "console.log(fresh(1)" in js and '"old"' in js,
+            )
             check("JS: the importing file is fixed too", get(p_js2) == "import {fresh} from './app.js';\nfresh(2);\n")
 
             gt = app._follow_tab("a.go")

@@ -11,17 +11,18 @@ Nothing here changes code: a Check only describes a line and offers fixes.
 `confidence` is how sure Blockliner is of the verdict: 1.0 for known, the
 name similarity (0..1) for a typo, 0.0 for unverified.
 """
+
 import builtins
 import keyword
 import re
 
 KNOWN, TYPO, UNVERIFIED, NONE = "known", "typo", "unverified", "none"
-IMPORT = "import"            # uses a library that this file does not import yet
-WARN = "warn"                # something language_checks.py finds suspicious (brackets, leaks, semicolons)
+IMPORT = "import"  # uses a library that this file does not import yet
+WARN = "warn"  # something language_checks.py finds suspicious (brackets, leaks, semicolons)
 
-DEFAULT_THRESHOLD = 0.7      # lowest similarity that still counts as "probably a typo"
-TIE_WINDOW = 0.04            # suggestions this close to the best are offered too
-MIN_WORD = 3                 # shorter names are never called typos
+DEFAULT_THRESHOLD = 0.7  # lowest similarity that still counts as "probably a typo"
+TIE_WINDOW = 0.04  # suggestions this close to the best are offered too
+MIN_WORD = 3  # shorter names are never called typos
 MAX_SUGGESTIONS = 3
 
 _IDENT = r"[A-Za-z_]\w*"
@@ -29,27 +30,29 @@ _CALL_RE = re.compile(rf"(?<![\w.])({_IDENT})\s*\(")
 _HEAD_WORD_RE = re.compile(rf"^({_IDENT})(?=\s+[\w\"'(\[\-])")
 _HEAD_COLON_RE = re.compile(rf"^({_IDENT})\s*:\s*$")
 _JOINERS = {"is", "in", "and", "or", "not", "if", "else", "for", "as", "from", "import"}
-_DEFS = (re.compile(rf"^\s*(?:async\s+)?def\s+({_IDENT})\s*\((.*?)\)"),
-         re.compile(rf"^\s*class\s+({_IDENT})"),
-         re.compile(rf"^\s*({_IDENT}(?:\s*,\s*{_IDENT})*)\s*(?:[-+*/%|&^]|//|\*\*)?=(?!=)"),
-         re.compile(rf"^\s*for\s+({_IDENT}(?:\s*,\s*{_IDENT})*)\s+in\b"),
-         re.compile(rf"\bas\s+({_IDENT})"))
+_DEFS = (
+    re.compile(rf"^\s*(?:async\s+)?def\s+({_IDENT})\s*\((.*?)\)"),
+    re.compile(rf"^\s*class\s+({_IDENT})"),
+    re.compile(rf"^\s*({_IDENT}(?:\s*,\s*{_IDENT})*)\s*(?:[-+*/%|&^]|//|\*\*)?=(?!=)"),
+    re.compile(rf"^\s*for\s+({_IDENT}(?:\s*,\s*{_IDENT})*)\s+in\b"),
+    re.compile(rf"\bas\s+({_IDENT})"),
+)
 _QUALIFIED_RE = re.compile(rf"(?<![\w.])({_IDENT})\.({_IDENT})")
 _IMPORT_RE = re.compile(r"^\s*(?:from\s+[\w.]+\s+)?import\s+(.+)$")
 
 OTHER_LANGUAGE_WORDS = {
     "javascript": "var let const function return if else for while switch case break continue new this class "
-                  "console log true false null undefined typeof await async import export",
+    "console log true false null undefined typeof await async import export",
     "cpp": "int float double char bool void auto const static return if else for while switch case break continue "
-           "class struct include using namespace std cout cin endl true false nullptr",
+    "class struct include using namespace std cout cin endl true false nullptr",
     "c": "int float double char void const static return if else for while switch case break continue struct "
-         "include printf scanf main sizeof NULL",
+    "include printf scanf main sizeof NULL",
     "java": "public private protected static final class void int double boolean String return if else for while "
-            "new this import package System out println true false null",
+    "new this import package System out println true false null",
     "csharp": "public private static class void int double bool string var return if else for while foreach new "
-              "using namespace Console WriteLine true false null",
+    "using namespace Console WriteLine true false null",
     "go": "package import func var const return if else for range switch case break continue struct interface "
-          "fmt Println Printf true false nil",
+    "fmt Println Printf true false nil",
     "rust": "fn let mut const return if else for while loop match impl struct enum use mod pub println true false",
     "html": "div span html head body title script style class href src input button form table",
 }
@@ -60,12 +63,12 @@ class Check:
 
     def __init__(self, state, confidence=0.0, word="", start=0, end=0, message="", suggestions=(), action=None):
         self.state = state
-        self.action = action                   # ("import", library name) for an IMPORT check
+        self.action = action  # ("import", library name) for an IMPORT check
         self.confidence = confidence
-        self.word = word                       # the doubtful name (typo only)
-        self.start, self.end = start, end      # its position in the line
+        self.word = word  # the doubtful name (typo only)
+        self.start, self.end = start, end  # its position in the line
         self.message = message
-        self.suggestions = list(suggestions)   # [(replacement word, similarity)], best first
+        self.suggestions = list(suggestions)  # [(replacement word, similarity)], best first
 
     def __repr__(self):
         return f"Check({self.state}, {self.confidence:.2f}, {self.word!r}, {self.suggestions})"
@@ -164,8 +167,7 @@ def suggest(word, vocab, threshold=DEFAULT_THRESHOLD):
     runners-up are only kept when almost as close as the best."""
     if len(word) < MIN_WORD:
         return []
-    scored = sorted(((similarity(word, v), v) for v in vocab if len(v) >= MIN_WORD and v != word),
-                    key=lambda t: (-t[0], t[1]))
+    scored = sorted(((similarity(word, v), v) for v in vocab if len(v) >= MIN_WORD and v != word), key=lambda t: (-t[0], t[1]))
     scored = [(v, round(s, 2)) for s, v in scored if s >= threshold]
     if not scored:
         return []
@@ -201,14 +203,14 @@ def _library_check(code, libs, threshold, ignored):
             if entry["methods"] and method not in entry["methods"] and method not in ignored:
                 options = suggest(method, entry["methods"], threshold)
                 if options and (best is None or options[0][1] > best.confidence):
-                    best = Check(TYPO, options[0][1], method, m.start(2), m.end(2),
-                                 f'"{ns}" has no "{method}".', options)
+                    best = Check(TYPO, options[0][1], method, m.start(2), m.end(2), f'"{ns}" has no "{method}".', options)
             if entry["lib"] not in imported and missing is None:
-                missing = Check(IMPORT, 0.9, ns, m.start(1), m.end(1), f'"{ns}" is used but not imported in this file.',
-                                action=("import", entry["lib"]))
+                missing = Check(
+                    IMPORT, 0.9, ns, m.start(1), m.end(1), f'"{ns}" is used but not imported in this file.', action=("import", entry["lib"])
+                )
         elif ns not in ignored:
             options = suggest(ns, index.keys(), threshold)
-            tail = code[m.end():].lstrip()[:1]
+            tail = code[m.end() :].lstrip()[:1]
             if options and tail in ("(", "."):
                 if best is None or options[0][1] > best.confidence:
                     best = Check(TYPO, options[0][1], ns, m.start(1), m.end(1), f'"{ns}" is not a known name.', options)
@@ -229,8 +231,7 @@ def analyse_line(line, matchers, vocab, ignored=(), threshold=DEFAULT_THRESHOLD,
             continue
         options = suggest(word, vocab, threshold)
         if options and (best is None or options[0][1] > best.confidence):
-            best = Check(TYPO, options[0][1], word, start, end,
-                         f'"{word}" is not a known name.', options)
+            best = Check(TYPO, options[0][1], word, start, end, f'"{word}" is not a known name.', options)
     if best is not None:
         return best
     if libs:
@@ -241,13 +242,20 @@ def analyse_line(line, matchers, vocab, ignored=(), threshold=DEFAULT_THRESHOLD,
         return Check(KNOWN, 1.0)
     semi = _stray_semicolon(code, text, matchers)
     if semi is not None:
-        return Check(TYPO, 0.95, ";", semi, semi + 1,
-                     'The trailing ";" is not needed here, and it stops this line from becoming a block.',
-                     [("", 0.95)])
+        return Check(
+            TYPO,
+            0.95,
+            ";",
+            semi,
+            semi + 1,
+            'The trailing ";" is not needed here, and it stops this line from becoming a block.',
+            [("", 0.95)],
+        )
     heads = [w for w, _s, _e in _candidates(code) if w in vocab and w not in _JOINERS]
     if heads and not heads[0] in keyword.kwlist:
-        return Check(UNVERIFIED, 0.0, message=f'It starts with "{heads[0]}", but the rest does not fit a block for it, '
-                                              "so it stays raw code.")
+        return Check(
+            UNVERIFIED, 0.0, message=f'It starts with "{heads[0]}", but the rest does not fit a block for it, so it stays raw code.'
+        )
     return Check(UNVERIFIED, 0.0, message="Blockliner has no block for this line, so it stays raw code.")
 
 
@@ -273,7 +281,7 @@ def apply_fix(line, check, replacement):
     """`line` with the doubtful word replaced (a typo Check only)."""
     if check.state != TYPO or not (0 <= check.start < check.end <= len(line)):
         return line
-    return line[:check.start] + replacement + line[check.end:]
+    return line[: check.start] + replacement + line[check.end :]
 
 
 def describe(check):

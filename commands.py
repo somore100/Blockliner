@@ -5,6 +5,7 @@ thing that can be done is described once: an id, a title, where it sits in the
 menus, and what it runs. Extensions add commands under their own owner id and
 take them away again with unregister_owner.
 """
+
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -18,11 +19,11 @@ class Command:
     id: str
     title: str
     run: Callable
-    menu: Optional[str] = None        # menu it appears in; None = palette only
-    group: int = 0                    # entries of one group sit together, a separator between groups
-    keywords: str = ""                # extra words the palette search matches
-    shortcut: str = ""                # shown in the palette, e.g. "Ctrl+Z"
-    owner: Optional[str] = None       # None for the app, else the extension id
+    menu: Optional[str] = None  # menu it appears in; None = palette only
+    group: int = 0  # entries of one group sit together, a separator between groups
+    keywords: str = ""  # extra words the palette search matches
+    shortcut: str = ""  # shown in the palette, e.g. "Ctrl+Z"
+    owner: Optional[str] = None  # None for the app, else the extension id
     enabled: Optional[Callable] = None
 
     def is_enabled(self):
@@ -35,7 +36,7 @@ class Command:
 
 class CommandRegistry:
     def __init__(self):
-        self._commands = []           # registration order is the menu order
+        self._commands = []  # registration order is the menu order
 
     def register(self, command):
         if any(c.id == command.id for c in self._commands):
@@ -68,7 +69,7 @@ class CommandRegistry:
         out = []
         for owner_is_app in (True, False):
             part = [c for c in entries if (c.owner is None) == owner_is_app]
-            part.sort(key=lambda c: c.group)          # stable: keeps registration order inside a group
+            part.sort(key=lambda c: c.group)  # stable: keeps registration order inside a group
             if out and part:
                 out.append(None)
             last = None
@@ -91,8 +92,9 @@ class CommandRegistry:
         for index, c in enumerate(self._commands):
             if not c.is_enabled():
                 continue
-            s = palette_search.score(query, {"name": c.title, "keywords": c.keywords,
-                                             "category": c.menu or "", "id": c.id.replace(".", " ").replace(":", " ")})
+            s = palette_search.score(
+                query, {"name": c.title, "keywords": c.keywords, "category": c.menu or "", "id": c.id.replace(".", " ").replace(":", " ")}
+            )
             if s > 0:
                 scored.append((-s, index, c))
         scored.sort(key=lambda t: (t[0], t[1]))

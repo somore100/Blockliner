@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): the "Merge" answer of the file-changed-on-disk dialog - clean merges, conflicts
 resolved on the spot or written as markers, Resolve Conflicts, and cancelling."""
+
 import os
 import sys
 import tempfile
@@ -81,11 +82,15 @@ def main():
             answers[:] = ["merge"]
             check("a clean merge is written", app.follow_write_back(tab) is True)
             text = get(p)
-            check("both changes are in the file, nothing marked", "return 11" in text and "return 22" in text
-                  and not source_merge.has_conflicts(text))
+            check(
+                "both changes are in the file, nothing marked",
+                "return 11" in text and "return 22" in text and not source_merge.has_conflicts(text),
+            )
             tab = app._follow_tab("m.py")
-            check("the file is writable again and the tab shows the merge", tab["follow_state"]["writable"]
-                  and app.follow_waiting_tabs() == [])
+            check(
+                "the file is writable again and the tab shows the merge",
+                tab["follow_state"]["writable"] and app.follow_waiting_tabs() == [],
+            )
 
             # 2. a conflict resolved on the spot (both: theirs, then mine)
             edit(app, tab, "three", "def three():\n    return 33\n")
@@ -94,8 +99,13 @@ def main():
             resolves[:] = [["both"]]
             check("a conflict can be resolved while merging", app.follow_write_back(tab) is True)
             text = get(p)
-            check("both versions are in the file, no markers", "return 300" in text and "return 33" in text
-                  and not source_merge.has_conflicts(text) and text.index("return 300") < text.index("return 33"))
+            check(
+                "both versions are in the file, no markers",
+                "return 300" in text
+                and "return 33" in text
+                and not source_merge.has_conflicts(text)
+                and text.index("return 300") < text.index("return 33"),
+            )
 
             # 3. conflict markers
             tab = app._follow_tab("m.py")
@@ -106,10 +116,14 @@ def main():
             app.follow_write_back(tab)
             text = get(p)
             tab = app._follow_tab("m.py")
-            check("markers are written for the conflicting node only", source_merge.count_conflicts(text) == 1
-                  and "return 111" in text and "return 1000" in text and "def two()" in text)
-            check("the file is read-only here until resolved", not tab["follow_state"]["writable"]
-                  and "conflict" in tab["follow_state"]["why"])
+            check(
+                "markers are written for the conflicting node only",
+                source_merge.count_conflicts(text) == 1 and "return 111" in text and "return 1000" in text and "def two()" in text,
+            )
+            check(
+                "the file is read-only here until resolved",
+                not tab["follow_state"]["writable"] and "conflict" in tab["follow_state"]["why"],
+            )
             shown.clear()
             app.mark_active_tab_dirty()
             settle(app, 0.2)
@@ -119,8 +133,13 @@ def main():
             check("Resolve Conflicts resolves the file", app.follow_resolve_conflicts() == 1)
             text = get(p)
             tab = app._follow_tab("m.py")
-            check("with my side, no markers, writable again", "return 111" in text and "return 1000" not in text
-                  and not source_merge.has_conflicts(text) and tab["follow_state"]["writable"])
+            check(
+                "with my side, no markers, writable again",
+                "return 111" in text
+                and "return 1000" not in text
+                and not source_merge.has_conflicts(text)
+                and tab["follow_state"]["writable"],
+            )
 
             # 5. cancelling leaves the file and the edit alone
             edit(app, tab, "two", "def two():\n    return 222\n")
@@ -129,8 +148,10 @@ def main():
             answers[:] = ["merge"]
             resolves[:] = [None]
             check("cancelling writes nothing", app.follow_write_back(tab) is False and get(p) == before)
-            check("and the edit is still waiting", tab in app.follow_waiting_tabs() or
-                  [n for n in app._follow_tab("m.py")["nodes"] if n["name"] == "two"] != [])
+            check(
+                "and the edit is still waiting",
+                tab in app.follow_waiting_tabs() or [n for n in app._follow_tab("m.py")["nodes"] if n["name"] == "two"] != [],
+            )
 
             # the real resolve window
             def press():
@@ -140,6 +161,7 @@ def main():
                         if b.winfo_class() == "Button" and b.cget("text") == "Apply choices":
                             b.invoke()
                             return
+
             app.after(200, press)
             got = real_resolve("m.py", [("mine\n", "theirs\n"), ("m2\n", "t2\n")])
             check("the real window returns the choices (both by default)", got == ["both", "both"])

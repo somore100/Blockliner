@@ -5,6 +5,7 @@ from the registry (commands.py), and extensions add their own commands to it.
 Handlers are looked up by name when a command runs, so replacing a method
 (or an extension reloading) always reaches the current one.
 """
+
 import tkinter as tk
 
 from commands import Command, CommandRegistry
@@ -20,24 +21,63 @@ CORE = [
     ("file.save_as", "Save As...", "File", 1, lambda a: a.save_project_as(), "Ctrl+Shift+S", "write store project new name copy"),
     ("file.load", "Open Blockliner File...", "File", 2, lambda a: a.load_project(), "", "load open project"),
     ("file.open_project", "Open Project Folder...", "File", 2, lambda a: a.open_project_dialog(), "", "folder"),
-    ("file.open_code", "Import Code File...", "File", 3,
-     lambda a: a.open_code_to_blocks_dialog(prefill_from_file=True), "", "open import source"),
+    (
+        "file.open_code",
+        "Import Code File...",
+        "File",
+        3,
+        lambda a: a.open_code_to_blocks_dialog(prefill_from_file=True),
+        "",
+        "open import source",
+    ),
     ("file.paste_code", "Paste Code as Nodes...", "File", 3, lambda a: a.open_code_to_blocks_dialog(), "", "import text"),
     ("file.import_workflow", "Import GitHub Workflow...", "File", 3, lambda a: a.import_github_workflow(), "", "actions yml ci jobs"),
     ("file.apply_changes", "Apply AI Changes...", "File", 3, lambda a: a.open_changes_dialog(), "", "ai chatgpt suggested edit patch"),
     ("file.follow_folder", "Follow a Folder...", "File", 4, lambda a: a.follow_folder(), "", "folder"),
     ("file.follow_file", "Follow a File...", "File", 4, lambda a: a.follow_file(), "", "single source file write back"),
     ("file.update_source", "Update Source Files", "File", 4, lambda a: a.follow_update_now(), "", "write back sync followed folder"),
-    ("file.resolve_conflicts", "Resolve Conflicts...", "File", 4, lambda a: a.follow_resolve_conflicts(), "", "merge conflict markers followed"),
+    (
+        "file.resolve_conflicts",
+        "Resolve Conflicts...",
+        "File",
+        4,
+        lambda a: a.follow_resolve_conflicts(),
+        "",
+        "merge conflict markers followed",
+    ),
     ("file.stop_following", "Stop Following the Folder", "File", 4, lambda a: a.stop_following(forget=True), "", "unfollow read-only"),
     ("file.export", "Export Code...", "File", 5, lambda a: a.export_code(), "", "write source file as set in settings"),
     ("file.export_plain", "Export Plain Code...", "File", 5, lambda a: a.export_code("plain"), "", "write source file no markers clean"),
-    ("file.export_markers", "Export with Node Markers...", "File", 5, lambda a: a.export_code("markers"), "", "write source file markers nodes"),
-    ("file.export_full", "Export with Markers and Layout...", "File", 5, lambda a: a.export_code("full"), "", "write source file markers metadata nodes positions"),
+    (
+        "file.export_markers",
+        "Export with Node Markers...",
+        "File",
+        5,
+        lambda a: a.export_code("markers"),
+        "",
+        "write source file markers nodes",
+    ),
+    (
+        "file.export_full",
+        "Export with Markers and Layout...",
+        "File",
+        5,
+        lambda a: a.export_code("full"),
+        "",
+        "write source file markers metadata nodes positions",
+    ),
     ("file.clean", "Clean Project...", "File", 6, lambda a: a.clean_project(), "", "tidy remove unused"),
     ("run.run", "Run in Blockliner", "Run", 0, lambda a: a.run_code(), "", "execute start"),
     ("run.project", "Run Whole Project", "Run", 0, lambda a: a.run_project(), "", "execute all files imports project start"),
-    ("run.requirements", "Project Requirements...", "Run", 0, lambda a: a.requirements_dialog(), "", "packages pip install dependencies requirements.txt libraries"),
+    (
+        "run.requirements",
+        "Project Requirements...",
+        "Run",
+        0,
+        lambda a: a.requirements_dialog(),
+        "",
+        "packages pip install dependencies requirements.txt libraries",
+    ),
     ("run.terminal", "Run in Terminal", "Run", 0, lambda a: a.run_in_terminal(), "", "execute shell"),
     ("run.vscode", "Open in VS Code", "Run", 0, lambda a: a.open_in_vscode(), "", "editor"),
     ("run.export_run", "Export & Run...", "Run", 1, lambda a: a.export_and_run(), "", "execute file"),
@@ -49,7 +89,15 @@ CORE = [
     ("tools.settings", "Settings", "Tools", 0, lambda a: a.settings_dialog(), "", "options preferences"),
     ("tools.palette", "Command palette...", "Tools", 1, lambda a: a.show_command_palette(), "Ctrl+Shift+P", "find run action search"),
     ("tools.depot", "Extension depot...", None, 0, lambda a: a.show_depot(), "", "install update packages extensions"),
-    ("help.structure", "How is a project built?", "Help", 0, lambda a: a.show_structure_help(), "", "layers file node block structure explain hierarchy"),
+    (
+        "help.structure",
+        "How is a project built?",
+        "Help",
+        0,
+        lambda a: a.show_structure_help(),
+        "",
+        "layers file node block structure explain hierarchy",
+    ),
     ("help.tour", "Take the tour", "Help", 0, lambda a: a.start_tour(), "", "tutorial guide intro welcome help learn"),
     ("help.feedback", "Leave Feedback...", "Help", 0, lambda a: a.show_feedback(), "", "report bug idea"),
     ("help.about", "About Blockliner", "Help", 0, lambda a: a.show_about(), "", "version license"),
@@ -57,7 +105,6 @@ CORE = [
 
 
 class CommandsMixin:
-
     @property
     def command_registry(self):
         reg = self.__dict__.get("_command_registry")
@@ -98,6 +145,7 @@ class CommandsMixin:
                 reg.register(Command(f"ext:{ext['manifest']['id']}:{cid}", title, run, menu, 0, owner=ext["manifest"]["id"]))
             except ValueError:
                 pass
+
         for ext, command in layout["commands"]:
             menu = command["menu"] if command.get("menu") in STANDARD_MENUS else None
             add(ext, command["command"], command["label"], menu, lambda e=ext, c=command["command"]: self.extension_command(e, c))
@@ -125,11 +173,19 @@ class CommandsMixin:
             x, y = 200, 120
         win.geometry(f"{width}x{height}+{x}+{y}")
         query = tk.StringVar()
-        entry = tk.Entry(win, textvariable=query, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT,
-                         font=("Segoe UI", 12))
+        entry = tk.Entry(win, textvariable=query, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, font=("Segoe UI", 12))
         entry.pack(fill=tk.X, padx=12, pady=(12, 6), ipady=6)
-        box = tk.Listbox(win, bg=DARK_BG, fg=DARK_FG, selectbackground=DARK_ACCENT, selectforeground="#ffffff",
-                         highlightthickness=0, relief=tk.FLAT, activestyle="none", font=("Segoe UI", 10))
+        box = tk.Listbox(
+            win,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            selectbackground=DARK_ACCENT,
+            selectforeground="#ffffff",
+            highlightthickness=0,
+            relief=tk.FLAT,
+            activestyle="none",
+            font=("Segoe UI", 10),
+        )
         box.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 12))
         shown = []
 
@@ -157,7 +213,7 @@ class CommandsMixin:
                 return "break"
             command = shown[cur[0]]
             win.destroy()
-            self.after(30, command.run)            # after the palette is gone, so dialogs get focus
+            self.after(30, command.run)  # after the palette is gone, so dialogs get focus
             return "break"
 
         query.trace_add("write", refill)

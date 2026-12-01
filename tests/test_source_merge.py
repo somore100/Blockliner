@@ -1,4 +1,5 @@
 """Three-way node merge (pure, no Tk)."""
+
 import os
 import sys
 
@@ -45,9 +46,16 @@ check("trailing blanks do not count as an edit", not x)
 # conflict
 c, x = M.merge(BASE, with_(BASE, a=fn("a", 11)), with_(BASE, a=fn("a", 99)))
 text = j(c)
-check("both changed one node differently: a conflict with git-style markers",
-      x == ["a"] and "<<<<<<< mine" in text and "=======\n" in text and ">>>>>>> theirs" in text
-      and "return 11" in text and "return 99" in text and "def b()" in text)
+check(
+    "both changed one node differently: a conflict with git-style markers",
+    x == ["a"]
+    and "<<<<<<< mine" in text
+    and "=======\n" in text
+    and ">>>>>>> theirs" in text
+    and "return 11" in text
+    and "return 99" in text
+    and "def b()" in text,
+)
 check("only that node is marked", text.count("<<<<<<<") == 1 and M.has_conflicts(text) and M.count_conflicts(text) == 1)
 regions = M.conflict_regions(text)
 check("the regions can be read back", len(regions) == 1 and "return 11" in regions[0][0] and "return 99" in regions[0][1])

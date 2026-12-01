@@ -1,14 +1,20 @@
 """File > Apply AI Changes: paste, review, apply as one undoable step. Scripted UI test (run under Xvfb)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import tkinter as tk
 from tkinter import messagebox
 from ui import BlocklinerUI
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 SRC = "import os\n\ndef greet(name):\n    print('hi', name)\n    return name\n\ndef main():\n    greet('x')\n"
 CHAT = '''=== edit: greet
@@ -30,8 +36,10 @@ y
 >>>>>>> REPLACE
 '''
 
+
 def toplevels(app):
     return [w for w in app.winfo_children() if isinstance(w, tk.Toplevel)]
+
 
 def main():
     messagebox.showinfo = lambda *a, **k: None
@@ -60,5 +68,6 @@ def main():
         app.destroy()
     print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")
     sys.exit(1 if FAILURES else 0)
+
 
 main()

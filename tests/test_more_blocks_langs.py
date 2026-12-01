@@ -1,4 +1,5 @@
 """Scripted UI test (run under Xvfb): every JavaScript and C++ block's code turns back into the same block with its values and body."""
+
 import os
 import sys
 
@@ -62,10 +63,12 @@ def run_language(lang):
                 params["_children"] = [("print_output", {"value": "1"})]
             code = code_of(app, node, [(bid, params)])
             blocks, _matched, _raw = app.import_code_to_blocks(code)
-            if lang != "javascript":                # the scaffold wraps the code in main() / a class
+            if lang != "javascript":  # the scaffold wraps the code in main() / a class
                 hit = find_block(blocks, bid)
                 blocks = [hit] if hit else blocks
-            back = [b for b in blocks if b[0] not in ("import_module", "raw_code") or bid in ("import_module", "raw_code")]          # blocks that need a module add its import first
+            back = [
+                b for b in blocks if b[0] not in ("import_module", "raw_code") or bid in ("import_module", "raw_code")
+            ]  # blocks that need a module add its import first
             if not back or back[0][0] != bid:
                 bad_id.append((bid, code.strip().replace("\n", " | "), [b[0] for b in blocks][:3]))
                 continue

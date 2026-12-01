@@ -1,4 +1,5 @@
 """Block palette, categories, languages and the settings dialog."""
+
 import tkinter as tk
 from tkinter import colorchooser, messagebox, ttk
 import os
@@ -13,19 +14,42 @@ from scroll_modes import SCROLL_MODE_CHOICES, normalize_mode
 import block_zoom
 from block_split import SELECT_MODE_CHOICES, normalize_select_mode
 import clean_undo
-from canvas_view import (DEFAULT_ZOOM_AROUND, DEFAULT_ZOOM_SPEED, DEFAULT_ZOOM_STYLE, ZOOM_STYLE_CHOICES, LOD_MODE_CHOICES, ZOOM_AROUND_CHOICES,
-                         ZOOM_SPEED_CHOICES, lod_mode)
+from canvas_view import (
+    DEFAULT_ZOOM_AROUND,
+    DEFAULT_ZOOM_SPEED,
+    DEFAULT_ZOOM_STYLE,
+    ZOOM_STYLE_CHOICES,
+    LOD_MODE_CHOICES,
+    ZOOM_AROUND_CHOICES,
+    ZOOM_SPEED_CHOICES,
+    lod_mode,
+)
 from code_sync import SYNC_MODE_CHOICES, normalize_sync_mode
-from ui_common import CATEGORY_COLORS, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL, KEYBIND_ACTIONS, LANGUAGE_EXTENSIONS, ORDER_CONFLICT_CHOICES, PRESET_LANGUAGES, SAVE_FORMAT_CHOICES, get_block_attr, normalize_save_format, keybind_from_event, keybind_label, safe_grab_set
+from ui_common import (
+    CATEGORY_COLORS,
+    DARK_BG,
+    DARK_BORDER,
+    DARK_FG,
+    DARK_HOVER,
+    DARK_PANEL,
+    KEYBIND_ACTIONS,
+    LANGUAGE_EXTENSIONS,
+    ORDER_CONFLICT_CHOICES,
+    PRESET_LANGUAGES,
+    SAVE_FORMAT_CHOICES,
+    get_block_attr,
+    normalize_save_format,
+    keybind_from_event,
+    keybind_label,
+    safe_grab_set,
+)
 from ui_widgets import PaletteBlockItem
 
 
-SETTINGS_SECTION_ORDER = ("General", "Languages", "Block palette", "Canvas", "Code panel",
-                          "Running code", "Files", "Shortcuts")
+SETTINGS_SECTION_ORDER = ("General", "Languages", "Block palette", "Canvas", "Code panel", "Running code", "Files", "Shortcuts")
 
 
 class PaletteMixin:
-    
     def language_kinds(self):
         """{language: kind} from each language's manifest.json ('code' when it says nothing)."""
         kinds = {}
@@ -69,18 +93,13 @@ class PaletteMixin:
         if self.current_language not in available:
             fallback = available[0] if available else "python"
             messagebox.showwarning(
-                "Language Missing",
-                f"'{self.current_language}' no longer has a folder on disk.\n\n"
-                f"Switching to '{fallback}'."
+                "Language Missing", f"'{self.current_language}' no longer has a folder on disk.\n\nSwitching to '{fallback}'."
             )
             self.lang_var.set(fallback)
             self.on_language_change()
 
-        self.maybe_notify(
-            "Languages Refreshed",
-            f"Found {len(available)} language(s):\n{', '.join(available)}"
-        )
-    
+        self.maybe_notify("Languages Refreshed", f"Found {len(available)} language(s):\n{', '.join(available)}")
+
     def open_block_chooser_dialog(self, container_list):
         """
         Small popup palette for adding a block into a container block's
@@ -103,10 +122,9 @@ class PaletteMixin:
         header = tk.Frame(dialog, bg="#4a9eff", height=44)
         header.pack(fill=tk.X)
         header.pack_propagate(False)
-        tk.Label(
-            header, text="Add Block to Body", bg="#4a9eff", fg="white",
-            font=("Segoe UI", 12, "bold")
-        ).pack(side=tk.LEFT, padx=15, pady=10)
+        tk.Label(header, text="Add Block to Body", bg="#4a9eff", fg="white", font=("Segoe UI", 12, "bold")).pack(
+            side=tk.LEFT, padx=15, pady=10
+        )
 
         canvas = tk.Canvas(dialog, bg=DARK_PANEL, highlightthickness=0)
         scrollbar = ttk.Scrollbar(dialog, orient="vertical", command=canvas.yview)
@@ -126,16 +144,20 @@ class PaletteMixin:
             if not blocks_in_category:
                 continue
             color = CATEGORY_COLORS.get(category, "#ffffff")
-            tk.Label(
-                list_frame, text=category.upper(), bg=DARK_PANEL, fg=color,
-                font=("Segoe UI", 9, "bold")
-            ).pack(anchor="w", padx=10, pady=(10, 2))
+            tk.Label(list_frame, text=category.upper(), bg=DARK_PANEL, fg=color, font=("Segoe UI", 9, "bold")).pack(
+                anchor="w", padx=10, pady=(10, 2)
+            )
             for block_module in sorted(blocks_in_category, key=lambda x: get_block_attr(x, "display_name", "")):
                 name = get_block_attr(block_module, "display_name", "Unknown")
                 tk.Button(
-                    list_frame, text=f"+ {name}", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT,
-                    anchor="w", cursor="hand2",
-                    command=lambda bm=block_module: choose(bm)
+                    list_frame,
+                    text=f"+ {name}",
+                    bg="#3a3a3a",
+                    fg=DARK_FG,
+                    relief=tk.FLAT,
+                    anchor="w",
+                    cursor="hand2",
+                    command=lambda bm=block_module: choose(bm),
                 ).pack(fill=tk.X, padx=10, pady=1)
 
         dialog.bind("<Escape>", lambda e: dialog.destroy())
@@ -160,13 +182,11 @@ class PaletteMixin:
 
     def category_options_menu(self, category, event):
         """Small popup menu from a category's gear icon: recolor or reorder it."""
-        menu = tk.Menu(self, tearoff=0, bg=DARK_PANEL, fg=DARK_FG,
-                        activebackground=DARK_HOVER, activeforeground=DARK_FG)
-        menu.add_command(label=f"\U0001F3A8 Change '{category}' Color",
-                          command=lambda: self.change_category_color(category))
+        menu = tk.Menu(self, tearoff=0, bg=DARK_PANEL, fg=DARK_FG, activebackground=DARK_HOVER, activeforeground=DARK_FG)
+        menu.add_command(label=f"\U0001f3a8 Change '{category}' Color", command=lambda: self.change_category_color(category))
         menu.add_separator()
-        menu.add_command(label="\u25B2 Move Up", command=lambda: self.reorder_category(category, -1))
-        menu.add_command(label="\u25BC Move Down", command=lambda: self.reorder_category(category, 1))
+        menu.add_command(label="\u25b2 Move Up", command=lambda: self.reorder_category(category, -1))
+        menu.add_command(label="\u25bc Move Down", command=lambda: self.reorder_category(category, 1))
         self.popup_menu(menu, event.x_root, event.y_root)
 
     def change_category_color(self, category):
@@ -202,23 +222,38 @@ class PaletteMixin:
         for b in blocks:
             desc = get_block_attr(b, "description", "") or get_block_attr(b, "block_ui_description", {}).get("description", "")
             kw = get_block_attr(b, "keywords", []) or []
-            sc = palette_search.score(term, {
-                "name": get_block_attr(b, "display_name", ""), "description": desc,
-                "category": category, "keywords": " ".join(kw) if isinstance(kw, list) else str(kw),
-                "id": (getattr(self, "_block_ids", {}).get(id(b)) or "").replace("_", " ")})
+            sc = palette_search.score(
+                term,
+                {
+                    "name": get_block_attr(b, "display_name", ""),
+                    "description": desc,
+                    "category": category,
+                    "keywords": " ".join(kw) if isinstance(kw, list) else str(kw),
+                    "id": (getattr(self, "_block_ids", {}).get(id(b)) or "").replace("_", " "),
+                },
+            )
             if sc > 0:
                 scored.append((sc, b))
         return [b for _sc, b in sorted(scored, key=lambda p: -p[0])]
 
     def _palette_signature(self, search_term):
         """Everything that decides what the palette shows (without a search): same value = same palette."""
-        cats = tuple((c, tuple((get_block_attr(b, "id", None) or get_block_attr(b, "display_name", ""),
-                                get_block_attr(b, "display_name", ""),
-                                get_block_attr(b, "description", "") or "")
-                               for b in self.blocks_by_category[c]))
-                     for c in self.get_ordered_categories() if c in self.blocks_by_category)
-        return (self.current_language, cats, tuple(sorted(CATEGORY_COLORS.items())),
-                bool(self.settings.get("animate_blocks", False)))
+        cats = tuple(
+            (
+                c,
+                tuple(
+                    (
+                        get_block_attr(b, "id", None) or get_block_attr(b, "display_name", ""),
+                        get_block_attr(b, "display_name", ""),
+                        get_block_attr(b, "description", "") or "",
+                    )
+                    for b in self.blocks_by_category[c]
+                ),
+            )
+            for c in self.get_ordered_categories()
+            if c in self.blocks_by_category
+        )
+        return (self.current_language, cats, tuple(sorted(CATEGORY_COLORS.items())), bool(self.settings.get("animate_blocks", False)))
 
     def build_palette(self):
         """Build the block palette. Opening a file or switching layers asks for a rebuild every time; when nothing
@@ -234,9 +269,9 @@ class PaletteMixin:
             self._palette_sig = None
         for widget in self.palette_frame.winfo_children():
             widget.destroy()
-        
+
         self.palette_library_section(search_term)
-        
+
         if not self.blocks_by_category:
             tk.Label(
                 self.palette_frame,
@@ -244,7 +279,7 @@ class PaletteMixin:
                 bg=DARK_PANEL,
                 fg="#888888",
                 font=("Segoe UI", 9),
-                justify=tk.CENTER
+                justify=tk.CENTER,
             ).pack(pady=50)
             return
 
@@ -277,68 +312,47 @@ class PaletteMixin:
                     pass  # palette was torn down before this fired - fine to ignore
 
             self.after(delay, do_pack)
-        
+
         for category in self.get_ordered_categories():
             if category not in self.blocks_by_category:
                 continue
             blocks_in_category = self.search_blocks(self.blocks_by_category[category], category, search_term)
-            
+
             if not blocks_in_category:
                 continue
-            
+
             # Category header
             category_header = tk.Frame(self.palette_frame, bg=DARK_PANEL)
-            
-            color = CATEGORY_COLORS.get(category, "#ffffff")
-            
-            tk.Label(
-                category_header,
-                text="▼",
-                bg=DARK_PANEL,
-                fg=color,
-                font=("Segoe UI", 8)
-            ).pack(side=tk.LEFT, padx=5)
-            
-            tk.Label(
-                category_header,
-                text=category.upper(),
-                bg=DARK_PANEL,
-                fg=color,
-                font=("Segoe UI", 9, "bold")
-            ).pack(side=tk.LEFT)
-            
-            tk.Label(
-                category_header,
-                text=f"({len(blocks_in_category)})",
-                bg=DARK_PANEL,
-                fg="#666666",
-                font=("Segoe UI", 8)
-            ).pack(side=tk.LEFT, padx=3)
 
-            gear_label = tk.Label(
-                category_header,
-                text="\u2699",
-                bg=DARK_PANEL,
-                fg="#888888",
-                font=("Segoe UI", 9),
-                cursor="hand2"
+            color = CATEGORY_COLORS.get(category, "#ffffff")
+
+            tk.Label(category_header, text="▼", bg=DARK_PANEL, fg=color, font=("Segoe UI", 8)).pack(side=tk.LEFT, padx=5)
+
+            tk.Label(category_header, text=category.upper(), bg=DARK_PANEL, fg=color, font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
+
+            tk.Label(category_header, text=f"({len(blocks_in_category)})", bg=DARK_PANEL, fg="#666666", font=("Segoe UI", 8)).pack(
+                side=tk.LEFT, padx=3
             )
+
+            gear_label = tk.Label(category_header, text="\u2699", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 9), cursor="hand2")
             gear_label.pack(side=tk.LEFT, padx=6)
-            gear_label.bind(
-                "<Button-1>",
-                lambda e, cat=category: self.category_options_menu(cat, e)
-            )
+            gear_label.bind("<Button-1>", lambda e, cat=category: self.category_options_menu(cat, e))
 
             place(category_header, fill=tk.X, pady=(10, 2))
-            
+
             # Category blocks
             for block_module in sorted(blocks_in_category, key=lambda x: get_block_attr(x, "display_name", "")):
-                item = PaletteBlockItem(self.palette_frame, block_module, self.add_block_to_workspace,
-                                        self.can_drop_block_at, self.add_block_from_drop,
-                                        self.show_drop_indicator)
+                item = PaletteBlockItem(
+                    self.palette_frame,
+                    block_module,
+                    self.add_block_to_workspace,
+                    self.can_drop_block_at,
+                    self.add_block_from_drop,
+                    self.show_drop_indicator,
+                )
                 place(item, fill=tk.X, pady=1)
-    
-    PALETTE_CHUNK = 12        # block rows built per idle step after the first category
+
+    PALETTE_CHUNK = 12  # block rows built per idle step after the first category
 
     def _build_palette_progressive(self, search_term):
         """Fast first paint: the first category with its blocks now, then
@@ -352,11 +366,12 @@ class PaletteMixin:
             if category in self.blocks_by_category:
                 found = self.search_blocks(self.blocks_by_category[category], category, search_term)
                 if found:
-                    cats.append((category, found if search_term.strip() else
-                                 sorted(found, key=lambda x: get_block_attr(x, "display_name", ""))))
+                    cats.append(
+                        (category, found if search_term.strip() else sorted(found, key=lambda x: get_block_attr(x, "display_name", "")))
+                    )
         if not cats:
             return
-        last = {}                                   # category -> widget the next row goes after
+        last = {}  # category -> widget the next row goes after
 
         def header(category, count):
             w = self._palette_header(category, count)
@@ -364,9 +379,14 @@ class PaletteMixin:
             last[category] = w
 
         def row(category, block_module):
-            item = PaletteBlockItem(self.palette_frame, block_module, self.add_block_to_workspace,
-                                    self.can_drop_block_at, self.add_block_from_drop,
-                                    self.show_drop_indicator)
+            item = PaletteBlockItem(
+                self.palette_frame,
+                block_module,
+                self.add_block_to_workspace,
+                self.can_drop_block_at,
+                self.add_block_from_drop,
+                self.show_drop_indicator,
+            )
             item.pack(fill=tk.X, pady=1, after=last[category])
             last[category] = item
 
@@ -387,13 +407,14 @@ class PaletteMixin:
             if gen != self._palette_gen:
                 return
             try:
-                for c, b in pending[:self.PALETTE_CHUNK]:
+                for c, b in pending[: self.PALETTE_CHUNK]:
                     row(c, b)
             except tk.TclError:
-                return                              # palette torn down meanwhile
-            del pending[:self.PALETTE_CHUNK]
+                return  # palette torn down meanwhile
+            del pending[: self.PALETTE_CHUNK]
             if pending:
                 self.after(1, rows)
+
         self.after_idle(headers)
 
     def _palette_header(self, category, count):
@@ -401,12 +422,9 @@ class PaletteMixin:
         category_header = tk.Frame(self.palette_frame, bg=DARK_PANEL)
         color = CATEGORY_COLORS.get(category, "#ffffff")
         tk.Label(category_header, text="▼", bg=DARK_PANEL, fg=color, font=("Segoe UI", 8)).pack(side=tk.LEFT, padx=5)
-        tk.Label(category_header, text=category.upper(), bg=DARK_PANEL, fg=color,
-                 font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
-        tk.Label(category_header, text=f"({count})", bg=DARK_PANEL, fg="#666666",
-                 font=("Segoe UI", 8)).pack(side=tk.LEFT, padx=3)
-        gear_label = tk.Label(category_header, text="\u2699", bg=DARK_PANEL, fg="#888888",
-                              font=("Segoe UI", 9), cursor="hand2")
+        tk.Label(category_header, text=category.upper(), bg=DARK_PANEL, fg=color, font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
+        tk.Label(category_header, text=f"({count})", bg=DARK_PANEL, fg="#666666", font=("Segoe UI", 8)).pack(side=tk.LEFT, padx=3)
+        gear_label = tk.Label(category_header, text="\u2699", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 9), cursor="hand2")
         gear_label.pack(side=tk.LEFT, padx=6)
         gear_label.bind("<Button-1>", lambda e, cat=category: self.category_options_menu(cat, e))
         return category_header
@@ -414,14 +432,14 @@ class PaletteMixin:
     def refresh_palette(self):
         """Refresh the palette when language or search changes"""
         self.build_palette()
-    
+
     def filter_palette(self, *args):
         """Typing in the search box. By default the palette is filtered when
         Enter is pressed (or the box is emptied); with the 'live_search'
         setting it follows every keystroke."""
         if self.settings.get("live_search", False) or not self.search_var.get():
             self.refresh_palette()
-    
+
     def on_language_pick(self, event=None):
         """The user chose a language in the dropdown. A file has one language,
         so a switch that would leave a UI design behind is refused, and one that
@@ -430,7 +448,7 @@ class PaletteMixin:
             return self.on_language_change()
         tab = self.tabs[self.active_tab_index]
         new, old = self.lang_var.get(), tab["language"]
-        if language_groups.is_heading(new):               # a section heading is not a language
+        if language_groups.is_heading(new):  # a section heading is not a language
             self.lang_var.set(old)
             return
         info = language_switch.assess(tab, new)
@@ -443,16 +461,18 @@ class PaletteMixin:
                 "Language",
                 f"{this_file} with UI design(s): {', '.join(info['ui_nodes'])}.\n\n"
                 f"A UI design belongs to one language and UI library, so this file stays {old}.\n"
-                f"Make a new file in {new} for that language, or remove the UI node first.")
+                f"Make a new file in {new} for that language, or remove the UI node first.",
+            )
             return
         if what == "ask":
             names = info["with_blocks"]
             shown = ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
             if not messagebox.askyesno(
-                    "Switch language?",
-                    f"{this_file}. Blocks can't be converted between languages.\n\n"
-                    f"Switching to {new} empties the blocks of: {shown}.\n\n"
-                    f"Cancel keeps the file as it is. Continue?"):
+                "Switch language?",
+                f"{this_file}. Blocks can't be converted between languages.\n\n"
+                f"Switching to {new} empties the blocks of: {shown}.\n\n"
+                f"Cancel keeps the file as it is. Continue?",
+            ):
                 self.lang_var.set(old)
                 return
             language_switch.clear_blocks(tab)
@@ -470,9 +490,10 @@ class PaletteMixin:
         self.mark_active_tab_dirty()
         self.refresh_workspace()
         self.update_generated_code()
-    
+
     def add_language_dialog(self):
         """Prompt user to add a new language folder"""
+
         def create_language():
             new_lang = entry.get().strip().lower()
             problem = language_scaffold.name_problem(new_lang)
@@ -502,24 +523,18 @@ class PaletteMixin:
         dialog.configure(bg=DARK_PANEL)
         dialog.transient(self)
         safe_grab_set(dialog)
-        
-        tk.Label(
-            dialog,
-            text="Enter language name:",
-            bg=DARK_PANEL,
-            fg=DARK_FG,
-            font=("Segoe UI", 10)
-        ).pack(pady=10)
-        
+
+        tk.Label(dialog, text="Enter language name:", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 10)).pack(pady=10)
+
         entry = tk.Entry(dialog, bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 10))
         entry.pack(pady=5, padx=10)
         entry.focus()
-        
+
         btn_frame = tk.Frame(dialog, bg=DARK_PANEL)
         btn_frame.pack(pady=10)
         ttk.Button(btn_frame, text="Create", command=create_language).pack(side=tk.LEFT, padx=5)
         ttk.Button(btn_frame, text="Cancel", command=dialog.destroy).pack(side=tk.LEFT, padx=5)
-        
+
         dialog.bind("<Return>", lambda e: create_language())
         dialog.bind("<Escape>", lambda e: dialog.destroy())
         return dialog
@@ -544,7 +559,7 @@ class PaletteMixin:
             f"This permanently removes the folder:\n{lang_path}\n\n"
             f"All blocks (including custom ones) defined only for '{lang}' will be lost.\n"
             + (f"The open file is {lang}, so its blocks are emptied too.\n" if self._open_file_language() == lang else "")
-            + "This cannot be undone."
+            + "This cannot be undone.",
         )
         if not confirm:
             return
@@ -558,10 +573,7 @@ class PaletteMixin:
         # Also drop any saved custom blocks tagged for this language, so
         # they don't linger in custom_blocks.json pointing at a language
         # that no longer exists.
-        self.custom_blocks = [
-            cb for cb in self.load_custom_blocks_data()
-            if cb.get("language", "all") != lang
-        ]
+        self.custom_blocks = [cb for cb in self.load_custom_blocks_data() if cb.get("language", "all") != lang]
         self.save_custom_blocks_data(self.custom_blocks)
 
         langs.remove(lang)
@@ -569,7 +581,7 @@ class PaletteMixin:
         if self.lang_var.get() == lang:
             self.lang_var.set(langs[0])
             if getattr(self, "tabs", None):
-                language_switch.clear_blocks(self.tabs[self.active_tab_index])   # said so in the question above
+                language_switch.clear_blocks(self.tabs[self.active_tab_index])  # said so in the question above
             self.on_language_change()
         self.maybe_notify("Deleted", f"Language '{lang}' deleted.")
 
@@ -592,10 +604,9 @@ class PaletteMixin:
         header = tk.Frame(dialog, bg="#569cd6", height=50)
         header.pack(fill=tk.X)
         header.pack_propagate(False)
-        tk.Label(
-            header, text="\u2699 Settings", bg="#569cd6", fg="#000000",
-            font=("Segoe UI", 13, "bold")
-        ).pack(side=tk.LEFT, padx=20, pady=15)
+        tk.Label(header, text="\u2699 Settings", bg="#569cd6", fg="#000000", font=("Segoe UI", 13, "bold")).pack(
+            side=tk.LEFT, padx=20, pady=15
+        )
 
         # Scrollable body: the rows can outgrow a small screen, and Save & Close
         # must stay reachable, so only this part scrolls.
@@ -617,6 +628,7 @@ class PaletteMixin:
                     body_scroll.pack(side=tk.RIGHT, fill=tk.Y)
                 else:
                     body_scroll.pack_forget()
+
         body_canvas.configure(yscrollcommand=body_yscroll)
 
         def body_wheel(e):
@@ -624,6 +636,7 @@ class PaletteMixin:
                 body_canvas.yview_scroll(-1, "units")
             else:
                 body_canvas.yview_scroll(1, "units")
+
         for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             dialog.bind(seq, body_wheel)
 
@@ -639,34 +652,26 @@ class PaletteMixin:
         def add_row(label_text, help_text=None):
             row = tk.Frame(cur[0], bg=DARK_PANEL)
             row.pack(fill=tk.X, pady=(0, 4))
-            tk.Label(
-                row, text=label_text, bg=DARK_PANEL, fg=DARK_FG,
-                font=("Segoe UI", 9, "bold"), width=20, anchor="w"
-            ).pack(side=tk.LEFT)
+            tk.Label(row, text=label_text, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), width=20, anchor="w").pack(side=tk.LEFT)
             return row
 
         def add_help(text):
             tk.Label(
-                cur[0], text=text, bg=DARK_PANEL, fg="#888888",
-                font=("Segoe UI", 8, "italic"), anchor="w", justify=tk.LEFT, wraplength=460
+                cur[0], text=text, bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8, "italic"), anchor="w", justify=tk.LEFT, wraplength=460
             ).pack(fill=tk.X, pady=(0, 12))
 
         section("Languages")
         # --- Default language ---
         row = add_row("Default language:")
         lang_var = tk.StringVar(value=self.settings.get("default_language", "python"))
-        lang_combo = ttk.Combobox(
-            row, textvariable=lang_var, values=self.get_available_languages(),
-            state="readonly", width=20
-        )
+        lang_combo = ttk.Combobox(row, textvariable=lang_var, values=self.get_available_languages(), state="readonly", width=20)
         lang_combo.pack(side=tk.LEFT)
         add_help("Which language loads automatically the next time Blockliner starts.")
 
         # --- Languages (these act at once, not on Save) ---
         row = add_row("Languages:")
         manage_var = tk.StringVar(value=self.lang_var.get())
-        manage_combo = ttk.Combobox(row, textvariable=manage_var, values=self.get_available_languages(),
-                                    state="readonly", width=12)
+        manage_combo = ttk.Combobox(row, textvariable=manage_var, values=self.get_available_languages(), state="readonly", width=12)
         manage_combo.pack(side=tk.LEFT)
 
         def refresh_lang_lists():
@@ -692,36 +697,56 @@ class PaletteMixin:
         def rescan():
             self.refresh_language_list()
             refresh_lang_lists()
-        for text, cmd in (("+ Add\u2026", add_lang), ("\U0001F5D1 Delete\u2026", delete_lang), ("\U0001F504 Rescan", rescan)):
+
+        for text, cmd in (("+ Add\u2026", add_lang), ("\U0001f5d1 Delete\u2026", delete_lang), ("\U0001f504 Rescan", rescan)):
             ttk.Button(row, text=text, command=cmd, style="Toolbar.TButton").pack(side=tk.LEFT, padx=(4, 0))
-        add_help("Add a new language folder, delete the chosen one (its folder and blocks), or rescan "
-                 "languages/ after changing it outside the app. These happen at once, not on Save.")
+        add_help(
+            "Add a new language folder, delete the chosen one (its folder and blocks), or rescan "
+            "languages/ after changing it outside the app. These happen at once, not on Save."
+        )
 
         section("Running code")
         # --- Python command ---
         row = add_row("Python command:")
         python_cmd_var = tk.StringVar(value=self.settings.get("python_command", "python3"))
         tk.Entry(
-            row, textvariable=python_cmd_var, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT,
-            highlightthickness=1, highlightbackground=DARK_BORDER, width=22
+            row,
+            textvariable=python_cmd_var,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            highlightthickness=1,
+            highlightbackground=DARK_BORDER,
+            width=22,
         ).pack(side=tk.LEFT, ipady=3)
-        add_help("Command used to run generated Python code (e.g. 'python3' or 'python'). If it is not found, python, python3 and py are tried.")
+        add_help(
+            "Command used to run generated Python code (e.g. 'python3' or 'python'). If it is not found, python, python3 and py are tried."
+        )
 
         # --- missing packages ---
         import ui_runwindow
+
         row = add_row("Missing packages:")
         install_labels = dict(ui_runwindow.INSTALL_MODES)
         install_var = tk.StringVar(value=install_labels.get(self.settings.get("auto_install_deps", "ask"), install_labels["ask"]))
         ttk.Combobox(row, textvariable=install_var, values=list(install_labels.values()), state="readonly", width=22).pack(side=tk.LEFT)
-        add_help("When a run stops on a missing Python package: ask before installing it, install it automatically, or just say what to install. "
-                 "Packages go into Blockliner's own virtual environment, never your system Python.")
+        add_help(
+            "When a run stops on a missing Python package: ask before installing it, install it automatically, or just say what to install. "
+            "Packages go into Blockliner's own virtual environment, never your system Python."
+        )
 
         # --- C++ compiler ---
         row = add_row("C++ compiler:")
         cpp_var = tk.StringVar(value=self.settings.get("cpp_compiler", "g++"))
         tk.Entry(
-            row, textvariable=cpp_var, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT,
-            highlightthickness=1, highlightbackground=DARK_BORDER, width=22
+            row,
+            textvariable=cpp_var,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            highlightthickness=1,
+            highlightbackground=DARK_BORDER,
+            width=22,
         ).pack(side=tk.LEFT, ipady=3)
         add_help("Command used to compile generated C++ code.")
 
@@ -729,8 +754,14 @@ class PaletteMixin:
         row = add_row("Terminal command:")
         terminal_var = tk.StringVar(value=self.settings.get("terminal_command", "gnome-terminal --"))
         tk.Entry(
-            row, textvariable=terminal_var, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT,
-            highlightthickness=1, highlightbackground=DARK_BORDER, width=22
+            row,
+            textvariable=terminal_var,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            highlightthickness=1,
+            highlightbackground=DARK_BORDER,
+            width=22,
         ).pack(side=tk.LEFT, ipady=3)
         add_help(
             "How 'Run in Terminal' opens a terminal window. Linux desktops vary - try "
@@ -741,46 +772,71 @@ class PaletteMixin:
         # --- Confirm before delete ---
         confirm_var = tk.BooleanVar(value=self.settings.get("confirm_delete", True))
         tk.Checkbutton(
-            cur[0], text="Ask for confirmation before deleting blocks",
-            variable=confirm_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Ask for confirmation before deleting blocks",
+            variable=confirm_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
 
         # --- Success notification popups ---
         notify_var = tk.BooleanVar(value=self.settings.get("show_notifications", True))
         tk.Checkbutton(
-            cur[0], text="Show confirmation popups (e.g. \"Block deleted successfully\")",
-            variable=notify_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Show confirmation popups (e.g. \"Block deleted successfully\")",
+            variable=notify_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
 
         section("Block palette")
         # --- Switch animation ---
         animate_var = tk.BooleanVar(value=self.settings.get("animate_blocks", False))
         tk.Checkbutton(
-            cur[0], text="Animate the block palette loading in (cascades in instead of appearing instantly)",
-            variable=animate_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Animate the block palette loading in (cascades in instead of appearing instantly)",
+            variable=animate_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
 
         live_search_var = tk.BooleanVar(value=bool(self.settings.get("live_search", False)))
         tk.Checkbutton(
-            cur[0], text="Search blocks while typing (off: press Enter to search)",
-            variable=live_search_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Search blocks while typing (off: press Enter to search)",
+            variable=live_search_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
 
         section("Canvas")
         coords_var = tk.BooleanVar(value=bool(self.settings.get("show_coords", False)))
         tk.Checkbutton(
-            cur[0], text="Show x/y numbers on the canvas grid (Files and Nodes layers)",
-            variable=coords_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Show x/y numbers on the canvas grid (Files and Nodes layers)",
+            variable=coords_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
 
         # --- Zoomed far out: what boxes look like ---
@@ -788,88 +844,93 @@ class PaletteMixin:
         row.pack_configure(pady=(8, 4))
         lod_labels = dict(LOD_MODE_CHOICES)
         lod_var = tk.StringVar(value=lod_labels[lod_mode(self.settings)])
-        ttk.Combobox(
-            row, textvariable=lod_var, values=[v for _k, v in LOD_MODE_CHOICES],
-            state="readonly", width=38
-        ).pack(side=tk.LEFT)
+        ttk.Combobox(row, textvariable=lod_var, values=[v for _k, v in LOD_MODE_CHOICES], state="readonly", width=38).pack(side=tk.LEFT)
         add_help("How node and file boxes look on the Files/Nodes canvas when you zoom far out.")
 
         # --- Zoom speed ---
         row = add_row("Wheel zoom speed:")
         zoom_labels = {k: label for k, label, _f in ZOOM_SPEED_CHOICES}
-        zoom_var = tk.StringVar(value=zoom_labels.get(self.settings.get("zoom_speed", DEFAULT_ZOOM_SPEED),
-                                                      zoom_labels[DEFAULT_ZOOM_SPEED]))
-        ttk.Combobox(row, textvariable=zoom_var, values=list(zoom_labels.values()),
-                     state="readonly", width=38).pack(side=tk.LEFT)
+        zoom_var = tk.StringVar(value=zoom_labels.get(self.settings.get("zoom_speed", DEFAULT_ZOOM_SPEED), zoom_labels[DEFAULT_ZOOM_SPEED]))
+        ttk.Combobox(row, textvariable=zoom_var, values=list(zoom_labels.values()), state="readonly", width=38).pack(side=tk.LEFT)
         add_help("How much one wheel notch zooms the Files/Nodes canvas.")
 
         row = add_row("Zoom around:")
         around_labels = dict(ZOOM_AROUND_CHOICES)
-        around_var = tk.StringVar(value=around_labels.get(self.settings.get("zoom_around", DEFAULT_ZOOM_AROUND),
-                                                          around_labels[DEFAULT_ZOOM_AROUND]))
-        ttk.Combobox(row, textvariable=around_var, values=list(around_labels.values()),
-                     state="readonly", width=38).pack(side=tk.LEFT)
+        around_var = tk.StringVar(
+            value=around_labels.get(self.settings.get("zoom_around", DEFAULT_ZOOM_AROUND), around_labels[DEFAULT_ZOOM_AROUND])
+        )
+        ttk.Combobox(row, textvariable=around_var, values=list(around_labels.values()), state="readonly", width=38).pack(side=tk.LEFT)
         add_help("Which point stays still while you zoom: under the mouse, or the middle of the view.")
 
         row = add_row("While zooming, boxes:")
         style_labels = dict(ZOOM_STYLE_CHOICES)
-        style_var = tk.StringVar(value=style_labels.get(self.settings.get("zoom_style", DEFAULT_ZOOM_STYLE), style_labels[DEFAULT_ZOOM_STYLE]))
-        ttk.Combobox(row, textvariable=style_var, values=list(style_labels.values()),
-                     state="readonly", width=44).pack(side=tk.LEFT)
-        add_help("With many nodes, resizing every box on every wheel notch looks busy and is slow. Stand-ins (flat boxes with the name) scale smoothly, then the real boxes appear when you stop.")
+        style_var = tk.StringVar(
+            value=style_labels.get(self.settings.get("zoom_style", DEFAULT_ZOOM_STYLE), style_labels[DEFAULT_ZOOM_STYLE])
+        )
+        ttk.Combobox(row, textvariable=style_var, values=list(style_labels.values()), state="readonly", width=44).pack(side=tk.LEFT)
+        add_help(
+            "With many nodes, resizing every box on every wheel notch looks busy and is slow. Stand-ins (flat boxes with the name) scale smoothly, then the real boxes appear when you stop."
+        )
 
         section("General")
         # --- Order number already used ---
         row = add_row("Order number taken:")
         conflict_labels = dict((k, v) for k, v in ORDER_CONFLICT_CHOICES)
-        conflict_var = tk.StringVar(value=conflict_labels.get(
-            self.settings.get("order_conflict", "take"), conflict_labels["take"]))
-        ttk.Combobox(
-            row, textvariable=conflict_var, values=[v for _k, v in ORDER_CONFLICT_CHOICES],
-            state="readonly", width=38
-        ).pack(side=tk.LEFT)
+        conflict_var = tk.StringVar(value=conflict_labels.get(self.settings.get("order_conflict", "take"), conflict_labels["take"]))
+        ttk.Combobox(row, textvariable=conflict_var, values=[v for _k, v in ORDER_CONFLICT_CHOICES], state="readonly", width=38).pack(
+            side=tk.LEFT
+        )
         add_help("What happens when you give a node a number another node already has.")
 
         tour_var = tk.BooleanVar(value=not self.settings.get("tour_done", False))
         tk.Checkbutton(
-            cur[0], text="Show the guided tour at next start",
-            variable=tour_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Show the guided tour at next start",
+            variable=tour_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
         tk.Button(
-            cur[0], text="Start the tour now", command=lambda: (dialog.destroy(), self.after(150, self.start_tour)),
-            bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), padx=10
+            cur[0],
+            text="Start the tour now",
+            command=lambda: (dialog.destroy(), self.after(150, self.start_tour)),
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            padx=10,
         ).pack(anchor="w", pady=(4, 0))
 
         # --- Scroll mode ---
         row = add_row("Scroll mode:")
         scroll_labels = dict(SCROLL_MODE_CHOICES)
         scroll_var = tk.StringVar(value=scroll_labels[normalize_mode(self.settings.get("scroll_mode", "smooth"))])
-        ttk.Combobox(
-            row, textvariable=scroll_var, values=[v for _k, v in SCROLL_MODE_CHOICES],
-            state="readonly", width=38
-        ).pack(side=tk.LEFT)
+        ttk.Combobox(row, textvariable=scroll_var, values=[v for _k, v in SCROLL_MODE_CHOICES], state="readonly", width=38).pack(
+            side=tk.LEFT
+        )
         add_help("Smooth scrolls continuously; Rigid snaps to the next block/node with each wheel step.")
 
         # --- Zooming the blocks ---
         row = add_row("Zoom the blocks:")
         wheel_labels = dict(block_zoom.WHEEL_CHOICES)
         wheel_var = tk.StringVar(value=wheel_labels[block_zoom.normalize_wheel(self.settings.get("block_zoom_wheel"))])
-        ttk.Combobox(
-            row, textvariable=wheel_var, values=[v for _k, v in block_zoom.WHEEL_CHOICES],
-            state="readonly", width=38
-        ).pack(side=tk.LEFT)
+        ttk.Combobox(row, textvariable=wheel_var, values=[v for _k, v in block_zoom.WHEEL_CHOICES], state="readonly", width=38).pack(
+            side=tk.LEFT
+        )
         add_help("Which mouse-wheel turn zooms the blocks in the Blocks layer (60% to 200%).")
 
         # --- Picking several blocks ---
         row = add_row("Picking blocks:")
         select_labels = dict(SELECT_MODE_CHOICES)
         select_var = tk.StringVar(value=select_labels[normalize_select_mode(self.settings.get("block_select_mode"))])
-        ttk.Combobox(
-            row, textvariable=select_var, values=[v for _k, v in SELECT_MODE_CHOICES],
-            state="readonly", width=38
-        ).pack(side=tk.LEFT)
+        ttk.Combobox(row, textvariable=select_var, values=[v for _k, v in SELECT_MODE_CHOICES], state="readonly", width=38).pack(
+            side=tk.LEFT
+        )
         add_help("How you pick several blocks to group into a node. Ctrl+click always toggles one block.")
 
         section("Files")
@@ -877,31 +938,35 @@ class PaletteMixin:
         row = add_row("Node data saved in:")
         save_labels = dict(SAVE_FORMAT_CHOICES)
         save_var = tk.StringVar(value=save_labels[normalize_save_format(self.settings.get("save_format"))])
-        ttk.Combobox(
-            row, textvariable=save_var, values=[v for _k, v in SAVE_FORMAT_CHOICES],
-            state="readonly", width=38
-        ).pack(side=tk.LEFT)
-        add_help("Exported code always has node start/end markers. Node names, order and layout go in a separate .blockliner.json file, or inside the code file.")
+        ttk.Combobox(row, textvariable=save_var, values=[v for _k, v in SAVE_FORMAT_CHOICES], state="readonly", width=38).pack(side=tk.LEFT)
+        add_help(
+            "Exported code always has node start/end markers. Node names, order and layout go in a separate .blockliner.json file, or inside the code file."
+        )
 
         row = add_row("Recovery copy every (seconds):")
         auto_var = tk.StringVar(value=str(autosave.seconds(self.settings)))
         ttk.Spinbox(row, from_=0, to=autosave.MAX_SECONDS, increment=30, textvariable=auto_var, width=8).pack(side=tk.LEFT)
-        add_help("Blockliner keeps a copy of unsaved projects and offers it back if it ever closes unexpectedly. 0 turns this off. It never replaces your own file.")
+        add_help(
+            "Blockliner keeps a copy of unsaved projects and offers it back if it ever closes unexpectedly. 0 turns this off. It never replaces your own file."
+        )
 
         row = add_row("Followed files:")
-        fs_labels = (("auto", "Write edits automatically after a pause"),
-                     ("manual", "Write only when I choose File > Update Source Files"))
+        fs_labels = (("auto", "Write edits automatically after a pause"), ("manual", "Write only when I choose File > Update Source Files"))
         fs_var = tk.StringVar(value=dict(fs_labels).get(self.settings.get("follow_sync_mode"), fs_labels[0][1]))
         ttk.Combobox(row, textvariable=fs_var, values=[v for _k, v in fs_labels], state="readonly", width=44).pack(side=tk.LEFT)
         row = add_row("Pause before writing (seconds):")
         fs_sec_var = tk.StringVar(value=str(self.settings.get("follow_sync_seconds", 0.6)))
         ttk.Spinbox(row, from_=0.1, to=300, increment=0.5, textvariable=fs_sec_var, width=8).pack(side=tk.LEFT)
-        add_help("Only for File > Follow a Folder with \"write edits back\" on. Automatic: an edit goes into the file this long after your last change. Manual: edits wait until you choose File > Update Source Files.")
+        add_help(
+            "Only for File > Follow a Folder with \"write edits back\" on. Automatic: an edit goes into the file this long after your last change. Manual: edits wait until you choose File > Update Source Files."
+        )
 
         row = add_row("Name shown to teammates:")
         presence_name_var = tk.StringVar(value=self.settings.get("presence_name", ""))
         ttk.Entry(row, textvariable=presence_name_var, width=16).pack(side=tk.LEFT)
-        add_help("Used by the \"Who is editing\" extension (switch it on in the extension manager). While following a folder it writes a small file in <folder>/.blockliner/presence/ (kept out of git) saying which node you have open and which you are editing, and shows the others' on the node boxes. Needs a shared or synced folder.")
+        add_help(
+            "Used by the \"Who is editing\" extension (switch it on in the extension manager). While following a folder it writes a small file in <folder>/.blockliner/presence/ (kept out of git) saying which node you have open and which you are editing, and shows the others' on the node boxes. Needs a shared or synced folder."
+        )
 
         row = add_row("Clean project undo (seconds):")
         undo_var = tk.StringVar(value=str(clean_undo.undo_seconds(self.settings)))
@@ -913,25 +978,32 @@ class PaletteMixin:
         row = add_row("Code \u2192 blocks sync:")
         sync_labels = dict(SYNC_MODE_CHOICES)
         sync_var = tk.StringVar(value=sync_labels[normalize_sync_mode(self.settings.get("code_sync_mode"))])
-        ttk.Combobox(
-            row, textvariable=sync_var, values=[v for _k, v in SYNC_MODE_CHOICES],
-            state="readonly", width=38
-        ).pack(side=tk.LEFT)
+        ttk.Combobox(row, textvariable=sync_var, values=[v for _k, v in SYNC_MODE_CHOICES], state="readonly", width=38).pack(side=tk.LEFT)
         add_help("When edits typed in the code panel (right side) become blocks.")
         sync_confirm_var = tk.BooleanVar(value=bool(self.settings.get("code_sync_confirm", True)))
         tk.Checkbutton(
-            cur[0], text="Ask before code edits replace or remove blocks",
-            variable=sync_confirm_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Ask before code edits replace or remove blocks",
+            variable=sync_confirm_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
 
         line_check_var = tk.BooleanVar(value=bool(self.settings.get("line_check", True)))
         tk.Checkbutton(
-            cur[0], text="Mark lines in the code panel (known, probable typo, raw code)",
-            variable=line_check_var, bg=DARK_PANEL, fg=DARK_FG, selectcolor=DARK_BG,
-            activebackground=DARK_PANEL, activeforeground=DARK_FG,
-            font=("Segoe UI", 9)
+            cur[0],
+            text="Mark lines in the code panel (known, probable typo, raw code)",
+            variable=line_check_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
         row = add_row("Typo sensitivity (%):")
         typo_var = tk.StringVar(value=str(int(self.typo_threshold() * 100)))
@@ -940,10 +1012,9 @@ class PaletteMixin:
 
         section("Shortcuts")
         # --- Layer shortcuts ---
-        tk.Label(
-            cur[0], text="Layer shortcuts", bg=DARK_PANEL, fg=DARK_FG,
-            font=("Segoe UI", 9, "bold"), anchor="w"
-        ).pack(fill=tk.X, pady=(14, 2))
+        tk.Label(cur[0], text="Layer shortcuts", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w").pack(
+            fill=tk.X, pady=(14, 2)
+        )
         key_vars = {}
         key_buttons = {}
         current_binds = self.get_keybinds()
@@ -980,13 +1051,22 @@ class PaletteMixin:
             row = add_row(label + ":")
             key_vars[action] = tk.StringVar(value=current_binds[action])
             btn = tk.Button(
-                row, text=keybind_label(key_vars[action].get()), width=22,
-                bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2",
-                highlightthickness=1, highlightbackground=DARK_BORDER,
-                command=lambda a=action: start_capture(a))
+                row,
+                text=keybind_label(key_vars[action].get()),
+                width=22,
+                bg=DARK_BG,
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                highlightthickness=1,
+                highlightbackground=DARK_BORDER,
+                command=lambda a=action: start_capture(a),
+            )
             btn.pack(side=tk.LEFT, ipady=2)
             key_buttons[action] = btn
-        add_help("Click a shortcut, then press the new keys (a combo like Ctrl+Alt+K works too). It saves right away. Plain letters aren't allowed; arrows and F-keys are, and they pause while you type in a text box.")
+        add_help(
+            "Click a shortcut, then press the new keys (a combo like Ctrl+Alt+K works too). It saves right away. Plain letters aren't allowed; arrows and F-keys are, and they pause while you type in a text box."
+        )
 
         # --- Save / Cancel ---
         btn_frame = tk.Frame(dialog, bg=DARK_PANEL)
@@ -1001,17 +1081,29 @@ class PaletteMixin:
         def show_section(name):
             for n, sec in sections.items():
                 sec.pack_forget()
-                side_buttons[n].configure(bg=DARK_HOVER if n == name else DARK_BG,
-                                          fg="#ffffff" if n == name else DARK_FG)
+                side_buttons[n].configure(bg=DARK_HOVER if n == name else DARK_BG, fg="#ffffff" if n == name else DARK_FG)
             sections[name].pack(fill=tk.BOTH, expand=True)
             self._settings_section = name
             body_canvas.yview_moveto(0)
 
         for name in SETTINGS_SECTION_ORDER:
             if name in sections:
-                b = tk.Button(side, text=name, anchor="w", relief=tk.FLAT, cursor="hand2", bd=0, padx=12, pady=6,
-                              bg=DARK_BG, fg=DARK_FG, activebackground=DARK_HOVER, activeforeground="#ffffff",
-                              font=("Segoe UI", 10), command=lambda n=name: show_section(n))
+                b = tk.Button(
+                    side,
+                    text=name,
+                    anchor="w",
+                    relief=tk.FLAT,
+                    cursor="hand2",
+                    bd=0,
+                    padx=12,
+                    pady=6,
+                    bg=DARK_BG,
+                    fg=DARK_FG,
+                    activebackground=DARK_HOVER,
+                    activeforeground="#ffffff",
+                    font=("Segoe UI", 10),
+                    command=lambda n=name: show_section(n),
+                )
                 b.pack(fill=tk.X)
                 side_buttons[name] = b
         body_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -1039,24 +1131,16 @@ class PaletteMixin:
             self.settings["live_search"] = bool(live_search_var.get())
             self.settings["tour_done"] = not tour_var.get()
             self.settings["show_coords"] = bool(coords_var.get())
-            self.settings["lod_mode"] = next(
-                (k for k, v in LOD_MODE_CHOICES if v == lod_var.get()), "names")
+            self.settings["lod_mode"] = next((k for k, v in LOD_MODE_CHOICES if v == lod_var.get()), "names")
             self.settings["lod_hide_details"] = self.settings["lod_mode"] != "details"
-            self.settings["order_conflict"] = next(
-                (k for k, v in ORDER_CONFLICT_CHOICES if v == conflict_var.get()), "take")
-            self.settings["scroll_mode"] = next(
-                (k for k, v in SCROLL_MODE_CHOICES if v == scroll_var.get()), "smooth")
-            self.settings["block_zoom_wheel"] = next(
-                (k for k, v in block_zoom.WHEEL_CHOICES if v == wheel_var.get()), "ctrl")
-            self.settings["block_select_mode"] = next(
-                (k for k, v in SELECT_MODE_CHOICES if v == select_var.get()), "shift")
-            self.settings["save_format"] = next(
-                (k for k, v in SAVE_FORMAT_CHOICES if v == save_var.get()), "sidecar")
-            self.settings["code_sync_mode"] = next(
-                (k for k, v in SYNC_MODE_CHOICES if v == sync_var.get()), "line")
+            self.settings["order_conflict"] = next((k for k, v in ORDER_CONFLICT_CHOICES if v == conflict_var.get()), "take")
+            self.settings["scroll_mode"] = next((k for k, v in SCROLL_MODE_CHOICES if v == scroll_var.get()), "smooth")
+            self.settings["block_zoom_wheel"] = next((k for k, v in block_zoom.WHEEL_CHOICES if v == wheel_var.get()), "ctrl")
+            self.settings["block_select_mode"] = next((k for k, v in SELECT_MODE_CHOICES if v == select_var.get()), "shift")
+            self.settings["save_format"] = next((k for k, v in SAVE_FORMAT_CHOICES if v == save_var.get()), "sidecar")
+            self.settings["code_sync_mode"] = next((k for k, v in SYNC_MODE_CHOICES if v == sync_var.get()), "line")
             self.settings["code_sync_confirm"] = bool(sync_confirm_var.get())
-            self.settings["zoom_speed"] = next(
-                (k for k, label, _f in ZOOM_SPEED_CHOICES if label == zoom_var.get()), DEFAULT_ZOOM_SPEED)
+            self.settings["zoom_speed"] = next((k for k, label, _f in ZOOM_SPEED_CHOICES if label == zoom_var.get()), DEFAULT_ZOOM_SPEED)
             self.settings["presence_name"] = presence_name_var.get().strip()
             self.settings["follow_sync_mode"] = next((k for k, v in fs_labels if v == fs_var.get()), "auto")
             try:
@@ -1071,14 +1155,12 @@ class PaletteMixin:
             except ValueError:
                 pass
             self.schedule_line_check(0)
-            self.settings["zoom_style"] = next(
-                (k for k, label in ZOOM_STYLE_CHOICES if label == style_var.get()), DEFAULT_ZOOM_STYLE)
-            self.settings["zoom_around"] = next(
-                (k for k, label in ZOOM_AROUND_CHOICES if label == around_var.get()), DEFAULT_ZOOM_AROUND)
+            self.settings["zoom_style"] = next((k for k, label in ZOOM_STYLE_CHOICES if label == style_var.get()), DEFAULT_ZOOM_STYLE)
+            self.settings["zoom_around"] = next((k for k, label in ZOOM_AROUND_CHOICES if label == around_var.get()), DEFAULT_ZOOM_AROUND)
             self.save_app_settings()
             dialog.destroy()
             if self.canvas_layer_active():
-                self.apply_zoom()     # a new zoomed-out look shows at once
+                self.apply_zoom()  # a new zoomed-out look shows at once
             else:
                 self.redraw_grid()
 
@@ -1086,14 +1168,28 @@ class PaletteMixin:
             dialog.destroy()
 
         tk.Button(
-            btn_frame, text="\U0001F4BE Save & Close", bg="#4ec9b0", fg="#000000",
-            font=("Segoe UI", 10, "bold"), relief=tk.FLAT, cursor="hand2",
-            command=on_save_close, padx=15, pady=6
+            btn_frame,
+            text="\U0001f4be Save & Close",
+            bg="#4ec9b0",
+            fg="#000000",
+            font=("Segoe UI", 10, "bold"),
+            relief=tk.FLAT,
+            cursor="hand2",
+            command=on_save_close,
+            padx=15,
+            pady=6,
         ).pack(side=tk.LEFT, padx=5)
         tk.Button(
-            btn_frame, text="Cancel", bg="#888888", fg="white",
-            font=("Segoe UI", 10), relief=tk.FLAT, cursor="hand2",
-            command=on_cancel, padx=15, pady=6
+            btn_frame,
+            text="Cancel",
+            bg="#888888",
+            fg="white",
+            font=("Segoe UI", 10),
+            relief=tk.FLAT,
+            cursor="hand2",
+            command=on_cancel,
+            padx=15,
+            pady=6,
         ).pack(side=tk.LEFT, padx=5)
 
         dialog.bind("<Escape>", lambda e: on_cancel())

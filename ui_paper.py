@@ -11,9 +11,9 @@ DEVICES = {
     "tablet": ("Tablet", 400, 520),
 }
 DEFAULT_DEVICE = "desktop"
-GAP = 6                 # space between stacked children
-PAD = 8                 # inside a container
-TAB_STRIP = 24          # height of a notebook's row of tabs
+GAP = 6  # space between stacked children
+PAD = 8  # inside a container
+TAB_STRIP = 24  # height of a notebook's row of tabs
 
 
 DEFAULT_FONT = ("Helvetica", 9)
@@ -35,11 +35,13 @@ def parse_font(value):
             elif ch == "}":
                 depth -= 1
                 if depth == 0:
-                    parts.append(buf); buf = ""
+                    parts.append(buf)
+                    buf = ""
                     continue
             if ch.isspace() and depth == 0:
                 if buf:
-                    parts.append(buf); buf = ""
+                    parts.append(buf)
+                    buf = ""
                 continue
             buf += ch
         if buf:
@@ -77,7 +79,7 @@ def natural_size(node, wdef):
     w, h = (wdef["default_size"] if wdef else None) or (80, 24)
     props = node["props"]
     size = parse_font(props.get("font"))[1]
-    k = size / DEFAULT_FONT[1]                  # bigger text, bigger widget
+    k = size / DEFAULT_FONT[1]  # bigger text, bigger widget
     cw, lh = 7 * k, 16 * k
     h = max(h, round(lh + 8))
     text = props.get("text")
@@ -90,7 +92,7 @@ def natural_size(node, wdef):
     return w, h
 
 
-VIRTUAL = frozenset({"menubar", "menu", "menuitem", "menusep"})      # not boxes on the paper: the menu bar is a strip
+VIRTUAL = frozenset({"menubar", "menu", "menuitem", "menusep"})  # not boxes on the paper: the menu bar is a strip
 
 
 def _kids(node):
@@ -103,7 +105,7 @@ def _groups(node):
         lay = c["layout"]
         manager = lay.get("manager")
         if manager == "pack":
-            stack.append(c)                    # arranged by side in _arrange
+            stack.append(c)  # arranged by side in _arrange
         elif manager == "grid" or (manager is None and ("row" in lay or "column" in lay)):
             grid.append(c)
         elif manager == "place" or (manager is None and ("x" in lay or "y" in lay)):
@@ -117,7 +119,7 @@ class Paper:
     def __init__(self, tree, pack):
         self.tree, self.pack = tree, pack
         self._size = {}
-        self.tracks = {}       # container id -> (col x, col widths, row y, row heights), relative
+        self.tracks = {}  # container id -> (col x, col widths, row y, row heights), relative
 
     def measure(self, node):
         key = node["id"]
@@ -127,8 +129,10 @@ class Paper:
         if node["children"]:
             rel, cw, ch = self._arrange(node)
             base = natural_size(node, wdef)
-            size = (max(base[0] if node["id"] != self.tree.root["id"] else 0, cw + PAD),
-                    max(base[1] if node["id"] != self.tree.root["id"] else 0, ch + PAD))
+            size = (
+                max(base[0] if node["id"] != self.tree.root["id"] else 0, cw + PAD),
+                max(base[1] if node["id"] != self.tree.root["id"] else 0, ch + PAD),
+            )
         else:
             size = natural_size(node, wdef)
         self._size[key] = size
@@ -142,16 +146,19 @@ class Paper:
             cols, rows = {}, {}
             for c in grid:
                 lay, (w, h) = c["layout"], self.measure(c)
-                w += 2 * _num(lay.get("padx")); h += 2 * _num(lay.get("pady"))
+                w += 2 * _num(lay.get("padx"))
+                h += 2 * _num(lay.get("pady"))
                 if _num(lay.get("columnspan"), 1) <= 1:
                     cols[_num(lay.get("column"))] = max(cols.get(_num(lay.get("column")), 0), w)
                 if _num(lay.get("rowspan"), 1) <= 1:
                     rows[_num(lay.get("row"))] = max(rows.get(_num(lay.get("row")), 0), h)
             xs, ys, x, y = {}, {}, PAD, PAD
             for k in sorted(cols):
-                xs[k] = x; x += cols[k]
+                xs[k] = x
+                x += cols[k]
             for k in sorted(rows):
-                ys[k] = y; y += rows[k]
+                ys[k] = y
+                y += rows[k]
             self.tracks[node["id"]] = (xs, cols, ys, rows)
             for c in grid:
                 lay, (w, h) = c["layout"], self.measure(c)
@@ -167,12 +174,12 @@ class Paper:
             right, bottom = max(right, _num(lay.get("x")) + w), max(bottom, _num(lay.get("y")) + h)
         tabs = [c for c in stack if c["layout"].get("manager") == "tab"]
         stack = [c for c in stack if c["layout"].get("manager") != "tab"]
-        for c in tabs:                     # every page fills the area under the row of tabs; the designer shows one
+        for c in tabs:  # every page fills the area under the row of tabs; the designer shows one
             w, h = self.measure(c)
             rel[c["id"]] = (0, TAB_STRIP, w, h)
             right, bottom = max(right, w), max(bottom, TAB_STRIP + h)
         y = bottom + GAP if bottom else PAD
-        x_left, row_h = PAD, 0                 # pack: top/bottom stack down; left/right sit side by side in the row below
+        x_left, row_h = PAD, 0  # pack: top/bottom stack down; left/right sit side by side in the row below
         for c in stack:
             w, h = self.measure(c)
             lay = c["layout"]
@@ -182,7 +189,7 @@ class Paper:
                 row_h = max(row_h, h)
                 right, bottom = max(right, x_left), max(bottom, y + row_h)
                 continue
-            if row_h:                           # a row of left/right widgets ends before the next top/bottom one
+            if row_h:  # a row of left/right widgets ends before the next top/bottom one
                 y, x_left, row_h = y + row_h + GAP, PAD, 0
             rel[c["id"]] = (PAD, y, w, h)
             right, bottom, y = max(right, PAD + w), y + h, y + h + GAP
@@ -202,9 +209,10 @@ class Paper:
                     if c["id"] in skip:
                         continue
                     dx, dy, cw, ch = rel[c["id"]]
-                    if c["layout"].get("manager") == "tab":          # a page fills the notebook under its tabs
+                    if c["layout"].get("manager") == "tab":  # a page fills the notebook under its tabs
                         cw, ch = w, max(0, h - TAB_STRIP)
                     walk(c, x + dx, y + dy, cw, ch, depth + 1)
+
         walk(root, 0, 0, paper_w, paper_h, 0)
         return out
 

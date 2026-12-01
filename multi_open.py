@@ -39,6 +39,7 @@ def order_nodes(nodes):
     (tree) order; no order key = at its position; explicit None = last.
     Same rule as nodes_model.sorted_function_nodes, but WITHOUT dropping
     ignored nodes - the user opened them on purpose."""
+
     def key(pair):
         idx, n = pair
         if "order" not in n:
@@ -46,6 +47,7 @@ def order_nodes(nodes):
         if n["order"] is None:
             return (1, 0, idx)
         return (0, n["order"], idx)
+
     return [n for _i, n in sorted(enumerate(nodes), key=key)]
 
 

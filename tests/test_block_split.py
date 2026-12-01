@@ -1,4 +1,5 @@
 """Pure test: pulling selected blocks out of a node into a new node (block_split.py)."""
+
 import os
 import sys
 
@@ -63,7 +64,7 @@ check("run order across the class holds", [n["id"] for n in sorted_function_node
 
 # an unassigned (not running) node: the pieces don't start running
 u = make_node("U", node_id="u")
-u["order"] = None                                  # explicitly unassigned
+u["order"] = None  # explicitly unassigned
 y = make_node("y", node_id="y")
 bs.place_after([u], u, [y])
 check("pieces of an unassigned node stay unassigned", y["order"] is None)
@@ -83,7 +84,7 @@ check("a node that is not in the file raises", raised)
 # clicks: the default mode, Shift+click first and last
 c = bs.click
 check("plain click picks only that block", c({1, 2}, 4, 1, False, False) == ({4}, 4))
-sel, pend = c({1}, 3, 1, False, True)                      # plain click on 1, then shift+click 3
+sel, pend = c({1}, 3, 1, False, True)  # plain click on 1, then shift+click 3
 check("shift+click after a plain click picks the range", sel == {1, 2, 3} and pend is None)
 sel, pend = c(set(), 2, None, False, True)
 check("a first shift+click picks that block and waits for the end", sel == {2} and pend == 2)

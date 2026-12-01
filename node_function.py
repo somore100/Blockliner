@@ -5,6 +5,7 @@ Output blocks (or, when it declares none, the variables it assigns) become what 
 everything else becomes the function's body. Nodes that used its outputs get a call, so the program keeps
 doing the same thing. Python only for now (other languages need typed parameters).
 """
+
 import keyword
 import re
 
@@ -78,6 +79,11 @@ def make_function(nodes, node):
         call = ("assign_variable", {"variable": ", ".join(outputs), "value": f"{name}({', '.join(inputs)})"})
         if call not in caller["blocks"]:
             caller["blocks"].insert(0, call)
-    return {"name": name, "renamed": renamed, "inputs": inputs, "outputs": outputs,
-            "caller": (caller.get("name") or caller["id"]) if caller is not None and outputs else None,
-            "by_hand": by_hand}
+    return {
+        "name": name,
+        "renamed": renamed,
+        "inputs": inputs,
+        "outputs": outputs,
+        "caller": (caller.get("name") or caller["id"]) if caller is not None and outputs else None,
+        "by_hand": by_hand,
+    }

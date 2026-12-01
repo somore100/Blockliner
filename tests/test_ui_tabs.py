@@ -1,6 +1,8 @@
 """Tabs (ttk.Notebook): a frame added into it becomes a tab page with a title, the code adds the page, it reads back,
 the paper shows one page at a time, and a widget dropped on the notebook becomes a page. Pure, no Tk."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ui_node, ui_parse, ui_pack, ui_paper
 import ui_designer_model as M
@@ -8,9 +10,13 @@ from ui_tree import UITree
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui_packs", "python")
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 pack, _n = ui_pack.load_pack(os.path.join(ROOT, "tkinter"))
 t = UITree.new(pack.id, props=pack.defaults("window"), is_container=pack.is_container)
@@ -19,7 +25,10 @@ p1 = M.add_widget(t, pack, "frame", selected_id=nb)
 p2 = M.add_widget(t, pack, "frame", selected_id=nb)
 btn = M.add_widget(t, pack, "button", selected_id=p1)
 lab = M.add_widget(t, pack, "label", selected_id=p2)
-check("a frame in the notebook is a tab page", t.find(p1)["layout"] == {"manager": "tab", "text": "Tab 1"} and t.find(p2)["layout"]["text"] == "Tab 2")
+check(
+    "a frame in the notebook is a tab page",
+    t.find(p1)["layout"] == {"manager": "tab", "text": "Tab 1"} and t.find(p2)["layout"]["text"] == "Tab 2",
+)
 check("a button in a page is placed normally", t.find(btn)["layout"]["manager"] == "place")
 check("the notebook's children may only be tabs", pack.layouts_for("notebook") == ["tab"] and "tab" not in pack.layouts_for("frame"))
 check("a tree with tabs has no problems", pack.tree_problems(t) == [])
@@ -44,8 +53,12 @@ paper = ui_paper.Paper(t, pack)
 boxes = paper.boxes(560, 380, skip=M.hidden_tabs(t, None))
 ids = {b["id"] for b in boxes}
 check("the paper draws one page and its widgets only", p1 in ids and btn in ids and p2 not in ids and lab not in ids)
-nbb = next(b for b in boxes if b["id"] == nb); pgb = next(b for b in boxes if b["id"] == p1)
-check("the page sits under the row of tabs and fills the notebook", pgb["y"] == nbb["y"] + ui_paper.TAB_STRIP and pgb["w"] == nbb["w"] and pgb["h"] == nbb["h"] - ui_paper.TAB_STRIP)
+nbb = next(b for b in boxes if b["id"] == nb)
+pgb = next(b for b in boxes if b["id"] == p1)
+check(
+    "the page sits under the row of tabs and fills the notebook",
+    pgb["y"] == nbb["y"] + ui_paper.TAB_STRIP and pgb["w"] == nbb["w"] and pgb["h"] == nbb["h"] - ui_paper.TAB_STRIP,
+)
 
 # a widget from outside dropped on the row of tabs becomes a page
 outside = M.add_widget(t, pack, "label")
@@ -58,7 +71,10 @@ check("dropped on the tabs it becomes a tab page", ch.get(outside, {}).get("pare
 # other libraries are untouched
 for lib in ("customtkinter", "kivy"):
     other, _ = ui_pack.load_pack(os.path.join(ROOT, lib))
-    check(f"{lib}: layouts_for gives every layout", other.layouts_for("frame") == [m for m, spec in other.layouts.items() if not spec.get("child_only")])
+    check(
+        f"{lib}: layouts_for gives every layout",
+        other.layouts_for("frame") == [m for m, spec in other.layouts.items() if not spec.get("child_only")],
+    )
 
 print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")
 sys.exit(1 if FAILURES else 0)

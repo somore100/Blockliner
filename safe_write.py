@@ -1,4 +1,5 @@
 """Writing a file so a crash or a full disk can never leave half of it (pure, no Tk)."""
+
 import os
 import shutil
 import tempfile
@@ -28,12 +29,12 @@ def write_text_atomic(path, text, keep_backup=False, new_mode=None):
             try:
                 shutil.copy2(path, path + ".bak")
             except OSError:
-                pass                        # a failed backup must not stop the save
+                pass  # a failed backup must not stop the save
         try:
             mode = os.stat(path).st_mode & 0o7777 if os.path.exists(path) else (new_mode if new_mode is not None else _default_mode())
             os.chmod(temp, mode)
         except OSError:
-            pass                            # permissions are best effort (some shares refuse chmod)
+            pass  # permissions are best effort (some shares refuse chmod)
         os.replace(temp, path)
     except BaseException:
         try:

@@ -1,4 +1,5 @@
 """Pure helpers for canvas zoom and the coordinate grid (no Tk)."""
+
 import math
 
 ZOOM_MIN = 0.2
@@ -20,6 +21,8 @@ def zoom_anchor_point(settings, pointer, size):
     if mode == "centre":
         return size[0] / 2, size[1] / 2
     return pointer
+
+
 # Setting "zoom_style": what the boxes do while the wheel turns.
 ZOOM_STYLE_CHOICES = [
     ("auto", "Automatic: flat stand-ins when there are many boxes"),
@@ -27,7 +30,7 @@ ZOOM_STYLE_CHOICES = [
     ("fast", "Always use flat stand-ins while zooming"),
 ]
 DEFAULT_ZOOM_STYLE = "auto"
-PREVIEW_MIN_BOXES = 25          # "auto" uses stand-ins from this many boxes on
+PREVIEW_MIN_BOXES = 25  # "auto" uses stand-ins from this many boxes on
 
 
 def use_zoom_preview(settings, box_count):
@@ -43,13 +46,12 @@ def use_zoom_preview(settings, box_count):
 # While the wheel is turning the boxes are drawn as flat stand-ins that scale exactly with the zoom; the real
 # boxes are put back once, this many milliseconds after the last notch.
 ZOOM_SETTLE_MS = 160
-NODE_W, NODE_MIN_W, NODE_MIN_H = 215, 120, 36       # node box size on the canvas (model units)
+NODE_W, NODE_MIN_W, NODE_MIN_H = 215, 120, 36  # node box size on the canvas (model units)
 
 
 def zoom_factor(settings):
     speed = (settings if isinstance(settings, dict) else {}).get("zoom_speed", DEFAULT_ZOOM_SPEED)
-    return next((f for k, _l, f in ZOOM_SPEED_CHOICES if k == speed),
-                next(f for k, _l, f in ZOOM_SPEED_CHOICES if k == DEFAULT_ZOOM_SPEED))
+    return next((f for k, _l, f in ZOOM_SPEED_CHOICES if k == speed), next(f for k, _l, f in ZOOM_SPEED_CHOICES if k == DEFAULT_ZOOM_SPEED))
 
 
 def resize_node_rect(x, y, w, h, edges, dx, dy, min_w=NODE_MIN_W, min_h=NODE_MIN_H):
@@ -66,6 +68,7 @@ def resize_node_rect(x, y, w, h, edges, dx, dy, min_w=NODE_MIN_W, min_h=NODE_MIN
         d = min(dy, h - min_h)
         y, h = y + d, h - d
     return x, y, w, h
+
 
 # Grid spacing candidates in model units; the smallest one that is at least
 # MIN_GRID_PX apart on screen is used, so the grid stays readable at any zoom.
@@ -119,7 +122,7 @@ def clamp_zoom(z):
         z = float(z)
     except (TypeError, ValueError):
         return 1.0
-    if z != z:   # NaN
+    if z != z:  # NaN
         return 1.0
     return max(ZOOM_MIN, min(ZOOM_MAX, z))
 
@@ -142,7 +145,7 @@ def grid_values(lo, hi, step):
         return []
     first = math.ceil(lo / step)
     last = math.floor(hi / step)
-    if last - first > 400:       # absurd request (huge window, tiny step): refuse
+    if last - first > 400:  # absurd request (huge window, tiny step): refuse
         return []
     return [k * step for k in range(first, last + 1)]
 

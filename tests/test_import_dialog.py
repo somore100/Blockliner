@@ -1,19 +1,26 @@
 """The Import Code dialog: its buttons are always reachable (even in a small window) and 'Open as nodes' opens a new tab of nodes. Scripted UI test (run under Xvfb)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from tkinter import messagebox
 from ui import BlocklinerUI
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 def buttons(w):
     out = []
     for c in w.winfo_children():
         out += ([c] if c.winfo_class() == "Button" else []) + buttons(c)
     return out
+
 
 def main():
     messagebox.showinfo = lambda *a, **k: None
@@ -26,7 +33,10 @@ def main():
         texts = {b.cget("text"): b for b in buttons(dlg)}
         check("the blocks and nodes buttons exist", any("blocks" in t for t in texts) and any("nodes" in t for t in texts))
         bottom = dlg.winfo_height()
-        check("every button is inside the window", all(b.winfo_rooty() + b.winfo_height() <= dlg.winfo_rooty() + bottom for b in texts.values()))
+        check(
+            "every button is inside the window",
+            all(b.winfo_rooty() + b.winfo_height() <= dlg.winfo_rooty() + bottom for b in texts.values()),
+        )
         text = [c for c in dlg.winfo_children() if c.winfo_class() == "Text"][0]
         text.insert("1.0", "import os\n\nclass A:\n    def f(self):\n        return 1\n\n    def g(self):\n        return 2\n")
         before = len(app.tabs)
@@ -38,5 +48,6 @@ def main():
         app.destroy()
     print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")
     sys.exit(1 if FAILURES else 0)
+
 
 main()

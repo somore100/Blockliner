@@ -4,7 +4,35 @@ The blocks are ordinary widgets, so zooming means drawing them again with bigger
 smaller fonts and heights (see BlockWidget._f / _px), not scaling a canvas.
 """
 
-STEPS = (0.41, 0.44, 0.48, 0.51, 0.54, 0.58, 0.62, 0.67, 0.71, 0.76, 0.82, 0.87, 0.93, 1.0, 1.07, 1.14, 1.23, 1.31, 1.4, 1.5, 1.61, 1.72, 1.84, 1.97, 2.1, 2.25, 2.41)      # about 7% apart: smooth, 40% to 250%
+STEPS = (
+    0.41,
+    0.44,
+    0.48,
+    0.51,
+    0.54,
+    0.58,
+    0.62,
+    0.67,
+    0.71,
+    0.76,
+    0.82,
+    0.87,
+    0.93,
+    1.0,
+    1.07,
+    1.14,
+    1.23,
+    1.31,
+    1.4,
+    1.5,
+    1.61,
+    1.72,
+    1.84,
+    1.97,
+    2.1,
+    2.25,
+    2.41,
+)  # about 7% apart: smooth, 40% to 250%
 MIN_FONT = 6
 
 WHEEL_CHOICES = [

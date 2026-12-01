@@ -4,6 +4,7 @@ The Python files (tabs) of the open project are written side by side in one temp
 their own names, so `import helper` works between them, and the file you are looking at is the
 one that starts. A followed file keeps its path inside the followed folder.
 """
+
 import re
 
 _BAD = re.compile(r"[^A-Za-z0-9_.\-]+")
@@ -13,7 +14,7 @@ def file_name(title):
     """A file name for a tab title: no spaces or odd characters, always ends in .py."""
     name = str(title or "").replace("●", "").strip()
     if name.endswith(" (missing)"):
-        name = name[:-len(" (missing)")]
+        name = name[: -len(" (missing)")]
     name = _BAD.sub("_", name).strip("._") or "untitled"
     return name if name.endswith(".py") else name + ".py"
 
@@ -49,6 +50,8 @@ def plan(tabs, active_index):
     if files:
         entry = chosen.get(active_index) or next(iter(files))
         if active_index not in chosen:
-            notes.append(f"The open file can't run ({'not Python' if (tabs[active_index].get('language') != 'python') else 'no code'}), "
-                         f"so '{entry}' starts.")
+            notes.append(
+                f"The open file can't run ({'not Python' if (tabs[active_index].get('language') != 'python') else 'no code'}), "
+                f"so '{entry}' starts."
+            )
     return files, entry, notes

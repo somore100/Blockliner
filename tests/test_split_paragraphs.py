@@ -1,12 +1,18 @@
 """portable.split_top_level: top-level code separated by blank lines becomes separate nodes (pure, no Tk)."""
+
 import os, sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import portable
 
 FAILURES = []
+
+
 def check(label, cond):
     print(f"[{'OK' if cond else 'FAIL'}] {label}")
-    if not cond: FAILURES.append(label)
+    if not cond:
+        FAILURES.append(label)
+
 
 T = 'import os\nimport sys\n\nA = 1\nB = 2\n\n# note\nprint(A)\nprint(B)\n\ndef f():\n    x = 1\n\n    return x\n\nz = [\n 1,\n\n 2]\n\nw = """a\n\nb"""\n'
 chunks = portable.split_top_level(T)

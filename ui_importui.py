@@ -1,5 +1,6 @@
 """Open a hand-written UI program (tkinter, customtkinter) in the UI designer. The reading is ui_import_reader (pure);
 this part builds the file: ordinary nodes for the code around the window, and one UI node for the window itself."""
+
 from tkinter import messagebox
 
 import portable
@@ -8,7 +9,6 @@ import ui_node
 
 
 class UIImportMixin:
-
     def read_ui_code(self, content):
         """(Result, pack): the first reading of `content` as a window with the UI library its imports point at."""
         packs = self.ui_packs_for("python")
@@ -26,10 +26,11 @@ class UIImportMixin:
         if res.tree is None:
             return False
         if not messagebox.askyesno(
-                "A window was found",
-                f"This code builds a window with {res.widgets} widget(s).\n\nOpen the window in the UI designer? "
-                "The rest of the code (functions, variables) stays as ordinary nodes, and anything the designer "
-                "doesn't know stays as code, so nothing is lost.\n\nNo = open everything as plain nodes."):
+            "A window was found",
+            f"This code builds a window with {res.widgets} widget(s).\n\nOpen the window in the UI designer? "
+            "The rest of the code (functions, variables) stays as ordinary nodes, and anything the designer "
+            "doesn't know stays as code, so nothing is lost.\n\nNo = open everything as plain nodes.",
+        ):
             return False
         return self.open_text_as_ui(content)
 
@@ -45,9 +46,11 @@ class UIImportMixin:
             if show_problems:
                 messagebox.showinfo("No window found", "\n".join("• " + p for p in res.problems))
             return False
-        chunks = (portable.split_top_level(res.before) if res.before.strip() else []) \
-            + [("app_window", "pass\n")] \
+        chunks = (
+            (portable.split_top_level(res.before) if res.before.strip() else [])
+            + [("app_window", "pass\n")]
             + (portable.split_top_level(res.after) if res.after.strip() else [])
+        )
         ids = portable.unique_ids(n for n, _c in chunks)
         placeholder_id = ids[[n for n, _c in chunks].index("app_window")]
         token = self.get_comment_token("python") or "#"
@@ -58,7 +61,7 @@ class UIImportMixin:
         old = nodes[index]
         functions = {n["name"]: n["id"] for n in nodes if n.get("kind", "function") == "function" and n["id"] != placeholder_id}
         tree = res.tree
-        for wname, key, handler in res.links:                 # command=name: a link to that function's node
+        for wname, key, handler in res.links:  # command=name: a link to that function's node
             widget = next((w for w in tree.walk() if w["name"] == wname), None)
             if widget is None:
                 continue
@@ -75,7 +78,9 @@ class UIImportMixin:
         self.mark_active_tab_dirty()
         self.refresh_workspace()
         self.update_generated_code()
-        lines = [f"Opened the window with {res.widgets} widget(s) in the UI designer (node 'app_window'); the rest of the code is ordinary nodes."]
+        lines = [
+            f"Opened the window with {res.widgets} widget(s) in the UI designer (node 'app_window'); the rest of the code is ordinary nodes."
+        ]
         lines += res.report[:8] + diagnostics[:4]
         messagebox.showinfo("Opened with notes", "\n".join("• " + n for n in lines))
         return True

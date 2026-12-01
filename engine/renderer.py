@@ -19,6 +19,7 @@ def render_template(template, slot_values):
     A missing slot is substituted with "" rather than raising, so one
     incomplete block doesn't blow up rendering the whole project.
     """
+
     def _replace(match):
         return str(slot_values.get(match.group(1), ""))
 
@@ -57,9 +58,7 @@ def _resolve_nested_slots(params, block_registry):
             nested_def = block_registry.get(value["_nested_block"])
             if nested_def is None:
                 continue
-            rendered = render_block(
-                nested_def, value.get("_nested_params", {}), block_registry=block_registry
-            )
+            rendered = render_block(nested_def, value.get("_nested_params", {}), block_registry=block_registry)
             resolved[key] = rendered.rstrip("\n")
     return resolved
 
@@ -120,11 +119,14 @@ def with_generate_code(blocks):
         bd = dict(block_def)
         bd.setdefault("block_id", block_id)
         bd.setdefault("display_name", bd.get("display_name", block_id))
-        bd.setdefault("block_ui_description", {
-            "description": bd.get("description", ""),
-            "params": bd.get("params", []),
-            "category": bd.get("category", "Basic"),
-        })
+        bd.setdefault(
+            "block_ui_description",
+            {
+                "description": bd.get("description", ""),
+                "params": bd.get("params", []),
+                "category": bd.get("category", "Basic"),
+            },
+        )
 
         def _generate_code(params, children, lang="python", _bd=bd, _registry=blocks):
             return render_block(_bd, params, children, block_registry=_registry)
@@ -218,7 +220,4 @@ def render_file(blockliner_file, block_registry, comment_token):
     own marker pair. This is the text Phase A3's round-trip checks
     against on reopen (see engine.markers.reconcile_file).
     """
-    return "".join(
-        render_node_with_marker(node, block_registry, comment_token)
-        for node in blockliner_file.nodes
-    )
+    return "".join(render_node_with_marker(node, block_registry, comment_token) for node in blockliner_file.nodes)

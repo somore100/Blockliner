@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): a divider shows as a slim coloured line, can be picked
 with other blocks and grouped into a node."""
+
 import os
 import sys
 from tkinter import messagebox, simpledialog
@@ -33,6 +34,7 @@ def widgets(root):
             if isinstance(c, BlockWidget):
                 out.append(c)
             walk(c)
+
     walk(root)
     return out
 
@@ -48,8 +50,9 @@ def main():
         check("the palette knows the divider", "divider" in app.blocks)
         node = app.get_active_node(app.tabs[app.active_tab_index])
         del app.project_blocks[:]
-        app.project_blocks.extend([("divider", {"title": "Setup", "color": "pink"}),
-                                   ("comment", {"text": "one"}), ("comment", {"text": "two"})])
+        app.project_blocks.extend(
+            [("divider", {"title": "Setup", "color": "pink"}), ("comment", {"text": "one"}), ("comment", {"text": "two"})]
+        )
         app.refresh_workspace()
         settle(app)
         ws = widgets(app.workspace_frame)

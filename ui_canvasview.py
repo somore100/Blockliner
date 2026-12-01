@@ -1,10 +1,23 @@
 """Files/Nodes canvas: wheel zoom, coordinate grid, view anchoring."""
+
 import time
 import tkinter as tk
 import tkinter.font as tkfont
-from canvas_view import (ZOOM_SETTLE_MS, use_zoom_preview, anchor_view_origin, box_look, clamp_zoom, grid_step, grid_values,
-                         lod_mode, zoom_after_wheel, zoom_anchor_point, zoom_factor)
+from canvas_view import (
+    ZOOM_SETTLE_MS,
+    use_zoom_preview,
+    anchor_view_origin,
+    box_look,
+    clamp_zoom,
+    grid_step,
+    grid_values,
+    lod_mode,
+    zoom_after_wheel,
+    zoom_anchor_point,
+    zoom_factor,
+)
 from nodes_model import find_node_by_id
+
 
 def fast_destroy(widget):
     """Destroy a widget and everything in it with ONE Tcl call. The Tcl commands its bindings registered are deleted
@@ -51,8 +64,7 @@ class CanvasViewMixin:
         return max(1, int(round(n * self.canvas_zoom)))
 
     def _zpad(self, v):
-        return tuple(self._zi(x) if x else 0 for x in v) if isinstance(v, (tuple, list)) else \
-            (self._zi(v) if v else 0)
+        return tuple(self._zi(x) if x else 0 for x in v) if isinstance(v, (tuple, list)) else (self._zi(v) if v else 0)
 
     def _zfont_size(self, size):
         return max(5, int(round(size * self.canvas_zoom)))
@@ -65,9 +77,13 @@ class CanvasViewMixin:
         f = self._zoom_fonts.get(key)
         want = self._zfont_size(size)
         if f is None:
-            f = tkfont.Font(self, family="Segoe UI", size=want,
-                            weight="bold" if "bold" in style else "normal",
-                            slant="italic" if "italic" in style else "roman")
+            f = tkfont.Font(
+                self,
+                family="Segoe UI",
+                size=want,
+                weight="bold" if "bold" in style else "normal",
+                slant="italic" if "italic" in style else "roman",
+            )
             self._zoom_fonts[key] = f
         elif int(f.cget("size")) != want:
             f.configure(size=want)
@@ -85,16 +101,14 @@ class CanvasViewMixin:
         scaled = {k: opts.pop(k) for k in ("padx", "pady", "ipadx", "ipady") if k in opts}
         widget.pack(**opts)
         if scaled:
-            self._zhook(widget, lambda: widget.pack_configure(
-                **{k: self._zpad(v) for k, v in scaled.items()}))
+            self._zhook(widget, lambda: widget.pack_configure(**{k: self._zpad(v) for k, v in scaled.items()}))
 
     def _zconf(self, widget, add=0, **sizes):
         """configure(width=..., height=...) that follows the zoom (+add px)."""
-        self._zhook(widget, lambda: widget.configure(
-            **{k: self._zi(v) + add for k, v in sizes.items()}))
+        self._zhook(widget, lambda: widget.configure(**{k: self._zi(v) + add for k, v in sizes.items()}))
 
     def _look_now(self):
-        """"full", "names" or "gray" for the current zoom and setting."""
+        """ "full", "names" or "gray" for the current zoom and setting."""
         return box_look(self.canvas_zoom, lod_mode(getattr(self, "settings", {})))
 
     def _lod_compact(self):
@@ -137,6 +151,7 @@ class CanvasViewMixin:
                     pass
             if pending:
                 self.after(5, run)
+
         self.after_idle(run)
 
     def _canvas_box_widgets(self):
@@ -148,8 +163,9 @@ class CanvasViewMixin:
     def canvas_layer_active(self):
         """True on the Files and Nodes layers' canvas (not their code views)."""
         vm = getattr(self, "view_mode", None)
-        return (vm == "files" and not getattr(self, "files_view_code_mode", False)) or \
-               (vm == "file" and not getattr(self, "file_view_code_mode", False))
+        return (vm == "files" and not getattr(self, "files_view_code_mode", False)) or (
+            vm == "file" and not getattr(self, "file_view_code_mode", False)
+        )
 
     # ---- zoom ------------------------------------------------------------
     def canvas_wheel_zoom(self, step):
@@ -184,7 +200,7 @@ class CanvasViewMixin:
             self.zoom_preview_update(mx, my, sx, sy, z1)
             self._zoom_job = self.after(ZOOM_SETTLE_MS, self.apply_zoom)
         else:
-            self._zoom_job = self.after_idle(self.apply_zoom)        # few boxes: resize them live, as before
+            self._zoom_job = self.after_idle(self.apply_zoom)  # few boxes: resize them live, as before
 
     def _cancel_zoom_job(self):
         if self._zoom_job is not None:
@@ -233,7 +249,7 @@ class CanvasViewMixin:
             if int(f.cget("size")) != want:
                 f.configure(size=want)
         alive = []
-        for w, fn in (self._zoom_hooks or []):
+        for w, fn in self._zoom_hooks or []:
             try:
                 if w.winfo_exists():
                     fn()
@@ -262,7 +278,7 @@ class CanvasViewMixin:
         f = z / (self._rendered_zoom or z)
         c.scale("wire", 0, 0, f, f)
         self.redraw_grid()
-        self.update_idletasks()      # widgets take their new sizes before wires use them
+        self.update_idletasks()  # widgets take their new sizes before wires use them
         if self.view_mode == "files":
             self.draw_file_wires()
         else:
@@ -338,7 +354,7 @@ class CanvasViewMixin:
         x0, y0 = c.canvasx(0), c.canvasy(0)
         key = (x0, y0, w, h, z, bool(self.settings.get("show_coords", False)))
         if key == getattr(self, "_grid_key", None) and c.find_withtag("grid"):
-            return          # same view as the grid already drawn: nothing to do
+            return  # same view as the grid already drawn: nothing to do
         self._grid_key = key
         c.delete("grid")
         step = grid_step(z)
@@ -352,15 +368,13 @@ class CanvasViewMixin:
             col = AXIS_COLOR if m == 0 else (GRID_MAJOR_COLOR if m % major == 0 else GRID_COLOR)
             c.create_line(x, y0, x, y0 + h, fill=col, tags=("grid",))
             if show:
-                c.create_text(x + 3, y0 + 2, text=str(int(m)), anchor="nw", fill=LABEL_COLOR,
-                              font=font, tags=("grid",))
+                c.create_text(x + 3, y0 + 2, text=str(int(m)), anchor="nw", fill=LABEL_COLOR, font=font, tags=("grid",))
         for m in ys:
             y = m * z
             col = AXIS_COLOR if m == 0 else (GRID_MAJOR_COLOR if m % major == 0 else GRID_COLOR)
             c.create_line(x0, y, x0 + w, y, fill=col, tags=("grid",))
             if show:
-                c.create_text(x0 + 3, y + 2, text=str(int(m)), anchor="nw", fill=LABEL_COLOR,
-                              font=font, tags=("grid",))
+                c.create_text(x0 + 3, y + 2, text=str(int(m)), anchor="nw", fill=LABEL_COLOR, font=font, tags=("grid",))
         c.tag_lower("grid")
 
     # ---- hit-testing for panning ------------------------------------------

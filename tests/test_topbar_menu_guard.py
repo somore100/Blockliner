@@ -1,5 +1,6 @@
 """Scripted UI test (run under Xvfb): top-bar dropdowns and the Run arrow open and STAY open when
 clicked, and a menu left open is closed by the popup guard (so it can't stay on screen after minimizing)."""
+
 import os
 import sys
 import time
@@ -73,8 +74,8 @@ def main():
 
         menu.post(200, 200)
         settle(app)
-        app.state = lambda *a: "iconic"             # Xvfb has no window manager to minimize for real
-        for _ in range(12):                         # the watcher polls every 250 ms
+        app.state = lambda *a: "iconic"  # Xvfb has no window manager to minimize for real
+        for _ in range(12):  # the watcher polls every 250 ms
             settle(app, 0.1)
         check("minimizing closes it", not menu.winfo_ismapped())
         del app.state
@@ -82,8 +83,9 @@ def main():
         # the Run arrow
         arrow = next(w for w in app.run_button.master.winfo_children() if w.winfo_class() == "Label")
         click(app, arrow)
-        check("clicking the Run arrow opens its menu and it stays open",
-              app._active_popup is not None and app._active_popup.winfo_ismapped())
+        check(
+            "clicking the Run arrow opens its menu and it stays open", app._active_popup is not None and app._active_popup.winfo_ismapped()
+        )
         app._dismiss_popup()
         settle(app)
 

@@ -1,6 +1,7 @@
 """Scripted UI test (run under Xvfb): the audit's window-side fixes - renaming a function node keeps the
 program working, Export & Run never runs the code, headers fit the language, late approvals are dropped,
 undo history belongs to its project, user-added languages count as available."""
+
 import contextlib
 import io
 import os
@@ -38,7 +39,7 @@ def run(app):
     with contextlib.redirect_stdout(out):
         try:
             exec(compile(code, "<generated>", "exec"), {"__name__": "__generated__"})
-        except Exception as e:                 # the typed greet(5) call below is expected to break after a rename
+        except Exception as e:  # the typed greet(5) call below is expected to break after a rename
             error = e
     return out.getvalue().split(), error
 
@@ -61,8 +62,12 @@ def main():
         start = app.get_active_node(tab)
         start["name"], start["order"] = "start", 0
         start["blocks"][:] = [("assign_variable", {"variable": "x", "value": "1"})]
-        greet = make_node("greet", node_id="gr", order=1, blocks=[
-            ("func_def", {"name": "greet", "params": "n", "_children": [("print_output", {"value": "n + 1"})]})])
+        greet = make_node(
+            "greet",
+            node_id="gr",
+            order=1,
+            blocks=[("func_def", {"name": "greet", "params": "n", "_children": [("print_output", {"value": "n + 1"})]})],
+        )
         caller = make_node("caller", node_id="cl", order=2, blocks=[("func_call", {"name": "greet", "args": "x"})])
         typed = make_node("typed", node_id="ty", order=3, blocks=[("print_output", {"value": "greet(5)"})])
         tab["nodes"].extend([greet, caller, typed])
@@ -78,8 +83,10 @@ def main():
         code = app.code_text.get("1.0", "end")
         check("the definition is written before its callers", code.index("def hello(") < code.index("hello(x)"))
         after, err = run(app)
-        check("after the rename the generated program still prints 2 (only the typed old name is left over)",
-              after == ["2"] and isinstance(err, NameError) and "greet" in str(err))
+        check(
+            "after the rename the generated program still prints 2 (only the typed old name is left over)",
+            after == ["2"] and isinstance(err, NameError) and "greet" in str(err),
+        )
         check("calls typed as text are reported", app._rename_text_mentions == ["typed"])
 
         # ---- B3 / B4: Export & Run only exports, with a header that fits the language
@@ -101,7 +108,10 @@ def main():
         filedialog.asksaveasfilename = lambda **k: ""
         app.export_and_run()
         settle(app)
-        check("cancelling the file dialog still runs nothing", windows_after == len([w for w in app.winfo_children() if w.winfo_class() == "Toplevel"]))
+        check(
+            "cancelling the file dialog still runs nothing",
+            windows_after == len([w for w in app.winfo_children() if w.winfo_class() == "Toplevel"]),
+        )
         check("Export & Run has no run code of its own any more", "exec(" not in __import__("inspect").getsource(type(app).export_and_run))
         check("the terminal run uses a private folder", os.path.isdir(app.run_folder()) and app.run_folder() == app.run_folder())
 
@@ -112,8 +122,10 @@ def main():
         before_blocks = repr(tab["nodes"])
         answer = app._apply_project_edits("An AI tool", [{"op": "rename_node", "node": "cl", "name": "renamed"}], confirm=True)
         app._edit_reply = None
-        check("a late edit is refused and the project is unchanged",
-              isinstance(answer, ext_runner.ExtensionError) and answer.code == "busy" and repr(tab["nodes"]) == before_blocks)
+        check(
+            "a late edit is refused and the project is unchanged",
+            isinstance(answer, ext_runner.ExtensionError) and answer.code == "busy" and repr(tab["nodes"]) == before_blocks,
+        )
         answer = app._apply_project_edits("An AI tool", [{"op": "rename_node", "node": "cl", "name": "renamed"}], confirm=True)
         check("the same edit goes through when the caller is still waiting", isinstance(answer, dict) and answer.get("ok"))
 
@@ -128,6 +140,7 @@ def main():
             check("a user-added language is listed as available", "zzaudit_lang" in app.get_available_languages())
         finally:
             import shutil
+
             shutil.rmtree(folder, ignore_errors=True)
     finally:
         app.destroy()

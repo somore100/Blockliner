@@ -1,6 +1,7 @@
 """Scripted UI test (run under Xvfb): Ctrl+S saves in place or asks where, saves are all-or-nothing with a .bak,
 an existing app-folder file asks before being replaced, recovery copies are written and removed, and what a crash
 leaves behind is offered back at the next start."""
+
 import json
 import os
 import shutil
@@ -71,7 +72,8 @@ def main():
         dialogs = []
         real_as = app.save_project_as
         app.save_project_as = lambda: dialogs.append(1)
-        app.focus_force(); settle(app)
+        app.focus_force()
+        settle(app)
         app.event_generate("<Control-s>")
         settle(app)
         check("Ctrl+S on a project with no file asks where (Save As)", dialogs == [1])
@@ -91,15 +93,19 @@ def main():
         # ---- all or nothing
         good = open(path, encoding="utf-8").read()
         real = safe_write.write_text_atomic
+
         def boom(*a, **k):
             raise OSError("disk full")
+
         safe_write.write_text_atomic = boom
         asked.clear()
         add_block(app, "'three'")
         ok = app._write_project_file(path)
         safe_write.write_text_atomic = real
-        check("a failed save reports it, keeps the old file whole, and the project stays unsaved",
-              ok is False and open(path, encoding="utf-8").read() == good and app.workspace_dirty(ws) and any(k == "error" for k, _ in asked))
+        check(
+            "a failed save reports it, keeps the old file whole, and the project stays unsaved",
+            ok is False and open(path, encoding="utf-8").read() == good and app.workspace_dirty(ws) and any(k == "error" for k, _ in asked),
+        )
 
         # ---- overwrite prompt in the app folder
         saves = os.path.join(work, "saves")
@@ -114,12 +120,16 @@ def main():
         settle(app)
         dlg = next(w for w in app.winfo_children() if w not in dlg_before and w.winfo_class() == "Toplevel")
         entry = next(c for c in dlg.winfo_children()[1].winfo_children() if c.winfo_class() == "Entry")
-        entry.delete(0, "end"); entry.insert(0, "taken")
+        entry.delete(0, "end")
+        entry.insert(0, "taken")
         messagebox.askyesno = lambda *a, **k: (asked.append(("yesno", a)), False)[1]
         asked.clear()
         find_button(dlg, "Save to App Folder").invoke()
         settle(app)
-        check("an existing name asks first; No leaves that file alone", any(k == "yesno" for k, _ in asked) and open(existing).read() == "{}" and dlg.winfo_exists())
+        check(
+            "an existing name asks first; No leaves that file alone",
+            any(k == "yesno" for k, _ in asked) and open(existing).read() == "{}" and dlg.winfo_exists(),
+        )
         messagebox.askyesno = lambda *a, **k: (asked.append(("yesno", a)), True)[1]
         find_button(dlg, "Save to App Folder").invoke()
         settle(app)
@@ -131,7 +141,9 @@ def main():
         fresh = app.workspaces[app.active_ws_index]
         fresh["title"] = "Crash test"
         wrote = app.autosave_now()
-        check("an unsaved project gets a recovery copy", wrote >= 1 and any(s["title"] == "Crash test" for s in autosave.list_snapshots(rec)))
+        check(
+            "an unsaved project gets a recovery copy", wrote >= 1 and any(s["title"] == "Crash test" for s in autosave.list_snapshots(rec))
+        )
         check("nothing is rewritten when nothing changed", app.autosave_now() == 0)
         check("the copy is not the user's file", not any(os.path.exists(p) for p in [os.path.join(work, "Crash test.json")]))
         app._write_project_file(os.path.join(work, "saved_crash.json"), quiet=True)
@@ -153,9 +165,17 @@ def main():
         asked.clear()
         n = app2.offer_recovery()
         titles = [w["title"] for w in app2.workspaces]
-        check("the offer names the projects and reopens them", n == len(left) and any(k == "yesno" for k, _ in asked) and "saved_crash" in titles)
-        check("recovered projects are open and unsaved", all(app2.workspace_dirty(w) for w in app2.workspaces if w["title"] == "saved_crash"))
-        check("the empty starter tab went away", not any(w["title"].startswith("Project 1") and not app2.workspace_dirty(w) for w in app2.workspaces) or before == 1)
+        check(
+            "the offer names the projects and reopens them",
+            n == len(left) and any(k == "yesno" for k, _ in asked) and "saved_crash" in titles,
+        )
+        check(
+            "recovered projects are open and unsaved", all(app2.workspace_dirty(w) for w in app2.workspaces if w["title"] == "saved_crash")
+        )
+        check(
+            "the empty starter tab went away",
+            not any(w["title"].startswith("Project 1") and not app2.workspace_dirty(w) for w in app2.workspaces) or before == 1,
+        )
         check("the copies are gone once reopened", autosave.list_snapshots(rec) == [])
         code = app2.code_text.get("1.0", "end")
         check("the blocks came back", "more" in code or any("more" in repr(w["files"]) for w in app2.workspaces))

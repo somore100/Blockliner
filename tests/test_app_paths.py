@@ -1,15 +1,21 @@
 """app_paths: bundle, legacy and data locations."""
+
 import os, sys, tempfile
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import app_paths
 
 fails = []
+
+
 def check(name, cond):
     if not cond:
         fails.append(name)
 
+
 src = os.path.dirname(os.path.realpath(app_paths.__file__))
 saved = (getattr(sys, "frozen", None), getattr(sys, "_MEIPASS", None), dict(os.environ))
+
 
 def reset():
     for a in ("frozen", "_MEIPASS"):
@@ -17,6 +23,7 @@ def reset():
             delattr(sys, a)
     for k in ("APPIMAGE", app_paths.OVERRIDE_ENV):
         os.environ.pop(k, None)
+
 
 try:
     reset()
@@ -35,8 +42,7 @@ try:
         check("frozen bundle", app_paths.bundle_dir() == "/tmp/mei")
         check("frozen AppImage trusted", app_paths.legacy_data_dir() == real)
         os.environ["APPIMAGE"] = os.path.join(real, "gone.AppImage")
-        check("missing APPIMAGE falls back to executable",
-              app_paths.legacy_data_dir() == os.path.dirname(os.path.realpath(sys.executable)))
+        check("missing APPIMAGE falls back to executable", app_paths.legacy_data_dir() == os.path.dirname(os.path.realpath(sys.executable)))
         os.environ.pop("APPIMAGE")
         check("frozen exe", app_paths.legacy_data_dir() == os.path.dirname(os.path.realpath(sys.executable)))
 

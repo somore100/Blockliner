@@ -16,6 +16,7 @@ out as plain functions) stays outside as ordinary code. `.kv` files / `Builder.l
 Only the plain shape is taken: class members must be build(), a `title`, and ordinary methods used as handlers; a
 method may use `self.name` only for names set in the class itself. Anything else is refused with the reason.
 """
+
 import ast
 import copy
 import re
@@ -74,9 +75,16 @@ def read(source, pack, result_type):
         res.problems.append("this program uses a .kv file or Builder.load_string, which isn't read yet (only widgets made in Python)")
         return res
     classes = _class_map(pack)
-    app = next((st for st in module.body if isinstance(st, ast.ClassDef)
-                and any((b.id if isinstance(b, ast.Name) else getattr(b, "attr", None)) == "App" for b in st.bases)
-                and any(isinstance(m, ast.FunctionDef) and m.name == "build" for m in st.body)), None)
+    app = next(
+        (
+            st
+            for st in module.body
+            if isinstance(st, ast.ClassDef)
+            and any((b.id if isinstance(b, ast.Name) else getattr(b, "attr", None)) == "App" for b in st.bases)
+            and any(isinstance(m, ast.FunctionDef) and m.name == "build" for m in st.body)
+        ),
+        None,
+    )
     if app is None:
         res.problems.append("no window was found (a class App subclass with a build(self) method that returns the layout)")
         return res
@@ -96,12 +104,23 @@ def _read_app(source, module, app, pack, classes, res):
     for item in app.body:
         if item is build or (isinstance(item, ast.Expr) and isinstance(item.value, ast.Constant) and isinstance(item.value.value, str)):
             continue
-        if isinstance(item, ast.Assign) and len(item.targets) == 1 and isinstance(item.targets[0], ast.Name) \
-                and item.targets[0].id == "title" and isinstance(item.value, ast.Constant) and isinstance(item.value.value, str):
+        if (
+            isinstance(item, ast.Assign)
+            and len(item.targets) == 1
+            and isinstance(item.targets[0], ast.Name)
+            and item.targets[0].id == "title"
+            and isinstance(item.value, ast.Constant)
+            and isinstance(item.value.value, str)
+        ):
             title = item.value.value
             continue
-        if isinstance(item, ast.FunctionDef) and not item.decorator_list and item.args.args and item.args.args[0].arg == self_name \
-                and not item.name.startswith("__"):
+        if (
+            isinstance(item, ast.FunctionDef)
+            and not item.decorator_list
+            and item.args.args
+            and item.args.args[0].arg == self_name
+            and not item.name.startswith("__")
+        ):
             methods[item.name] = item
             continue
         raise ui_import_class.Refuse("it has members other than build(), a title and plain methods (on_start, properties, decorators...)")
@@ -109,9 +128,15 @@ def _read_app(source, module, app, pack, classes, res):
     # self.title = "..." inside build: the window title
     body = []
     for st in build.body:
-        if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Attribute) \
-                and _is_self(st.targets[0].value, self_name) and st.targets[0].attr == "title" \
-                and isinstance(st.value, ast.Constant) and isinstance(st.value.value, str):
+        if (
+            isinstance(st, ast.Assign)
+            and len(st.targets) == 1
+            and isinstance(st.targets[0], ast.Attribute)
+            and _is_self(st.targets[0].value, self_name)
+            and st.targets[0].attr == "title"
+            and isinstance(st.value, ast.Constant)
+            and isinstance(st.value.value, str)
+        ):
             title = st.value.value
         else:
             body.append(st)
@@ -137,8 +162,16 @@ def _read_app(source, module, app, pack, classes, res):
         f = copy.deepcopy(fn)
         f.args.args = f.args.args[1:]
         f = rw.visit(f)
-        assigned = sorted({n.id for n in ast.walk(f) if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))
-                           and n.id in hoisted and n.id not in ui_import_class._locals_args(f)})
+        assigned = sorted(
+            {
+                n.id
+                for n in ast.walk(f)
+                if isinstance(n, ast.Name)
+                and isinstance(n.ctx, (ast.Store, ast.Del))
+                and n.id in hoisted
+                and n.id not in ui_import_class._locals_args(f)
+            }
+        )
         if assigned:
             f.body.insert(0, ast.Global(names=assigned))
         funcs.append(ast.fix_missing_locations(f))
@@ -165,25 +198,35 @@ def _read_app(source, module, app, pack, classes, res):
         return None
 
     def usable(call):
-        return not any(isinstance(a, ast.Starred) for a in call.args) and all(k.arg is not None for k in call.keywords) \
-            and not call.args
+        return not any(isinstance(a, ast.Starred) for a in call.args) and all(k.arg is not None for k in call.keywords) and not call.args
 
     for st in body:
         if isinstance(st, ast.Return):
             if isinstance(st.value, ast.Name) and st.value.id in specs:
                 root_name = st.value.id
             break
-        if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name) \
-                and isinstance(st.value, ast.Call) and usable(st.value) and (sp := new_spec(st.targets[0].id, st.value)) \
-                and st.targets[0].id not in specs:
+        if (
+            isinstance(st, ast.Assign)
+            and len(st.targets) == 1
+            and isinstance(st.targets[0], ast.Name)
+            and isinstance(st.value, ast.Call)
+            and usable(st.value)
+            and (sp := new_spec(st.targets[0].id, st.value))
+            and st.targets[0].id not in specs
+        ):
             specs[sp.name] = sp
             order.append(sp)
             ui_names.add(sp.name)
             seen_widget = True
             continue
-        if isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Attribute) \
-                and isinstance(st.targets[0].value, ast.Name) and st.targets[0].value.id == "Window" \
-                and st.targets[0].attr == "size":
+        if (
+            isinstance(st, ast.Assign)
+            and len(st.targets) == 1
+            and isinstance(st.targets[0], ast.Attribute)
+            and isinstance(st.targets[0].value, ast.Name)
+            and st.targets[0].value.id == "Window"
+            and st.targets[0].attr == "size"
+        ):
             try:
                 value = ast.literal_eval(st.value)
             except (ValueError, SyntaxError):
@@ -192,8 +235,12 @@ def _read_app(source, module, app, pack, classes, res):
                 size = value
                 continue
         call = st.value if isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) else None
-        if call is not None and isinstance(call.func, ast.Attribute) and isinstance(call.func.value, ast.Name) \
-                and call.func.value.id in specs:
+        if (
+            call is not None
+            and isinstance(call.func, ast.Attribute)
+            and isinstance(call.func.value, ast.Name)
+            and call.func.value.id in specs
+        ):
             parent, method = specs[call.func.value.id], call.func.attr
             if method == "add_widget" and len(call.args) == 1 and not call.keywords:
                 arg = call.args[0]
@@ -208,8 +255,12 @@ def _read_app(source, module, app, pack, classes, res):
                     child.attached = True
                     parent.children.append(child)
                     continue
-            if method == "bind" and not call.args and call.keywords and all(
-                    k.arg is not None and isinstance(k.value, ast.Name) for k in call.keywords):
+            if (
+                method == "bind"
+                and not call.args
+                and call.keywords
+                and all(k.arg is not None and isinstance(k.value, ast.Name) for k in call.keywords)
+            ):
                 events = _event_keys(pack, specs[call.func.value.id], classes)
                 if all(k.arg in events for k in call.keywords):
                     for k in call.keywords:
@@ -255,8 +306,13 @@ def _read_app(source, module, app, pack, classes, res):
         # fixed sizes
         if in_box:
             for dim, hint in (("width", "size_hint_x"), ("height", "size_hint_y")):
-                if dim in kwargs and hint in kwargs and _lit(kwargs[hint]) == (True, None) and _lit(kwargs[dim])[0] \
-                        and isinstance(_lit(kwargs[dim])[1], int):
+                if (
+                    dim in kwargs
+                    and hint in kwargs
+                    and _lit(kwargs[hint]) == (True, None)
+                    and _lit(kwargs[dim])[0]
+                    and isinstance(_lit(kwargs[dim])[1], int)
+                ):
                     layout[dim] = _lit(kwargs.pop(dim))[1]
                     kwargs.pop(hint)
         elif parent_node is not tree.root or force_place:
@@ -306,7 +362,7 @@ def _read_app(source, module, app, pack, classes, res):
         for child in spec.children:
             add(child, node, spec.cls)
 
-    if wrap:                                       # a BoxLayout/GridLayout returned: it sits inside the window
+    if wrap:  # a BoxLayout/GridLayout returned: it sits inside the window
         add(root, tree.root, RELATIVE, force_place=True)
         inner = tree.root["children"][0] if tree.root["children"] else None
         if inner is not None:
@@ -330,9 +386,14 @@ def _read_app(source, module, app, pack, classes, res):
             seen_class = True
             before.extend(unparse(f) for f in funcs)
             continue
-        if isinstance(st, ast.Expr) and isinstance(st.value, ast.Call) and isinstance(st.value.func, ast.Attribute) \
-                and st.value.func.attr == "run" and _call_class(st.value.func.value) == app.name:
-            continue                               # CalcApp().run(): the generated program runs the window itself
+        if (
+            isinstance(st, ast.Expr)
+            and isinstance(st.value, ast.Call)
+            and isinstance(st.value.func, ast.Attribute)
+            and st.value.func.attr == "run"
+            and _call_class(st.value.func.value) == app.name
+        ):
+            continue  # CalcApp().run(): the generated program runs the window itself
         (after if seen_class else before).append(textwrap.dedent(ast.get_source_segment(source, st, padded=True) or unparse(st)))
     res.tree = tree
     res.links = [(sp.name, k, h) for sp, k, h in links if sp.name]
@@ -341,7 +402,10 @@ def _read_app(source, module, app, pack, classes, res):
     res.widgets = sum(1 for _ in tree.walk()) - 1
     if pre or post:
         notes.append(f"{len(pre) + len(post)} statement(s) around the widgets are kept as code inside the window's function")
-    notes.insert(0, f"The class {app.name} was rewritten as plain functions and variables (self.x became x); the window's code runs where the class was used.")
+    notes.insert(
+        0,
+        f"The class {app.name} was rewritten as plain functions and variables (self.x became x); the window's code runs where the class was used.",
+    )
     return res
 
 

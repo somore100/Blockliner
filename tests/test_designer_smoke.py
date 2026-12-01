@@ -10,6 +10,7 @@ the designer's widgets; it asserts on the document and on app state.
 Run it repeatedly (xvfb-run -a python3 tests/test_designer_smoke.py).
 Not a pytest file - run directly, same convention as the other tests.
 """
+
 import os
 import sys
 from tkinter import messagebox
@@ -47,7 +48,7 @@ def main():
     messagebox.showerror = lambda *a, **k: None
 
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
-    app.ask_ui_pack = lambda packs: packs[0]            # several UI libraries: never block on the chooser
+    app.ask_ui_pack = lambda packs: packs[0]  # several UI libraries: never block on the chooser
     try:
         settle(app)
         tab = app.tabs[app.active_tab_index]
@@ -63,8 +64,10 @@ def main():
         settle(app)
 
         check("the designer shows for an attached UI node", app.designer_node() is node)
-        check("the designer has its own frame, not the scrolling canvas",
-              shows_editor(app) and app.current_editor() is not None and app.current_editor().id == "ui-designer")
+        check(
+            "the designer has its own frame, not the scrolling canvas",
+            shows_editor(app) and app.current_editor() is not None and app.current_editor().id == "ui-designer",
+        )
         check("the designer drew its frame", app.designer_editor._dz_root.winfo_exists())
 
         # add a widget
@@ -79,8 +82,7 @@ def main():
         trace(app, node, pack, "added a widget")
         check("the new widget is selected", wid is not None and tree.find(wid) is not None)
         check("the tab is marked dirty", tab_dirty(app))
-        check("generated code mentions the widget",
-              any(w["name"] in code_of(app, node) for w in added))
+        check("generated code mentions the widget", any(w["name"] in code_of(app, node) for w in added))
 
         # set a property
         app.designer_editor._dz_set_prop(wid, {"key": "text"}, "Smoke")
@@ -144,8 +146,9 @@ def main():
         check("the UI node survives a save and reload", again is not None)
         if again is not None:
             reloaded = ui_node.load_tree(again, pack)
-            check("its widgets survive", reloaded is not None
-                  and reloaded.find(wid) is not None and reloaded.find(wid)["name"] == "btn_smoke")
+            check(
+                "its widgets survive", reloaded is not None and reloaded.find(wid) is not None and reloaded.find(wid)["name"] == "btn_smoke"
+            )
             check("still attached after reload", not ui_node.is_detached(again))
 
         # detach / reattach
@@ -162,7 +165,7 @@ def main():
         # reading the code back gives widgets new ids; their names are what carries over
         names_now = [w["name"] for w in widgets(ui_node.load_tree(node, pack))]
         check("reattached: the widget is still there (by name)", "btn_smoke" in names_now)
-        if "btn_smoke" not in names_now:       # diagnostics for a failing run
+        if "btn_smoke" not in names_now:  # diagnostics for a failing run
             print("  widgets now:", names_now)
             print("  detached:", ui_node.is_detached(node))
             print("  trace:")
@@ -191,8 +194,7 @@ def trace(app, node, pack, label):
     """One line per step: the node's widget names and whether the code has them."""
     names = [w["name"] for w in widgets(ui_node.load_tree(node, pack))]
     code = code_of(app, node)
-    TRACE.append(f"{label}: widgets={names} code_has_all={all(n in code for n in names)} "
-                 f"code_lines={len(code.splitlines())}")
+    TRACE.append(f"{label}: widgets={names} code_has_all={all(n in code for n in names)} code_lines={len(code.splitlines())}")
 
 
 def shows_editor(app):

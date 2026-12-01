@@ -1,0 +1,2 @@
+# The one-off ruff formatting commit: git blame skips it. Turn on with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+5f8a1ba71dfcd596d6a60618a5798c5fa5636efc

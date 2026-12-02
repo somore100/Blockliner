@@ -5,13 +5,14 @@
 <h1 align="center">Blockliner</h1>
 
 <p align="center">
-  <b>A block-based and node-based visual programming editor that generates real source code.</b><br>
-  Build programs from blocks, nodes and wires; get readable Python, C, C++, C#, Java, JavaScript, Rust, Go or HTML out.
-  A desktop app for Linux, Windows and macOS.
+  <b>Visual programming. Real code.</b><br>
+  Build software visually using connected nodes and drag-and-drop programming blocks, then generate real, editable source code:
+  Python, C, C++, C#, Java, JavaScript, Rust, Go or HTML. A cross-platform visual programming IDE for Linux, Windows and macOS.
 </p>
 
 <p align="center">
   <a href="https://github.com/somore100/Blockliner/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/somore100/Blockliner?include_prereleases&label=release" /></a>
+  <a href="https://github.com/somore100/Blockliner/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/somore100/Blockliner?style=flat" /></a>
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-orange" />
   <img alt="Generates 9 languages" src="https://img.shields.io/badge/generates-9%20languages-4c8bf5" />
   <img alt="Platforms: Linux, Windows, macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey" />
@@ -20,6 +21,7 @@
 </p>
 
 <p align="center">
+  <a href="https://somore100.github.io/Blockliner/">Website</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#download">Download</a> ·
   <a href="#quick-start">Quick start</a> ·
@@ -33,7 +35,7 @@
 
 ---
 
-Blockliner is a desktop app (Python + Tkinter) for people who want the structure of **visual programming** without giving up **real code**. You assemble logic from blocks, group it into **nodes**, and connect nodes with **wires**. Blockliner generates ordinary, properly formatted source files, and you can read, edit and export that code at any time.
+Blockliner is a desktop **visual programming IDE** (Python + Tkinter) that combines **block-based programming**, **node-based programming** and **multi-language source code generation**, for people who want the structure of visual programming without giving up real code. You assemble logic from blocks, group it into **nodes**, and connect nodes with **wires**. Blockliner generates ordinary, properly formatted source files, and you can read, edit and export that code at any time.
 
 It exists to fix one problem: **remembering exact syntax**. Most block tools are made for teaching and stop at small programs. Blockliner is aimed at real projects: many files, many languages, and a way out to plain code whenever you want one.
 
@@ -105,7 +107,7 @@ venv\Scripts\pip install -r requirements.txt
 venv\Scripts\python main.py
 ```
 
-Your first five minutes: pick a language, add a **Print** block from the palette, and press **Run** (Python runs in its own process, with a Stop button). Other languages are exported and run with their own tools. Each file has one language; switching it empties the blocks, because blocks can't be converted between languages.
+Your first five minutes: pick a language, add a **Print** block from the palette, and press **Run** (it runs in its own process, with a Stop button; Python needs nothing extra, other languages need their own tools installed). Each file has one language; switching it empties the blocks, because blocks can't be converted between languages.
 
 ## How it works
 
@@ -148,17 +150,19 @@ In short:
 
 ## Supported languages
 
-| Language | Generates code | Runs inside the app |
-|---|:---:|:---:|
-| Python | ✅ | ✅ |
-| JavaScript | ✅ | |
-| C | ✅ | |
-| C++ | ✅ | |
-| C# | ✅ | |
-| Java | ✅ | |
-| Rust | ✅ | |
-| Go | ✅ | |
-| HTML | ✅ | |
+| Language | Generates code | Run from the app | Needs installed on your machine |
+|---|:---:|:---:|---|
+| Python | ✅ | ✅ | `python3`, `python` or `py` |
+| JavaScript | ✅ | ✅ | `node` |
+| C | ✅ | ✅ (compiles, then runs) | `gcc`, `cc` or `clang` |
+| C++ | ✅ | ✅ (compiles, then runs) | `g++` or `clang++` |
+| C# | ✅ | ✅ | `dotnet-script` |
+| Java | ✅ | ✅ (compiles, then runs) | `javac` and `java` |
+| Rust | ✅ | ✅ (compiles, then runs) | `rustc` |
+| Go | ✅ | ✅ | `go` |
+| HTML | ✅ | | nothing to run; open the file in a browser |
+
+"Run from the app" means Blockliner starts your own installed tool on the generated file, in a separate process with a Stop button and an input box. Blockliner does not bundle any compilers; when a tool is missing it says what to install. Run recipes for the non-Python languages are newer and have had less testing than Python's. Generated C, Go and Rust output may still need a program skeleton to compile (see the roadmap).
 
 Each language is a folder of JSON files under `languages/` (one file per block), so adding a language or a block means adding files, not changing the program. There is also a custom block builder inside the app. Smart slots currently work for Python only.
 
@@ -173,7 +177,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 
 ## Known limitations
 
-- Only **Python** can be run inside the app; the other languages generate code only.
+- Run works for Python, JavaScript, C, C++, C#, Java, Rust and Go, but only if that language's tools are installed (see [Supported languages](#supported-languages)); HTML has nothing to run. Python's run is the best tested.
 - Importing existing C, C++, C# or Java code puts it inside the app's generated `main`/class wrapper, and in these languages raw code blocks lose indentation and blank lines.
 - Code that Blockliner doesn't recognise stays as raw code; there is no full automatic conversion of arbitrary projects yet.
 - Wires are not drawn to or from a *collapsed* category, and zoomed-out (compact) node boxes have no ports.
@@ -237,7 +241,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 
 ## Contributing
 
-Ideas, bug reports and language packs are welcome: open an [issue](https://github.com/somore100/Blockliner/issues). Because Blockliner is in beta, please include your operating system and the language you were generating when you report a problem.
+Ideas, bug reports and language packs are welcome: open an [issue](https://github.com/somore100/Blockliner/issues) (there are templates for bugs and feature requests). Because Blockliner is in beta, please include your operating system and the language you were generating when you report a problem. See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests, custom blocks and new languages, [docs/language-packs.md](docs/language-packs.md) for the pack format, [SECURITY.md](SECURITY.md) for vulnerabilities and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 To run the tests:
 

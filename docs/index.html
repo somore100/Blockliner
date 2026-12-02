@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockliner: visual programming IDE with blocks, nodes and real code</title>
+<meta name="description" content="Blockliner is a cross-platform visual programming IDE. Build with drag-and-drop blocks and connected nodes, then generate editable Python, C, C++, C#, Java, JavaScript, Rust, Go and HTML source code.">
+<link rel="canonical" href="https://somore100.github.io/Blockliner/">
+<link rel="icon" href="logo.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blockliner: build visually, generate real code">
+<meta property="og:description" content="A cross-platform visual programming IDE that combines block-based programming, node graphs and real source-code generation.">
+<meta property="og:url" content="https://somore100.github.io/Blockliner/">
+<meta property="og:image" content="https://somore100.github.io/Blockliner/blocks-layer.png">
+<meta property="og:image:alt" content="Blockliner Blocks layer: block palette, a function built from blocks and the generated Python code beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blockliner: build visually, generate real code">
+<meta name="twitter:description" content="Block-based and node-based visual programming IDE that generates editable source code in nine languages.">
+<meta name="twitter:image" content="https://somore100.github.io/Blockliner/blocks-layer.png">
+<style>
+:root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--panel:#f6f8fa;--border:#d1d9e0;--accent:#0069b4;--code:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1e1e;--fg:#d4d4d4;--muted:#9da3ab;--panel:#252526;--border:#3e3e42;--accent:#4aa8ea;--code:#2d2d30}}
+:root[data-theme="dark"]{--bg:#1e1e1e;--fg:#d4d4d4;--muted:#9da3ab;--panel:#252526;--border:#3e3e42;--accent:#4aa8ea;--code:#2d2d30}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.bar{border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:5}
+header.bar .wrap{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--fg);text-decoration:none}
+.brand img{width:28px;height:28px}
+nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--fg)}
+#theme{background:none;border:1px solid var(--border);color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+.hero{padding:64px 0 40px;text-align:center}
+.hero h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:0 0 16px}
+.hero p.lead{max-width:640px;margin:0 auto 28px;color:var(--muted);font-size:1.1rem}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 20px;border-radius:6px;border:1px solid var(--accent);text-decoration:none;font-weight:600}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.shot{margin:40px auto 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.shot img{display:block;width:100%;height:auto}
+section{padding:48px 0;border-top:1px solid var(--border)}
+h2{font-size:1.6rem;margin:0 0 8px}
+p.sub{color:var(--muted);margin:0 0 24px;max-width:680px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--border);padding:8px 12px;text-align:left;white-space:nowrap}
+code{background:var(--code);padding:1px 6px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.note{background:var(--panel);border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;color:var(--muted);margin-top:16px}
+figure{margin:0}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:8px}
+.two{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.two img{width:100%;height:auto;border:1px solid var(--border);border-radius:8px}
+ul.clean{padding-left:20px;margin:0}
+footer{border-top:1px solid var(--border);padding:32px 0;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .15s,border-color .15s}.card:hover{transform:translateY(-2px);border-color:var(--accent)}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#top"><img src="logo.png" alt="Blockliner logo">Blockliner</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a><a href="#layers">Interfaces</a><a href="#languages">Languages</a><a href="#download">Download</a><a href="#roadmap">Roadmap</a>
+    <a href="https://github.com/somore100/Blockliner">GitHub</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Switch between light and dark theme">Theme</button>
+</div></header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <h1>Build visually.<br>Generate real code.</h1>
+    <p class="lead">A cross-platform visual programming IDE that combines block-based programming, node graphs, and real source-code generation. Drag-and-drop blocks, wire nodes together, and read or edit the code it writes.</p>
+    <div class="btns">
+      <a class="btn primary" href="#download">Download Blockliner</a>
+      <a class="btn" href="https://github.com/somore100/Blockliner">Explore on GitHub</a>
+    </div>
+    <div class="shot"><img src="blocks-layer.png" width="1300" height="720" alt="Blockliner Blocks layer: block palette on the left, a function built from blocks in the middle, generated Python code on the right"></div>
+  </div>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2>What it does</h2>
+  <p class="sub">Blockliner is a desktop visual code editor for people who want the structure of visual application development without giving up source code.</p>
+  <div class="grid">
+    <div class="card"><h3>Block-based programming</h3><p>Build logic from drag-and-drop blocks. Anything the library can't express stays as an editable Raw Code block.</p></div>
+    <div class="card"><h3>Node-based programming</h3><p>Each function is a node with ports. Calls and data flow between nodes appear as wires drawn from your code.</p></div>
+    <div class="card"><h3>Source code generation</h3><p>Real, formatted source files in nine languages. Edit the generated code and the blocks follow.</p></div>
+    <div class="card"><h3>Projects, not toys</h3><p>Many files, many nodes. Follow a folder of existing code, import files, and write edits back to them.</p></div>
+    <div class="card"><h3>Extensible</h3><p>Languages and blocks are plain JSON files. A custom block builder and a process-isolated extension API are built in.</p></div>
+    <div class="card"><h3>Desktop app</h3><p>A Python and Tkinter program for Linux, Windows and macOS. No browser, no account.</p></div>
+  </div>
+</div></section>
+
+<section id="layers"><div class="wrap">
+  <h2>Four interfaces, one project</h2>
+  <p class="sub">Each layer is a closer look at the same project, switched from the bar at the top right.</p>
+  <div class="grid">
+    <div class="card"><h3>Files</h3><p>The files in your project and how they import each other.</p></div>
+    <div class="card"><h3>Nodes</h3><p>The nodes of one file as boxes and wires.</p></div>
+    <div class="card"><h3>Blocks</h3><p>The blocks inside one node, dragged from the palette.</p></div>
+    <div class="card"><h3>Code</h3><p>The generated source, editable and synced back to the blocks.</p></div>
+  </div>
+  <div class="two" style="margin-top:28px">
+    <figure><img src="nodes-layer.png" width="1300" height="720" loading="lazy" alt="Blockliner Nodes layer: nodes with coloured ports joined by dashed blue data wires and a solid green call wire"><figcaption>Nodes layer: every function is a node.</figcaption></figure>
+    <figure><img src="blocks-layer.png" width="1300" height="720" loading="lazy" alt="Blockliner Blocks layer with the generated Python code beside the blocks"><figcaption>Blocks layer: one node as blocks, with its code.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="languages"><div class="wrap">
+  <h2>Supported languages</h2>
+  <p class="sub">Nine languages from one editor. Blockliner starts your own installed tools to run code; it does not bundle compilers.</p>
+  <table>
+    <thead><tr><th>Language</th><th>Generates code</th><th>Run from the app</th><th>Needs on your machine</th></tr></thead>
+    <tbody>
+      <tr><td>Python</td><td>Yes</td><td>Yes</td><td><code>python3</code> / <code>python</code> / <code>py</code></td></tr>
+      <tr><td>JavaScript</td><td>Yes</td><td>Yes</td><td><code>node</code></td></tr>
+      <tr><td>C</td><td>Yes</td><td>Yes (compiles first)</td><td><code>gcc</code> / <code>cc</code> / <code>clang</code></td></tr>
+      <tr><td>C++</td><td>Yes</td><td>Yes (compiles first)</td><td><code>g++</code> / <code>clang++</code></td></tr>
+      <tr><td>C#</td><td>Yes</td><td>Yes</td><td><code>dotnet-script</code></td></tr>
+      <tr><td>Java</td><td>Yes</td><td>Yes (compiles first)</td><td><code>javac</code>, <code>java</code></td></tr>
+      <tr><td>Rust</td><td>Yes</td><td>Yes (compiles first)</td><td><code>rustc</code></td></tr>
+      <tr><td>Go</td><td>Yes</td><td>Yes</td><td><code>go</code></td></tr>
+      <tr><td>HTML</td><td>Yes</td><td>No</td><td>open the file in a browser</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Python is the best tested. Run recipes for the other languages are newer, and generated C, Go and Rust may still need a program skeleton to compile. Smart slots (typed code snapping into blocks) work for Python only.</p>
+</div></section>
+
+<section id="designer"><div class="wrap">
+  <h2>GUI designer</h2>
+  <p class="sub">A built-in UI designer lays out windows and widgets visually. A Python program that builds a tkinter or customtkinter window (or a hand-written Kivy app) can be opened in the designer. The designer is Python only for now.</p>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <h2>Download</h2>
+  <p class="sub">Builds are attached to each <a href="https://github.com/somore100/Blockliner/releases/latest">GitHub release</a>.</p>
+  <div class="grid">
+    <div class="card"><h3>Windows</h3><p><a href="https://github.com/somore100/Blockliner/releases/latest/download/Blockliner.exe">Blockliner.exe</a></p></div>
+    <div class="card"><h3>Linux</h3><p><a href="https://github.com/somore100/Blockliner/releases/latest/download/Blockliner-x86_64.AppImage">AppImage</a>, plus <code>.deb</code> and <code>.rpm</code> on the <a href="https://github.com/somore100/Blockliner/releases/latest">release page</a></p></div>
+    <div class="card"><h3>macOS</h3><p><a href="https://github.com/somore100/Blockliner/releases/latest/download/Blockliner-macOS-AppleSilicon.zip">Apple Silicon</a> · <a href="https://github.com/somore100/Blockliner/releases/latest/download/Blockliner-macOS-Intel.zip">Intel</a></p></div>
+    <div class="card"><h3>From source</h3><p>Python 3.11+ and tkinter. See the <a href="https://github.com/somore100/Blockliner#quick-start">quick start</a>.</p></div>
+  </div>
+  <p class="note">Blockliner is in beta and is developed mainly on Linux. Windows and macOS builds exist but have had much less real-world use. Keep backups of projects you care about.</p>
+</div></section>
+
+<section id="docs"><div class="wrap">
+  <h2>Documentation</h2>
+  <ul class="clean">
+    <li><a href="https://github.com/somore100/Blockliner#how-it-works">How it works</a>: layers, nodes, wires and ports</li>
+    <li><a href="https://github.com/somore100/Blockliner/blob/main/docs/language-packs.md">Language packs</a>: how blocks and languages are defined</li>
+    <li><a href="https://github.com/somore100/Blockliner/blob/main/docs/source-first-mode.md">Source-first mode</a>: follow a folder of existing code</li>
+    <li><a href="https://github.com/somore100/Blockliner/blob/main/docs/design-extensions.md">Extensions</a></li>
+    <li><a href="https://github.com/somore100/Blockliner/blob/main/CONTRIBUTING.md">Contributing</a></li>
+  </ul>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <h2>Roadmap</h2>
+  <div class="two">
+    <div><h3>Built</h3><ul class="clean"><li>Block editor and nine language packs</li><li>Node and wire canvas with ports</li><li>Code-to-blocks import and live code sync</li><li>Follow a folder, with write-back</li><li>Extension API</li><li>Automated builds for Windows, macOS and Linux</li></ul></div>
+    <div><h3>Planned</h3><ul class="clean"><li>Program skeletons so C, Go and Rust output compiles</li><li>More blocks for every language</li><li>Testing and polish on Windows and macOS</li><li>Wires between files; more import coverage</li><li>Extension file access and a sandbox</li></ul></div>
+  </div>
+  <p class="sub" style="margin-top:16px">The full list is in the <a href="https://github.com/somore100/Blockliner#roadmap">README</a>.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  Blockliner is source-available under the <a href="https://github.com/somore100/Blockliner/blob/main/LICENSE.md">PolyForm Shield License 1.0.0</a>, not open source. Programs you make with it are yours.
+  · <a href="https://github.com/somore100/Blockliner">GitHub</a> · <a href="https://github.com/somore100/Blockliner/issues">Issues</a>
+</div></footer>
+
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById("theme");
+  try{var s=localStorage.getItem("theme");if(s)root.setAttribute("data-theme",s);}catch(e){}
+  btn.addEventListener("click",function(){
+    var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
+    var next=dark?"light":"dark";root.setAttribute("data-theme",next);
+    try{localStorage.setItem("theme",next);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Blockliner, visual programming IDE">
+  <rect width="1280" height="640" fill="#1e1e1e"/>
+  <rect x="0" y="0" width="1280" height="6" fill="#007acc"/>
+  <image href="logo.png" x="64" y="64" width="84" height="84"/>
+  <text x="64" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="84" font-weight="800" fill="#ffffff" letter-spacing="2">BLOCKLINER</text>
+  <text x="66" y="306" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="600" fill="#4aa8ea" letter-spacing="5">VISUAL PROGRAMMING IDE</text>
+  <text x="66" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#9da3ab">Visual programming. Real code.</text>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">
+    <rect x="66" y="392" width="128" height="44" rx="8" fill="#4ec9b0"/><text x="130" y="422" text-anchor="middle">Blocks</text>
+    <rect x="210" y="392" width="128" height="44" rx="8" fill="#c586c0"/><text x="274" y="422" text-anchor="middle">Nodes</text>
+    <rect x="354" y="392" width="128" height="44" rx="8" fill="#dcdcaa"/><text x="418" y="422" text-anchor="middle">Code</text>
+  </g>
+  <text x="66" y="560" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#9da3ab">Python · C · C++ · C# · Java · JavaScript · Rust · Go · HTML</text>
+  <g>
+    <rect x="598" y="98" width="640" height="364" rx="10" fill="#252526" stroke="#3e3e42" stroke-width="2"/>
+    <image href="blocks-layer.png" x="600" y="100" width="636" height="360" preserveAspectRatio="xMidYMid slice"/>
+  </g>
+</svg>

@@ -100,67 +100,90 @@ class PaletteMixin:
 
         self.maybe_notify("Languages Refreshed", f"Found {len(available)} language(s):\n{', '.join(available)}")
 
-    def open_block_chooser_dialog(self, container_list):
-        """
-        Small popup palette for adding a block into a container block's
-        body (e.g. inside an If block). Reuses the same categorized
-        block list as the main palette, but clicking an entry adds it
-        into container_list instead of the top-level workspace.
-        """
+    def open_block_chooser_dialog(self, container_list, insert_at=None):
+        """A small search box over the palette's blocks, for a container's body ("+ Add Block") and for the "+"
+        between blocks. container_list None means the workspace itself; insert_at None means the end."""
         dialog = tk.Toplevel(self)
-        dialog.title("Add Block to Body")
-        dialog.geometry("360x520")
+        dialog.title("Add Block")
         dialog.configure(bg=DARK_PANEL)
         dialog.transient(self)
-        safe_grab_set(dialog)
+        x, y = self.winfo_pointerxy()
+        x = max(0, min(x - 170, dialog.winfo_screenwidth() - 340))
+        y = max(0, min(y - 20, dialog.winfo_screenheight() - 440))
+        dialog.geometry(f"340x420+{x}+{y}")
 
-        dialog.update_idletasks()
-        x = (dialog.winfo_screenwidth() // 2) - (dialog.winfo_width() // 2)
-        y = (dialog.winfo_screenheight() // 2) - (dialog.winfo_height() // 2)
-        dialog.geometry(f"+{x}+{y}")
-
-        header = tk.Frame(dialog, bg="#4a9eff", height=44)
-        header.pack(fill=tk.X)
-        header.pack_propagate(False)
-        tk.Label(header, text="Add Block to Body", bg="#4a9eff", fg="white", font=("Segoe UI", 12, "bold")).pack(
-            side=tk.LEFT, padx=15, pady=10
+        term = tk.StringVar(master=dialog)
+        entry = tk.Entry(dialog, textvariable=term, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, font=("Segoe UI", 11))
+        entry.pack(fill=tk.X, padx=10, pady=(10, 6), ipady=4)
+        hint = tk.Label(dialog, text="Type to search, Enter to add", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8))
+        hint.pack(side=tk.BOTTOM, pady=(0, 6))
+        body = tk.Frame(dialog, bg=DARK_PANEL)
+        body.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 6))
+        listbox = tk.Listbox(
+            body,
+            bg=DARK_BG,
+            fg=DARK_FG,
+            selectbackground=DARK_HOVER,
+            selectforeground=DARK_FG,
+            activestyle="none",
+            highlightthickness=0,
+            relief=tk.FLAT,
+            font=("Segoe UI", 10),
+            exportselection=False,
         )
-
-        canvas = tk.Canvas(dialog, bg=DARK_PANEL, highlightthickness=0)
-        scrollbar = ttk.Scrollbar(dialog, orient="vertical", command=canvas.yview)
-        list_frame = tk.Frame(canvas, bg=DARK_PANEL)
-        list_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.create_window((0, 0), window=list_frame, anchor="nw")
-        canvas.configure(yscrollcommand=scrollbar.set)
-        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar = ttk.Scrollbar(body, orient="vertical", command=listbox.yview)
+        listbox.configure(yscrollcommand=scrollbar.set)
+        listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        found = []
 
-        def choose(block_module):
+        def select(i):
+            if found:
+                i = max(0, min(i, len(found) - 1))
+                listbox.selection_clear(0, tk.END)
+                listbox.selection_set(i)
+                listbox.see(i)
+
+        def fill(*_):
+            scored = []
+            for category in self.get_ordered_categories():
+                blocks = sorted(self.blocks_by_category.get(category, []), key=lambda b: get_block_attr(b, "display_name", ""))
+                scored += [(self.block_match_score(b, category, term.get()), category, b) for b in blocks]
+            if term.get().strip():
+                scored.sort(key=lambda s: -s[0])  # best first; equal scores keep palette order
+            found[:] = [(c, b) for s, c, b in scored if s > 0]
+            listbox.delete(0, tk.END)
+            for i, (category, block_module) in enumerate(found):
+                listbox.insert(tk.END, f"  {get_block_attr(block_module, 'display_name', 'Unknown')}    \u00b7 {category}")
+                listbox.itemconfigure(i, foreground=CATEGORY_COLORS.get(category, "#ffffff"))
+            select(0)
+
+        def choose(_event=None):
+            picked = listbox.curselection()
+            if not picked:
+                return "break"
+            block_module = found[picked[0]][1]
             dialog.destroy()
-            self.add_block_to_workspace(block_module, container_list=container_list)
+            self.add_block_to_workspace(block_module, container_list=container_list, insert_at=insert_at)
+            return "break"
 
-        for category in self.get_ordered_categories():
-            blocks_in_category = self.blocks_by_category.get(category, [])
-            if not blocks_in_category:
-                continue
-            color = CATEGORY_COLORS.get(category, "#ffffff")
-            tk.Label(list_frame, text=category.upper(), bg=DARK_PANEL, fg=color, font=("Segoe UI", 9, "bold")).pack(
-                anchor="w", padx=10, pady=(10, 2)
-            )
-            for block_module in sorted(blocks_in_category, key=lambda x: get_block_attr(x, "display_name", "")):
-                name = get_block_attr(block_module, "display_name", "Unknown")
-                tk.Button(
-                    list_frame,
-                    text=f"+ {name}",
-                    bg="#3a3a3a",
-                    fg=DARK_FG,
-                    relief=tk.FLAT,
-                    anchor="w",
-                    cursor="hand2",
-                    command=lambda bm=block_module: choose(bm),
-                ).pack(fill=tk.X, padx=10, pady=1)
+        def step(delta):
+            picked = listbox.curselection()
+            select((picked[0] if picked else -1) + delta)
+            return "break"
 
+        term.trace_add("write", fill)
+        fill()
+        entry.bind("<Down>", lambda e: step(1))
+        entry.bind("<Up>", lambda e: step(-1))
+        entry.bind("<Return>", choose)
+        listbox.bind("<ButtonRelease-1>", choose)
+        listbox.bind("<Return>", choose)
         dialog.bind("<Escape>", lambda e: dialog.destroy())
+        dialog.term, dialog.listbox, dialog.found, dialog.choose = term, listbox, found, choose
+        safe_grab_set(dialog)
+        entry.focus_set()
+        return dialog
 
     def get_ordered_categories(self):
         """
@@ -213,28 +236,27 @@ class PaletteMixin:
             self.save_app_settings()
             self.refresh_palette()
 
+    def block_match_score(self, block, category, term):
+        """How well a block matches the search words (0 = not at all). See palette_search."""
+        desc = get_block_attr(block, "description", "") or get_block_attr(block, "block_ui_description", {}).get("description", "")
+        kw = get_block_attr(block, "keywords", []) or []
+        return palette_search.score(
+            term,
+            {
+                "name": get_block_attr(block, "display_name", ""),
+                "description": desc,
+                "category": category,
+                "keywords": " ".join(kw) if isinstance(kw, list) else str(kw),
+                "id": (getattr(self, "_block_ids", {}).get(id(block)) or "").replace("_", " "),
+            },
+        )
+
     def search_blocks(self, blocks, category, term):
-        """Blocks matching the search box (all of them when it is empty),
-        best matches first. See palette_search for what counts as a match."""
+        """Blocks matching the search box (all of them when it is empty), best matches first."""
         if not term.strip():
             return list(blocks)
-        scored = []
-        for b in blocks:
-            desc = get_block_attr(b, "description", "") or get_block_attr(b, "block_ui_description", {}).get("description", "")
-            kw = get_block_attr(b, "keywords", []) or []
-            sc = palette_search.score(
-                term,
-                {
-                    "name": get_block_attr(b, "display_name", ""),
-                    "description": desc,
-                    "category": category,
-                    "keywords": " ".join(kw) if isinstance(kw, list) else str(kw),
-                    "id": (getattr(self, "_block_ids", {}).get(id(b)) or "").replace("_", " "),
-                },
-            )
-            if sc > 0:
-                scored.append((sc, b))
-        return [b for _sc, b in sorted(scored, key=lambda p: -p[0])]
+        scored = [(self.block_match_score(b, category, term), b) for b in blocks]
+        return [b for sc, b in sorted(scored, key=lambda p: -p[0]) if sc > 0]
 
     def _palette_signature(self, search_term):
         """Everything that decides what the palette shows (without a search): same value = same palette."""

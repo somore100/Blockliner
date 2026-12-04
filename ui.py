@@ -17,6 +17,7 @@ from ui_import import ImportMixin
 from ui_palette import PaletteMixin
 from ui_custom_blocks import CustomBlocksMixin
 from ui_blockedit import BlockEditMixin
+from ui_blockhover import BlockHoverMixin
 from ui_layers import LayersMixin
 from ui_nodeops import NodeOpsMixin
 from ui_menus import MenusMixin
@@ -89,6 +90,7 @@ class BlocklinerUI(
     PaletteMixin,
     CustomBlocksMixin,
     BlockEditMixin,
+    BlockHoverMixin,
     LayersMixin,
     NodeOpsMixin,
     MenusMixin,
@@ -352,7 +354,8 @@ class BlocklinerUI(
         if canvas is self.palette_canvas:
             return [w.winfo_y() for w in self.palette_frame.winfo_children() if w.winfo_ismapped()]
         if getattr(self, "view_mode", None) == "node":
-            return [w.winfo_y() for w in self.workspace_frame.winfo_children() if w.winfo_ismapped()]
+            # packed rows only: the floating "+" and the drop line are placed over them
+            return [w.winfo_y() for w in self.workspace_frame.winfo_children() if w.winfo_ismapped() and w.winfo_manager() == "pack"]
         tops = []
         for item in canvas.find_all():
             if canvas.type(item) == "window" and item != getattr(self, "workspace_frame_window_id", None):
@@ -606,6 +609,7 @@ class BlocklinerUI(
 
         self._install_wheel()
         self._install_select_all()
+        self.install_block_hover()
 
         self.workspace_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         workspace_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)

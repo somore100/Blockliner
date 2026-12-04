@@ -62,6 +62,7 @@ class PaletteBlockItem(tk.Frame):
                 fg="#888888",
                 font=("Segoe UI", 8),
                 anchor="w",
+                justify=tk.LEFT,
                 wraplength=180,
             )
             self.desc_label.pack(anchor="w")
@@ -270,11 +271,29 @@ class BlockWidget(tk.Frame):
         tk.Label(line, text=f"\u2500\u2500 {title}", bg=color, fg="#000000", anchor="w", font=self._f("Segoe UI", 10, "bold")).pack(
             side=tk.LEFT, padx=(10, 4), fill=tk.X, expand=True
         )
-        cfg = {"bg": color, "fg": "#000000", "relief": tk.FLAT, "width": 2, "cursor": "hand2"}
-        tk.Button(line, text="\u25b2", font=self._f("Segoe UI", 8), command=self._move_up, **cfg).pack(side=tk.RIGHT, padx=1)
-        tk.Button(line, text="\u25bc", font=self._f("Segoe UI", 8), command=self._move_down, **cfg).pack(side=tk.RIGHT, padx=1)
-        tk.Button(line, text="\u270e", font=self._f("Segoe UI", 10), command=self._edit, **cfg).pack(side=tk.RIGHT, padx=2)
-        tk.Button(line, text="\u2715", font=self._f("Segoe UI", 10, "bold"), command=self._delete, **cfg).pack(side=tk.RIGHT, padx=2)
+        self._build_tools(line, color)
+
+    def _build_tools(self, bar, color):
+        """Delete, edit and move buttons. They are placed over the right end of the header only while the block is
+        hovered or selected (see sync_tools), so a column of blocks stays quiet and no name is squeezed."""
+        self.tools = tk.Frame(bar, bg=color)
+        cfg = {"bg": color, "fg": "#000000", "relief": tk.FLAT, "highlightthickness": 0, "width": 2, "cursor": "hand2"}
+        tk.Button(self.tools, text="\u25b2", font=self._f("Segoe UI", 8), command=self._move_up, **cfg).pack(side=tk.RIGHT, padx=1)
+        tk.Button(self.tools, text="\u25bc", font=self._f("Segoe UI", 8), command=self._move_down, **cfg).pack(side=tk.RIGHT, padx=1)
+        tk.Button(self.tools, text="\u270e", font=self._f("Segoe UI", 10), command=self._edit, **cfg).pack(side=tk.RIGHT, padx=2)
+        tk.Button(self.tools, text="\u2715", font=self._f("Segoe UI", 10, "bold"), command=self._delete, **cfg).pack(side=tk.RIGHT, padx=2)
+
+    def sync_tools(self):
+        tools = getattr(self, "tools", None)
+        if tools is None:
+            return
+        hovered = getattr(self.app, "is_block_hovered", None)
+        selected = getattr(self.app, "is_block_selected", None)
+        if (hovered and hovered(self)) or (selected and selected(self.index, self.container_list)):
+            tools.place(relx=1.0, rely=0.5, x=-4, anchor="e")
+            tools.lift()
+        else:
+            tools.place_forget()
 
     def create_widgets(self):
         if get_block_attr(self.block_module, "style", None) == "divider":
@@ -300,6 +319,7 @@ class BlockWidget(tk.Frame):
             bg=self.category_color,
             fg="#000000",
             relief=tk.FLAT,
+            highlightthickness=0,
             width=2,
             cursor="hand2",
             command=self.toggle_collapsed,
@@ -331,13 +351,7 @@ class BlockWidget(tk.Frame):
         else:
             name_label.config(text=f'{prefix}{base_name}', font=self._f("Segoe UI", 10, "bold"))
 
-        # Control buttons
-        btn_config = {"bg": self.category_color, "fg": "#000000", "relief": tk.FLAT, "width": 2, "cursor": "hand2"}
-
-        tk.Button(header, text="▲", font=self._f("Segoe UI", 8), command=self._move_up, **btn_config).pack(side=tk.RIGHT, padx=1)
-        tk.Button(header, text="▼", font=self._f("Segoe UI", 8), command=self._move_down, **btn_config).pack(side=tk.RIGHT, padx=1)
-        tk.Button(header, text="✎", font=self._f("Segoe UI", 10), command=self._edit, **btn_config).pack(side=tk.RIGHT, padx=2)
-        tk.Button(header, text="✕", font=self._f("Segoe UI", 10, "bold"), command=self._delete, **btn_config).pack(side=tk.RIGHT, padx=2)
+        self._build_tools(header, self.category_color)
 
         if self.is_collapsed:
             return
@@ -434,13 +448,20 @@ class BlockWidget(tk.Frame):
 
     def on_hover(self, event):
         self.configure(bg=BLOCK_HOVER, highlightbackground=self.category_color, highlightthickness=3)
+        schedule = getattr(self.app, "schedule_block_hover", None)
+        if schedule:
+            schedule()
 
     def on_leave(self, event):
         self.configure(bg=BLOCK_BG, highlightbackground=DARK_BORDER, highlightthickness=3)
         self.refresh_selection_border()
+        schedule = getattr(self.app, "schedule_block_hover", None)
+        if schedule and event is not None:
+            schedule()  # the pointer may have left the window, where no motion event follows
 
     def refresh_selection_border(self):
         """Cyan outline while this block is the selected one."""
+        self.sync_tools()
         selected = getattr(self.app, "is_block_selected", None)
         if selected and selected(self.index, self.container_list):
             self.configure(highlightbackground="#00e5ff", highlightthickness=3)

@@ -237,7 +237,7 @@ def main():
         m = app.build_node_menu("a1")
         e = entries(m)
         check(
-            "node menu: Open, Ignore, Skip, Freeze, Rename, Set order, Make a function, Save as template, Move to, sep, Delete",
+            "node menu: Open, Ignore, Skip, Freeze, Rename, Copy id, Set order, Make a function, Save as template, Move to, sep, Delete",
             [x[0] for x in e]
             == [
                 "Open",
@@ -245,6 +245,7 @@ def main():
                 "Skip",
                 "Freeze (protect from edits)",
                 "Rename\u2026",
+                "Copy id (a1)",
                 "Set order\u2026",
                 "Make this node a function\u2026",
                 "Save as node template\u2026",
@@ -254,7 +255,7 @@ def main():
             ],
         )
         check("normal node: all enabled", all(s == "normal" for l, s in e if l != "-"))
-        ml = entries(m.nametowidget(m.entrycget(8, "menu")))
+        ml = entries(m.nametowidget(m.entrycget(9, "menu")))
         check("Move to lists the category", [l for l, _ in ml] == ["Folder"])
         lm = entries(app.build_node_menu("L3"))
         d = dict(lm)
@@ -271,10 +272,10 @@ def main():
         stub_ask("Zed")
         m.invoke(4)
         check("menu Rename entry runs the rename", alpha["name"] == "Zed")
-        m.nametowidget(m.entrycget(8, "menu")).invoke(0)
+        m.nametowidget(m.entrycget(9, "menu")).invoke(0)
         check("menu Move-to entry moves the node", alpha in folder["child_nodes"])
         stub_yes(True)
-        app.build_node_menu("b1").invoke(10)
+        app.build_node_menu("b1").invoke(11)
         check("menu Delete entry deletes (after confirm)", find_node_by_id(tab["nodes"], "b1") is None)
         opened = []
         real_open = app.open_node

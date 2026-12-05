@@ -448,6 +448,7 @@ class MenusMixin:
                 command=lambda: self.toggle_freeze_node(node_id),
             )
         menu.add_command(label="Rename\u2026", state=off, command=lambda: self.rename_node_dialog(node_id))
+        menu.add_command(label=f"Copy id ({node_id})", command=lambda: self.copy_node_id(node_id))
         if node.get("kind", "function") == "function":
             menu.add_command(label="Set order\u2026", state=off, command=lambda: self.set_node_order_dialog(node_id))
         if node.get("kind", "function") == "function" and node_function.why_not(node, tab.get("language") or self.current_language) is None:

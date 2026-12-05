@@ -6,7 +6,7 @@ import uuid
 import doc_types
 import ui_node
 from editors import EditorContext
-from nodes_model import find_node_by_id, make_node, next_order, normalize_orders
+from nodes_model import find_node_by_id, is_protected, make_node, next_order, normalize_orders
 from ui_common import (
     BLOCK_CHUNK,
     DARK_ACCENT,
@@ -81,6 +81,7 @@ class LayersMixin:
     def refresh_breadcrumb(self):
         for widget in self.crumb_bar.winfo_children():
             widget.destroy()
+        self.show_node_identity()  # packed first (from the right), so a long trail can't push it out
         segs = self.breadcrumb_segments()
         for i, (label, action) in enumerate(segs):
             if i:
@@ -93,6 +94,50 @@ class LayersMixin:
                 b.bind("<Button-1>", lambda e, a=action: a())
                 b.bind("<Enter>", lambda e, w=b: w.config(fg=DARK_ACCENT))
                 b.bind("<Leave>", lambda e, w=b: w.config(fg=DARK_FG))
+
+    def show_node_identity(self):
+        """Blocks layer, right end of the trail: the open node's run order (click to change it) and its id (click to
+        copy it). Nothing when several nodes are open together."""
+        self.node_order_label = self.node_id_label = None
+        if self.view_mode != "node" or not getattr(self, "tabs", None) or self.multi_crumb():
+            return
+        tab = self.tabs[self.active_tab_index]
+        node = self.get_active_node(tab)
+        style = {"bg": DARK_PANEL, "font": ("Segoe UI", 9), "padx": 6}
+        ident = tk.Label(self.crumb_bar, text=f"id {node['id']}", fg="#9a9a9a", cursor="hand2", **style)
+        ident.pack(side=tk.RIGHT, padx=(0, 4))
+        ident.bind("<Button-1>", lambda e, w=ident, nid=node["id"]: self.copy_node_id(nid, w))
+        ident.bind("<Enter>", lambda e, w=ident: w.config(fg=DARK_ACCENT))
+        ident.bind("<Leave>", lambda e, w=ident: w.config(fg="#9a9a9a"))
+        self.node_id_label = ident
+        if node.get("kind", "function") != "function":
+            return
+        normalize_orders(tab["nodes"])
+        value = node.get("order")
+        fixed = is_protected(node)
+        text = ("\u25b6?" if value is None else f"\u25b6{value}") + (" \U0001f512" if fixed else "")
+        order = tk.Label(self.crumb_bar, text=f"run order {text}", fg="#ff6b6b" if value is None else DARK_FG, **style)
+        order.pack(side=tk.RIGHT)
+        if not fixed:
+            order.config(cursor="hand2")
+            order.bind("<Button-1>", lambda e, nid=node["id"]: self.set_node_order_dialog(nid))
+            order.bind("<Enter>", lambda e, w=order: w.config(fg=DARK_ACCENT))
+            order.bind("<Leave>", lambda e, w=order, c=order.cget("fg"): w.config(fg=c))
+        self.node_order_label = order
+
+    def copy_node_id(self, node_id, label=None):
+        """Put a node's id on the clipboard; `label` says so for a moment."""
+        self.clipboard_clear()
+        self.clipboard_append(node_id)
+        if label is None:
+            return
+
+        def restore():
+            if label.winfo_exists():
+                label.config(text=f"id {node_id}")
+
+        label.config(text="id copied")
+        self.after(1200, restore)
 
     def refresh_node_nav(self):
         """Rebuild the node navigation controls in the workspace header -

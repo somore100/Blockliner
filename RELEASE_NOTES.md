@@ -1,4 +1,5 @@
 ## Next
+- README: how a project is split (file, node, block, markers) and how Run works, including why a run can fail (Blockliner's own Python environment, which file starts) and that custom per-project run commands are not built yet.
 - README: a "How does the app work?" section explaining that the layers sit on top of your source code (two ways to work: from blocks, or following a folder of real files).
 - The Blocks layer now shows the open node's **run order** and **id** at the right end of the trail: click the order to change it (locked and frozen nodes show a padlock), click the id to copy it. The node right-click menu also has **Copy id**.
 - Blocks layer: a small **+** sits on the gap above or below the block under the pointer; click it, type, press Enter and the block goes right there (also inside bodies, and "+ Add Block" uses the same search box). A block's delete, edit and move buttons now show only on the hovered or selected block. Fixed: those buttons were cut off at the right edge in a narrow workspace, and wrapped palette descriptions were centred.

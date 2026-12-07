@@ -66,6 +66,44 @@ You choose **File > Follow a Folder** to work on files that already exist. Nodes
 
 **The layers are built from the code, not stored next to it.** Wires between nodes are worked out from the calls and variables in the code, so the graph and the code can't drift apart; deleting a wire deletes the call it stood for. The code panel is editable, and typing there turns back into blocks.
 
+### How a project is split
+
+Big to small: **a file holds nodes, a node holds blocks, and a block is one line of code.** (The app shows the same picture in its **How it fits** window, next to the layer buttons.)
+
+| Level | What it is | Example |
+|---|---|---|
+| **File** | One program in one language. A project holds one or more files. | `entry.py` |
+| **Node** | A batch of code that does one job, like asking the age or checking it. Nodes run in order; wires show how they connect. | `ask_age`, `check_age`, `goodbye` |
+| **Block** | One line of code. A block like `if` can hold more blocks inside it. | `age = int(input('Age? '))` |
+
+In the Code layer, the grey marker lines remember where each node starts and ends:
+
+```python
+# $$$blockliner:node:ask_age$$$ start
+age = int(input('Age? '))
+# $$$blockliner:node:ask_age$$$ end
+# $$$blockliner:node:check_age$$$ start
+if age > 18:
+    print("allow entry")
+else:
+    print("too young")
+# $$$blockliner:node:check_age$$$ end
+# $$$blockliner:node:goodbye$$$ start
+print("bye")
+# $$$blockliner:node:goodbye$$$ end
+```
+
+A file with no markers (one you wrote yourself, or one you followed from a folder) is split by its structure instead: each top-level function or class becomes a node, and the loose statements between them are grouped.
+
+### How Run works, and why a run can fail
+
+**Run** starts your code with a program on your computer, in its own process (with Stop and an input box). It is a convenience for trying things, not a copy of your project's own start-up routine, so these can go wrong:
+
+- **Python** runs in a virtual environment that Blockliner keeps for itself (in its data folder), not in your project's `venv`. A package you installed only in your own environment may be "missing"; Blockliner can install what a project needs there (ask first, install automatically or never, in Settings). The Python it starts from is the **Python command** in Settings.
+- **Which file starts.** A single-file run starts that file. **Run > Run Whole Project** puts every Python file of the project side by side and starts the one that is open, so a project whose real entry point is `main.py` or `gui.py` only runs right when that file is the open one.
+- **Other languages** use their own tools (see [Supported languages](#supported-languages)), compile first when needed, and say what to install when a tool is missing. The C++ compiler can be chosen in Settings.
+- **Not supported yet:** a *custom run command* per project, such as `source venv/bin/activate && python gui.py`, a chosen start file, arguments or environment variables. Until then, use **File > Export** and start the program from your own terminal the way you normally do; it is on the [roadmap](#roadmap).
+
 **What this is not.** Blockliner is not a full code editor: you can edit the code in its Code layer, but for heavy text editing you will still want your own editor, and Blockliner follows along. Following a folder uses the same path for every language, but Python gets the most real blocks (typed code snaps into structured blocks only for Python); in the other languages more code stays as raw blocks. See [Known limitations](#known-limitations). It is beta software: keep backups of anything you care about.
 
 ## What it is, and what it isn't
@@ -247,6 +285,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - [x] Team editing, phase B: presence (who has which node open or is editing it, with the starting line)
 - [ ] Source-first mode, later: more languages, renames outside the followed folder
 - [ ] Per-language program skeletons so C, Go and Rust output compiles
+- [ ] A custom run command per project (your own venv, which file starts, arguments), instead of only Blockliner's own run environment
 - [ ] Calmer zoom on the Nodes layer: node boxes visibly resize as you zoom, which gets distracting with many nodes
 - [ ] More blocks for every language (the palettes are still small)
 - [ ] Testing and polish on Windows and macOS (the author develops on Linux)

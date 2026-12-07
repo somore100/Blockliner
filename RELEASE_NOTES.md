@@ -1,4 +1,5 @@
 ## Next
+- **Run > Run Command...** saves your own run command with the project (`source venv/bin/activate && python gui.py`, `venv/bin/python main.py --debug`, `npm start`, optional folder), and **Run > Run with Project Command** runs it in the output window. It runs in the named folder, else the followed folder, else a temporary folder with the project's files; `BLOCKLINER_PROJECT_DIR` and `BLOCKLINER_RUN_DIR` are set. A command that came inside a project file asks for your OK before its first run on this computer.
 - README: how a project is split (file, node, block, markers) and how Run works, including why a run can fail (Blockliner's own Python environment, which file starts) and that custom per-project run commands are not built yet.
 - README: a "How does the app work?" section explaining that the layers sit on top of your source code (two ways to work: from blocks, or following a folder of real files).
 - The Blocks layer now shows the open node's **run order** and **id** at the right end of the trail: click the order to change it (locked and frozen nodes show a padlock), click the id to copy it. The node right-click menu also has **Copy id**.

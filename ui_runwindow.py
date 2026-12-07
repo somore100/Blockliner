@@ -24,8 +24,9 @@ def env_folder():
 class RunView:
     """One output window and the run behind it."""
 
-    def __init__(self, app, get_code, python_command, cwd=None, get_project=None):
+    def __init__(self, app, get_code, python_command, cwd=None, get_project=None, get_command=None):
         self.app = app
+        self.get_command = get_command  # the project's own run command: () -> (spec, error), see ui_runconfig
         self.get_code = get_code
         self.get_project = get_project  # whole-project run: () -> (files, entry), or None for one file
         self.python_command = python_command
@@ -88,6 +89,10 @@ class RunView:
         self.begin()
 
     def _title(self):
+        if self.get_command is not None:
+            import run_config
+
+            return "Program Output - " + run_config.summary(self.app.project_run_config())
         if self.get_project is not None:
             files, entry = self.get_project()
             if files:
@@ -115,7 +120,37 @@ class RunView:
         )
 
     # ---- the run -----------------------------------------------------------------------
+    def begin_command(self, retry=False):
+        """Start the project's own command (see ui_runconfig); nothing here is Python-specific."""
+        spec, why = self.get_command()
+        self._add("\n— running again —\n" if retry else "", "note")
+        if not retry:
+            self._clear()
+        self.err_text = ""
+        self.got_output = False
+        self.ran_code = None
+        if spec is None:
+            self._add(f"❌ {why}\n", "err")
+            self._state(False, "Could not start")
+            return
+        self._add(f"$ {spec['command']}\n{spec.get('note', '')}", "note")
+        self.run = program_runner.ProgramRun(
+            "", self.python_command, cwd=spec["cwd"], files=spec["files"], command=spec["command"], env=spec["env"]
+        )
+        try:
+            self.run.start()
+        except program_runner.RunnerError as e:
+            self.run = None
+            self._add(f"❌ {e}\n", "err")
+            self._state(False, "Could not start")
+            return
+        self._state(True, "Running…")
+        self.entry.focus_set()
+        self.job = self.win.after(TICK_MS, self.tick)
+
     def begin(self, retry=False, skip_reqs=False):
+        if self.get_command is not None:
+            return self.begin_command(retry)
         if not retry and not skip_reqs and self.check_requirements():
             return  # the project's packages are being looked at; begin() comes back
         files, entry = self.get_project() if self.get_project is not None else (None, None)
@@ -214,7 +249,7 @@ class RunView:
         run.cleanup()
         self.run = None
         self._state(False, label)
-        if code != 0 and not run.stopped:
+        if code != 0 and not run.stopped and self.get_command is None:
             if not self.offer_install():
                 self.offer_syntax_fix()
 

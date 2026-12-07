@@ -102,7 +102,7 @@ A file with no markers (one you wrote yourself, or one you followed from a folde
 - **Python** runs in a virtual environment that Blockliner keeps for itself (in its data folder), not in your project's `venv`. A package you installed only in your own environment may be "missing"; Blockliner can install what a project needs there (ask first, install automatically or never, in Settings). The Python it starts from is the **Python command** in Settings.
 - **Which file starts.** A single-file run starts that file. **Run > Run Whole Project** puts every Python file of the project side by side and starts the one that is open, so a project whose real entry point is `main.py` or `gui.py` only runs right when that file is the open one.
 - **Other languages** use their own tools (see [Supported languages](#supported-languages)), compile first when needed, and say what to install when a tool is missing. The C++ compiler can be chosen in Settings.
-- **Not supported yet:** a *custom run command* per project, such as `source venv/bin/activate && python gui.py`, a chosen start file, arguments or environment variables. Until then, use **File > Export** and start the program from your own terminal the way you normally do; it is on the [roadmap](#roadmap).
+- **Your own run command:** **Run > Run Command...** saves a command with the project, such as `source venv/bin/activate && python gui.py` or `venv/bin/python main.py --debug`, and **Run > Run with Project Command** runs it in the usual output window (Stop and an input box work). It runs through bash (cmd on Windows), in the folder you name, else in the followed folder, else in a temporary folder holding the project's generated files side by side; `BLOCKLINER_PROJECT_DIR` points at the folder the project is saved in. Because the command is saved in the project file, a command that came with a file you opened asks for your OK before it first runs on this computer.
 
 **What this is not.** Blockliner is not a full code editor: you can edit the code in its Code layer, but for heavy text editing you will still want your own editor, and Blockliner follows along. Following a folder uses the same path for every language, but Python gets the most real blocks (typed code snaps into structured blocks only for Python); in the other languages more code stays as raw blocks. See [Known limitations](#known-limitations). It is beta software: keep backups of anything you care about.
 
@@ -285,7 +285,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - [x] Team editing, phase B: presence (who has which node open or is editing it, with the starting line)
 - [ ] Source-first mode, later: more languages, renames outside the followed folder
 - [ ] Per-language program skeletons so C, Go and Rust output compiles
-- [ ] A custom run command per project (your own venv, which file starts, arguments), instead of only Blockliner's own run environment
+- [x] A custom run command per project (your own venv, which file starts, arguments), instead of only Blockliner's own run environment
 - [ ] Calmer zoom on the Nodes layer: node boxes visibly resize as you zoom, which gets distracting with many nodes
 - [ ] More blocks for every language (the palettes are still small)
 - [ ] Testing and polish on Windows and macOS (the author develops on Linux)

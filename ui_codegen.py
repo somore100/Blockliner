@@ -678,7 +678,9 @@ class CodegenMixin:
                 return False
             if newer:
                 ws["newer_ok"] = (filepath, newer)  # asked once per file
-            text = project_file.dumps_workspace(ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"))
+            text = project_file.dumps_workspace(
+                ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"), ws.get("run_config")
+            )
             safe_write.write_text_atomic(filepath, text, keep_backup=True)
 
             ws["filepath"] = filepath
@@ -734,6 +736,7 @@ class CodegenMixin:
                             "filepath": filename,
                             "groups": project_file.parse_workspace_groups(project_data),
                             "requirements": project_file.parse_workspace_requirements(project_data),
+                            "run_config": project_file.parse_workspace_run_config(project_data),
                         }
                     )
                     self._show_active_file("files")
@@ -745,6 +748,7 @@ class CodegenMixin:
                         active_index=active_index,
                         groups=project_file.parse_workspace_groups(project_data),
                         requirements=project_file.parse_workspace_requirements(project_data),
+                        run_config=project_file.parse_workspace_run_config(project_data),
                     )
                 msg = f"Project loaded from:\n{filename}"
                 if notes:

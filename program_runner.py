@@ -69,7 +69,11 @@ def find_python(command):
 
 
 class ProgramRun:
-    def __init__(self, source, python_command="python3", cwd=None, queue_size=2000, exe=None, files=None, entry=None):
+    def __init__(
+        self, source, python_command="python3", cwd=None, queue_size=2000, exe=None, files=None, entry=None, command=None, env=None
+    ):
+        self.command = command  # a project's own run command: runs through the shell instead of Blockliner's Python
+        self.env = env  # its environment (run_config.environment)
         self.source = source
         self.files = files  # {relative path: code} for a whole project; `entry` starts it
         self.entry = entry
@@ -87,6 +91,8 @@ class ProgramRun:
 
     # ---- starting ------------------------------------------------------------------
     def start(self):
+        if self.command:
+            return self._start_command()
         exe = self.exe or find_python(self.python_command)
         if exe is None:
             raise RunnerError(
@@ -135,6 +141,52 @@ class ProgramRun:
         threading.Thread(target=self._wait, daemon=True).start()
         return self
 
+    def _start_command(self):
+        """The project's own command, through the shell, in `cwd` (a folder it names) or else in a temp folder holding
+        `files`. Never writes into a folder it was given; only its own temp folder is removed afterwards."""
+        import run_config
+
+        if self.cwd is None and not self.files:
+            raise RunnerError("There is no folder to run the command in.")
+        if self.files:
+            self.folder = tempfile.mkdtemp(prefix="blockliner_run_")
+            for rel, text in self.files.items():
+                target = os.path.join(self.folder, *rel.split("/"))
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "w", encoding="utf-8") as f:
+                    f.write(text)
+        run_dir = self.cwd or self.folder
+        env = self.env if self.env is not None else run_config.environment(os.environ, "", run_dir)
+        env = dict(env, BLOCKLINER_RUN_DIR=run_dir)
+        kwargs = {}
+        if os.name == "nt":
+            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        else:
+            kwargs["start_new_session"] = True
+        try:
+            self.proc = subprocess.Popen(
+                run_config.shell_argv(self.command),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                cwd=run_dir,
+                env=env,
+                bufsize=0,
+                **kwargs,
+            )
+        except OSError as e:
+            self.cleanup()
+            raise RunnerError(f"Could not start the command: {e}")
+        _ACTIVE.add(self)
+        self._readers = [
+            threading.Thread(target=self._pump, args=(self.proc.stdout, "out"), daemon=True),
+            threading.Thread(target=self._pump, args=(self.proc.stderr, "err"), daemon=True),
+        ]
+        for t in self._readers:
+            t.start()
+        threading.Thread(target=self._wait, daemon=True).start()
+        return self
+
     # ---- reading -------------------------------------------------------------------
     def _put(self, item):
         while not self._closed:
@@ -153,7 +205,9 @@ class ProgramRun:
                 if not data:
                     break
                 text = decoder.decode(data)
-                if text and self.path:
+                if text and self.command:
+                    text = text.replace(self.folder + os.sep, "") if self.folder else text
+                elif text and self.path:
                     if self.files:  # a project: tracebacks name the project's own files
                         text = text.replace(self.folder + os.sep, "") if self.folder else text
                     else:

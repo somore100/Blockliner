@@ -185,6 +185,8 @@ DEFAULT_SETTINGS = {
     # The one-time "modifying raw code" warning has been shown.
     "code_edit_warned": False,
     "python_command": "python3",
+    # Fingerprints of project run commands the user allowed on this computer (see run_config.py).
+    "run_command_ok": [],
     # A run that dies on a missing package: "ask" before installing it, "always" install, or "never".
     "auto_install_deps": "ask",
     "cpp_compiler": "g++",

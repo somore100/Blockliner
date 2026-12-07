@@ -25,7 +25,8 @@
   <a href="#screenshots">Screenshots</a> ·
   <a href="#download">Download</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#how-it-works">How it works</a> ·
+  <a href="#how-does-the-app-work">How the app works</a> ·
+  <a href="#how-it-works">Layers and wires</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#supported-languages">Languages</a> ·
   <a href="#status">Status</a> ·
@@ -38,6 +39,34 @@
 Blockliner is a desktop **visual programming IDE** (Python + Tkinter) that combines **block-based programming**, **node-based programming** and **multi-language source code generation**, for people who want the structure of visual programming without giving up real code. You assemble logic from blocks, group it into **nodes**, and connect nodes with **wires**. Blockliner generates ordinary, properly formatted source files, and you can read, edit and export that code at any time.
 
 It exists to fix one problem: **remembering exact syntax**. Most block tools are made for teaching and stop at small programs. Blockliner is aimed at real projects: many files, many languages, and a way out to plain code whenever you want one.
+
+## How does the app work?
+
+**Blockliner is not a separate editor that hands you a generated file at the end.** It is a visual layer on top of your source code, the way an editor like VS Code works on files in a folder: the code is the real thing, and the Files, Nodes, Blocks and Code layers are different ways of looking at and changing it.
+
+```
+ your source files (.py, .js, .go, .rs, ...)
+        │  split into nodes: each function, class, or run of loose code is one node
+        ▼
+ nodes ──► blocks inside each node ──► the four layers you see
+        ▲                                   │
+        └──── an edit is written back ◄─────┘   (as code, in the same place)
+```
+
+**Two ways to work, one model:**
+
+| | Start from blocks | Follow a folder (source-first) |
+|---|---|---|
+| Where the truth lives | the Blockliner project file | your real source files on disk |
+| Where the code comes from | generated from your blocks | the files themselves |
+| Edit in another editor, or let an AI tool edit | picked up when you re-import | picked up live: the layers refresh by themselves |
+| Edit a block | the code panel updates | the edit is written into that node's lines in the file (opt-in) |
+
+You choose **File > Follow a Folder** to work on files that already exist. Nodes are created automatically from each file; renamed functions keep their place on the canvas. With write-back turned on, Blockliner changes only the node you edited, writes atomically, and never writes over a file that another program changed first (it asks: keep mine, take theirs, or save mine as a copy). A line Blockliner doesn't recognise stays a Raw Code block holding its exact text, so reading a file and writing it back changes nothing. More detail in [docs/source-first-mode.md](docs/source-first-mode.md).
+
+**The layers are built from the code, not stored next to it.** Wires between nodes are worked out from the calls and variables in the code, so the graph and the code can't drift apart; deleting a wire deletes the call it stood for. The code panel is editable, and typing there turns back into blocks.
+
+**What this is not.** Blockliner is not a full code editor: you can edit the code in its Code layer, but for heavy text editing you will still want your own editor, and Blockliner follows along. Following a folder uses the same path for every language, but Python gets the most real blocks (typed code snaps into structured blocks only for Python); in the other languages more code stays as raw blocks. See [Known limitations](#known-limitations). It is beta software: keep backups of anything you care about.
 
 ## What it is, and what it isn't
 

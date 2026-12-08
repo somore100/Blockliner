@@ -302,3 +302,12 @@ No dates are promised (one developer, tested on Linux); this is the order the wo
 4. **Follow a Folder** reads these kinds (it already splits by language); a folder with `README.md`, `config.json` and `build.sh` then shows all three beside the code.
 5. YAML/TOML, SQL, HTML/CSS as further packs once the first four prove the "pack without Run" path.
 Everything here goes through `languages/<name>/manifest.json` (see docs/language-packs.md); the engine changes are limited to: files with no Run, a "check" recipe, and a splitter per kind for Follow a Folder.
+
+## What would make this 3.0 (versioning rule)
+No date is promised for 3.0. Anything that only adds (new blocks, languages, file kinds, menus, fixes) ships as 2.x (2.9.1, 2.10, ...), even if it is big.
+Use **3.0.0** when something breaks compatibility or changes what Blockliner is:
+1. The library/project layer lands together with a changed project file format (projects referencing each other); old files may need converting.
+2. The UI toolkit or rendering changes (Kivy, mobile, web) so Tk is no longer the foundation.
+3. The extension API breaks existing extensions (for example mandatory permissions or a sandbox).
+Not reasons for 3.0 on their own: plain text, Markdown, JSON and shell files (see "Other languages and non-code files"); they should open old projects unchanged.
+Within 2.x a project file written by a newer 2.x must still open in an older one, ignoring what it does not know (as `run_config` already is).

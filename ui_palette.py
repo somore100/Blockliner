@@ -46,7 +46,7 @@ from ui_common import (
 from ui_widgets import PaletteBlockItem
 
 
-SETTINGS_SECTION_ORDER = ("General", "Languages", "Block palette", "Canvas", "Code panel", "Running code", "Files", "Shortcuts")
+SETTINGS_SECTION_ORDER = ("General", "Languages", "Block palette", "Canvas", "Code panel", "Running code", "Files", "Shortcuts", "Help")
 
 
 class PaletteMixin:
@@ -1089,6 +1089,48 @@ class PaletteMixin:
         add_help(
             "Click a shortcut, then press the new keys (a combo like Ctrl+Alt+K works too). It saves right away. Plain letters aren't allowed; arrows and F-keys are, and they pause while you type in a text box."
         )
+
+        section("Help")
+        tk.Label(cur[0], text="How Blockliner works", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w").pack(
+            fill=tk.X, pady=(14, 2)
+        )
+        add_help(
+            "Blockliner sits on top of your source code: a file holds nodes, a node holds blocks, and a block is one line of code. "
+            "The layers (Files, Nodes, Blocks, Code) are different views of the same code, and in a followed folder they edit your real files."
+        )
+
+        def open_over_settings(make):
+            """Open a help window on top of this dialog (which holds the input grab) and come back to it afterwards."""
+            child = make()
+            if child is not None and child.winfo_exists():
+                safe_grab_set(child)
+                dialog.wait_window(child)
+                if dialog.winfo_exists():
+                    safe_grab_set(dialog)
+
+        def leave_for_tour():
+            dialog.destroy()  # the tour draws over the main window, which Settings holds the input grab on
+            self.after(100, self.start_tour)
+
+        for text, make in (
+            ("How is a project built?", self.show_structure_help),
+            ("Take the tour (closes Settings)", None),
+            ("About Blockliner", self.show_about),
+        ):
+            tk.Button(
+                cur[0],
+                text=text,
+                command=(lambda m=make: open_over_settings(m)) if make else leave_for_tour,
+                bg=DARK_BG,
+                fg=DARK_FG,
+                relief=tk.FLAT,
+                cursor="hand2",
+                anchor="w",
+                padx=12,
+                pady=4,
+                font=("Segoe UI", 10),
+            ).pack(fill=tk.X, pady=2)
+        add_help("These are also in the Help menu and the command palette (Ctrl+Shift+P).")
 
         # --- Save / Cancel ---
         btn_frame = tk.Frame(dialog, bg=DARK_PANEL)

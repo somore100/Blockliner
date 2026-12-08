@@ -68,7 +68,7 @@ You choose **File > Follow a Folder** to work on files that already exist. Nodes
 
 ### How a project is split
 
-Big to small: **a file holds nodes, a node holds blocks, and a block is one line of code.** (The app shows the same picture in its **How it fits** window, next to the layer buttons.)
+Big to small: **a file holds nodes, a node holds blocks, and a block is one line of code.** (The app shows the same picture in **Settings > Help > How is a project built?**, also in the Help menu.)
 
 | Level | What it is | Example |
 |---|---|---|
@@ -302,7 +302,8 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - [ ] Full "open an existing project" conversion into nodes and blocks (the first step is source-first mode)
 - [ ] More languages able to run inside the app
 - [ ] Block descriptions that show the real generated syntax
-- [ ] Non-code files (Markdown, JSON, text) inside a project
+- [ ] Non-code files inside a project, in order: plain text and Markdown, then JSON, then shell scripts and terminal commands for Unix and Windows (see [the plan](docs/backlog.md#other-languages-and-non-code-files-order-not-dates))
+- [ ] A layer above the project: connect several projects into a library ([idea](docs/backlog.md#a-layer-above-the-project-library-idea))
 - [ ] A "push to git" button
 - [ ] A faster interface: rewrite the UI layer in a faster language or toolkit (big; the pure Python core would stay)
 - [ ] A web version (no mobile app is planned)

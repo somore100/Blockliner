@@ -169,7 +169,7 @@ Collected from testing; none of this is started.
   (informational). `build.yml` now has `tests` first and every build job `needs: tests`, so a tag with a red test publishes nothing.
   UNVERIFIED on GitHub: written and checked locally only (YAML parses; the runner passes everything here). The first push will show whether Tk 8.6 on
   the runners agrees with the Tk 9 the tests were written on; if a test fails only there, add it to expected_failures.txt with the reason, or fix it.
-- Built (untested on the desktop): "How it fits" button at the left of the layer bar (also Help > How is a project built?, and the command palette) opens
+- Built (untested on the desktop): "How is a project built?" (now in Settings > Help, the Help menu and the command palette; it used to be a button on the layer bar) opens
   a window that draws a file holding nodes holding blocks, next to the code it makes (nodes shaded, marker lines grey), with a "Show me" button per layer.
   Content: structure_help.py (pure); window: ui_structure.py. Test: tests/test_structure_help.py. Possible later: link it from the tour's layers step.
 - Built (C2, saves): File > Save (Ctrl+S) saves straight to the project's file, with a small "Saved to ..." bar; a project with no file yet asks
@@ -282,3 +282,23 @@ F1-F11 are FIXED (F8 only guarded for Python: the node is not written; the gener
 
 ## Left over from the outside review
 Still open: no type check, (lint is in, ruff.toml; dependencies are pinned in constraints.txt); the dead engine/model.py and engine/markers.py (only tests use them); F12 partly done: the follow-folder walk is off the UI thread; the extension project snapshot check still runs on it (about 100 ms at 19k blocks, now at most ~10% of the time); the Nodes layer redraws every widget on each refresh; more print() calls could move to applog.
+
+## A layer above the project: library (idea)
+Today the ladder is block (a line) < node (a function or section) < file < project (a workspace: several files plus Files-layer groups, saved as one
+`.blockliner` file or a followed folder). Nothing sits above a project: two projects only meet when you copy a node or template by hand.
+Information-to-library reading: data = block, information = node, book = file, shelf = project, **library = a set of projects**.
+What would connect them (not built, in order of cost):
+1. A *library manifest* (a small JSON beside the projects: a name, the list of project paths, tags) opened with File > Open Library. Pure listing, no coupling.
+2. *Shared nodes*: a node in project A that is a reference to a node in project B (by project path + node id, which is already portable); shown with a link badge, read-only unless you open the source project.
+3. *Wires between projects* on a new "Projects" layer (the Files-layer wires, one level up): imports of one project by another, from the same import analysis that draws file wires.
+4. Search across the library (nodes by name, text and tag).
+Open question: whether a library is a folder (like Follow a Folder, one project per sub-folder) or a manifest. A folder needs no new file but cannot hold projects that live elsewhere. Start with the manifest.
+
+## Other languages and non-code files (order, not dates)
+No dates are promised (one developer, tested on Linux); this is the order the work would go in, each step usable alone.
+1. **Plain text and Markdown** as a file kind: one node per heading or paragraph group, no run, Code layer shows the text. Needs a language pack without blocks and a manifest flag `run: none`.
+2. **JSON**: nodes per top-level key, a validity check in place of Run (the pack's "run recipe" becomes a check recipe). Blocks: key, value, list, object.
+3. **Terminal commands**, two packs: `shell` (bash/sh: command, pipe, `if`, `for`, variable, `cd`, `export`) and `batch`/`powershell` for Windows. Run uses the recipe system (`bash file.sh`, `cmd /c`, `powershell -File`) and the run-command feature already built. As a lower layer a shell block could also be the body of a "run command" for a whole project (Run > Run Command... today is one typed line).
+4. **Follow a Folder** reads these kinds (it already splits by language); a folder with `README.md`, `config.json` and `build.sh` then shows all three beside the code.
+5. YAML/TOML, SQL, HTML/CSS as further packs once the first four prove the "pack without Run" path.
+Everything here goes through `languages/<name>/manifest.json` (see docs/language-packs.md); the engine changes are limited to: files with no Run, a "check" recipe, and a splitter per kind for Follow a Folder.

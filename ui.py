@@ -449,21 +449,6 @@ class BlocklinerUI(
         self.layer_bar = tk.Frame(self.tab_bar_frame, bg=DARK_PANEL)
         self.layer_bar.pack(side=tk.RIGHT, padx=(0, 6), pady=3)
         self._layer_buttons = {}
-        self.structure_btn = tk.Button(
-            self.layer_bar,
-            text="\u2754 How it fits",
-            relief=tk.FLAT,
-            cursor="hand2",
-            font=("Segoe UI", 9),
-            padx=8,
-            bd=0,
-            bg=DARK_PANEL,
-            fg="#aaaaaa",
-            activebackground=DARK_PANEL,
-            activeforeground="white",
-            command=self.show_structure_help,
-        )
-        self.structure_btn.pack(side=tk.LEFT, padx=(0, 8), fill=tk.Y)
         for key, text in (
             ("files", "\U0001f4c1 Files"),
             ("nodes", "\U0001f5c2 Nodes"),

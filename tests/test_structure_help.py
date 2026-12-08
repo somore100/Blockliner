@@ -40,12 +40,12 @@ def window():
     try:
         for _ in range(4):
             app.update()
-        check("the layer bar has a How it fits button", app.structure_btn.winfo_ismapped())
-        app.structure_btn.invoke()
+        check("the layer bar no longer carries a How it fits button", not hasattr(app, "structure_btn"))
+        app.show_structure_help()
         win = app.__dict__.get("_structure_win")
         for _ in range(4):
             app.update()
-        check("the button opens the window", win is not None and win.winfo_exists())
+        check("the Help command opens the window", win is not None and win.winfo_exists())
         texts = []
 
         def walk(w):
@@ -59,7 +59,7 @@ def window():
         walk(win)
         joined = "\n".join(texts)
         check("it shows a file, nodes and blocks", "entry.py" in joined and "check_age" in joined and 'print("allow entry")' in joined)
-        check("pressing the button again reuses the window", app.show_structure_help() is win)
+        check("opening it again reuses the window", app.show_structure_help() is win)
         goto = [b for b in [c for c in _buttons(win)] if "Nodes layer" in b.cget("text")]
         check("a Show me button exists per level", len([b for b in _buttons(win) if b.cget("text").startswith("Show me")]) == 3)
         goto[0].invoke()
@@ -67,6 +67,29 @@ def window():
             app.update()
         check("Show me goes to that layer and closes the window", app.view_mode == "file" and not win.winfo_exists())
         check("Help lists it and the palette can find it", app.command_registry.get("help.structure") is not None)
+        # Settings > Help has the same window, and leaving it does not close Settings
+        import tkinter as tk
+
+        app.settings_dialog()
+        app.update()
+        dlg = [w for w in app.winfo_children() if isinstance(w, tk.Toplevel)][-1]
+        pages = [b for b in _buttons(dlg) if b.cget("text") == "Help"]
+        check("Settings has a Help page", len(pages) == 1)
+        pages[0].invoke()
+        app.update()
+        names = [b.cget("text") for b in _buttons(dlg)]
+        check(
+            "it offers the explainer, the tour and About",
+            "How is a project built?" in names and "About Blockliner" in names and any("tour" in n for n in names),
+        )
+        app.after(
+            300,
+            lambda: [w.destroy() for w in app.winfo_children() if isinstance(w, tk.Toplevel) and w.title() == "How is a project built?"],
+        )
+        [b for b in _buttons(dlg) if b.cget("text") == "How is a project built?"][0].invoke()
+        app.update()
+        check("the explainer opened over Settings and Settings is still there", dlg.winfo_exists())
+        dlg.destroy()
     finally:
         app.destroy()
 

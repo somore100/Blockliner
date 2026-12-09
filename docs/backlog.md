@@ -314,3 +314,6 @@ Within 2.x a project file written by a newer 2.x must still open in an older one
 
 ## Nodes-layer redraw (profiled 2026-12)
 Boxes are culled to what is on screen, so a refresh stays near 50-150 ms from 25 to 600 nodes (24 boxes built, about 5 ms each). What still grows with the node count: the line check over the whole file (now memoised per line, ~95 -> ~30 ms at 250 nodes), `update_generated_code` (~45 ms at 250), `recompute_references` (~30 ms at 250). Next candidates: skip the code regeneration when no block changed, and cache references per node.
+
+## Add language: run command (idea)
+The Add language dialog writes a starter pack without a `run` recipe, so a new language (say PHP) cannot run until `manifest.json` is edited by hand. Add a field for the command (`php {file}`) and the tool names to try, and write the recipe. See docs/external-tools.md section 6.

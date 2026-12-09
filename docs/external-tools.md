@@ -62,3 +62,55 @@ extension cannot watch a file *outside* the project. Following a folder is built
 3. An Arduino run recipe with board and port settings (language pack step).
 4. `files.read` / `files.write` for extensions, with the folder the user names, so a sync extension can exist.
 5. Never: direct memory editing.
+
+## 6. Vocabulary: language, engine, extension (agreed with the author, nothing built)
+
+| Word | What it is | Where it lives | Example |
+|---|---|---|---|
+| **Language** | What you write: syntax, blocks, reverse patterns, and a *run recipe* for one file (`php {file}`, `go run {file}`) | a pack in `languages/<name>/` | Python, Go, a new PHP pack |
+| **Engine** | How a project is connected to other programs: a **connector** (talks to tools: command line, API, files, several at once) plus **knowledge** (how to read their formats, map them to code, build and run the project) | proposed: delivered as an extension, chosen per project | Blender via its command line, Arduino via `arduino-cli`, a Scratch `.sb3` decoder |
+| **Extension** | A feature of the app itself: a panel, a menu, an AI companion | `extensions/` (process-isolated) | AI assistant, Who is editing |
+
+Rules of thumb
+- A new language does **not** need an engine to run: its run recipe in `manifest.json` already says how. Today **Add language**
+  writes a starter pack *without* a `run` recipe, so it must be added by hand; a run-command field in that dialog is a
+  backlog item.
+- An engine is for what a one-file recipe cannot do: decode a foreign save format, build or run a whole project, connect
+  several programs, prepare an environment.
+- An engine may be *delivered* by an extension, but they stay separate ideas: an extension adds to Blockliner, an engine
+  describes how one project meets the outside world. Engines are **per project** (like Requirements and the run command).
+- Engines are never shipped for every tool. They are added by whoever needs them (depot), so the app does not grow with
+  every program someone wants to connect.
+
+## 7. A project declares what it needs (proposed)
+
+Most projects need nothing: languages, blocks and a run command cover them. A project that uses an engine, or a file
+format only an extension can read, lists it:
+
+```
+"needs": [ {"kind": "engine", "id": "blender-cli", "hint": "https://..."},
+           {"kind": "extension", "id": "example/sb3-decoder"} ]
+```
+
+- Stored in the **project file** (JSON, like `requirements` and `run_config`), and optionally copied into the metadata
+  block of the "with markers and layout" export so a copy opened elsewhere can say "this project needs X".
+- **Never in the source code**: the code stays clean and runs without Blockliner.
+- On open, Blockliner lists what is missing and **asks**; it never installs by itself (the same rule as the run command:
+  anything that arrives inside a project file is untrusted until the user approves it).
+- Plain exports carry no `needs`.
+
+## 8. How code is saved and imported (current state, for engine authors)
+
+Exports (File menu): plain code; with node markers (`$$$blockliner:node:<id>$$$ start/end` comment lines, flat nodes on
+re-import); with markers and layout (markers plus a commented JSON metadata block: names, kinds, nesting, canvas positions,
+per-node fingerprints). Project files (`.blockliner`) are JSON; the code is regenerated from blocks.
+
+Import: (1) markers present: nodes rebuilt from the marker pairs, metadata restores names and positions, fingerprints report
+nodes edited outside; (2) no markers: `portable.split_top_level` (one node per top-level class or function, blank-line
+groups, Python classes as header + method nodes); (3) each node's text is matched to blocks by the pack's reverse patterns,
+unmatched lines become Custom Code (about 19 % on 24 real Python files; other languages are rougher); (4) a followed folder
+keeps one node per top-level part and writes back only edited nodes.
+
+An engine's **decoder** has the same job as these importers: turn a foreign format into marked text (see
+`workflow_import.workflow_to_marked_text` for the existing example), then hand it to the normal import. That keeps one
+import path for everything.

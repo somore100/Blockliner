@@ -1,3 +1,7 @@
+## Next
+- **Markdown and Text languages** (a new "Text and data" section in the language dropdown): blocks for headings, paragraphs, lists, tasks, quotes, links, images, code fences, tables and rules (Markdown) and lines, titles, bullets, key/value (Text). They open `.md`, `.markdown` and `.txt` files by their ending, have no Run, and mark nodes with HTML comments (`<!-- ... -->`) so the markers do not show in rendered Markdown.
+- Faster redraws on the Nodes and Blocks layers: the line check remembers each line's verdict between redraws and only judges lines whose context changed (250-node file: the check went from about 95 ms to about 30 ms per redraw).
+
 ## What's new in 2.9.0
 - **Help moved out of the way**: the "How it fits" button is gone from the layer bar; the same explainer is in **Settings > Help** (with the tour and About), the Help menu and the command palette.
 - **Run > Run Command...** saves your own run command with the project (`source venv/bin/activate && python gui.py`, `venv/bin/python main.py --debug`, `npm start`, optional folder), and **Run > Run with Project Command** runs it in the output window. It runs in the named folder, else the followed folder, else a temporary folder with the project's files; `BLOCKLINER_PROJECT_DIR` and `BLOCKLINER_RUN_DIR` are set. A command that came inside a project file asks for your OK before its first run on this computer.

@@ -1,0 +1,22 @@
+{
+  "display_name": "Task Item",
+  "category": "Lists",
+  "description": "A to-do item with a box.",
+  "template": "- [[state]] [[text]]\n",
+  "params": [
+    {
+      "name": "state",
+      "type": "choice",
+      "default": "[ ]",
+      "choices": [
+        "[ ]",
+        "[x]"
+      ]
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "default": "task"
+    }
+  ]
+}

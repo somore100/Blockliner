@@ -1,0 +1,13 @@
+{
+  "display_name": "Bullet",
+  "category": "Lists",
+  "description": "A line starting with a dash.",
+  "template": "- [[text]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "item"
+    }
+  ]
+}

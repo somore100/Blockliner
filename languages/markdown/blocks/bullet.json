@@ -1,0 +1,13 @@
+{
+  "display_name": "Bullet Item",
+  "category": "Lists",
+  "description": "One bullet in a list.",
+  "template": "- [[text]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "item"
+    }
+  ]
+}

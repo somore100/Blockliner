@@ -296,7 +296,7 @@ Open question: whether a library is a folder (like Follow a Folder, one project 
 
 ## Other languages and non-code files (order, not dates)
 No dates are promised (one developer, tested on Linux); this is the order the work would go in, each step usable alone.
-1. **Plain text and Markdown** as a file kind: one node per heading or paragraph group, no run, Code layer shows the text. Needs a language pack without blocks and a manifest flag `run: none`.
+1. **(Built, 2.10: `languages/markdown`, `languages/text`, kind `text`; blocks per line, no run recipe, HTML-comment markers. Still to do: one node per heading when importing a `.md` file.)** **Plain text and Markdown** as a file kind: one node per heading or paragraph group, no run, Code layer shows the text. Needs a language pack without blocks and a manifest flag `run: none`.
 2. **JSON**: nodes per top-level key, a validity check in place of Run (the pack's "run recipe" becomes a check recipe). Blocks: key, value, list, object.
 3. **Terminal commands**, two packs: `shell` (bash/sh: command, pipe, `if`, `for`, variable, `cd`, `export`) and `batch`/`powershell` for Windows. Run uses the recipe system (`bash file.sh`, `cmd /c`, `powershell -File`) and the run-command feature already built. As a lower layer a shell block could also be the body of a "run command" for a whole project (Run > Run Command... today is one typed line).
 4. **Follow a Folder** reads these kinds (it already splits by language); a folder with `README.md`, `config.json` and `build.sh` then shows all three beside the code.
@@ -311,3 +311,6 @@ Use **3.0.0** when something breaks compatibility or changes what Blockliner is:
 3. The extension API breaks existing extensions (for example mandatory permissions or a sandbox).
 Not reasons for 3.0 on their own: plain text, Markdown, JSON and shell files (see "Other languages and non-code files"); they should open old projects unchanged.
 Within 2.x a project file written by a newer 2.x must still open in an older one, ignoring what it does not know (as `run_config` already is).
+
+## Nodes-layer redraw (profiled 2026-12)
+Boxes are culled to what is on screen, so a refresh stays near 50-150 ms from 25 to 600 nodes (24 boxes built, about 5 ms each). What still grows with the node count: the line check over the whole file (now memoised per line, ~95 -> ~30 ms at 250 nodes), `update_generated_code` (~45 ms at 250), `recompute_references` (~30 ms at 250). Next candidates: skip the code regeneration when no block changed, and cache references per node.

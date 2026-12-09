@@ -79,7 +79,7 @@ def main():
     w("main.py", PY)
     w("src/lib.rs", RS)
     w("src/util.c", C)
-    w("README.md", "# hi\n")
+    w("data.bin", "# hi\n")
     w("node_modules/x/index.js", "var a=1;\n")
     w(".git/config", "x")
     w("data.py", b"\0\1\2", "wb")
@@ -94,7 +94,7 @@ def main():
         "known types are ok with their language",
         by["main.py"]["ok"] and by["main.py"]["language"] == "python" and by["src/lib.rs"]["language"] == "rust",
     )
-    check("unknown type listed but not importable", not by["README.md"]["ok"] and by["README.md"]["reason"])
+    check("unknown type listed but not importable", not by["data.bin"]["ok"] and by["data.bin"]["reason"])
     check("binary file refused", not by["data.py"]["ok"] and "text" in by["data.py"]["reason"])
     check("too-big file refused", not by["big.py"]["ok"] and "big" in by["big.py"]["reason"])
     e2, t2 = project_scan.scan_folder(root, LANGUAGE_EXTENSIONS, max_files=2)
@@ -181,7 +181,7 @@ def main():
     dlg2.destroy()
 
     # unsupported / missing language never crash
-    check("unsupported entry imports nothing", app.import_project_file(by["README.md"], True) is None)
+    check("unsupported entry imports nothing", app.import_project_file(by["data.bin"], True) is None)
     check("cancelled folder dialog does nothing", (setattr(app, "x", 0) or True) and app.open_project_dialog(folder="") is None)
     app.destroy()
     print("\nFAILURES:", FAILURES if FAILURES else "none")

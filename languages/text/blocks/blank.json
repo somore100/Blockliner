@@ -1,0 +1,7 @@
+{
+  "display_name": "Blank Line",
+  "category": "Text",
+  "description": "An empty line.",
+  "template": "\n",
+  "params": []
+}

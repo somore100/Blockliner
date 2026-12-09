@@ -24,7 +24,7 @@ import source_merge
 import source_rename
 import source_writeback
 from nodes_model import normalize_orders
-from ui_common import LANGUAGE_EXTENSIONS
+from ui_common import FOLLOW_EXTENSIONS
 
 FOLLOW_MS = 1500
 FOLLOW_POLL_MS = 40  # how often the Tk thread checks whether the folder walk has finished
@@ -42,7 +42,7 @@ class FollowMixin:
         if path is None:
             path = filedialog.askopenfilename(
                 title="Follow a file",
-                filetypes=[("Source files", " ".join("*" + e for e in sorted(LANGUAGE_EXTENSIONS))), ("All files", "*")],
+                filetypes=[("Source files", " ".join("*" + e for e in sorted(FOLLOW_EXTENSIONS))), ("All files", "*")],
             )
         if not path:
             return 0
@@ -50,7 +50,7 @@ class FollowMixin:
         return self.follow_folder(os.path.dirname(path), write=write, only=os.path.basename(path))
 
     def _follow_snapshot(self, folder, only=None, previous=None):
-        snap = source_follow.snapshot(folder, LANGUAGE_EXTENSIONS, previous=previous)
+        snap = source_follow.snapshot(folder, FOLLOW_EXTENSIONS, previous=previous)
         if only:
             snap = {rel: v for rel, v in snap.items() if rel == only}
         return snap

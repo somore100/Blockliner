@@ -50,6 +50,16 @@ def main():
     lines = ["def helper(a, b):", "    return a", "helpr(1, 2)", "x = 5", "pritn(x)"]
     res = lc.analyse_text(lines, matchers, vocab)
     check("names defined in the text are known", res[2].state == lc.TYPO and res[2].suggestions[0][0] == "helper")
+    memo = {}
+    first = lc.analyse_text(lines, matchers, vocab, memo=memo)
+    again = lc.analyse_text(lines, matchers, vocab, memo=memo)
+    check("a memo gives the same verdicts as no memo", [(c.state, c.word) for c in first] == [(c.state, c.word) for c in res])
+    check("and a second run reuses the verdict objects", all(a is b for a, b in zip(first, again)))
+    edited = lc.analyse_text(lines[:4] + ["pritn(y)"], matchers, vocab, memo=memo)
+    check("an edited line is judged afresh, the rest reused", edited[4].state == lc.TYPO and edited[0] is first[0])
+    other = lc.analyse_text(lines, matchers, vocab | {"pritn"}, memo=memo)
+    check("a changed vocabulary drops the memo", other[4].state != lc.TYPO)
+    check("a changed threshold drops the memo", lc.analyse_text(["prnt(1)"], matchers, vocab, threshold=0.95, memo=memo)[0].state != lc.TYPO)
     check("defined variables and params are known", {"helper", "a", "b", "x"} <= lc.defined_names(lines))
     check("imports define names", {"np", "path", "os"} <= lc.defined_names(["import numpy as np", "from os import path", "import os.path"]))
     check(

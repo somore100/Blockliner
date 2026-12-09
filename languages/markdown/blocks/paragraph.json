@@ -1,0 +1,13 @@
+{
+  "display_name": "Paragraph",
+  "category": "Text",
+  "description": "A paragraph of text (a blank line follows it).",
+  "template": "[[text]]\n\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "Some text."
+    }
+  ]
+}

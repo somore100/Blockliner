@@ -271,10 +271,39 @@ def _stray_semicolon(code, text, matchers):
     return None
 
 
-def analyse_text(lines, matchers, vocab, ignored=(), threshold=DEFAULT_THRESHOLD, libs=None):
-    """One Check per line; names the text defines itself count as known."""
+MEMO_LINES = 5000  # a memo holds at most this many different lines
+
+
+def _libs_key(libs):
+    """What in `libs` can change a verdict: the qualified names and what is imported (both rebuilt as new objects every run)."""
+    if not libs:
+        return None
+    return (frozenset(libs.get("index", ())), frozenset(libs.get("imported", ())))
+
+
+def analyse_text(lines, matchers, vocab, ignored=(), threshold=DEFAULT_THRESHOLD, libs=None, memo=None):
+    """One Check per line; names the text defines itself count as known.
+
+    `memo` (a dict the caller keeps between runs) remembers each line's verdict: a line is judged again only when the
+    things its verdict depends on changed (the matchers, the known names, the ignored words, the threshold, the
+    libraries), so a redraw of a big file does not re-judge every unchanged line. A Check is never changed afterwards."""
     allowed = set(vocab) | defined_names(lines)
-    return [analyse_line(ln, matchers, allowed, ignored, threshold, libs) for ln in lines]
+    if memo is None:
+        return [analyse_line(ln, matchers, allowed, ignored, threshold, libs) for ln in lines]
+    signature = (id(matchers), len(matchers), frozenset(allowed), frozenset(ignored), threshold, _libs_key(libs))
+    if memo.get("signature") != signature or memo.get("matchers") is not matchers:
+        memo.clear()
+        memo["signature"], memo["matchers"], memo["lines"] = signature, matchers, {}
+    seen = memo["lines"]
+    if len(seen) > MEMO_LINES:
+        seen.clear()
+    out = []
+    for ln in lines:
+        check = seen.get(ln)
+        if check is None:
+            check = seen[ln] = analyse_line(ln, matchers, allowed, ignored, threshold, libs)
+        out.append(check)
+    return out
 
 
 def apply_fix(line, check, replacement):

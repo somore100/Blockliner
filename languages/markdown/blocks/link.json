@@ -1,0 +1,18 @@
+{
+  "display_name": "Link",
+  "category": "Inline",
+  "description": "A link on its own line.",
+  "template": "[[[text]]]([[url]])\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "a link"
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "default": "https://example.com"
+    }
+  ]
+}

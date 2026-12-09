@@ -1,0 +1,13 @@
+{
+  "display_name": "Line",
+  "category": "Text",
+  "description": "One line of text.",
+  "template": "[[text]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "Some text"
+    }
+  ]
+}

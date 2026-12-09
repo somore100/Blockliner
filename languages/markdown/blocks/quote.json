@@ -1,0 +1,13 @@
+{
+  "display_name": "Quote",
+  "category": "Text",
+  "description": "A quoted line.",
+  "template": "> [[text]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "A quote"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "display_name": "Key and Value",
+  "category": "Text",
+  "description": "A  name: value  line.",
+  "template": "[[key]]: [[value]]\n",
+  "params": [
+    {
+      "name": "key",
+      "type": "string",
+      "default": "name"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "value"
+    }
+  ]
+}

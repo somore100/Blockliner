@@ -1,0 +1,13 @@
+{
+  "display_name": "Raw Text",
+  "category": "Advanced",
+  "description": "Write a line exactly as it should appear.",
+  "template": "[[code]]\n",
+  "params": [
+    {
+      "name": "code",
+      "type": "expression",
+      "default": ""
+    }
+  ]
+}

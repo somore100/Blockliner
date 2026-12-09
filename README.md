@@ -132,7 +132,7 @@ A file with no markers (one you wrote yourself, or one you followed from a folde
 - **Real code, always visible.** Blocks never hide the output: the generated source is one click away, and editing it syncs back to the blocks.
 - **Not a dead end.** Anything the block library can't express stays as a *Raw Code* block, so you are never stuck.
 - **Built for more than one file.** Projects have files, files have nodes, nodes have blocks.
-- **Nine languages from one editor**, defined by plain JSON language packs you can extend.
+- **Eleven languages (nine of code, plus Markdown and plain text) from one editor**, defined by plain JSON language packs you can extend.
 - **Wires are derived, never stored.** The graph and the code can't drift apart. See [How it works](#how-it-works).
 
 ## Who it's for
@@ -228,6 +228,8 @@ In short:
 | Rust | ✅ | ✅ (compiles, then runs) | `rustc` |
 | Go | ✅ | ✅ | `go` |
 | HTML | ✅ | | nothing to run; open the file in a browser |
+| Markdown | ✅ | | nothing to run; any Markdown viewer shows it |
+| Text | ✅ | | nothing to run |
 
 "Run from the app" means Blockliner starts your own installed tool on the generated file, in a separate process with a Stop button and an input box. Blockliner does not bundle any compilers; when a tool is missing it says what to install. Run recipes for the non-Python languages are newer and have had less testing than Python's. Generated C, Go and Rust output may still need a program skeleton to compile (see the roadmap).
 
@@ -302,7 +304,8 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - [ ] Full "open an existing project" conversion into nodes and blocks (the first step is source-first mode)
 - [ ] More languages able to run inside the app
 - [ ] Block descriptions that show the real generated syntax
-- [ ] Non-code files inside a project, in order: plain text and Markdown, then JSON, then shell scripts and terminal commands for Unix and Windows (see [the plan](docs/backlog.md#other-languages-and-non-code-files-order-not-dates))
+- [x] Plain text and Markdown packs (blocks, `.md`/`.txt` open by ending, no Run)
+- [ ] More non-code files inside a project, in order: JSON, then shell scripts and terminal commands for Unix and Windows (see [the plan](docs/backlog.md#other-languages-and-non-code-files-order-not-dates))
 - [ ] A layer above the project: connect several projects into a library ([idea](docs/backlog.md#a-layer-above-the-project-library-idea))
 - [ ] A "push to git" button
 - [ ] A faster interface: rewrite the UI layer in a faster language or toolkit (big; the pure Python core would stay)

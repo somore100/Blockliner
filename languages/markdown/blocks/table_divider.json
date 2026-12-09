@@ -1,0 +1,7 @@
+{
+  "display_name": "Table Divider",
+  "category": "Structure",
+  "description": "The line under a table's header row.",
+  "template": "| --- | --- | --- |\n",
+  "params": []
+}

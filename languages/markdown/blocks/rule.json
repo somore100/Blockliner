@@ -1,0 +1,7 @@
+{
+  "display_name": "Horizontal Rule",
+  "category": "Structure",
+  "description": "A line across the page.",
+  "template": "---\n",
+  "params": []
+}

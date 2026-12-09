@@ -1,0 +1,18 @@
+{
+  "display_name": "Numbered Item",
+  "category": "Lists",
+  "description": "One item of a numbered list.",
+  "template": "[[number]]. [[text]]\n",
+  "params": [
+    {
+      "name": "number",
+      "type": "string",
+      "default": "1"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "default": "item"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "display_name": "Code Block",
+  "category": "Structure",
+  "description": "A block of code in a fenced box.",
+  "template": "```[[language]]\n[[code]]\n```\n",
+  "params": [
+    {
+      "name": "language",
+      "type": "string",
+      "default": "python"
+    },
+    {
+      "name": "code",
+      "type": "code",
+      "default": "print('hi')"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "display_name": "Title",
+  "category": "Text",
+  "description": "A line with a line of equals signs under it.",
+  "template": "[[text]]\n[[underline]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "Title"
+    },
+    {
+      "name": "underline",
+      "type": "string",
+      "default": "====="
+    }
+  ]
+}

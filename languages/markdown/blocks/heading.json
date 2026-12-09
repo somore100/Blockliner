@@ -1,0 +1,26 @@
+{
+  "display_name": "Heading",
+  "category": "Structure",
+  "description": "A title line: one # is the biggest, six are the smallest.",
+  "template": "[[level]] [[text]]\n",
+  "params": [
+    {
+      "name": "level",
+      "type": "choice",
+      "default": "#",
+      "choices": [
+        "#",
+        "##",
+        "###",
+        "####",
+        "#####",
+        "######"
+      ]
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "default": "Title"
+    }
+  ]
+}

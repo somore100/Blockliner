@@ -1,0 +1,23 @@
+{
+  "display_name": "Table Row",
+  "category": "Structure",
+  "description": "One row of a table (add a divider row after the first).",
+  "template": "| [[a]] | [[b]] | [[c]] |\n",
+  "params": [
+    {
+      "name": "a",
+      "type": "string",
+      "default": "A"
+    },
+    {
+      "name": "b",
+      "type": "string",
+      "default": "B"
+    },
+    {
+      "name": "c",
+      "type": "string",
+      "default": "C"
+    }
+  ]
+}

@@ -98,6 +98,7 @@ class LineCheckMixin:
             set(self.settings.get("code_ignored_words", [])),
             self.typo_threshold(),
             lib_info if lib_info["index"] else None,
+            memo=self.__dict__.setdefault("_lc_memo", {}),
         )
         skip = portable.protected_line_numbers(lines)
         for number, check in enumerate(checks, 1):

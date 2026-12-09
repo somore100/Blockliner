@@ -81,7 +81,7 @@ check("two unnamed results get distinct port names", np_.node_interface(fn3) == 
 # the blocks exist in every code language and write one line
 root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "languages")
 for lang in sorted(os.listdir(root)):
-    if not os.path.isdir(os.path.join(root, lang, "blocks")) or lang == "html":
+    if not os.path.isdir(os.path.join(root, lang, "blocks")) or lang in ("html", "markdown", "text"):  # no functions, so no node ports
         continue
     blocks = with_generate_code(loader.load_language_pack(os.path.join(root, lang))[1])
     o, i = blocks.get("node_output"), blocks.get("node_input")

@@ -1,0 +1,18 @@
+{
+  "display_name": "Image",
+  "category": "Inline",
+  "description": "A picture.",
+  "template": "![[[alt]]]([[path]])\n",
+  "params": [
+    {
+      "name": "alt",
+      "type": "string",
+      "default": "description"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "default": "picture.png"
+    }
+  ]
+}

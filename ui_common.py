@@ -62,7 +62,7 @@ from about_info import APP_VERSION, BUILD_NUMBER  # single source of truth: abou
 # Raw Code escape-hatch block (see make_raw_code_block_source), not a
 # full block set. python/cpp have their real block sets built on top of
 # that same starting point; the rest are ready for you to build out.
-PRESET_LANGUAGES = ["python", "cpp", "c", "csharp", "java", "javascript", "rust", "go", "html"]
+PRESET_LANGUAGES = ["python", "cpp", "c", "csharp", "java", "javascript", "rust", "go", "html", "markdown", "text"]
 
 # For Load Code File's language detection
 LANGUAGE_EXTENSIONS = {
@@ -83,7 +83,14 @@ LANGUAGE_EXTENSIONS = {
     ".go": "go",
     ".html": "html",
     ".htm": "html",
+    ".md": "markdown",
+    ".markdown": "markdown",
+    ".txt": "text",
 }
+
+# Following a folder cuts source files into nodes; documents (Markdown, text) are not followed yet, so a README or a
+# notes.txt does not turn into nodes beside your code.
+FOLLOW_EXTENSIONS = {e: lang for e, lang in LANGUAGE_EXTENSIONS.items() if lang not in ("markdown", "text")}
 
 # Dark mode color scheme
 DARK_BG = "#1e1e1e"

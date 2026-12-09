@@ -28,6 +28,8 @@ def main():
     work = tempfile.mkdtemp()
     langs = os.path.join(work, "languages")
     shutil.copytree("languages", langs)
+    for shipped_text in ("markdown", "text"):  # the shipped text packs would add headings; this test starts from code languages only
+        shutil.rmtree(os.path.join(langs, shipped_text))
     app = BlocklinerUI(initial_lang="python", languages_path=langs)
     app.save_app_settings = lambda: None
     try:

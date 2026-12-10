@@ -73,6 +73,7 @@ LANGUAGE_EXTENSIONS = {
     ".cxx": "cpp",
     ".hpp": "cpp",
     ".hh": "cpp",
+    ".ino": "cpp",  # an Arduino sketch is C++
     ".c": "c",
     ".h": "c",
     ".cs": "csharp",
@@ -137,6 +138,7 @@ NODES_USER_PATH = os.path.join(_PERSISTENT_DATA_PATH, "nodes")
 APP_SETTINGS_PATH = os.path.join(_PERSISTENT_DATA_PATH, "user_data", "app_settings.json")
 
 DEFAULT_SETTINGS = {
+    "ai": {},  # Settings > AI (ai_settings.py); the API key is NOT here, it is in the secrets file
     "default_language": "python",
     "confirm_delete": True,
     "show_notifications": True,

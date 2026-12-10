@@ -46,7 +46,7 @@ from ui_common import (
 from ui_widgets import PaletteBlockItem
 
 
-SETTINGS_SECTION_ORDER = ("General", "Languages", "Block palette", "Canvas", "Code panel", "Running code", "Files", "Shortcuts", "Help")
+SETTINGS_SECTION_ORDER = ("General", "Languages", "Block palette", "Canvas", "Code panel", "Running code", "Files", "Shortcuts", "AI", "Help")
 
 
 class PaletteMixin:
@@ -525,8 +525,15 @@ class PaletteMixin:
             if os.path.exists(os.path.join(self.languages_path, new_lang)):
                 messagebox.showwarning("Exists", f"Language '{new_lang}' already exists.", parent=dialog)
                 return
+            why = language_scaffold.run_problem(run_var.get(), ending_var.get())
+            if why:
+                messagebox.showwarning("Run command", why, parent=dialog)
+                return
+            token = comment_var.get().strip() or "#"
             try:
-                language_scaffold.write_starter(self.languages_path, new_lang)
+                language_scaffold.write_starter(
+                    self.languages_path, new_lang, token, language_scaffold.run_recipe_from(run_var.get(), ending_var.get())
+                )
             except (OSError, ValueError) as e:
                 messagebox.showerror("Could not create", str(e), parent=dialog)
                 return
@@ -541,7 +548,7 @@ class PaletteMixin:
 
         dialog = tk.Toplevel(self)
         dialog.title("Add New Language")
-        dialog.geometry("300x120")
+        dialog.geometry("420x300")
         dialog.configure(bg=DARK_PANEL)
         dialog.transient(self)
         safe_grab_set(dialog)
@@ -551,6 +558,30 @@ class PaletteMixin:
         entry = tk.Entry(dialog, bg=DARK_BG, fg=DARK_FG, font=("Segoe UI", 10))
         entry.pack(pady=5, padx=10)
         entry.focus()
+
+        # Optional: how a comment starts (node markers use it) and how a file of this language is run.
+        form = tk.Frame(dialog, bg=DARK_PANEL)
+        form.pack(fill=tk.X, padx=14)
+        comment_var, run_var, ending_var = tk.StringVar(master=dialog, value="#"), tk.StringVar(master=dialog), tk.StringVar(master=dialog)
+        for row, (text, var, width) in enumerate(
+            (("Comment starts with:", comment_var, 6), ("Run command (optional):", run_var, 24), ("File ending (optional):", ending_var, 8))
+        ):
+            tk.Label(form, text=text, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9), anchor="w").grid(row=row, column=0, sticky="w", pady=2)
+            tk.Entry(form, textvariable=var, width=width, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, font=("Consolas", 10)).grid(
+                row=row, column=1, sticky="w", padx=(6, 0), pady=2
+            )
+        tk.Label(
+            dialog,
+            text="Run command: the program and its arguments, e.g.  php {file}  (the file is added at the end if you leave {file} out). "
+            "Leave it empty and the language can't be run until you add a \"run\" recipe to its manifest.json.",
+            bg=DARK_PANEL,
+            fg="#888888",
+            font=("Segoe UI", 8),
+            wraplength=390,
+            justify=tk.LEFT,
+        ).pack(fill=tk.X, padx=14, pady=(4, 0))
+        dialog.fields = {"name": entry, "comment": comment_var, "run": run_var, "ending": ending_var}
+        dialog.create = create_language
 
         btn_frame = tk.Frame(dialog, bg=DARK_PANEL)
         btn_frame.pack(pady=10)
@@ -1090,6 +1121,21 @@ class PaletteMixin:
             "Click a shortcut, then press the new keys (a combo like Ctrl+Alt+K works too). It saves right away. Plain letters aren't allowed; arrows and F-keys are, and they pause while you type in a text box."
         )
 
+        section("AI")
+
+        def open_over_settings(make):
+            """Open a window on top of this dialog (which holds the input grab) and come back to it afterwards."""
+            child = make()
+            if child is not None and child.winfo_exists():
+                safe_grab_set(child)
+                dialog.wait_window(child)
+                if dialog.winfo_exists():
+                    safe_grab_set(dialog)
+
+        from ui_aisettings import build_ai_page
+
+        ai_apply = build_ai_page(self, cur[0], add_row, add_help, open_over_settings)
+
         section("Help")
         tk.Label(cur[0], text="How Blockliner works", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w").pack(
             fill=tk.X, pady=(14, 2)
@@ -1098,15 +1144,6 @@ class PaletteMixin:
             "Blockliner sits on top of your source code: a file holds nodes, a node holds blocks, and a block is one line of code. "
             "The layers (Files, Nodes, Blocks, Code) are different views of the same code, and in a followed folder they edit your real files."
         )
-
-        def open_over_settings(make):
-            """Open a help window on top of this dialog (which holds the input grab) and come back to it afterwards."""
-            child = make()
-            if child is not None and child.winfo_exists():
-                safe_grab_set(child)
-                dialog.wait_window(child)
-                if dialog.winfo_exists():
-                    safe_grab_set(dialog)
 
         def leave_for_tour():
             dialog.destroy()  # the tour draws over the main window, which Settings holds the input grab on
@@ -1178,6 +1215,10 @@ class PaletteMixin:
         dialog.geometry(f"700x{h}+{(dialog.winfo_screenwidth() - 700) // 2}+{max(0, (dialog.winfo_screenheight() - h) // 2 - 20)}")
 
         def on_save_close():
+            why = ai_apply()
+            if why:
+                messagebox.showwarning("AI settings", why, parent=dialog)
+                return
             chosen = [v.get() for v in key_vars.values() if v.get()]
             if len(chosen) != len(set(chosen)):
                 messagebox.showwarning("Shortcuts", "Two layers can't share the same shortcut.")

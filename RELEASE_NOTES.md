@@ -1,4 +1,7 @@
 ## Next
+- **Settings > AI**: choose a model provider (Off by default; Anthropic, an OpenAI-compatible server, or a local model such as Ollama), its address and model, how much of a project may be sent (default: only the node you are working on) and extra instructions. The API key is kept in an owner-only file in Blockliner's data folder, never in settings, projects or exports. Nothing uses these yet: they are step 0 of the AI Companion plan (docs/ai-companion.md); outside tools still connect through Tools > AI tools connection.
+- **Add language** now asks how a comment starts and, optionally, how to run the language (`php {file}` and a file ending such as `.php`), and writes the run recipe into the new pack, so Run in Terminal and Export & Run work for it straight away.
+- Arduino sketches (`.ino`) open as C++, also when following a folder.
 - **Markdown and Text languages** (a new "Text and data" section in the language dropdown): blocks for headings, paragraphs, lists, tasks, quotes, links, images, code fences, tables and rules (Markdown) and lines, titles, bullets, key/value (Text). They open `.md`, `.markdown` and `.txt` files by their ending, have no Run, and mark nodes with HTML comments (`<!-- ... -->`) so the markers do not show in rendered Markdown.
 - Faster redraws on the Nodes and Blocks layers: the line check remembers each line's verdict between redraws and only judges lines whose context changed (250-node file: the check went from about 95 ms to about 30 ms per redraw).
 

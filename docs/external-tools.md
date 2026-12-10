@@ -23,9 +23,8 @@ that changed on disk. Whether a given program reloads by itself, asks, or ignore
 
 ## 2. Arduino specifically
 
-- File endings Blockliner recognises: `.py .js .go .rs .java .cs .c .cpp .html .md .txt` (and header endings). **`.ino`
-  (Arduino sketch) is not recognised**, so a sketch is ignored when following a folder **[exists as a gap]**. A sketch is
-  C++, so mapping `.ino` to the C++ pack is a small change **[proposed]**. Arduino also wants the sketch folder and
+- File endings Blockliner recognises: `.py .js .go .rs .java .cs .c .cpp .html .md .txt` (and header endings). `.ino`
+  (Arduino sketch) now opens as C++, also when following a folder **[exists]**. Arduino also wants the sketch folder and
   the `.ino` file to share a name; Following keeps the file where it is, so that is not broken **[assumption]**.
 - Compile and upload: Blockliner has no Arduino run recipe. With `arduino-cli` installed, something like
   `arduino-cli compile --upload -b <board> -p <port> .` could be stored as the project's **Run Command** today
@@ -57,7 +56,7 @@ extension cannot watch a file *outside* the project. Following a folder is built
 
 ## 5. Suggested order
 
-1. Map `.ino` (and other plain-text code endings people ask for) to the C++ pack; test with a real sketch folder.
+1. ~~Map `.ino` to the C++ pack~~ (done); test with a real sketch folder.
 2. Document "use Run Command with `arduino-cli`" once someone has tried it on hardware.
 3. An Arduino run recipe with board and port settings (language pack step).
 4. `files.read` / `files.write` for extensions, with the folder the user names, so a sync extension can exist.
@@ -72,9 +71,8 @@ extension cannot watch a file *outside* the project. Following a folder is built
 | **Extension** | A feature of the app itself: a panel, a menu, an AI companion | `extensions/` (process-isolated) | AI assistant, Who is editing |
 
 Rules of thumb
-- A new language does **not** need an engine to run: its run recipe in `manifest.json` already says how. Today **Add language**
-  writes a starter pack *without* a `run` recipe, so it must be added by hand; a run-command field in that dialog is a
-  backlog item.
+- A new language does **not** need an engine to run: its run recipe in `manifest.json` already says how. **Add language** asks for an
+  optional run command (`php {file}`) and file ending and writes the recipe.
 - An engine is for what a one-file recipe cannot do: decode a foreign save format, build or run a whole project, connect
   several programs, prepare an environment.
 - An engine may be *delivered* by an extension, but they stay separate ideas: an extension adds to Blockliner, an engine

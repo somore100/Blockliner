@@ -28,7 +28,7 @@ can only be asked for it, not forced (section 6).
 | Built-in extensions shipped inside the app | **[exists]** | `extensions_builtin.py` |
 | Cheap signals that need no AI: the line check (typo, unknown name, no block fits), syntax-error repair offer, run errors | **[exists]** | `line_check.py`, `ui_syntaxfix.py`, `ui_runwindow.py` (`err_text`) |
 | Which node a person has open and is editing, with the line (for team presence) | **[exists]** internally, not given to extensions | `presence.py` |
-| **A Settings page for AI** (provider, key, model, system prompt) | **[does not exist]** | see section 7 |
+| **A Settings page for AI** (provider, key, model, scope, mode, extra instructions) | **[exists, since this was written]**, stored only | Settings > AI |
 
 Correction to a remembered detail: Settings has pages General, Languages, Block palette, Canvas, Code panel, Running
 code, Files, Shortcuts and (new) Help. There is **no AI page**. The AI connection lives under **Tools > AI tools
@@ -145,7 +145,7 @@ A new **AI** page in Settings, so keys and behaviour are in one place instead of
 
 | Step | What | Depends on | Worth shipping alone |
 |---|---|---|---|
-| 0 | **AI settings page** (provider off by default, key, model, what may be sent) | secrets storage | yes: also fixes where the example's key lives |
+| 0 | **AI settings page** (provider off by default, key, model, what may be sent) — **built** (`ai_settings.py`, `ui_aisettings.py`, Settings > AI; nothing reads it yet) | secrets storage | yes |
 | 1 | **Guide-only panel**: chat about the active node, plan checklist, no tools, no edits | 0, a built-in extension | yes; works with local models |
 | 2 | **Context additions**: `context.read` (selected block, last run, diagnostics), bulb that sends one flagged item | extension API | yes |
 | 3 | **Assist**: snippets as proposals through the preview box | 1, existing edit path | yes |

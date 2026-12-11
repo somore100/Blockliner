@@ -1,8 +1,8 @@
 {
-  "display_name": "Paragraph",
+  "display_name": "Text Line",
   "category": "Text",
-  "description": "A paragraph of text (a blank line follows it).",
-  "template": "[[text]]\n\n",
+  "description": "A line of text. Lines next to each other form one paragraph; put a Blank Line between paragraphs.",
+  "template": "[[text]]\n",
   "params": [
     {
       "name": "text",

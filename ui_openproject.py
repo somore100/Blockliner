@@ -35,7 +35,7 @@ class OpenProjectMixin:
         except OSError:
             return None
         token = self.get_comment_token(lang) or "#"
-        chunks = portable.split_top_level(text) if split else []
+        chunks = portable.split_for_language(text, lang) if split else []
         if not chunks:
             stem = os.path.splitext(os.path.basename(entry["rel"]))[0]
             chunks = [(stem or "main", text)]

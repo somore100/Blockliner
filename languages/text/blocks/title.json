@@ -1,7 +1,7 @@
 {
   "display_name": "Title",
   "category": "Text",
-  "description": "A line with a line of equals signs under it.",
+  "description": "A line with a line of = or - signs under it.",
   "template": "[[text]]\n[[underline]]\n",
   "params": [
     {
@@ -11,8 +11,12 @@
     },
     {
       "name": "underline",
-      "type": "string",
-      "default": "====="
+      "type": "choice",
+      "default": "==========",
+      "choices": [
+        "==========",
+        "----------"
+      ]
     }
   ]
 }

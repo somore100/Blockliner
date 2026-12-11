@@ -236,7 +236,16 @@ class ImportMixin:
 
         from engine.formatter import normalize_line
 
-        all_lines = [normalize_line(l) for l in code_text.split("\n")]
+        # Documents (Markdown, plain text) keep their lines exactly: a blank line becomes a Blank Line block (it ends a
+        # paragraph or a list there), and tabs and trailing spaces stay (two trailing spaces are a line break in
+        # Markdown). Code is tidied (tabs to spaces, trailing spaces off) and its blank lines dropped, as before.
+        keep_blank = "blank" in self.blocks and self.language_kind(lang) == "text"
+        if keep_blank:
+            all_lines = [l.rstrip("\r") for l in code_text.split("\n")]
+        else:
+            all_lines = [normalize_line(l) for l in code_text.split("\n")]
+        if keep_blank and all_lines and all_lines[-1] == "":
+            all_lines.pop()  # the end of the last line, not a blank line
         if lang == "cpp":
             all_lines = self.strip_cpp_boilerplate(all_lines)
         if brace_mode:
@@ -291,6 +300,8 @@ class ImportMixin:
             while i < n:
                 line = lines[i]
                 if not line.strip():
+                    if keep_blank:
+                        out.append(("blank", {}))
                     i += 1
                     continue
                 ind = indent_of(line)
@@ -702,14 +713,18 @@ class ImportMixin:
         if self._offer_ui_import(content):
             dialog.destroy()
             return True
-        chunks = portable.split_top_level(content)
+        chunks = portable.split_for_language(content, self.current_language)
         if not chunks or len(chunks) < 2:
             return False
+        how = (
+            "by its headings (each heading and the text under it becomes a node)"
+            if self.current_language in portable.MARKDOWN_LANGUAGES
+            else "by its top-level code (each top-level class / function / block becomes a node; "
+            "runs of plain top-level lines become one 'top_level' node)"
+        )
         if not messagebox.askyesno(
             "No node markers",
-            f"This file has no Blockliner node markers.\n\nSplit it into {len(chunks)} nodes "
-            "by its top-level code (each top-level class / function / block becomes a node; "
-            "runs of plain top-level lines become one 'top_level' node) and open it in a new tab?"
+            f"This file has no Blockliner node markers.\n\nSplit it into {len(chunks)} nodes {how} and open it in a new tab?"
             "\n\nNo = import it as plain code.",
         ):
             return False
@@ -721,11 +736,12 @@ class ImportMixin:
         """Open plain code in a NEW tab as nodes: split by top-level code (and, in Python, a class's methods)."""
         if chunks is None and self._offer_ui_import(content):  # a window in the code: the designer
             return
-        chunks = chunks or portable.split_top_level(content) or [("main", content)]
+        chunks = chunks or portable.split_for_language(content, self.current_language) or [("main", content)]
         token = self.get_comment_token(self.current_language) or "#"
         marked = portable.wrap_with_classes(chunks, token, self.current_language)
         notes = self.load_portable_text(marked)
-        notes = ["Opened as nodes (split by top-level code) - names come from the code; layout is a default grid."] + (notes or [])
+        how = "by headings" if self.current_language in portable.MARKDOWN_LANGUAGES else "by top-level code"
+        notes = [f"Opened as nodes (split {how}) - names come from the text; layout is a default grid."] + (notes or [])
         messagebox.showinfo("Opened with notes", "\n".join("\u2022 " + n for n in notes[:12]))
 
     def load_and_merge_custom_blocks(self):

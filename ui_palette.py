@@ -75,6 +75,14 @@ class PaletteMixin:
             kinds[d] = language_groups.kind_of(manifest)
         return kinds
 
+    def language_kind(self, lang):
+        """One language's kind ('code', 'text', ...) from its manifest.json."""
+        try:
+            with open(os.path.join(self.languages_path, lang, "manifest.json"), "r", encoding="utf-8") as f:
+                return language_groups.kind_of(json.load(f))
+        except (OSError, ValueError, TypeError):
+            return "code"
+
     def get_available_languages(self):
         """Available languages in the dropdown's order (built-ins first, then
         the user's own), without section headings."""

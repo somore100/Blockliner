@@ -651,6 +651,71 @@ def split_top_level(text):
     return out
 
 
+_MD_ATX = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*#*[ \t]*$")
+_MD_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+_MD_SETEXT = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
+_MD_NOT_TEXT = re.compile(r"^ {0,3}(?:[-*+>|]|\d+[.)]\s|#|<!--)")
+MARKDOWN_LANGUAGES = ("markdown",)
+
+
+def heading_name(text, taken):
+    """A node name from a heading: lowercase words joined by _, unique among `taken` (which it updates)."""
+    base = re.sub(r"[^a-z0-9]+", "_", (text or "").lower()).strip("_")[:40].strip("_") or "section"
+    name, n = base, 2
+    while name in taken:
+        name = f"{base}_{n}"
+        n += 1
+    taken.add(name)
+    return name
+
+
+def split_markdown(text):
+    """Split Markdown into [(name, text)]: a node per heading (# to ######, or a line underlined with === or ---), named
+    after the heading; text before the first heading is "intro". Headings inside fenced code blocks don't count. The
+    pieces join back into exactly `text`. [] when there is no heading (the caller keeps the file as one node)."""
+    lines = text.splitlines(keepends=True)
+    starts, fence = [], None  # starts: [(line index, heading text)]
+    for i, line in enumerate(lines):
+        m = _MD_FENCE.match(line)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+            continue
+        if m:
+            fence = m.group(1)
+            continue
+        atx = _MD_ATX.match(line.rstrip("\r\n"))
+        if atx:
+            starts.append((i, atx.group(2) or ""))
+            continue
+        if (
+            i + 1 < len(lines)
+            and line.strip()
+            and _MD_SETEXT.match(lines[i + 1].rstrip("\r\n"))
+            and not _MD_NOT_TEXT.match(line)
+            and (i == 0 or not lines[i - 1].strip() or (starts and starts[-1][0] == i - 1))
+        ):
+            starts.append((i, line.strip()))
+    if not starts:
+        return []
+    taken, out = set(), []
+    if starts[0][0] > 0 and "".join(lines[: starts[0][0]]).strip():
+        out.append((heading_name("intro", taken), "".join(lines[: starts[0][0]])))
+    elif starts[0][0] > 0:
+        starts[0] = (0, starts[0][1])  # only blank lines before the first heading: they go with it
+    for k, (i, title) in enumerate(starts):
+        end = starts[k + 1][0] if k + 1 < len(starts) else len(lines)
+        out.append((heading_name(title, taken), "".join(lines[i:end])))
+    return out
+
+
+def split_for_language(text, language):
+    """How an unmarked file is cut into nodes: Markdown by headings, everything else by top-level code."""
+    if language in MARKDOWN_LANGUAGES:
+        return split_markdown(text)
+    return split_top_level(text)
+
+
 _IMPORT_RE = re.compile(r"(?:import|from)\s+\S|#\s*include\b|using\s+\S|use\s+\S|require\s*\(|const\s+\w+\s*=\s*require")
 
 

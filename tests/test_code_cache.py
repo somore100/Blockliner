@@ -94,6 +94,22 @@ def main():
         first["blocks"].append(("func_call", {"name": "renamed"}))
         app.refresh_workspace()
         check("a rename is seen too", helper["id"] in first.get("references", []))
+
+        for lang in ("markdown", "html"):  # their comment token is a pair: ["<!--", "-->"]
+            app.new_tab() if hasattr(app, "new_tab") else None
+            app.lang_var.set(lang)
+            app.on_language_pick()
+            app.update()
+            t = app.tabs[app.active_tab_index]
+            app.get_active_node(t)["blocks"][:] = [("raw_code", {"code": f"hello {lang}"})]
+            app.settings["show_markers"] = True
+            app.refresh_workspace()
+            app.refresh_workspace()
+            shown = app.code_text.get("1.0", "end-1c")
+            check(
+                f"{lang}: a redraw with markers works with a two-part comment token",
+                f"hello {lang}" in shown and "<!-- $$$blockliner" in shown,
+            )
     finally:
         app.destroy()
 

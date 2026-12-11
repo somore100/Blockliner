@@ -259,7 +259,8 @@ class CodegenMixin:
             return self.generate_code_for_tab(tab, lang)
         key = self._code_key(tab, lang)
         if key is not None:
-            key = ("portable", bool(embed_meta), tab.get("active_node_id"), self.get_comment_token(lang)) + key
+            # repr: a comment token can be a list (["<!--", "-->"] for HTML, Markdown, Text), which is not hashable
+            key = ("portable", repr((bool(embed_meta), tab.get("active_node_id"), self.get_comment_token(lang)))) + key
         return self._code_cache(key, lambda: self._generate_portable_for_tab(tab, lang, embed_meta))
 
     def _generate_portable_for_tab(self, tab, lang, embed_meta):

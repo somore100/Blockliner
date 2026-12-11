@@ -80,6 +80,7 @@ def main():
                 "Manage Custom Blocks...",
                 "Imports...",
                 "Extensions...",
+                "Project Needs...",
                 "AI Companion...",
                 "AI tools connection...",
                 "Settings",

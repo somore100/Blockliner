@@ -64,7 +64,9 @@ class TabsMixin:
         self.active_ws_index = index
         self._show_active_file("files")
 
-    def new_workspace(self, files=None, title=None, filepath=None, active_index=0, groups=None, requirements=None, run_config=None):
+    def new_workspace(
+        self, files=None, title=None, filepath=None, active_index=0, groups=None, requirements=None, run_config=None, needs=None
+    ):
         """Open a new tab. files=None -> one fresh blank file."""
         self.sync_active_tab_state()
         if files is None:
@@ -92,6 +94,7 @@ class TabsMixin:
                 "groups": groups or [],
                 "requirements": list(requirements or []),
                 "run_config": dict(run_config or {}),
+                "needs": list(needs or []),
             }
         )
         self.active_ws_index = len(self.workspaces) - 1

@@ -60,7 +60,7 @@ class AutosaveMixin:
                 rid = ws["recovery_id"] = uuid.uuid4().hex[:16]
             try:
                 text = project_file.dumps_workspace(
-                    ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"), ws.get("run_config")
+                    ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"), ws.get("run_config"), ws.get("needs")
                 )
             except Exception:
                 continue
@@ -145,6 +145,7 @@ class AutosaveMixin:
             groups=project_file.parse_workspace_groups(snap["project"]),
             requirements=project_file.parse_workspace_requirements(snap["project"]),
             run_config=project_file.parse_workspace_run_config(snap["project"]),
+            needs=project_file.parse_workspace_needs(snap["project"]),
         )
         self.refresh_tab_bar()
         return True

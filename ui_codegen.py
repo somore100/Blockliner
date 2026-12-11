@@ -679,7 +679,7 @@ class CodegenMixin:
             if newer:
                 ws["newer_ok"] = (filepath, newer)  # asked once per file
             text = project_file.dumps_workspace(
-                ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"), ws.get("run_config")
+                ws["files"], ws["active_index"], ws.get("groups"), ws.get("requirements"), ws.get("run_config"), ws.get("needs")
             )
             safe_write.write_text_atomic(filepath, text, keep_backup=True)
 
@@ -737,6 +737,7 @@ class CodegenMixin:
                             "groups": project_file.parse_workspace_groups(project_data),
                             "requirements": project_file.parse_workspace_requirements(project_data),
                             "run_config": project_file.parse_workspace_run_config(project_data),
+                            "needs": project_file.parse_workspace_needs(project_data),
                         }
                     )
                     self._show_active_file("files")
@@ -749,11 +750,13 @@ class CodegenMixin:
                         groups=project_file.parse_workspace_groups(project_data),
                         requirements=project_file.parse_workspace_requirements(project_data),
                         run_config=project_file.parse_workspace_run_config(project_data),
+                        needs=project_file.parse_workspace_needs(project_data),
                     )
                 msg = f"Project loaded from:\n{filename}"
                 if notes:
                     msg += "\n\n" + "\n".join(sorted(set(notes)))
                 self.maybe_notify("Loaded", msg)
+                self.check_project_needs()
             except Exception as e:
                 messagebox.showerror("Load Error", f"Failed to load: {e}")
 

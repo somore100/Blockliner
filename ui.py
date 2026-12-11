@@ -27,6 +27,7 @@ from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
 from ui_runconfig import RunConfigMixin
 from ui_companion import CompanionMixin
+from ui_needs import NeedsMixin
 from ui_syntaxfix import SyntaxFixMixin
 import applog
 from ui_common import get_bundle_path
@@ -103,6 +104,7 @@ class BlocklinerUI(
     SyntaxFixMixin,
     RunConfigMixin,
     CompanionMixin,
+    NeedsMixin,
     CodeSyncMixin,
     LineCheckMixin,
     LibrariesMixin,

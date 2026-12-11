@@ -15,6 +15,7 @@ import re
 
 import groups_model
 import requirements as requirements_mod
+import project_needs as project_needs_mod
 import run_config as run_config_mod
 import node_ports
 import ui_node
@@ -192,7 +193,7 @@ def file_newer_version(path):
         return None
 
 
-def build_workspace_data(files, active_index, groups=None, requirements=None, run_config=None):
+def build_workspace_data(files, active_index, groups=None, requirements=None, run_config=None, needs=None):
     """files: list of file dicts (title, language, nodes, active_node_id,
     optional canvas_x/canvas_y). Each file is saved like a version-2 project."""
     out = []
@@ -219,6 +220,9 @@ def build_workspace_data(files, active_index, groups=None, requirements=None, ru
     run = run_config_mod.clean(run_config)
     if run:
         data["run_config"] = run  # the project's own run command
+    wanted = project_needs_mod.clean(needs)
+    if wanted:
+        data["needs"] = wanted  # extensions (later engines) the project needs; only ever listed, never installed
     return data
 
 
@@ -284,5 +288,10 @@ def parse_workspace_run_config(data):
     return run_config_mod.clean(data.get("run_config")) if isinstance(data, dict) else {}
 
 
-def dumps_workspace(files, active_index, groups=None, requirements=None, run_config=None):
-    return json.dumps(build_workspace_data(files, active_index, groups, requirements, run_config), indent=2)
+def parse_workspace_needs(data):
+    """What the project says it needs ([] if none/damaged)."""
+    return project_needs_mod.clean(data.get("needs")) if isinstance(data, dict) else []
+
+
+def dumps_workspace(files, active_index, groups=None, requirements=None, run_config=None, needs=None):
+    return json.dumps(build_workspace_data(files, active_index, groups, requirements, run_config, needs), indent=2)

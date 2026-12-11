@@ -754,6 +754,7 @@ class ImportMixin:
         user already built silently disappears.
         """
         self.custom_blocks = self.load_custom_blocks_data()
+        self.blocks_changed()
 
         for cblock in self.custom_blocks:
             # Ensure block has all required attributes

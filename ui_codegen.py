@@ -147,7 +147,42 @@ class CodegenMixin:
             code += block_code
         return code
 
+    # ---- generated code, kept while nothing it depends on changes ----------------------
+    # Every redraw (selecting or moving a node, scrolling the Nodes layer) used to render all blocks again, two or three
+    # times. The key holds everything the code is made from: the language, which block pack is loaded (a counter that
+    # goes up on every load), the tab's nodes and imports written out in full. Any edit changes the nodes, so it can
+    # never return old code; it only saves the work when nothing changed.
+    CODE_CACHE_SIZE = 6
+
+    def blocks_changed(self):
+        """The loaded blocks (pack or custom blocks) changed: generated code made with the old ones is not reused."""
+        self._blocks_epoch = self.__dict__.get("_blocks_epoch", 0) + 1
+
+    def _code_key(self, tab, lang):
+        nodes = tab.get("nodes") if isinstance(tab, dict) else None
+        if not nodes or lang != getattr(self, "current_language", None):
+            return None  # only kept for the language whose blocks are loaded right now
+        return (lang, self.__dict__.get("_blocks_epoch", 0), repr(nodes), repr(tab.get("imports")))
+
+    def _code_cache(self, key, make):
+        if key is None:
+            return make()
+        cache = self.__dict__.setdefault("_code_cache_store", {})
+        hit = cache.get(key)
+        if hit is None:
+            hit = cache[key] = make()
+            while len(cache) > self.CODE_CACHE_SIZE:
+                cache.pop(next(iter(cache)))
+        return hit
+
     def generate_code_for_tab(self, tab, lang=None):
+        """Pure: the full code string for a given tab (see _generate_code_for_tab); reused while nothing changed."""
+        if lang is None:
+            lang = tab["language"]
+        key = self._code_key(tab, lang)
+        return self._code_cache(key and ("code",) + key, lambda: self._generate_code_for_tab(tab, lang))
+
+    def _generate_code_for_tab(self, tab, lang=None):
         """Pure: generate the full code string for a given tab,
         independent of which tab is currently active. update_generated_code()
         is a thin wrapper around this for the active tab (writing the
@@ -222,6 +257,13 @@ class CodegenMixin:
         nodes = tab.get("nodes")
         if not nodes:
             return self.generate_code_for_tab(tab, lang)
+        key = self._code_key(tab, lang)
+        if key is not None:
+            key = ("portable", bool(embed_meta), tab.get("active_node_id"), self.get_comment_token(lang)) + key
+        return self._code_cache(key, lambda: self._generate_portable_for_tab(tab, lang, embed_meta))
+
+    def _generate_portable_for_tab(self, tab, lang, embed_meta):
+        nodes = tab.get("nodes")
         clean = self.generate_code_for_tab(tab, lang)
         indent = self.WRAPPER_INDENT.get(lang, "")
         token = self.get_comment_token(lang)
@@ -520,15 +562,14 @@ class CodegenMixin:
 
         if getattr(self, "sync_banner", None) is not None:
             self.hide_sync_banner()  # the panel is being rewritten from blocks
-        self._code_internal = True
-        try:
-            self.code_text.delete(1.0, tk.END)
-            if code:
-                self.code_text.insert(tk.END, code_shown)
-            else:
-                self.code_text.insert(tk.END, "# No code generated yet\n# Add blocks from the palette!")
-        finally:
-            self._code_internal = False
+        text = code_shown if code else "# No code generated yet\n# Add blocks from the palette!"
+        if self.code_text.get("1.0", "end-1c") != text:  # the same text: leave the panel (and its colours) alone
+            self._code_internal = True
+            try:
+                self.code_text.delete(1.0, tk.END)
+                self.code_text.insert(tk.END, text)
+            finally:
+                self._code_internal = False
 
         if hasattr(self, "schedule_line_check"):
             self.schedule_line_check(50)

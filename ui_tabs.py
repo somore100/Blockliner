@@ -363,6 +363,7 @@ class TabsMixin:
 
         manifest, blocks = load_language_pack(os.path.join(self.languages_path, lang), verbose=verbose)
         self.blocks = with_generate_code(blocks) if blocks else {}
+        self.blocks_changed()
         self.node_types = manifest.get("node_types", []) if manifest else []
 
         # Group blocks by category

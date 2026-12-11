@@ -701,6 +701,10 @@ class NodeOpsMixin:
         if not getattr(self, "tabs", None):
             return
         tab = self.tabs[self.active_tab_index]
+        # Everything below is worked out from the nodes alone. When they are exactly as the last run left them
+        # (nothing edited since, only a redraw), the answer is the same: skip the work.
+        if self.__dict__.get("_refs_stamp") == repr(tab.get("nodes")):
+            return
         nodes = self.all_function_nodes(tab)
         name_to_id = {n["name"]: n["id"] for n in nodes}
         ids = {n["id"] for n in nodes}
@@ -727,6 +731,7 @@ class NodeOpsMixin:
         by_id = {n["id"]: n for n in live}
         for producer_id, user_id, names in node_ports.data_wires(live):
             by_id[user_id]["data_uses"].append({"id": producer_id, "vars": names})
+        self._refs_stamp = repr(tab.get("nodes"))
 
     def recompute_file_references(self):
         """Files-layer: after any edit, rescan every tab's blocks for

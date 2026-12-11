@@ -1,6 +1,7 @@
 # AI Companion: feasibility assessment
 
-Status: **steps 0 and 1 are built** (Settings > AI; Tools > AI Companion..., Guide panel without edits). The rest is a plan. Written from the code as it is (December 2026). Every statement is tagged:
+Status: **steps 0, 1 and part of 2 are built** (Settings > AI; Tools > AI Companion..., Guide panel without edits; "Ask
+about this" for a run error and a flagged line). The rest is a plan. Written from the code as it is (December 2026). Every statement is tagged:
 **[exists]** checked in the code, **[proposed]** would have to be built, **[assumption]** not verified.
 
 ## 1. Verdict
@@ -147,7 +148,7 @@ A new **AI** page in Settings, so keys and behaviour are in one place instead of
 |---|---|---|---|
 | 0 | **AI settings page** (provider off by default, key, model, what may be sent) — **built** (`ai_settings.py`, `ui_aisettings.py`, Settings > AI) | secrets storage | yes |
 | 1 | **Guide-only panel**: chat about the active node, no tools, no edits — **built** (`ui_companion.py`, `companion.py`, `ai_client.py`), as an in-app window rather than an extension: an extension cannot read the app's AI settings or key yet. The plan checklist is not in. | 0 | yes; works with local models |
-| 2 | **Context additions**: `context.read` (selected block, last run, diagnostics), bulb that sends one flagged item | extension API | yes |
+| 2 | **Context additions**: `context.read` (selected block, last run, diagnostics), bulb that sends one flagged item. **Partly built**: *Ask the AI Companion about this error* in the run window (sends the end of the error text) and *... about this line* in the line-check bubble (sends the line and the check's note); both show only when a provider is chosen. `context.read` for extensions is not built. | extension API | yes |
 | 3 | **Assist**: snippets as proposals through the preview box | 1, existing edit path | yes |
 | 4 | **Step plan tied to nodes** | 1 | nice to have |
 | 5 | **Demonstrate** and experience level | 3 | yes |

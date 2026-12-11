@@ -315,5 +315,9 @@ Within 2.x a project file written by a newer 2.x must still open in an older one
 ## Nodes-layer redraw (profiled 2026-12)
 Boxes are culled to what is on screen, so a refresh stays near 50-150 ms from 25 to 600 nodes (24 boxes built, about 5 ms each). What still grows with the node count: the line check over the whole file (now memoised per line, ~95 -> ~30 ms at 250 nodes), `update_generated_code` (~45 ms at 250), `recompute_references` (~30 ms at 250). Next candidates: skip the code regeneration when no block changed, and cache references per node.
 
+Done (2026-12): generated code is reused while the tab's nodes, imports, language and loaded blocks are the same (the key is the nodes written out in full plus a counter that goes up whenever a block pack or the custom blocks load), references are worked out again only when the nodes changed, and the code panel is not rewritten when its text is the same. 500 nodes: about 66 -> 42 ms per refresh, 250 nodes: 46 -> 36 ms. What is left is mostly building the visible boxes (Tk widgets) and the line check.
+
+Known limitation found on the way: node marker lines are recognised whatever comment they are in, so a document that shows marker lines as examples (this README does, inside a code fence) is cut at those lines when imported, and text after them can be lost. Fix: only accept a marker written with the language's own comment token.
+
 ## Add language: run command (built)
 The Add language dialog writes a starter pack without a `run` recipe, so a new language (say PHP) cannot run until `manifest.json` is edited by hand. Add a field for the command (`php {file}`) and the tool names to try, and write the recipe. See docs/external-tools.md section 6.

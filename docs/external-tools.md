@@ -80,7 +80,12 @@ Rules of thumb
 - Engines are never shipped for every tool. They are added by whoever needs them (depot), so the app does not grow with
   every program someone wants to connect.
 
-## 7. A project declares what it needs (proposed)
+## 7. A project declares what it needs (built for extensions)
+
+Built: **Tools > Project Needs...** edits the list (`project_needs.py`, `ui_needs.py`); it is saved in the project
+file and in autosave recovery; opening a project with an unmet need shows one note listing it with its hint. An
+extension need is met when it is installed and switched on; an engine need is always reported as not available,
+because engines are not built. Not built: copying the list into the export metadata.
 
 Most projects need nothing: languages, blocks and a run command cover them. A project that uses an engine, or a file
 format only an extension can read, lists it:

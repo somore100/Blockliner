@@ -11,6 +11,7 @@ import tkinter as tk
 import ai_client
 import ai_settings as A
 import companion as C
+import line_check
 import portable
 from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
@@ -18,6 +19,36 @@ POLL_MS = 100
 
 
 class CompanionMixin:
+    def companion_on(self):
+        """True when a provider is chosen in Settings > AI. The "Ask the AI Companion" buttons only show then."""
+        return A.clean(self.settings.get("ai"))["provider"] != "off"
+
+    # ---- "Ask about this" (step 2) ----------------------------------------------
+    def ask_companion(self, question, shown):
+        """Open the Companion and ask. While it is still answering, the question waits in the box for Send."""
+        win = self.show_companion()
+        if win.companion_state["busy"]:
+            win.entry.delete("1.0", tk.END)
+            win.entry.insert("1.0", question)
+            win.note("Still answering the last question. Your new question is in the box below: press Send when this one is done.\n")
+            return False
+        return win.ask(question, shown)
+
+    def ask_companion_about_error(self, view):
+        """From the run window: the end of the error output (or of all output when nothing went to stderr)."""
+        text = view.err_text.strip() or view.contents()[-C.MAX_ERROR :]
+        question, shown = C.about_error(view.win.title().replace("Program Output - ", "") or "Run", text)
+        return self.ask_companion(question, shown)
+
+    def ask_companion_about_line(self, number):
+        """From the line-check bubble: the flagged line and what the check said about it."""
+        check = self.__dict__.get("_lc_results", {}).get(number)
+        if check is None:
+            return False
+        line = self.code_text.get(f"{number}.0", f"{number}.end")
+        question, shown = C.about_line(number, line, line_check.describe(check))
+        return self.ask_companion(question, shown)
+
     # ---- what may be sent ---------------------------------------------------
     def companion_context(self, settings):
         s = A.clean(settings)
@@ -265,5 +296,6 @@ class CompanionMixin:
         entry.focus_set()
         state["job"] = win.after(POLL_MS, poll)
         win.ask, win.next_step, win.show_hidden, win.new_conversation, win.preview = ask, on_next, on_show_hidden, on_new, on_preview
-        win.chat, win.head = chat, head
+        win.chat, win.head, win.entry = chat, head, entry
+        win.note = lambda text: add(text, "note")
         return win

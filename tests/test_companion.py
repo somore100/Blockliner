@@ -1,5 +1,5 @@
-"""AI Companion step 1: request shapes, Guide-mode folding, context scope, and the window talking to a fake local
-model server (no real network). Run under Xvfb."""
+"""AI Companion steps 1 and 2: request shapes, Guide-mode folding, context scope, the window talking to a fake local
+model server (no real network), and "Ask about this" from the run window and the line check. Run under Xvfb."""
 
 import json, os, sys, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -58,6 +58,12 @@ def pure():
     check("node scope sends only the node", "print(1)" in ctx and "FILE" not in ctx and "ALL" not in ctx)
     check("project scope sends every file", "ALL" in C.context_text("project", "python", "m", "", "app", "", [("app", "python", "ALL")]))
     check("context is capped", len(C.context_text("node", "py", "n", "x" * 100000, "f", "", [])) < C.MAX_CONTEXT + 200)
+    q, shown = C.about_error("main.py", "start\n" + "x" * 9000 + "\nNameError: name 'y' is not defined")
+    check("about an error: the end of the error is sent, capped", "NameError" in q and len(q) < C.MAX_ERROR + 400 and "<error>" in q)
+    check("and the chat says what was sent", "sent: the last" in shown and "NameError" not in shown)
+    q, shown = C.about_line(7, "    pirnt(x)\n", "pirnt looks like a typo of print")
+    check("about a line: the line and the note are sent", "pirnt(x)" in q and "typo of print" in q and "line 7" in q)
+    check("and the chat shows it short", "line 7" in shown and "sent: this line" in shown)
 
 
 class Fake(BaseHTTPRequestHandler):
@@ -152,6 +158,64 @@ def window():
         settle()
         check("What is sent shows the context", preview.winfo_exists())
         check("the project itself is unchanged", node["blocks"] == [("print_output", {"value": "'hello from node'"})])
+
+        # ---- step 2: "Ask about this" ----
+        from tkinter import messagebox
+
+        messagebox.askyesno = lambda *a, **k: False  # no install / syntax-fix offers in this test
+        messagebox.showinfo = messagebox.showwarning = messagebox.showerror = lambda *a, **k: "ok"
+        node["blocks"][:] = [("raw_code", {"code": "pirnt(undefined_name)"})]
+        app.settings["python_command"] = os.environ.get("BLOCKLINER_TEST_PYTHON") or sys.executable
+        app.refresh_workspace()
+        app.update_generated_code()
+        settle()
+        view = app.run_code()
+        check("a failing run ends with an error", wait(lambda: view.status_text.startswith("Exit code")))
+        check("the run window offers to ask the Companion", view.ai_bar.winfo_ismapped() or bool(view.ai_bar.winfo_manager()))
+        before = len(Fake.requests)
+        win.new_conversation()
+        settle()
+        check("asking about the error sends a question", view.ask_ai())
+        check("the answer arrives in the Companion", wait(lambda: len(Fake.requests) == before + 1 and not win.companion_state["busy"]))
+        sent = Fake.requests[-1]["body"]["messages"][-1]["content"]
+        check("the question carries the error text", "NameError" in sent and "<error>" in sent)
+        check("the chat shows the short question", "Why did my program stop" in chat() and "<error>" not in chat())
+
+        win.companion_state["busy"] = True
+        check("while busy, a new question waits in the box", not view.ask_ai() and "NameError" in win.entry.get("1.0", "end"))
+        win.companion_state["busy"] = False
+        win.entry.delete("1.0", "end")
+
+        app.settings["ai"] = {}
+        view.begin(retry=True)
+        check(
+            "Off: a failing run offers nothing", wait(lambda: view.status_text.startswith("Exit code")) and not view.ai_bar.winfo_manager()
+        )
+        view.close()
+        app.settings["ai"] = {"provider": "local", "url": f"http://127.0.0.1:{server.server_port}/v1", "model": "tiny", "mode": "guide"}
+
+        import line_check
+
+        app.run_line_check()
+        settle()
+        flagged = sorted(n for n, c in app._lc_results.items() if c.state != line_check.KNOWN)
+        check("the line check flags the raw line", bool(flagged))
+        if flagged:
+            bulb = app.show_line_bulb(flagged[0], 100, 100)
+            settle()
+            labels = [w.cget("text") for w in bulb.winfo_children() if w.winfo_class() == "Button"]
+            check("its bubble offers to ask the Companion", any("Ask the AI Companion about this line" in t for t in labels))
+            bulb.destroy()
+            before = len(Fake.requests)
+            check("asking about the line sends it", app.ask_companion_about_line(flagged[0]))
+            check("and the answer arrives", wait(lambda: len(Fake.requests) == before + 1 and not win.companion_state["busy"]))
+            check("the question carries the line", "pirnt(undefined_name)" in Fake.requests[-1]["body"]["messages"][-1]["content"])
+            app.settings["ai"] = {}
+            bulb = app.show_line_bulb(flagged[0], 100, 100)
+            settle()
+            labels = [w.cget("text") for w in bulb.winfo_children() if w.winfo_class() == "Button"]
+            check("Off: the bubble has no AI button", not any("AI Companion" in t for t in labels))
+            bulb.destroy()
     finally:
         app.destroy()
         server.shutdown()

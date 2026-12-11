@@ -202,9 +202,12 @@ class LineCheckMixin:
             lib_name = check.action[1]
             lib = self.libraries_for(self.tabs[self.active_tab_index]["language"]).get(lib_name)
             button(f'Add import: {lib["import"] if lib else lib_name}', lambda: self._lc_add_import(lib_name, win))
+        if hasattr(self, "companion_on") and self.companion_on():
+            button("Ask the AI Companion about this line (sends this line)", lambda: (win.destroy(), self.ask_companion_about_line(number)))
         button("Close", win.destroy)
         win.bind("<Escape>", lambda _e: win.destroy())
         tk.Frame(win, bg=DARK_PANEL, height=8).pack()
+        return win
 
     def _lc_apply_fix(self, number, check, replacement, win):
         """Replace just the doubtful word, through the normal edit path, so the

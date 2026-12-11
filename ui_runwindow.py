@@ -66,8 +66,21 @@ class RunView:
         self.send_btn = self._button(bottom, "Send", self.send)
         self.send_btn.pack(side=tk.LEFT, padx=10, pady=6)
 
+        # After a run that ended with an error, and only when a provider is chosen in Settings > AI.
+        self.ai_bar = tk.Frame(self.win, bg=DARK_PANEL)
+        self.ask_btn = self._button(self.ai_bar, "Ask the AI Companion about this error", self.ask_ai, bg=DARK_ACCENT)
+        self.ask_btn.pack(side=tk.LEFT, padx=(10, 8), pady=6)
+        tk.Label(
+            self.ai_bar,
+            text="Sends the end of the error text (and your project as Settings > AI allows).",
+            bg=DARK_PANEL,
+            fg="#888888",
+            font=("Segoe UI", 8),
+        ).pack(side=tk.LEFT)
+
         body = tk.Frame(self.win, bg=DARK_BG)
         body.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        self.body = body
         bar = tk.Scrollbar(body)
         bar.pack(side=tk.RIGHT, fill=tk.Y)
         self.text = tk.Text(
@@ -127,6 +140,7 @@ class RunView:
         if not retry:
             self._clear()
         self.err_text = ""
+        self.hide_ai()
         self.got_output = False
         self.ran_code = None
         if spec is None:
@@ -161,6 +175,7 @@ class RunView:
             self._clear()
             self.tried = []
         self.err_text = ""
+        self.hide_ai()
         self.got_output = False
         self.ran_code = None if files else code
         if not code:
@@ -249,9 +264,24 @@ class RunView:
         run.cleanup()
         self.run = None
         self._state(False, label)
+        if code != 0 and not run.stopped:
+            self.offer_ai()
         if code != 0 and not run.stopped and self.get_command is None:
             if not self.offer_install():
                 self.offer_syntax_fix()
+
+    # ---- ask the AI Companion -------------------------------------------------------------
+    def offer_ai(self):
+        if not (hasattr(self.app, "companion_on") and self.app.companion_on()):
+            return False
+        self.ai_bar.pack(side=tk.BOTTOM, fill=tk.X, before=self.body)
+        return True
+
+    def hide_ai(self):
+        self.ai_bar.pack_forget()
+
+    def ask_ai(self):
+        return self.app.ask_companion_about_error(self)
 
     # ---- a plain syntax mistake ------------------------------------------------------------
     def offer_syntax_fix(self):

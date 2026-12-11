@@ -1,6 +1,6 @@
 # AI Companion: feasibility assessment
 
-Status: **evaluation only, nothing is built.** Written from the code as it is (December 2026). Every statement is tagged:
+Status: **steps 0 and 1 are built** (Settings > AI; Tools > AI Companion..., Guide panel without edits). The rest is a plan. Written from the code as it is (December 2026). Every statement is tagged:
 **[exists]** checked in the code, **[proposed]** would have to be built, **[assumption]** not verified.
 
 ## 1. Verdict
@@ -145,8 +145,8 @@ A new **AI** page in Settings, so keys and behaviour are in one place instead of
 
 | Step | What | Depends on | Worth shipping alone |
 |---|---|---|---|
-| 0 | **AI settings page** (provider off by default, key, model, what may be sent) — **built** (`ai_settings.py`, `ui_aisettings.py`, Settings > AI; nothing reads it yet) | secrets storage | yes |
-| 1 | **Guide-only panel**: chat about the active node, plan checklist, no tools, no edits | 0, a built-in extension | yes; works with local models |
+| 0 | **AI settings page** (provider off by default, key, model, what may be sent) — **built** (`ai_settings.py`, `ui_aisettings.py`, Settings > AI) | secrets storage | yes |
+| 1 | **Guide-only panel**: chat about the active node, no tools, no edits — **built** (`ui_companion.py`, `companion.py`, `ai_client.py`), as an in-app window rather than an extension: an extension cannot read the app's AI settings or key yet. The plan checklist is not in. | 0 | yes; works with local models |
 | 2 | **Context additions**: `context.read` (selected block, last run, diagnostics), bulb that sends one flagged item | extension API | yes |
 | 3 | **Assist**: snippets as proposals through the preview box | 1, existing edit path | yes |
 | 4 | **Step plan tied to nodes** | 1 | nice to have |

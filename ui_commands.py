@@ -103,6 +103,7 @@ CORE = [
     ("tools.custom_blocks", "Manage Custom Blocks...", "Tools", 0, lambda a: a.manage_custom_blocks_dialog(), "", "make blocks"),
     ("tools.imports", "Imports...", "Tools", 0, lambda a: a.show_import_manager(), "", "libraries modules"),
     ("tools.extensions", "Extensions...", "Tools", 0, lambda a: a.show_extension_manager(), "", "plugins addons"),
+    ("tools.companion", "AI Companion...", "Tools", 0, lambda a: a.show_companion(), "", "ai assistant help guide chat tutor explain"),
     ("tools.ai", "AI tools connection...", "Tools", 0, lambda a: a.show_control_dialog(), "", "agent mcp claude"),
     ("tools.settings", "Settings", "Tools", 0, lambda a: a.settings_dialog(), "", "options preferences"),
     ("tools.palette", "Command palette...", "Tools", 1, lambda a: a.show_command_palette(), "Ctrl+Shift+P", "find run action search"),

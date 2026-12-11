@@ -213,6 +213,7 @@ In short:
 - **Shell and editors.** The window (`ui*.py` mixins) asks an editor registry (`editors.py`) which editor owns the centre panel. Code Builder's canvas and blocks are the default; the UI designer is a separate component that reaches Code Builder only through `codebuilder_api.py` and `designer_port.py`.
 - **Commands.** Menus and the command palette (Ctrl+Shift+P) are built from one command registry (`commands.py`).
 - **Extensions.** Extensions run as separate processes and talk to Blockliner over JSON lines with permissions; an AI tool can be connected through a local MCP bridge. Packages can be installed from a local depot folder. See `docs/design-extensions.md`.
+- **AI Companion (first step).** Tools > AI Companion... helps you build a feature yourself, one step at a time, instead of writing it for you. Choose the model in Settings > AI (off by default; Anthropic, an OpenAI-compatible server, or a local model such as Ollama so nothing leaves your computer). It sends only what you allow (by default the node you are working on), never changes your project, and in Guide mode keeps code out of its answers. Plan: `docs/ai-companion.md`.
 - **Your data** lives in the OS user-data folder (`~/.local/share/blockliner`, `%APPDATA%\Blockliner`), copied once from the old location; set `BLOCKLINER_DATA_DIR` to choose another.
 
 ## Supported languages

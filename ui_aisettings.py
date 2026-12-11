@@ -1,6 +1,6 @@
 """Settings > AI: provider, server, model, API key, what may be sent, and how the AI Companion should help.
 The values live in ai_settings.py's shape; the key goes to the owner-only secrets file, never settings.json.
-Nothing here sends anything: no part of Blockliner uses a provider until the Companion is built (docs/ai-companion.md)."""
+Nothing here sends anything; Tools > AI Companion... (ui_companion.py) is what uses these values, and only when you ask it."""
 
 import os
 import tkinter as tk
@@ -105,8 +105,7 @@ def build_ai_page(app, page, add_row, add_help, open_over):
         pady=4,
     ).pack(fill=tk.X, pady=(4, 2))
     add_help(
-        "The AI Companion that uses these settings is not built yet (docs/ai-companion.md). Outside tools connect through the button "
-        "above and do not use the key here."
+        "Tools > AI Companion... uses these settings. Outside tools connect through the button above and do not use the key here."
     )
 
     def values():

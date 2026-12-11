@@ -76,7 +76,7 @@ def main():
         "Tools menu entries",
         starts_with(
             m["Tools"],
-            ["Manage Custom Blocks...", "Imports...", "Extensions...", "AI tools connection...", "Settings", "Command palette..."],
+            ["Manage Custom Blocks...", "Imports...", "Extensions...", "AI Companion...", "AI tools connection...", "Settings", "Command palette..."],
         ),
     )
     check(

@@ -66,7 +66,9 @@ class CompanionMixin:
         def file_code(t):
             try:
                 with self._language_scope(t.get("language")):
-                    return portable.strip_portable(self.generate_code_for_tab(t, t.get("language")))
+                    return portable.strip_portable(
+                        self.generate_code_for_tab(t, t.get("language")), self.get_comment_token(t.get("language"))
+                    )
             except Exception:
                 return ""
 

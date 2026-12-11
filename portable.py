@@ -53,6 +53,31 @@ def comment_line(token, text):
     return f"{token if isinstance(token, str) else '#'} {text}"
 
 
+_MARKER_SHAPES = {}
+
+
+def marker_match(line, token=None):
+    """NODE_MARKER_RE's match for a marker line, or None. With the language's comment `token` it must be a whole
+    marker line written in that comment, as Blockliner writes it: a Markdown document that shows `# $$$...$$$ start`
+    as an example (its comments are <!-- -->) keeps that line as text instead of being cut there. Without a token any
+    line holding the tag counts (older callers, and texts whose language is not known)."""
+    m = NODE_MARKER_RE.search(line)
+    if m is None or not token:
+        return m
+    key = tuple(token) if isinstance(token, (list, tuple)) else token
+    shape = _MARKER_SHAPES.get(key)
+    if shape is None:
+        opener, closer = (key[0], key[1]) if isinstance(key, tuple) and len(key) == 2 else (key if isinstance(key, str) else "#", "")
+        shape = _MARKER_SHAPES[key] = re.compile(
+            r"^[ \t]*"
+            + re.escape(opener)
+            + r"[ \t]*\$\$\$blockliner:node:[A-Za-z0-9_\-]+\$\$\$ (?:start|end)[ \t]*"
+            + re.escape(closer)
+            + r"[ \t]*\r?\n?$"
+        )
+    return m if shape.match(line) else None
+
+
 def node_marker_lines(node_id, token):
     tag = f"$$$blockliner:node:{node_id}$$$"
     return comment_line(token, f"{tag} start"), comment_line(token, f"{tag} end")
@@ -193,7 +218,7 @@ def assemble(head, chunks, tail, meta_block=""):
     return text
 
 
-def strip_portable(text):
+def strip_portable(text, token=None):
     """Text-only version: node marker lines and the metadata block removed,
     everything else byte-for-byte. Exact inverse of assemble() (the single
     blank separator before the metadata block goes with it)."""
@@ -204,13 +229,13 @@ def strip_portable(text):
         cut_to = len(lines) if end is None else end + 1
         cut_from = start - 1 if start > 0 and lines[start - 1].strip() == "" else start
         lines = lines[:cut_from] + lines[cut_to:]
-    return "".join(ln for ln in lines if not NODE_MARKER_RE.search(ln))
+    return "".join(ln for ln in lines if not marker_match(ln, token))
 
 
 # --- parsing ---------------------------------------------------------------
 
 
-def parse_portable(text, ignore_lines=()):
+def parse_portable(text, ignore_lines=(), token=None):
     """Returns (nodes, meta, diagnostics).
       nodes - [{"id", "code"}] in file order. `code` is the text between a
               node's start/end markers, as written (still indented).
@@ -246,7 +271,7 @@ def parse_portable(text, ignore_lines=()):
 
     nodes, node_lines, open_id, outside_chars = [], [], None, 0
     seen = set()
-    all_ids = {m.group(1) for ln in lines for m in [NODE_MARKER_RE.search(ln)] if m}
+    all_ids = {m.group(1) for ln in lines for m in [marker_match(ln, token)] if m}
 
     def close(node_id):
         if node_id in seen:  # a copied marker block: keep it as its own node, not lost
@@ -261,7 +286,7 @@ def parse_portable(text, ignore_lines=()):
             nodes.append({"id": node_id, "code": "".join(node_lines)})
 
     for line in lines:
-        m = NODE_MARKER_RE.search(line)
+        m = marker_match(line, token)
         if not m:
             if open_id is not None:
                 node_lines.append(line)
@@ -300,7 +325,7 @@ def dedent_code(code, indent):
     return "".join(ln[len(indent) :] if ln.startswith(indent) else ln for ln in code.splitlines(keepends=True))
 
 
-def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_override=None):
+def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_override=None, token=None):
     """Turn a portable file's text into UI-shaped node descriptions.
 
     Returns (nodes, active_id, diagnostics). `nodes` is a list of plain
@@ -315,7 +340,7 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
     are never guessed. Nodes without a saved position get a grid slot,
     flagged in `_auto_pos` so it isn't saved back as real layout.
     """
-    marked, meta, diagnostics = parse_portable(text, ignore_lines={ln.strip() for ln in wrapper_text.splitlines()})
+    marked, meta, diagnostics = parse_portable(text, ignore_lines={ln.strip() for ln in wrapper_text.splitlines()}, token=token)
     if meta is None and meta_override is not None:
         meta = meta_override  # sidecar data; a valid block inside the file wins
     code_by_id = {n["id"]: dedent_code(n["code"], wrapper_indent) for n in marked}

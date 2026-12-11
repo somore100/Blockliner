@@ -85,7 +85,7 @@ class RunConfigMixin:
             code = ""
             try:
                 with self._language_scope(language):
-                    code = portable.strip_portable(self.generate_code_for_tab(tab, language)).strip()
+                    code = portable.strip_portable(self.generate_code_for_tab(tab, language), self.get_comment_token(language)).strip()
             except Exception:
                 code = ""
             infos.append({"title": tab.get("title"), "followed": tab.get("followed"), "language": language, "code": code})

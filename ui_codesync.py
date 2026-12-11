@@ -83,7 +83,7 @@ class CodeSyncMixin:
         return {ln.strip() for ln in wrapper.splitlines()}
 
     def _chunks_by_id(self, text, lang):
-        marked, _meta, _diag = portable.parse_portable(text, ignore_lines=self._wrapper_ignore(lang))
+        marked, _meta, _diag = portable.parse_portable(text, ignore_lines=self._wrapper_ignore(lang), token=self.get_comment_token(lang))
         indent = self.WRAPPER_INDENT.get(lang, "")
         return {n["id"]: portable.dedent_code(n["code"], indent) for n in marked}
 

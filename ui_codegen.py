@@ -466,7 +466,7 @@ class CodegenMixin:
         followed file (see ui_follow)."""
         wrapper = self.generate_code_for_tab({"language": lang, "nodes": []}, lang)
         nodes, active, diagnostics = portable.rebuild_nodes(
-            text, lang, self.WRAPPER_INDENT.get(lang, ""), wrapper, meta_override=sidecar_meta
+            text, lang, self.WRAPPER_INDENT.get(lang, ""), wrapper, meta_override=sidecar_meta, token=self.get_comment_token(lang)
         )
         diagnostics = list(sidecar_notes) + diagnostics
 
@@ -543,7 +543,7 @@ class CodegenMixin:
     def get_clean_code(self):
         """Code-panel text with markers/metadata removed - what Run, the
         terminal and VS Code use, identical to the pre-marker output."""
-        return portable.strip_portable(self.code_text.get(1.0, tk.END)).strip()
+        return portable.strip_portable(self.code_text.get(1.0, tk.END), self.get_comment_token(self.current_language)).strip()
 
     def update_generated_code(self):
         """Generate code from every node's blocks in the active tab,
@@ -812,7 +812,7 @@ class CodegenMixin:
         lang = tab["language"]
         with self._language_scope(lang):
             if form == "plain":
-                return portable.strip_portable(self.generate_code_for_tab(tab, lang)).strip()
+                return portable.strip_portable(self.generate_code_for_tab(tab, lang), self.get_comment_token(lang)).strip()
             return self.generate_portable_for_tab(tab, lang, embed_meta=(form == "full")).strip()
 
     def export_code(self, form=None):

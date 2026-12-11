@@ -70,7 +70,12 @@ def _error_text(code, raw):
         detail = err.get("message") if isinstance(err, dict) else (err if isinstance(err, str) else "")
     except (ValueError, AttributeError):
         detail = ""
-    hint = {401: "The API key was refused.", 403: "Access was refused.", 404: "Wrong address or model name.", 429: "Too many requests or no credit left."}
+    hint = {
+        401: "The API key was refused.",
+        403: "Access was refused.",
+        404: "Wrong address or model name.",
+        429: "Too many requests or no credit left.",
+    }
     return " ".join(x for x in (f"The server said {code}.", hint.get(code, ""), (detail or "")[:300]) if x)
 
 

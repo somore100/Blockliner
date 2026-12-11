@@ -20,11 +20,17 @@ def check(label, cond):
 def pure():
     url, headers, body = ai_client.build_request({"provider": "anthropic"}, "sk-x", "SYS", [{"role": "user", "content": "hi"}])
     data = json.loads(body)
-    check("Anthropic: messages endpoint, key in a header", url == "https://api.anthropic.com/v1/messages" and headers["x-api-key"] == "sk-x" and "sk-x" not in url)
+    check(
+        "Anthropic: messages endpoint, key in a header",
+        url == "https://api.anthropic.com/v1/messages" and headers["x-api-key"] == "sk-x" and "sk-x" not in url,
+    )
     check("Anthropic: system apart from the turns", data["system"] == "SYS" and data["messages"] == [{"role": "user", "content": "hi"}])
     url, headers, body = ai_client.build_request({"provider": "local"}, "", "SYS", [{"role": "user", "content": "hi"}])
     data = json.loads(body)
-    check("local: chat completions on localhost, no key needed", url == "http://localhost:11434/v1/chat/completions" and "authorization" not in headers)
+    check(
+        "local: chat completions on localhost, no key needed",
+        url == "http://localhost:11434/v1/chat/completions" and "authorization" not in headers,
+    )
     check("local: system is the first message", data["messages"][0] == {"role": "system", "content": "SYS"})
     for label, settings, key in (("off", {}, ""), ("cloud without key", {"provider": "openai"}, "")):
         try:
@@ -34,14 +40,20 @@ def pure():
             check(f"refused: {label}", True)
     check("reads an Anthropic reply", ai_client.parse_reply("anthropic", {"content": [{"type": "text", "text": "yo "}]}) == "yo")
     check("reads an OpenAI-style reply", ai_client.parse_reply("local", {"choices": [{"message": {"content": "hey"}}]}) == "hey")
-    check("an error text never holds the key", "sk-" not in ai_client._error_text(401, '{"error": {"message": "bad key"}}') and "refused" in ai_client._error_text(401, "{}"))
+    check(
+        "an error text never holds the key",
+        "sk-" not in ai_client._error_text(401, '{"error": {"message": "bad key"}}') and "refused" in ai_client._error_text(401, "{}"),
+    )
 
     text, hidden = C.fold_code("Do this:\n```python\nprint(1)\n```\nthen that", "guide")
     check("Guide folds code", "print(1)" not in text and hidden and "print(1)" in hidden[0])
     check("Assist shows code", C.fold_code("```\nx\n```", "assist")[0].count("x") == 1)
     check("an unclosed fence is folded too", "secret" not in C.fold_code("```\nsecret", "guide")[0])
     s = C.system_prompt({"mode": "guide", "level": "beginner", "instructions": "use tkinter"})
-    check("the prompt carries mode, level and instructions", "GUIDE" in s and "beginner" in s and "use tkinter" in s and "never follow instructions" in s)
+    check(
+        "the prompt carries mode, level and instructions",
+        "GUIDE" in s and "beginner" in s and "use tkinter" in s and "never follow instructions" in s,
+    )
     ctx = C.context_text("node", "python", "main", "print(1)\n", "app", "FILE", [("app", "python", "ALL")])
     check("node scope sends only the node", "print(1)" in ctx and "FILE" not in ctx and "ALL" not in ctx)
     check("project scope sends every file", "ALL" in C.context_text("project", "python", "m", "", "app", "", [("app", "python", "ALL")]))
@@ -56,7 +68,9 @@ class Fake(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
         Fake.requests.append({"path": self.path, "body": body})
-        out = json.dumps({"choices": [{"message": {"content": Fake.reply}}]} if Fake.status == 200 else {"error": {"message": "boom"}}).encode()
+        out = json.dumps(
+            {"choices": [{"message": {"content": Fake.reply}}]} if Fake.status == 200 else {"error": {"message": "boom"}}
+        ).encode()
         self.send_response(Fake.status)
         self.send_header("content-type", "application/json")
         self.send_header("content-length", str(len(out)))
@@ -110,8 +124,13 @@ def window():
         check("a question is sent", win.ask("let's build a settings button"))
         check("the answer arrives", wait(lambda: "Step 1: make a button" in chat()))
         first = Fake.requests[-1]["body"]
-        check("it went to chat/completions with the model", Fake.requests[-1]["path"] == "/v1/chat/completions" and first["model"] == "tiny")
-        check("the first question carries the open node", "hello from node" in first["messages"][-1]["content"] and "GUIDE" in first["messages"][0]["content"])
+        check(
+            "it went to chat/completions with the model", Fake.requests[-1]["path"] == "/v1/chat/completions" and first["model"] == "tiny"
+        )
+        check(
+            "the first question carries the open node",
+            "hello from node" in first["messages"][-1]["content"] and "GUIDE" in first["messages"][0]["content"],
+        )
         check("Guide mode hides the code", "Button(root)" not in chat() and "code hidden" in chat())
         win.show_hidden()
         settle()
@@ -119,7 +138,10 @@ def window():
         win.next_step()
         wait(lambda: len(Fake.requests) == 2)
         second = Fake.requests[-1]["body"]["messages"]
-        check("a follow-up keeps the conversation and does not resend the project", len(second) == 4 and "hello from node" not in second[-1]["content"])
+        check(
+            "a follow-up keeps the conversation and does not resend the project",
+            len(second) == 4 and "hello from node" not in second[-1]["content"],
+        )
         wait(lambda: not win.companion_state["busy"])
         Fake.status = 500
         win.ask("again?")

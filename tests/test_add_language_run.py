@@ -27,7 +27,10 @@ def pure():
     check("an unclosed quote is refused", "can't be read" in LS.run_problem('php "x'))
     check("a strange ending is refused", "ending" in LS.run_problem("php", "a/b"))
     plan = run_recipe.plan(r, "<?php echo 1;", "/tmp/w", ".txt", which=lambda n: "/usr/bin/php")
-    check("the plan writes blockliner_script.php and runs php on it", plan.filename == "blockliner_script.php" and plan.steps[0][0][-1].endswith(".php"))
+    check(
+        "the plan writes blockliner_script.php and runs php on it",
+        plan.filename == "blockliner_script.php" and plan.steps[0][0][-1].endswith(".php"),
+    )
 
 
 def window():
@@ -63,14 +66,20 @@ def window():
         app.update()
         manifest = json.load(open(os.path.join(langs, "zzlang", "manifest.json")))
         check("the dialog writes the comment token", manifest["comment_token"] == "//")
-        check("and the run recipe", manifest["run"]["steps"][0]["argv"] == ["{tool}", "{file}"] and manifest["run"]["filename"] == "blockliner_script.zz")
+        check(
+            "and the run recipe",
+            manifest["run"]["steps"][0]["argv"] == ["{tool}", "{file}"] and manifest["run"]["filename"] == "blockliner_script.zz",
+        )
         check("the app reads that recipe", app.run_recipe_for("zzlang") is not None)
         dlg = app.add_language_dialog()
         app.update()
         dlg.fields["name"].insert(0, "zzplain")
         dlg.create()
         app.update()
-        check("leaving the run command empty makes a pack without one", "run" not in json.load(open(os.path.join(langs, "zzplain", "manifest.json"))))
+        check(
+            "leaving the run command empty makes a pack without one",
+            "run" not in json.load(open(os.path.join(langs, "zzplain", "manifest.json"))),
+        )
     finally:
         app.destroy()
         shutil.rmtree(work, ignore_errors=True)

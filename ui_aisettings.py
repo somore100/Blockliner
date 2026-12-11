@@ -21,7 +21,9 @@ def build_ai_page(app, page, add_row, add_help, open_over):
     current = A.clean(app.settings.get("ai"))
     store = ai_storage(app)
     saved_key = store.get_secret(A.STORAGE_ID, A.KEY_NAME) or ""
-    entry_style = dict(bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, highlightthickness=1, highlightbackground=DARK_BORDER)
+    entry_style = dict(
+        bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, highlightthickness=1, highlightbackground=DARK_BORDER
+    )
 
     status = tk.Label(page, text="", bg=DARK_PANEL, fg="#4ec9b0", font=("Segoe UI", 9), anchor="w", justify=tk.LEFT, wraplength=460)
     status.pack(fill=tk.X, pady=(6, 10))
@@ -52,7 +54,9 @@ def build_ai_page(app, page, add_row, add_help, open_over):
         key_var.set("")
         key_note.config(text="will be removed on Save")
 
-    tk.Button(row, text="Remove", command=forget_key, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2", padx=6).pack(side=tk.LEFT, padx=(6, 0))
+    tk.Button(row, text="Remove", command=forget_key, bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2", padx=6).pack(
+        side=tk.LEFT, padx=(6, 0)
+    )
     key_note.pack(side=tk.LEFT, padx=(6, 0))
     add_help(
         "Typed here, the key is kept in an owner-only file in Blockliner's data folder, never in a project, an export or a log. "
@@ -86,7 +90,9 @@ def build_ai_page(app, page, add_row, add_help, open_over):
     level_var = tk.StringVar(master=page, value=levels[current["level"]])
     ttk.Combobox(row, textvariable=level_var, values=list(levels.values()), state="readonly", width=20).pack(side=tk.LEFT)
 
-    tk.Label(page, text="Extra instructions for the AI", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w").pack(fill=tk.X)
+    tk.Label(page, text="Extra instructions for the AI", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9, "bold"), anchor="w").pack(
+        fill=tk.X
+    )
     text = tk.Text(page, height=4, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, font=("Segoe UI", 9), wrap=tk.WORD)
     text.insert("1.0", current["instructions"])
     text.pack(fill=tk.X, pady=(2, 0))
@@ -104,9 +110,7 @@ def build_ai_page(app, page, add_row, add_help, open_over):
         padx=12,
         pady=4,
     ).pack(fill=tk.X, pady=(4, 2))
-    add_help(
-        "Tools > AI Companion... uses these settings. Outside tools connect through the button above and do not use the key here."
-    )
+    add_help("Tools > AI Companion... uses these settings. Outside tools connect through the button above and do not use the key here.")
 
     def values():
         pick = lambda table, label: next((k for k, v in table if v == label), None)  # noqa: E731
@@ -145,5 +149,13 @@ def build_ai_page(app, page, add_row, add_help, open_over):
         app.settings["ai"] = A.clean(typed)
         return ""
 
-    page.ai_widgets = {"provider": provider_var, "url": url_var, "model": model_var, "key": key_var, "scope": scope_var, "status": status, "text": text}
+    page.ai_widgets = {
+        "provider": provider_var,
+        "url": url_var,
+        "model": model_var,
+        "key": key_var,
+        "scope": scope_var,
+        "status": status,
+        "text": text,
+    }
     return apply

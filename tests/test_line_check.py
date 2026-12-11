@@ -59,7 +59,9 @@ def main():
     check("an edited line is judged afresh, the rest reused", edited[4].state == lc.TYPO and edited[0] is first[0])
     other = lc.analyse_text(lines, matchers, vocab | {"pritn"}, memo=memo)
     check("a changed vocabulary drops the memo", other[4].state != lc.TYPO)
-    check("a changed threshold drops the memo", lc.analyse_text(["prnt(1)"], matchers, vocab, threshold=0.95, memo=memo)[0].state != lc.TYPO)
+    check(
+        "a changed threshold drops the memo", lc.analyse_text(["prnt(1)"], matchers, vocab, threshold=0.95, memo=memo)[0].state != lc.TYPO
+    )
     check("defined variables and params are known", {"helper", "a", "b", "x"} <= lc.defined_names(lines))
     check("imports define names", {"np", "path", "os"} <= lc.defined_names(["import numpy as np", "from os import path", "import os.path"]))
     check(

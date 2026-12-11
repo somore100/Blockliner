@@ -18,13 +18,19 @@ def check(label, cond):
 def pure():
     check("off by default", A.clean(None)["provider"] == "off" and A.stays_local({}))
     check("odd values fall back", A.clean({"provider": "x", "scope": 5, "url": "ftp://a", "model": "a\nb"}) == A.DEFAULTS)
-    check("a local server stays on this computer", A.stays_local({"provider": "local"}) and A.stays_local({"provider": "openai", "url": "http://127.0.0.1:8080/v1"}))
+    check(
+        "a local server stays on this computer",
+        A.stays_local({"provider": "local"}) and A.stays_local({"provider": "openai", "url": "http://127.0.0.1:8080/v1"}),
+    )
     check("a cloud provider does not", not A.stays_local({"provider": "anthropic"}))
     check("the default address is used when none is typed", A.server_url({"provider": "anthropic"}) == "https://api.anthropic.com")
     check("a bad address is refused", "http" in A.problem({"url": "localhost:1"}))
     check("long instructions are refused", A.problem({"instructions": "x" * 3000}) != "")
     check("the summary says nothing is sent when off", "sends nothing" in A.summary({}, False))
-    check("and where it goes when on", "api.anthropic.com" in A.summary({"provider": "anthropic"}, False) and "No key" in A.summary({"provider": "anthropic"}, False))
+    check(
+        "and where it goes when on",
+        "api.anthropic.com" in A.summary({"provider": "anthropic"}, False) and "No key" in A.summary({"provider": "anthropic"}, False),
+    )
     check("a key is never shown whole", "sk-ant-secret" not in A.mask("sk-ant-secret-value"))
 
 

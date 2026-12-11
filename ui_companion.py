@@ -86,7 +86,9 @@ class CompanionMixin:
 
         tools = tk.Frame(win, bg=DARK_PANEL)
         tools.pack(fill=tk.X, padx=12, pady=4)
-        entry = tk.Text(win, height=3, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, font=("Segoe UI", 10), wrap=tk.WORD)
+        entry = tk.Text(
+            win, height=3, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, font=("Segoe UI", 10), wrap=tk.WORD
+        )
         entry.pack(fill=tk.X, padx=12)
         bottom = tk.Frame(win, bg=DARK_PANEL)
         bottom.pack(fill=tk.X, padx=12, pady=(4, 10))
@@ -107,7 +109,8 @@ class CompanionMixin:
             has_key = bool(ai_storage(self).get_secret(A.STORAGE_ID, A.KEY_NAME))
             mode = dict(A.MODES)[s["mode"]].split(":")[0]
             head.config(
-                text=A.summary(s, has_key) + ("" if s["provider"] == "off" else f"  Model: {ai_client.model_for(s)}.  Mode: {mode}. Never changes your project.")
+                text=A.summary(s, has_key)
+                + ("" if s["provider"] == "off" else f"  Model: {ai_client.model_for(s)}.  Mode: {mode}. Never changes your project.")
             )
 
         def ask(question, shown=None):
@@ -238,9 +241,13 @@ class CompanionMixin:
         tk.Button(tools, text="New conversation", command=on_new, **flat).pack(side=tk.RIGHT)
         send_btn = tk.Button(bottom, text="Send  (Ctrl+Enter)", command=on_send, **dict(flat, bg=DARK_ACCENT, fg="white"))
         send_btn.pack(side=tk.RIGHT)
-        tk.Label(bottom, text="Ask what to build next, why something fails, or what a function does.", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8)).pack(
-            side=tk.LEFT
-        )
+        tk.Label(
+            bottom,
+            text="Ask what to build next, why something fails, or what a function does.",
+            bg=DARK_PANEL,
+            fg="#888888",
+            font=("Segoe UI", 8),
+        ).pack(side=tk.LEFT)
         entry.bind("<Control-Return>", on_send)
         win.bind("<Escape>", lambda _e: win.destroy())
 

@@ -54,7 +54,10 @@ def window():
         for _ in range(4):
             app.update()
         values = list(app.language_dropdown_values())
-        check("the dropdown has a Text and data section with both", "markdown" in values and "text" in values and any("Text and data" in v for v in values))
+        check(
+            "the dropdown has a Text and data section with both",
+            "markdown" in values and "text" in values and any("Text and data" in v for v in values),
+        )
         app.lang_var.set("markdown")
         app.on_language_change()
         for _ in range(4):
@@ -69,7 +72,10 @@ def window():
         import portable
 
         start, end = portable.node_marker_lines("abc", app.get_comment_token("markdown"))
-        check("node markers are HTML comments (invisible when rendered)", start.startswith("<!-- $$$blockliner:node:abc") and start.endswith("-->"))
+        check(
+            "node markers are HTML comments (invisible when rendered)",
+            start.startswith("<!-- $$$blockliner:node:abc") and start.endswith("-->"),
+        )
     finally:
         app.destroy()
 

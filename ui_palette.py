@@ -46,7 +46,18 @@ from ui_common import (
 from ui_widgets import PaletteBlockItem
 
 
-SETTINGS_SECTION_ORDER = ("General", "Languages", "Block palette", "Canvas", "Code panel", "Running code", "Files", "Shortcuts", "AI", "Help")
+SETTINGS_SECTION_ORDER = (
+    "General",
+    "Languages",
+    "Block palette",
+    "Canvas",
+    "Code panel",
+    "Running code",
+    "Files",
+    "Shortcuts",
+    "AI",
+    "Help",
+)
 
 
 class PaletteMixin:
@@ -566,7 +577,9 @@ class PaletteMixin:
         for row, (text, var, width) in enumerate(
             (("Comment starts with:", comment_var, 6), ("Run command (optional):", run_var, 24), ("File ending (optional):", ending_var, 8))
         ):
-            tk.Label(form, text=text, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9), anchor="w").grid(row=row, column=0, sticky="w", pady=2)
+            tk.Label(form, text=text, bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 9), anchor="w").grid(
+                row=row, column=0, sticky="w", pady=2
+            )
             tk.Entry(form, textvariable=var, width=width, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, font=("Consolas", 10)).grid(
                 row=row, column=1, sticky="w", padx=(6, 0), pady=2
             )

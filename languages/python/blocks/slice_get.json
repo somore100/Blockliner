@@ -1,0 +1,28 @@
+{
+  "display_name": "Get Part (Slice)",
+  "category": "Data Structures",
+  "description": "Copies the items (or characters) from one position up to, not including, another.",
+  "template": "[[variable]] = [[name]][[[start]]:[[end]]]\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "part"
+    },
+    {
+      "name": "name",
+      "type": "identifier",
+      "default": "my_list"
+    },
+    {
+      "name": "start",
+      "type": "expression",
+      "default": "0"
+    },
+    {
+      "name": "end",
+      "type": "expression",
+      "default": "3"
+    }
+  ]
+}

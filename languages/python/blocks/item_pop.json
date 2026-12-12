@@ -1,0 +1,23 @@
+{
+  "display_name": "Take Out Item",
+  "category": "Data Structures",
+  "description": "Removes one item of a list (by position) or a dictionary (by key) and keeps it in a variable.",
+  "template": "[[variable]] = [[name]].pop([[key]])\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "item"
+    },
+    {
+      "name": "name",
+      "type": "identifier",
+      "default": "my_list"
+    },
+    {
+      "name": "key",
+      "type": "expression",
+      "default": "0"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "display_name": "Dictionary Keys / Values",
+  "category": "Data Structures",
+  "description": "Makes a list of a dictionary's keys, values, or (key, value) pairs.",
+  "template": "[[variable]] = list([[dict]].[[part]]())\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "names"
+    },
+    {
+      "name": "dict",
+      "type": "identifier",
+      "default": "my_dict"
+    },
+    {
+      "name": "part",
+      "type": "choice",
+      "default": "keys",
+      "choices": [
+        "keys",
+        "values",
+        "items"
+      ]
+    }
+  ]
+}

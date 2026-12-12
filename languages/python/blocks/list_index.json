@@ -1,0 +1,23 @@
+{
+  "display_name": "Find Position",
+  "category": "Data Structures",
+  "description": "The position (index, counting from 0) of the first item equal to the value.",
+  "template": "[[variable]] = [[list]].index([[item]])\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "position"
+    },
+    {
+      "name": "list",
+      "type": "identifier",
+      "default": "my_list"
+    },
+    {
+      "name": "item",
+      "type": "expression",
+      "default": "item"
+    }
+  ]
+}

@@ -330,7 +330,10 @@ _ran = set()
 
 def run(command, env=None, cwd=None):
     """Run one shell command; stop the workflow if it fails (like a workflow step)."""
-    subprocess.run(textwrap.dedent(command), shell=True, check=True, cwd=cwd, env={**os.environ, **(env or {})})
+    script = textwrap.dedent(command).strip()
+    if os.name == "nt":  # Windows' cmd.exe would run only the first line
+        script = " && ".join(line for line in script.splitlines() if line.strip())
+    subprocess.run(script, shell=True, check=True, cwd=cwd, env={**os.environ, **(env or {})})
 
 
 def job(fn):

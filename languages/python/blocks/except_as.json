@@ -1,0 +1,20 @@
+{
+  "display_name": "Except As",
+  "category": "Control",
+  "description": "Like Except, and keeps the error in a variable so you can print it.",
+  "is_container": true,
+  "empty_body": "pass",
+  "template": "except [[error]] as [[name]]:\n[[body]]\n",
+  "params": [
+    {
+      "name": "error",
+      "type": "identifier",
+      "default": "Exception"
+    },
+    {
+      "name": "name",
+      "type": "identifier",
+      "default": "error"
+    }
+  ]
+}

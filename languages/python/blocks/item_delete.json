@@ -1,0 +1,18 @@
+{
+  "display_name": "Delete Item",
+  "category": "Data Structures",
+  "description": "Removes one entry of a list (by position) or a dictionary (by key).",
+  "template": "del [[name]][[[key]]]\n",
+  "params": [
+    {
+      "name": "name",
+      "type": "identifier",
+      "default": "my_list"
+    },
+    {
+      "name": "key",
+      "type": "expression",
+      "default": "0"
+    }
+  ]
+}

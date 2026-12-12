@@ -134,7 +134,7 @@ class ImportMixin:
                     pat["block_id"] = block_id
                     patterns.append(pat)
 
-        patterns.sort(key=lambda p: -p["literal_score"])
+        patterns.sort(key=lambda p: (-p["literal_score"], p["regex"].groups))  # a tie: the pattern with fewer blanks is the closer fit
         return patterns
 
     def build_container_header_patterns(self, lang):
@@ -179,7 +179,7 @@ class ImportMixin:
                     pat["block_id"] = block_id
                     pat["style"] = style
                     patterns.append(pat)
-        patterns.sort(key=lambda p: -p["literal_score"])
+        patterns.sort(key=lambda p: (-p["literal_score"], p["regex"].groups))  # a tie: the pattern with fewer blanks is the closer fit
         return patterns
 
     def strip_cpp_boilerplate(self, lines):

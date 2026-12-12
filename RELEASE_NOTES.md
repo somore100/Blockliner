@@ -1,4 +1,6 @@
 ## Next
+- **More Python blocks**: Take Out Item (`pop` at a position or key), Delete Item, Get Part (slice), Dictionary Keys / Values, Find Position, Count In List, and Except As.
+- Fixed on Windows: an imported GitHub workflow step with several lines ran only the first one.
 - Fixed: the Linux downloads could fail to start with *GLIBC_2.42 not found* on Pop!_OS, Mint and older Ubuntu. They are now built on Ubuntu 22.04.
 - **Clearer File menu.** *Open Project...* (was Open Blockliner File), *Import Code...* (one entry for a file or pasted text: the window has Choose File), *Import Folder...* (was Open Project Folder), *Link a Folder / a File...*, *Save to Linked Files* and *Unlink Folder* (were Follow, Update Source Files, Stop Following), and the four exports under one **Export** submenu. The command palette still finds the old words.
 - **Blockliner's own open, save and folder windows** (on Linux): in the app's colours, with **search** that looks through the folder and everything below it, shortcuts (Home, Documents, Downloads, Blockliner saves), a file-type filter and a hidden-files switch. Settings > Files > *Open / save windows* can switch back to the system's. Windows and macOS keep their own unless you choose Blockliner's there.

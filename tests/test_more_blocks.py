@@ -108,6 +108,12 @@ def main():
             ("assert x > 0, \"positive\"", "assert_stmt"),
             ("raise ValueError(\"bad\")", "raise_error"),
             ("global counter", "global_stmt"),
+            ("first = names.pop(0)", "item_pop"),
+            ("del scores[\"b\"]", "item_delete"),
+            ("some = names[1:3]", "slice_get"),
+            ("keys = list(scores.keys())", "dict_view"),
+            ("at = names.index(\"a\")", "list_index"),
+            ("many = names.count(\"a\")", "list_count"),
         ]
         wrong = []
         for line, want in expect:

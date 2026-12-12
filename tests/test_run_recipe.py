@@ -27,7 +27,10 @@ for lang in ("python", "c", "cpp", "rust", "go", "javascript", "java"):
 check("bad recipes are ignored", run_recipe.clean({"steps": [{"tools": [], "argv": []}]}) is None and run_recipe.clean(None) is None)
 
 p = run_recipe.plan(recipe("python"), "print(1)", "/t", ".py", which=have("python"))
-check("python falls back to python", p.missing is None and p.steps[0][0] == ["python", "/t/blockliner_script.py"] and p.steps[0][2])
+check(
+    "python falls back to python",
+    p.missing is None and p.steps[0][0] == ["python", os.path.join("/t", "blockliner_script.py")] and p.steps[0][2],
+)
 p = run_recipe.plan(recipe("python"), "print(1)", "/t", ".py", preferred="py -3", which=have("py", "python3"))
 check("settings command wins, keeps its arguments", p.steps[0][0][:2] == ["py", "-3"])
 p = run_recipe.plan(recipe("python"), "", "/t", ".py", which=have())

@@ -98,7 +98,10 @@ jobs:
 
   build-linux:
     needs: tests
-    runs-on: ubuntu-latest
+    # The oldest Ubuntu we support, on purpose: the binary needs at least the glibc of the machine that built it, so a
+    # build on ubuntu-latest does not start on Pop!_OS, Mint or an older Ubuntu. GitHub retires this image in April
+    # 2027; move to ubuntu-24.04 then (and change the container below and the README with it).
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
@@ -129,6 +132,16 @@ jobs:
       - name: Build Linux AppImage, .deb and .rpm
         working-directory: ${{ env.APP_DIR }}
         run: python build.py --target linux-all
+
+      # A clean system with none of the build machine's libraries: install the .deb and see that the app stays open.
+      - name: Check the .deb starts on a clean Ubuntu 22.04
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          docker run --rm --init -v "$PWD/dist:/dist:ro" ubuntu:22.04 bash -c '
+            apt-get update -qq && apt-get install -y -qq xvfb xauth /dist/*.deb > /dev/null || exit 1
+            code=0
+            timeout 30 xvfb-run -a blockliner || code=$?
+            test "$code" -eq 124 || { echo "Blockliner did not stay open (exit $code)"; exit 1; }'
 
       - uses: actions/upload-artifact@v4
         with:

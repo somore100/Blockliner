@@ -149,7 +149,7 @@ Prebuilt downloads (Windows `.exe`, Linux `.AppImage`, `.deb` for Debian/Ubuntu 
 **[Releases page](https://github.com/somore100/Blockliner/releases)** once the automated build for that version has finished.
 If there is no download for your system yet, [run it from source](#quick-start); it takes a few minutes.
 
-Linux packages: `sudo apt install ./blockliner_*.deb` (Debian, Ubuntu) or `sudo dnf install ./blockliner-*.rpm` (Fedora).
+Linux packages: `sudo apt install ./blockliner_*.deb` (Debian, Ubuntu) or `sudo dnf install ./blockliner-*.rpm` (Fedora). The Linux downloads are built on Ubuntu 22.04 and need glibc 2.35 or newer.
 
 ## Quick start
 

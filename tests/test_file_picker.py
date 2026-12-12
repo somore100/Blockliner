@@ -31,7 +31,10 @@ def pure():
     found = [e["name"] for e in F.search(root, "FIND me", ["*.py"]) if e]
     check("search goes below, skips dependency folders", found == [os.path.join("src", "deep", "find_me.py")])
     check("\"*\" and \"*.*\" mean every file", F.patterns_of("*.*") == [] and F.patterns_of("*") == [])
-    check("a default ending is added only when there is none", F.with_extension("a", ".py") == "a.py" and F.with_extension("a.c", ".py") == "a.c")
+    check(
+        "a default ending is added only when there is none",
+        F.with_extension("a", ".py") == "a.py" and F.with_extension("a.c", ".py") == "a.c",
+    )
 
 
 def window():

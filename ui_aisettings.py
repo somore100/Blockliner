@@ -80,8 +80,7 @@ def build_ai_page(app, page, add_row, add_help, open_over):
     url_var = tk.StringVar(master=page)
     tk.Entry(row, textvariable=url_var, width=34, **entry_style).pack(side=tk.LEFT, ipady=3)
     add_help(
-        "Leave empty for the provider's usual address. For another API or a local server, type where it listens "
-        "(it usually ends in /v1)."
+        "Leave empty for the provider's usual address. For another API or a local server, type where it listens (it usually ends in /v1)."
     )
 
     row = add_row("API key:")
@@ -426,9 +425,7 @@ def limit_dialog(parent, connection, changed):
         anchor="w",
     ).pack(fill=tk.X, padx=12, pady=(10, 4))
     find = tk.StringVar(master=win)
-    tk.Entry(win, textvariable=find, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT).pack(
-        fill=tk.X, padx=12, ipady=3
-    )
+    tk.Entry(win, textvariable=find, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT).pack(fill=tk.X, padx=12, ipady=3)
     box = tk.Listbox(win, bg=DARK_BG, fg=DARK_FG, selectmode=tk.MULTIPLE, relief=tk.FLAT, activestyle="none", exportselection=False)
     bottom = tk.Frame(win, bg=DARK_PANEL)
     bottom.pack(side=tk.BOTTOM, fill=tk.X, padx=12, pady=10)

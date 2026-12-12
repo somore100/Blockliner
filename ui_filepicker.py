@@ -62,9 +62,7 @@ def _places(start):
 
 
 class FilePicker:
-    def __init__(
-        self, parent, mode, title="", filetypes=(), initialdir=None, initialfile="", defaultextension="", **_
-    ):
+    def __init__(self, parent, mode, title="", filetypes=(), initialdir=None, initialfile="", defaultextension="", **_):
         self.mode, self.result, self.extension = mode, "", defaultextension
         self.types = [(label, F.patterns_of(spec)) for label, spec in filetypes] or [("All files", [])]
         start = initialdir if initialdir and os.path.isdir(initialdir) else _last_folder

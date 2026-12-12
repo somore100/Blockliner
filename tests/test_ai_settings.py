@@ -54,7 +54,10 @@ def pure():
     import ai_client
 
     url, headers, body = ai_client.build_request({"provider": "openrouter", "model": "a/b"}, "k", "S", [])
-    check("other providers speak chat completions", url == "https://openrouter.ai/api/v1/chat/completions" and "max_tokens" in json.loads(body))
+    check(
+        "other providers speak chat completions",
+        url == "https://openrouter.ai/api/v1/chat/completions" and "max_tokens" in json.loads(body),
+    )
     url, _h, _b = ai_client.build_request({"provider": "custom", "url": "http://10.0.0.5:9000/v1", "model": "x"}, "", "S", [])
     check("any address works, without a key", url == "http://10.0.0.5:9000/v1/chat/completions")
     for bad in ({"provider": "custom", "model": "x"}, {"provider": "deepseek"}):
@@ -139,7 +142,10 @@ def window():
         [b for b in walk(dlg) if isinstance(b, tk.Button) and "Save" in str(b.cget("text"))][0].invoke()
         app.update()
         ai = app.settings["ai"]
-        check("both are kept, the new one in use", [c["name"] for c in ai["connections"]] == ["Anthropic", "Home"] and ai["provider"] == "local")
+        check(
+            "both are kept, the new one in use",
+            [c["name"] for c in ai["connections"]] == ["Anthropic", "Home"] and ai["provider"] == "local",
+        )
         check("each has its own key", saved_key(store, ai) == "home-key" and saved_key(store, ai, "default") == "sk-test-key-123456")
         check("no key in the settings", "home-key" not in json.dumps(app.settings))
     finally:

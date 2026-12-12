@@ -91,7 +91,9 @@ class NeedsMixin:
         add_row.columnconfigure(2, weight=1)
         kinds = dict(N.KINDS)
         kind_var = tk.StringVar(master=win, value=kinds["extension"])
-        ttk.Combobox(add_row, textvariable=kind_var, values=list(kinds.values()), state="readonly", width=10).grid(row=1, column=0, sticky="w", padx=(0, 6))
+        ttk.Combobox(add_row, textvariable=kind_var, values=list(kinds.values()), state="readonly", width=10).grid(
+            row=1, column=0, sticky="w", padx=(0, 6)
+        )
         id_var, hint_var = tk.StringVar(master=win), tk.StringVar(master=win)
         entry_style = dict(bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, font=("Consolas", 10))
         id_box = ttk.Combobox(add_row, textvariable=id_var, values=sorted(self.extension_ids()[0]), width=30)

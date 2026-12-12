@@ -1,8 +1,10 @@
 """Talks to the model provider chosen in Settings > AI (standard library only, no Tk).
 
-Two request shapes cover the providers in ai_settings.PROVIDERS:
+Two request shapes cover all the providers in ai_settings.PROVIDERS:
   * Anthropic Messages API (POST {base}/v1/messages, x-api-key header);
-  * OpenAI-style chat completions (POST {base}/chat/completions), which OpenAI, Ollama, llama.cpp and LM Studio speak.
+  * OpenAI-style chat completions (POST {base}/chat/completions), which OpenAI, Gemini, DeepSeek, OpenRouter, Mistral,
+    Groq, Ollama, llama.cpp, LM Studio and most other services speak.
+list_models() asks the same server which models it has (GET .../models).
 
 build_request() and parse_reply() are pure (tested without a network); send() does one blocking HTTP call and is meant
 to run on a background thread. The API key is only ever put in a request header, never in a URL, a log line or an error
@@ -30,27 +32,42 @@ def model_for(settings):
     return s["model"] or DEFAULT_MODELS.get(s["provider"], "")
 
 
-def build_request(settings, key, system, messages, max_tokens=MAX_TOKENS):
-    """(url, headers, body bytes) for one chat turn. messages = [{"role": "user"|"assistant", "content": str}]."""
+def _headers(provider, key):
+    headers = {"content-type": "application/json", "user-agent": "Blockliner"}
+    if provider == "anthropic":
+        headers.update({"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION})
+    elif key:
+        headers["authorization"] = "Bearer " + key
+    return headers
+
+
+def _base(settings, key):
+    """(cleaned settings, server address), or AIError when nothing may be sent yet."""
     s = A.clean(settings)
     if s["provider"] == "off":
         raise AIError("AI is off. Choose a provider in Settings > AI.")
     base = A.server_url(s).rstrip("/")
-    needs_key = A.provider(s["provider"])[3]
-    if needs_key and not key:
+    if not base:
+        raise AIError("There is no server address yet. Add it in Settings > AI.")
+    if A.provider(s["provider"])[3] and not key:
         raise AIError("There is no API key yet. Add it in Settings > AI.")
+    return s, base
+
+
+def build_request(settings, key, system, messages, max_tokens=MAX_TOKENS):
+    """(url, headers, body bytes) for one chat turn. messages = [{"role": "user"|"assistant", "content": str}]."""
+    s, base = _base(settings, key)
+    if not model_for(s):
+        raise AIError("No model is chosen yet. Press Get models in Settings > AI, or type a model name.")
     turns = [{"role": m["role"], "content": m["content"]} for m in messages if m.get("role") in ("user", "assistant")]
     if s["provider"] == "anthropic":
         url = base + "/v1/messages"
-        headers = {"content-type": "application/json", "x-api-key": key, "anthropic-version": ANTHROPIC_VERSION}
         body = {"model": model_for(s), "max_tokens": max_tokens, "system": system, "messages": turns}
     else:
         url = base + "/chat/completions"
-        headers = {"content-type": "application/json"}
-        if key:
-            headers["authorization"] = "Bearer " + key
-        body = {"model": model_for(s), "max_tokens": max_tokens, "messages": [{"role": "system", "content": system}] + turns}
-    return url, headers, json.dumps(body).encode("utf-8")
+        limit = "max_completion_tokens" if s["provider"] == "openai" else "max_tokens"  # OpenAI's newer models insist
+        body = {"model": model_for(s), limit: max_tokens, "messages": [{"role": "system", "content": system}] + turns}
+    return url, _headers(s["provider"], key), json.dumps(body).encode("utf-8")
 
 
 def parse_reply(provider, data):
@@ -83,6 +100,23 @@ def send(settings, key, system, messages, opener=None, timeout=TIMEOUT):
     """One blocking chat turn; returns the reply text or raises AIError."""
     url, headers, body = build_request(settings, key, system, messages)
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    return parse_reply(A.clean(settings)["provider"], _call(request, settings, opener, timeout))
+
+
+def list_models(settings, key, opener=None, timeout=30):
+    """The model names the server offers, sorted (one blocking call), or AIError."""
+    s, base = _base(settings, key)
+    url = base + ("/v1/models?limit=1000" if s["provider"] == "anthropic" else "/models")
+    data = _call(urllib.request.Request(url, headers=_headers(s["provider"], key), method="GET"), s, opener, timeout)
+    try:
+        names = {str(m["id"]).removeprefix("models/") for m in data["data"]}  # Gemini prefixes "models/"
+    except (KeyError, TypeError, AttributeError):
+        raise AIError("The server's model list is in a shape Blockliner does not understand.")
+    return sorted(names, key=str.lower)[: A.MAX_MODELS]
+
+
+def _call(request, settings, opener, timeout):
+    """The decoded JSON answer of one request, or AIError."""
     try:
         with (opener or urllib.request.urlopen)(request, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
@@ -94,4 +128,4 @@ def send(settings, key, system, messages, opener=None, timeout=TIMEOUT):
         raise AIError(f"No answer from {A.server_url(settings)}: {e}.")
     except ValueError:
         raise AIError("The server's answer was not JSON.")
-    return parse_reply(A.clean(settings)["provider"], data)
+    return data

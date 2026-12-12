@@ -32,6 +32,37 @@ def pure():
         "api.anthropic.com" in A.summary({"provider": "anthropic"}, False) and "No key" in A.summary({"provider": "anthropic"}, False),
     )
     check("a key is never shown whole", "sk-ant-secret" not in A.mask("sk-ant-secret-value"))
+    old = A.clean({"provider": "anthropic", "model": "m1"})
+    check("old one-provider settings become one connection, in use", old["active"] == "default" and len(old["connections"]) == 1)
+    check("cleaning twice changes nothing", A.clean(old) == old)
+    two = A.clean(
+        {
+            "connections": [
+                {"id": "default", "provider": "openrouter", "models": ["a/b", "c/d"], "allowed": ["c/d"], "model": "a/b"},
+                {"id": "c2", "provider": "local", "name": "Home"},
+                {"id": "c3", "provider": "nope"},
+            ],
+            "active": "c2",
+        }
+    )
+    check("several connections, the chosen one in use", [c["id"] for c in two["connections"]] == ["default", "c2"])
+    check("what is read is the one in use", two["provider"] == "local" and A.server_url(two) == "http://localhost:11434/v1")
+    check("limited models, and the chosen one", A.offered(two["connections"][0]) == ["a/b", "c/d"])
+    for pid in ("gemini", "deepseek", "openrouter", "mistral", "groq"):
+        check(f"{pid} has an https address", A.server_url({"provider": pid}).startswith("https://"))
+
+    import ai_client
+
+    url, headers, body = ai_client.build_request({"provider": "openrouter", "model": "a/b"}, "k", "S", [])
+    check("other providers speak chat completions", url == "https://openrouter.ai/api/v1/chat/completions" and "max_tokens" in json.loads(body))
+    url, _h, _b = ai_client.build_request({"provider": "custom", "url": "http://10.0.0.5:9000/v1", "model": "x"}, "", "S", [])
+    check("any address works, without a key", url == "http://10.0.0.5:9000/v1/chat/completions")
+    for bad in ({"provider": "custom", "model": "x"}, {"provider": "deepseek"}):
+        try:
+            ai_client.build_request(bad, "k", "S", [])
+            check(f"refused: {bad}", False)
+        except ai_client.AIError:
+            check(f"refused without an address or model: {bad['provider']}", True)
 
 
 def window():
@@ -85,6 +116,32 @@ def window():
         secrets = os.path.join(store._dir(A.STORAGE_ID), "secrets.json")
         if os.name != "nt":
             check("which only the owner can read", stat.S_IMODE(os.stat(secrets).st_mode) == 0o600)
+
+        # ---- a second connection ----
+        from ui_aisettings import saved_key
+
+        first = app.settings["ai"]
+        check("the saved key is given for its server", saved_key(store, first) == "sk-test-key-123456")
+        moved = dict(first, connections=[dict(first["connections"][0], url="http://elsewhere.example/v1")])
+        check("and not for another address", saved_key(store, moved) == "")
+
+        app.settings_dialog()
+        app.update()
+        dlg = [w for w in app.winfo_children() if isinstance(w, tk.Toplevel)][-1]
+        [b for b in walk(dlg) if isinstance(b, tk.Button) and b.cget("text") == "AI"][0].invoke()
+        app.update()
+        ui = next(w for w in walk(dlg) if hasattr(w, "ai_widgets")).ai_widgets
+        check("the page shows the connection in use", ui["connection"].get() == "Anthropic")
+        ui["add"]()
+        ui["name"].set("Home")
+        ui["key"].set("home-key")
+        app.update()
+        [b for b in walk(dlg) if isinstance(b, tk.Button) and "Save" in str(b.cget("text"))][0].invoke()
+        app.update()
+        ai = app.settings["ai"]
+        check("both are kept, the new one in use", [c["name"] for c in ai["connections"]] == ["Anthropic", "Home"] and ai["provider"] == "local")
+        check("each has its own key", saved_key(store, ai) == "home-key" and saved_key(store, ai, "default") == "sk-test-key-123456")
+        check("no key in the settings", "home-key" not in json.dumps(app.settings))
     finally:
         app.destroy()
 

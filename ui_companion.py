@@ -7,6 +7,7 @@ background thread, so a slow model never freezes the window. Nothing is sent unt
 import queue
 import threading
 import tkinter as tk
+from tkinter import ttk
 
 import ai_client
 import ai_settings as A
@@ -126,6 +127,103 @@ class CompanionMixin:
         bottom = tk.Frame(win, bg=DARK_PANEL)
         bottom.pack(fill=tk.X, padx=12, pady=(4, 10))
 
+        # ---- which connection and model (both can be changed between questions) ----
+        pickers = tk.Frame(win, bg=DARK_PANEL)
+        conn_var, model_var = tk.StringVar(master=win), tk.StringVar(master=win)
+        conn_box = ttk.Combobox(pickers, textvariable=conn_var, state="readonly", width=18)
+        model_box = ttk.Combobox(pickers, textvariable=model_var, width=30)
+        list_btn = tk.Button(pickers, text="Get models", bg=DARK_BG, fg=DARK_FG, relief=tk.FLAT, cursor="hand2", padx=8)
+        conn_box.pack(side=tk.LEFT)
+        model_box.pack(side=tk.LEFT, padx=6, fill=tk.X, expand=True)
+        list_btn.pack(side=tk.LEFT)
+
+        def used_connection(s):
+            return next((c for c in s["connections"] if c["id"] == s["active"]), None)
+
+        def fill_pickers():
+            s = settings()
+            c = used_connection(s)
+            if c is None:
+                pickers.pack_forget()
+                return
+            pickers.pack(fill=tk.X, padx=12, pady=(0, 4), before=chat)
+            conn_box.config(values=[x["name"] for x in s["connections"]])
+            conn_box.current([x["id"] for x in s["connections"]].index(c["id"]))
+            model_box.config(values=A.offered(c))
+            model_var.set(ai_client.model_for(s))
+
+        def set_pickers(on):
+            conn_box.config(state="readonly" if on else "disabled")
+            model_box.config(state="normal" if on else "disabled")
+            list_btn.config(state=tk.NORMAL if on else tk.DISABLED)
+
+        def store(s):
+            self.settings["ai"] = A.clean(s)
+            self.save_app_settings()
+            refresh_head()
+            fill_pickers()
+
+        def use_connection(index):
+            s = settings()
+            if state["busy"] or not 0 <= index < len(s["connections"]):
+                return False
+            before = A.server_url(s)
+            s["active"] = s["connections"][index]["id"]
+            after = A.server_url(A.clean(s))
+            store(s)
+            if state["messages"] and after != before:
+                # the earlier turns carry project text that was sent to one server: they don't follow to another
+                on_new()
+                add(f"New conversation: the earlier one went to {before}.\n", "note")
+            return True
+
+        def use_model(name=None):
+            s = settings()
+            c = used_connection(s)
+            name = (model_var.get() if name is None else name).strip()
+            if state["busy"] or c is None or not name or name == c["model"]:
+                return False
+            c["model"] = name
+            store(s)
+            return True
+
+        def filter_models(event=None):
+            c = used_connection(settings())
+            if c is None or (event is not None and event.keysym in ("Up", "Down", "Return", "Escape", "Tab")):
+                return
+            typed = model_var.get().lower()
+            model_box.config(values=[m for m in A.offered(c) if typed in m.lower()] or A.offered(c))
+
+        def get_models():
+            from ui_aisettings import ai_storage, fetch_models, saved_key
+
+            s = settings()
+            c = used_connection(s)
+            if c is None:
+                return False
+
+            def done(found, error):
+                if error:
+                    add(error + "\n", "err")
+                    return
+                now = settings()
+                for x in now["connections"]:
+                    if x["id"] == c["id"]:
+                        x["models"] = found
+                store(now)
+                add(f"{len(found)} models from {c['name']}: pick one in the model box.\n", "note")
+
+            add(f"Asking {A.server_url(s)} for its models...\n", "note")
+            fetch_models(win, s, saved_key(ai_storage(self), s), done)
+            return True
+
+        conn_box.bind("<<ComboboxSelected>>", lambda _e: use_connection(conn_box.current()))
+        model_box.bind("<<ComboboxSelected>>", lambda _e: use_model())
+        model_box.bind("<Return>", lambda _e: use_model())
+        model_box.bind("<FocusOut>", lambda _e: use_model())
+        model_box.bind("<KeyRelease>", filter_models)
+        list_btn.config(command=get_models)
+
         def add(text, tag=None):
             chat.config(state=tk.NORMAL)
             chat.insert(tk.END, text, tag or ())
@@ -137,9 +235,9 @@ class CompanionMixin:
 
         def refresh_head():
             s = settings()
-            from ui_aisettings import ai_storage
+            from ui_aisettings import ai_storage, saved_key
 
-            has_key = bool(ai_storage(self).get_secret(A.STORAGE_ID, A.KEY_NAME))
+            has_key = bool(saved_key(ai_storage(self), s))
             mode = dict(A.MODES)[s["mode"]].split(":")[0]
             head.config(
                 text=A.summary(s, has_key)
@@ -166,9 +264,10 @@ class CompanionMixin:
             send_btn.config(state=tk.DISABLED)
             next_btn.config(state=tk.DISABLED)
             add("thinking...\n", "note")
-            from ui_aisettings import ai_storage
+            from ui_aisettings import ai_storage, saved_key
 
-            key = ai_storage(self).get_secret(A.STORAGE_ID, A.KEY_NAME) or ""
+            key = saved_key(ai_storage(self), s)
+            set_pickers(False)
             messages = list(state["messages"])
             system = C.system_prompt(s)
 
@@ -201,6 +300,7 @@ class CompanionMixin:
                 return
             drop_thinking()
             state["busy"] = False
+            set_pickers(True)
             send_btn.config(state=tk.NORMAL)
             next_btn.config(state=tk.NORMAL)
             if kind == "ok":
@@ -300,4 +400,7 @@ class CompanionMixin:
         win.ask, win.next_step, win.show_hidden, win.new_conversation, win.preview = ask, on_next, on_show_hidden, on_new, on_preview
         win.chat, win.head, win.entry = chat, head, entry
         win.note = lambda text: add(text, "note")
+        win.use_connection, win.use_model, win.get_models = use_connection, use_model, get_models
+        win.pickers = {"connection": conn_box, "model": model_box, "model_var": model_var}
+        fill_pickers()
         return win

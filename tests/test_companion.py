@@ -67,6 +67,13 @@ def pure():
 
 
 class Fake(BaseHTTPRequestHandler):
+    def do_GET(self):
+        out = json.dumps({"data": [{"id": "tiny"}, {"id": "models/big"}]}).encode()
+        self.send_response(200)
+        self.send_header("content-length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
     requests = []
     reply = "Step 1: make a button.\n```python\nButton(root)\n```\nThen connect it."
     status = 200
@@ -216,6 +223,35 @@ def window():
             labels = [w.cget("text") for w in bulb.winfo_children() if w.winfo_class() == "Button"]
             check("Off: the bubble has no AI button", not any("AI Companion" in t for t in labels))
             bulb.destroy()
+
+        # ---- several connections and models ----
+        base = f"http://127.0.0.1:{server.server_port}"
+        app.settings["ai"] = {
+            "connections": [
+                {"id": "default", "name": "One", "provider": "local", "url": base + "/v1", "model": "tiny"},
+                {"id": "c2", "name": "Two", "provider": "custom", "url": base + "/other/v1", "model": "tiny"},
+            ],
+            "active": "default",
+        }
+        app.save_app_settings = lambda: None
+        win.destroy()
+        win = app.show_companion()
+        settle()
+        check("the window offers the connections", list(win.pickers["connection"].cget("values")) == ["One", "Two"])
+        win.get_models()
+        check("Get models fills the model box", wait(lambda: "big" in win.pickers["model"].cget("values")))
+        win.ask("one")
+        wait(lambda: not win.companion_state["busy"])
+        win.use_model("big")
+        check("switching model keeps the conversation", len(win.companion_state["messages"]) == 2)
+        win.ask("two")
+        wait(lambda: not win.companion_state["busy"])
+        check("the next question uses the new model", Fake.requests[-1]["body"]["model"] == "big")
+        win.use_connection(1)
+        check("another server starts a new conversation", win.companion_state["messages"] == [] and "New conversation" in chat())
+        win.ask("three")
+        wait(lambda: not win.companion_state["busy"])
+        check("and is the one asked", Fake.requests[-1]["path"] == "/other/v1/chat/completions")
     finally:
         app.destroy()
         server.shutdown()

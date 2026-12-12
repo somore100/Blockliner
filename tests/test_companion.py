@@ -238,6 +238,7 @@ def window():
         win = app.show_companion()
         settle()
         check("the window offers the connections", list(win.pickers["connection"].cget("values")) == ["One", "Two"])
+        check("and shows the one in use", win.pickers["connection"].get() == "One" and win.pickers["model"].get() == "tiny")
         win.get_models()
         check("Get models fills the model box", wait(lambda: "big" in win.pickers["model"].cget("values")))
         win.ask("one")

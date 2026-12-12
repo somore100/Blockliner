@@ -1,7 +1,8 @@
 """Code generation, project save/load, export and run."""
 
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import messagebox
+import ui_filepicker as filedialog
 import os
 import json
 import subprocess

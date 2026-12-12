@@ -15,7 +15,8 @@ import os
 import threading
 import time
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import messagebox
+import ui_filepicker as filedialog
 
 import portable
 import project_scan

@@ -9,6 +9,7 @@ import autosave
 import palette_search
 import language_groups
 import language_switch
+import ui_filepicker
 import json
 from scroll_modes import SCROLL_MODE_CHOICES, normalize_mode
 import block_zoom
@@ -1017,6 +1018,11 @@ class PaletteMixin:
             "Exported code always has node start/end markers. Node names, order and layout go in a separate .blockliner.json file, or inside the code file."
         )
 
+        row = add_row("Open / save windows:")
+        window_labels = dict(ui_filepicker.CHOICES)
+        windows_var = tk.StringVar(value=window_labels.get(self.settings.get("file_windows"), window_labels["auto"]))
+        ttk.Combobox(row, textvariable=windows_var, values=list(window_labels.values()), state="readonly", width=38).pack(side=tk.LEFT)
+
         row = add_row("Recovery copy every (seconds):")
         auto_var = tk.StringVar(value=str(autosave.seconds(self.settings)))
         ttk.Spinbox(row, from_=0, to=autosave.MAX_SECONDS, increment=30, textvariable=auto_var, width=8).pack(side=tk.LEFT)
@@ -1268,6 +1274,8 @@ class PaletteMixin:
             self.settings["code_sync_confirm"] = bool(sync_confirm_var.get())
             self.settings["zoom_speed"] = next((k for k, label, _f in ZOOM_SPEED_CHOICES if label == zoom_var.get()), DEFAULT_ZOOM_SPEED)
             self.settings["presence_name"] = presence_name_var.get().strip()
+            self.settings["file_windows"] = next((k for k, v in ui_filepicker.CHOICES if v == windows_var.get()), "auto")
+            ui_filepicker.configure(self.settings["file_windows"])
             self.settings["follow_sync_mode"] = next((k for k, v in fs_labels if v == fs_var.get()), "auto")
             try:
                 self.settings["follow_sync_seconds"] = max(0.1, min(300.0, float(fs_sec_var.get())))

@@ -90,7 +90,7 @@ def window():
         check("the file carries the need", saved.get("needs", [{}])[0].get("id") == "someone/sb3-decoder")
         check("the generated code does not", "sb3-decoder" not in app.get_clean_code())
 
-        from tkinter import filedialog
+        import ui_filepicker as filedialog
 
         filedialog.askopenfilename = lambda *a, **k: path
         shown.clear()

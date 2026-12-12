@@ -4,7 +4,8 @@ saving over a newer-format project asks. Run under Xvfb."""
 import json, os, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tkinter import filedialog, messagebox
+import ui_filepicker as filedialog
+from tkinter import messagebox
 
 for n in ("showinfo", "showwarning", "showerror"):
     setattr(messagebox, n, lambda *a, **k: None)

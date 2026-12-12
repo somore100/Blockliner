@@ -5,7 +5,8 @@ that arrived with a file you opened is asked about before it runs the first time
 
 import os
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import messagebox
+import ui_filepicker as filedialog
 
 import export_helpers
 import portable

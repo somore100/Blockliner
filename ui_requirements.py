@@ -1,7 +1,7 @@
 """The project's list of required packages: kept with the project, installed before a run, edited in a dialog."""
 
 import tkinter as tk
-from tkinter import filedialog
+import ui_filepicker as filedialog
 
 import requirements
 from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL

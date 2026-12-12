@@ -7,9 +7,10 @@ import io
 import os
 import sys
 import tempfile
-from tkinter import filedialog, messagebox
+from tkinter import messagebox
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import ui_filepicker as filedialog
 
 import ext_runner
 import language_scaffold

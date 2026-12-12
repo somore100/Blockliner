@@ -60,9 +60,10 @@ def build_ai_page(app, page, add_row, add_help, open_over):
     pick_var = tk.StringVar(master=page)
     pick_box = ttk.Combobox(row, textvariable=pick_var, state="readonly", width=26)
     pick_box.pack(side=tk.LEFT)
-    add_btn = tk.Button(row, text="+ Add", **small)
-    add_btn.pack(side=tk.LEFT, padx=(6, 0))
-    remove_btn = tk.Button(row, text="Remove", **small)
+    row = add_row("")  # their own line: beside the box they were cut off
+    add_btn = tk.Button(row, text="+ Add connection", **small)
+    add_btn.pack(side=tk.LEFT)
+    remove_btn = tk.Button(row, text="Remove connection", **small)
     remove_btn.pack(side=tk.LEFT, padx=(6, 0))
     add_help("Set up as many as you like. The one shown here when you Save is in use; the Companion can switch between them.")
 
@@ -99,9 +100,10 @@ def build_ai_page(app, page, add_row, add_help, open_over):
     model_var = tk.StringVar(master=page)
     model_box = ttk.Combobox(row, textvariable=model_var, width=32)
     model_box.pack(side=tk.LEFT)
+    row = add_row("")
     models_btn = tk.Button(row, text="Get models", **small)
-    models_btn.pack(side=tk.LEFT, padx=(6, 0))
-    limit_btn = tk.Button(row, text="Limit...", **small)
+    models_btn.pack(side=tk.LEFT)
+    limit_btn = tk.Button(row, text="Limit the list...", **small)
     limit_btn.pack(side=tk.LEFT, padx=(6, 0))
     add_help("Get models asks the server for its list (your key goes to it). Limit... picks which of them are offered.")
 

@@ -26,6 +26,7 @@ from ui_codegen import CodegenMixin
 from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
 from ui_runconfig import RunConfigMixin
+import ui_filepicker
 from ui_companion import CompanionMixin
 from ui_needs import NeedsMixin
 from ui_syntaxfix import SyntaxFixMixin
@@ -160,6 +161,7 @@ class BlocklinerUI(
 
         self.languages_path = languages_path
         self.settings = self.load_app_settings()
+        ui_filepicker.configure(self.settings.get("file_windows"))
         self._scroll_clock = time.monotonic  # tests swap this to step time
         self._rigid_last = {}
 

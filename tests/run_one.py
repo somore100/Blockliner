@@ -25,6 +25,11 @@ def stub_dialogs():
     for name in ("askopenfilename", "asksaveasfilename", "askdirectory"):
         setattr(filedialog, name, lambda *a, **k: "")
     filedialog.askopenfilenames = lambda *a, **k: ()
+    sys.path.insert(0, ROOT)
+    import ui_filepicker  # Blockliner's own file window: would wait for a click too
+
+    for name in ("askopenfilename", "asksaveasfilename", "askdirectory"):
+        setattr(ui_filepicker, name, lambda *a, **k: "")
 
 
 def main():

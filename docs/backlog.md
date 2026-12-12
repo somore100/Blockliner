@@ -321,3 +321,11 @@ Found on the way and fixed: node marker lines were recognised whatever comment t
 
 ## Add language: run command (built)
 The Add language dialog writes a starter pack without a `run` recipe, so a new language (say PHP) cannot run until `manifest.json` is edited by hand. Add a field for the command (`php {file}`) and the tool names to try, and write the recipe. See docs/external-tools.md section 6.
+
+## Seen on a real desktop (2026-12-12), left for later
+- Zooming very fast on the Nodes layer can leave a box half drawn (parts clipped to the old size) until the next redraw. Normal zooming is fine; the author chose not to chase it now.
+
+## From an outside review of the repository (2026-12-12), not done
+- README: lead with screenshots and one sentence, fewer bold phrases and less "it is / it is not".
+- `ui_palette.py` and `ui_custom_blocks.py` each hold a function of more than 600 lines; split by responsibility.
+- About 140 modules sit flat in the repository root; group them into packages as part of other structural work.

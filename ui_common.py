@@ -196,6 +196,8 @@ DEFAULT_SETTINGS = {
     "python_command": "python3",
     # Fingerprints of project run commands the user allowed on this computer (see run_config.py).
     "run_command_ok": [],
+    # Open / save windows: "auto" (Blockliner's own on Linux, the system's elsewhere), "blockliner" or "system".
+    "file_windows": "auto",
     # A run that dies on a missing package: "ask" before installing it, "always" install, or "never".
     "auto_install_deps": "ask",
     "cpp_compiler": "g++",

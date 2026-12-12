@@ -401,6 +401,7 @@ class CompanionMixin:
         win.chat, win.head, win.entry = chat, head, entry
         win.note = lambda text: add(text, "note")
         win.use_connection, win.use_model, win.get_models = use_connection, use_model, get_models
-        win.pickers = {"connection": conn_box, "model": model_box, "model_var": model_var}
+        # the StringVars are kept here: one that nothing refers to is dropped, and its box goes blank
+        win.pickers = {"connection": conn_box, "connection_var": conn_var, "model": model_box, "model_var": model_var}
         fill_pickers()
         return win

@@ -3,7 +3,8 @@ current workspace (each file becomes a file tab). See project_scan."""
 
 import os
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import messagebox
+import ui_filepicker as filedialog
 
 import portable
 import project_scan

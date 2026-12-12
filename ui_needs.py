@@ -84,21 +84,19 @@ class NeedsMixin:
 
         add_row = tk.Frame(win, bg=DARK_PANEL)
         add_row.pack(fill=tk.X, padx=14)
+        for column, title in enumerate(("Kind", "Id (pick an installed one or type author/name)", "Where to get it (optional)")):
+            tk.Label(add_row, text=title, bg=DARK_PANEL, fg="#aaaaaa", font=("Segoe UI", 8), anchor="w").grid(
+                row=0, column=column, sticky="w", padx=(0, 6)
+            )
+        add_row.columnconfigure(2, weight=1)
         kinds = dict(N.KINDS)
         kind_var = tk.StringVar(master=win, value=kinds["extension"])
-        ttk.Combobox(add_row, textvariable=kind_var, values=list(kinds.values()), state="readonly", width=10).pack(side=tk.LEFT)
+        ttk.Combobox(add_row, textvariable=kind_var, values=list(kinds.values()), state="readonly", width=10).grid(row=1, column=0, sticky="w", padx=(0, 6))
         id_var, hint_var = tk.StringVar(master=win), tk.StringVar(master=win)
         entry_style = dict(bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT, font=("Consolas", 10))
-        tk.Entry(add_row, textvariable=id_var, width=22, **entry_style).pack(side=tk.LEFT, padx=6, ipady=3)
-        tk.Entry(add_row, textvariable=hint_var, width=30, **entry_style).pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=3)
-        tk.Label(
-            win,
-            text="id (author/name for an extension), then where to get it",
-            bg=DARK_PANEL,
-            fg="#888888",
-            font=("Segoe UI", 8),
-            anchor="w",
-        ).pack(fill=tk.X, padx=14)
+        id_box = ttk.Combobox(add_row, textvariable=id_var, values=sorted(self.extension_ids()[0]), width=30)
+        id_box.grid(row=1, column=1, sticky="w", padx=(0, 6))
+        tk.Entry(add_row, textvariable=hint_var, width=24, **entry_style).grid(row=1, column=2, sticky="we", ipady=3)
         status = tk.Label(win, text="", bg=DARK_PANEL, fg="#e0a000", font=("Segoe UI", 9), anchor="w")
         status.pack(fill=tk.X, padx=14)
 
@@ -132,6 +130,7 @@ class NeedsMixin:
         tk.Button(buttons, text="Close", command=win.destroy, **flat).pack(side=tk.RIGHT)
         win.bind("<Escape>", lambda _e: win.destroy())
         fill()
+        win.id_box = id_box
         win.box, win.kind_var, win.id_var, win.hint_var, win.add, win.remove, win.status = (
             box,
             kind_var,

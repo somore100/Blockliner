@@ -648,6 +648,11 @@ class ImportMixin:
                 command=cmd,
             ).pack(side=tk.RIGHT, padx=(0, 8))
 
+        dialog.update_idletasks()  # wide enough for the whole button row, whatever the desktop's font size
+        width = max(700, btn_row.winfo_reqwidth() + 20)
+        dialog.geometry(f"{width}x520")
+        dialog.minsize(width, 320)
+
         if prefill_from_file:
             content = self._pick_code_file_content()
             if content is None:

@@ -25,13 +25,15 @@ class Command:
     shortcut: str = ""  # shown in the palette, e.g. "Ctrl+Z"
     owner: Optional[str] = None  # None for the app, else the extension id
     enabled: Optional[Callable] = None
+    submenu: str = ""  # sits in a cascade of this name inside its menu
 
     def is_enabled(self):
         return self.enabled is None or bool(self.enabled())
 
     def where(self):
         """'File > Save' style place, for the palette."""
-        return f"{self.menu} › {self.title}" if self.menu else self.title
+        place = f"{self.menu} › {self.submenu}" if self.submenu else self.menu
+        return f"{place} › {self.title}" if self.menu else self.title
 
 
 class CommandRegistry:
@@ -64,7 +66,8 @@ class CommandRegistry:
 
     def menu_entries(self, menu):
         """[(title, run) | None] for one menu: app commands first by group, then
-        a separator and the extensions' commands. None is a separator."""
+        a separator and the extensions' commands. None is a separator, and a
+        submenu is one (name, [(title, run)]) entry where its first command is."""
         entries = [c for c in self._commands if c.menu == menu]
         out = []
         for owner_is_app in (True, False):
@@ -73,11 +76,18 @@ class CommandRegistry:
             if out and part:
                 out.append(None)
             last = None
+            subs = {}
             for c in part:
                 if last is not None and c.group != last:
                     out.append(None)
-                out.append((c.title, c.run))
                 last = c.group
+                if not c.submenu:
+                    out.append((c.title, c.run))
+                    continue
+                if c.submenu not in subs:
+                    subs[c.submenu] = []
+                    out.append((c.submenu, subs[c.submenu]))
+                subs[c.submenu].append((c.title, c.run))
         return out
 
     def menus(self):

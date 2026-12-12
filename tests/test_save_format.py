@@ -170,19 +170,9 @@ def main():
     plain = "import os\n\ndef load():\n    return 1\n\nclass Player:\n    pass\n"
     path = os.path.join(tmp, "plain.py")
     open(path, "w").write(plain)
-    asked = []
-    ui_import.messagebox.askyesno = lambda *a, **k: asked.append(a[0]) or True
-
-    class D:
-        destroyed = False
-
-        def destroy(self):
-            self.destroyed = True
-
-    d = D()
     app.current_language = "python"
     n_tabs = len(app.tabs)
-    check("unmarked python: offer made and accepted", app._offer_split_unmarked(plain, d) is True and asked and d.destroyed)
+    app.open_text_as_nodes(plain)
     t = app.tabs[app.active_tab_index]
     check(
         "unmarked python: one node per top-level item",
@@ -194,19 +184,35 @@ def main():
         "unmarked python: every original statement is still in the generated code",
         all(squash(l) in squash(reg) for l in plain.splitlines() if l.strip()),
     )
-    ui_import.messagebox.askyesno = lambda *a, **k: False
-    n_tabs = len(app.tabs)
-    d = D()
-    check("declined offer changes nothing", app._offer_split_unmarked(plain, d) is False and not d.destroyed and len(app.tabs) == n_tabs)
-    asked.clear()
+
+    # the Import Code window's Choose File asks about a marked file
+    asked = []
     ui_import.messagebox.askyesno = lambda *a, **k: asked.append(a[0]) or False
-    check("marked file is never offered a split", app._offer_split_unmarked(code, D()) is False and not asked)
-    check("single-chunk file is not offered", app._offer_split_unmarked("x = 1\n", D()) is False and not asked)
-    app.current_language = "go"
+    app._pick_code_file_content = lambda: code
+    dlg = app.open_code_to_blocks_dialog()
+
+    def find(w, text):
+        for c in w.winfo_children():
+            if c.winfo_class() == "Button" and text in c.cget("text"):
+                return c
+            hit = find(c, text)
+            if hit:
+                return hit
+
+    find(dlg, "Choose File").invoke()
+    box = next(c for c in dlg.winfo_children() if c.winfo_class() == "Text")
     check(
-        "any language is offered the same split (declined here)",
-        app._offer_split_unmarked(plain, D()) is False and asked == ["No node markers"],
+        "a marked file is recognised; No keeps it as text", asked == ["Blockliner File"] and box.get("1.0", "end").strip() == code.strip()
     )
+    asked.clear()
+    app._pick_code_file_content = lambda: plain
+    find(dlg, "Choose File").invoke()
+    check("a plain file just fills the box", not asked and box.get("1.0", "end").strip() == plain.strip())
+    n_tabs = len(app.tabs)
+    ui_import.messagebox.askyesno = lambda *a, **k: True
+    app._pick_code_file_content = lambda: code
+    find(dlg, "Choose File").invoke()
+    check("Yes opens it as a project in a new tab", len(app.tabs) == n_tabs + 1 and not dlg.winfo_exists())
 
     app.destroy()
     print(f"\n{len(FAILURES)} failure(s)")

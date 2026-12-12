@@ -55,14 +55,14 @@ It exists to fix one problem: **remembering exact syntax**. Most block tools are
 
 **Two ways to work, one model:**
 
-| | Start from blocks | Follow a folder (source-first) |
+| | Start from blocks | Link a folder (source-first) |
 |---|---|---|
 | Where the truth lives | the Blockliner project file | your real source files on disk |
 | Where the code comes from | generated from your blocks | the files themselves |
 | Edit in another editor, or let an AI tool edit | picked up when you re-import | picked up live: the layers refresh by themselves |
 | Edit a block | the code panel updates | the edit is written into that node's lines in the file (opt-in) |
 
-You choose **File > Follow a Folder** to work on files that already exist. Nodes are created automatically from each file; renamed functions keep their place on the canvas. With write-back turned on, Blockliner changes only the node you edited, writes atomically, and never writes over a file that another program changed first (it asks: keep mine, take theirs, or save mine as a copy). A line Blockliner doesn't recognise stays a Raw Code block holding its exact text, so reading a file and writing it back changes nothing. More detail in [docs/source-first-mode.md](docs/source-first-mode.md).
+You choose **File > Link a Folder** to work on files that already exist. Nodes are created automatically from each file; renamed functions keep their place on the canvas. With write-back turned on, Blockliner changes only the node you edited, writes atomically, and never writes over a file that another program changed first (it asks: keep mine, take theirs, or save mine as a copy). A line Blockliner doesn't recognise stays a Raw Code block holding its exact text, so reading a file and writing it back changes nothing. More detail in [docs/source-first-mode.md](docs/source-first-mode.md).
 
 **The layers are built from the code, not stored next to it.** Wires between nodes are worked out from the calls and variables in the code, so the graph and the code can't drift apart; deleting a wire deletes the call it stood for. The code panel is editable, and typing there turns back into blocks.
 
@@ -199,7 +199,7 @@ Blockliner has four layers, switched from the bar at the top right. Each one is 
 
 **Organising.** Nodes have a visible run order. You can *Ignore* a node (leave it out of the output) or *Skip* it (bypass it: its code and every call to it appear as `##` comments). **Categories** open like folders; **groups** are labelled coloured regions on the canvas. **Node templates** let you save a node and reuse it.
 
-**Code in, code out.** Export real source files. Edit the generated code and the blocks follow. Import an existing file: Blockliner recognises what it can and keeps the rest as editable raw code. **File > Import Code File...** and **Paste Code as Nodes...** can turn code into blocks in the current node, or open it in a new tab as nodes, split at blank lines and top-level definitions (in Python a class becomes a class node with one node per method; a Markdown file gets one node per heading). **File > Apply AI Changes...** applies changes a chatbot suggested, by function name and quoted code instead of line numbers, with a before/after review and Undo. A Python program that builds a tkinter or customtkinter window can be opened **in the UI designer** (the window becomes a designer window, the rest ordinary nodes; see docs/ui-import.md). **File > Import GitHub Workflow...** opens a workflow as one node per job, with `needs` as wires. In Python, typing an expression into a block's slot converts recognised patterns (such as a function call) into structured sub-blocks, and leaves anything else as plain text.
+**Code in, code out.** Export real source files. Edit the generated code and the blocks follow. Import an existing file: Blockliner recognises what it can and keeps the rest as editable raw code. **File > Import Code...** takes pasted text or a chosen file and can turn it into blocks in the current node, or open it in a new tab as nodes, split at blank lines and top-level definitions (in Python a class becomes a class node with one node per method; a Markdown file gets one node per heading). **File > Apply AI Changes...** applies changes a chatbot suggested, by function name and quoted code instead of line numbers, with a before/after review and Undo. A Python program that builds a tkinter or customtkinter window can be opened **in the UI designer** (the window becomes a designer window, the rest ordinary nodes; see docs/ui-import.md). **File > Import GitHub Workflow...** opens a workflow as one node per job, with `needs` as wires. In Python, typing an expression into a block's slot converts recognised patterns (such as a function call) into structured sub-blocks, and leaves anything else as plain text.
 
 ## Architecture
 
@@ -280,7 +280,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 
 **Next**
 
-- [x] Source-first mode, phase 1: File > Follow a Folder - nodes made automatically, layers follow outside edits, renamed functions keep their place, folder remembered ([design](docs/source-first-mode.md))
+- [x] Source-first mode, phase 1: File > Link a Folder - nodes made automatically, layers follow outside edits, renamed functions keep their place, folder remembered ([design](docs/source-first-mode.md))
 - [x] Source-first mode, phase 2: opt-in write-back - an edited block is spliced into its file (only the edited nodes, atomic, never over a file another program changed first)
 - [x] Source-first mode, phase 3: a "file changed on disk" dialog (keep mine / take theirs / save as copy)
 - [x] Source-first mode: node order written back

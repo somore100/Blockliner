@@ -250,7 +250,7 @@ Sketch:
 ## Ideas from testing the Kivy import (2026-11)
 
 - **Dependencies on run**: DONE for Python (dep_install.py, one shared Blockliner environment). Still open: a per-project `requirements` list saved in the project file so another machine installs the same packages; other languages (npm, cargo, go get) as a per-language recipe in the language pack.
-- **Menu wording**: File has "Open Code File...", "Paste Code as Nodes...", "Open Project...", "Follow a File..." and "Load" side by side; the difference between *import* (a copy on the canvas, no link to the file) and *follow* (kept in step with the file) is not clear from the names. Candidate: group them (Open / Import / Follow) and add a one-line hint to each.
+- **Menu wording** (done 2026-12-12): Open Project, Import Code / Folder, Link a Folder / File, Export submenu.
 - **Export choices**: export with node markers + metadata (Blockliner file), with markers only, or plain code only.
 - **Follow mode shows top-level parts only**: a followed file's nodes line up with its top-level code (that is what write-back needs), so a class stays one node and the UI-designer offer is not made. Import (Paste Code as Nodes / Open Code File) splits classes into methods and offers the designer.
 - **Block conversion of `App().run()`**: becomes a "Call Function" named `App` with args `).run(`; works, reads badly.

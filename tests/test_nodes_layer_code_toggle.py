@@ -77,7 +77,7 @@ def main():
     check("right panel hidden at Files layer too", not app.right_panel.winfo_manager())
 
     # --- Code -> Blocks dialog: reachable and independent of panel/toggle ---
-    dialog = app.open_code_to_blocks_dialog(prefill_from_file=False)
+    dialog = app.open_code_to_blocks_dialog()
     app.update()
     check("Code->Blocks dialog opens while at the Files layer (panel hidden)", isinstance(dialog, tk.Toplevel))
     text_widgets = [w for w in dialog.winfo_children() if isinstance(w, tk.Text)]

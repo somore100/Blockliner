@@ -6,7 +6,7 @@ Status: what exists in December 2026. **[exists]** checked in the code, **[propo
 
 Blockliner has no plug-in into other applications. The meeting point is **a folder of files**:
 
-- **File > Follow a Folder...** reads every supported file in the folder as a file tab cut into nodes, and looks at the folder
+- **File > Link a Folder...** reads every supported file in the folder as a file tab cut into nodes, and looks at the folder
   every 1.5 s (size and time, then a content hash; the look runs on a background thread) **[exists]**. When another
   program saves a file, the layers update and nodes keep their places.
 - **Write-back** (opt-in when you follow) puts an edit back into the file as a splice of just the edited nodes, written
@@ -39,7 +39,7 @@ Some tools keep the program in a database, a cloud project or in memory. Options
 
 1. **The tool's own interface** if it has one: a command line (`arduino-cli`), an HTTP or MCP API, a plugin system, a
    language server. Blockliner talks to it from an extension or a Run Command. Safe, supported by the tool.
-2. **Export / import by hand**: copy code out, paste back (Blockliner already has Import Code, Paste Code as Nodes and Apply
+2. **Export / import by hand**: copy code out, paste back (Blockliner already has Import Code and Apply
    AI Changes). Clumsy, never breaks anything.
 3. **Clipboard or screen automation** (accessibility APIs, key presses): works for some programs, breaks with any UI
    change, differs per operating system. Not recommended as a built-in.

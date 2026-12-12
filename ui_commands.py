@@ -13,29 +13,36 @@ from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
 STANDARD_MENUS = ("File", "Run", "Tools", "Help")
 
-# (id, title, menu, group, handler(app), shortcut, extra search words)
+# (id, title, menu, group, handler(app), shortcut, extra search words[, submenu])
 CORE = [
     ("file.undo", "Undo", "File", 0, lambda a: a.undo_project(), "Ctrl+Z", "step back revert"),
     ("file.redo", "Redo", "File", 0, lambda a: a.undo_project(redo=True), "Ctrl+Y", "step forward"),
     ("file.save", "Save", "File", 1, lambda a: a.save_project(), "Ctrl+S", "write store project"),
     ("file.save_as", "Save As...", "File", 1, lambda a: a.save_project_as(), "Ctrl+Shift+S", "write store project new name copy"),
-    ("file.load", "Open Blockliner File...", "File", 2, lambda a: a.load_project(), "", "load open project"),
-    ("file.open_project", "Open Project Folder...", "File", 2, lambda a: a.open_project_dialog(), "", "folder"),
+    ("file.load", "Open Project...", "File", 2, lambda a: a.load_project(), "", "load open blockliner file"),
     (
         "file.open_code",
-        "Import Code File...",
+        "Import Code...",
         "File",
         3,
-        lambda a: a.open_code_to_blocks_dialog(prefill_from_file=True),
+        lambda a: a.open_code_to_blocks_dialog(),
         "",
-        "open import source",
+        "open import source file paste text copy nodes blocks",
     ),
-    ("file.paste_code", "Paste Code as Nodes...", "File", 3, lambda a: a.open_code_to_blocks_dialog(), "", "import text"),
+    ("file.open_project", "Import Folder...", "File", 3, lambda a: a.open_project_dialog(), "", "open project folder copy"),
     ("file.import_workflow", "Import GitHub Workflow...", "File", 3, lambda a: a.import_github_workflow(), "", "actions yml ci jobs"),
     ("file.apply_changes", "Apply AI Changes...", "File", 3, lambda a: a.open_changes_dialog(), "", "ai chatgpt suggested edit patch"),
-    ("file.follow_folder", "Follow a Folder...", "File", 4, lambda a: a.follow_folder(), "", "folder"),
-    ("file.follow_file", "Follow a File...", "File", 4, lambda a: a.follow_file(), "", "single source file write back"),
-    ("file.update_source", "Update Source Files", "File", 4, lambda a: a.follow_update_now(), "", "write back sync followed folder"),
+    ("file.follow_folder", "Link a Folder...", "File", 4, lambda a: a.follow_folder(), "", "follow folder sync live"),
+    ("file.follow_file", "Link a File...", "File", 4, lambda a: a.follow_file(), "", "follow single source file write back sync"),
+    (
+        "file.update_source",
+        "Save to Linked Files",
+        "File",
+        4,
+        lambda a: a.follow_update_now(),
+        "",
+        "update source write back sync followed",
+    ),
     (
         "file.resolve_conflicts",
         "Resolve Conflicts...",
@@ -43,28 +50,39 @@ CORE = [
         4,
         lambda a: a.follow_resolve_conflicts(),
         "",
-        "merge conflict markers followed",
+        "merge conflict markers linked followed",
     ),
-    ("file.stop_following", "Stop Following the Folder", "File", 4, lambda a: a.stop_following(forget=True), "", "unfollow read-only"),
-    ("file.export", "Export Code...", "File", 5, lambda a: a.export_code(), "", "write source file as set in settings"),
-    ("file.export_plain", "Export Plain Code...", "File", 5, lambda a: a.export_code("plain"), "", "write source file no markers clean"),
+    ("file.stop_following", "Unlink Folder", "File", 4, lambda a: a.stop_following(forget=True), "", "stop following unfollow read-only"),
+    ("file.export", "As Set in Settings...", "File", 5, lambda a: a.export_code(), "", "export code write source file", "Export"),
+    (
+        "file.export_plain",
+        "Plain Code...",
+        "File",
+        5,
+        lambda a: a.export_code("plain"),
+        "",
+        "export write source file no markers clean",
+        "Export",
+    ),
     (
         "file.export_markers",
-        "Export with Node Markers...",
+        "With Node Markers...",
         "File",
         5,
         lambda a: a.export_code("markers"),
         "",
-        "write source file markers nodes",
+        "export write source file markers nodes",
+        "Export",
     ),
     (
         "file.export_full",
-        "Export with Markers and Layout...",
+        "With Markers and Layout...",
         "File",
         5,
         lambda a: a.export_code("full"),
         "",
-        "write source file markers metadata nodes positions",
+        "export write source file markers metadata nodes positions",
+        "Export",
     ),
     ("file.clean", "Clean Project...", "File", 6, lambda a: a.clean_project(), "", "tidy remove unused"),
     ("run.run", "Run in Blockliner", "Run", 0, lambda a: a.run_code(), "", "execute start"),
@@ -138,8 +156,8 @@ class CommandsMixin:
         reg = self.__dict__.get("_command_registry")
         if reg is None:
             reg = self.__dict__["_command_registry"] = CommandRegistry()
-            for cid, title, menu, group, call, shortcut, words in CORE:
-                reg.register(Command(cid, title, lambda c=call: c(self), menu, group, words, shortcut))
+            for cid, title, menu, group, call, shortcut, words, *sub in CORE:
+                reg.register(Command(cid, title, lambda c=call: c(self), menu, group, words, shortcut, submenu=sub[0] if sub else ""))
         return reg
 
     def install_commands(self):

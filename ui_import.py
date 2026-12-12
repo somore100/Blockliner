@@ -509,7 +509,9 @@ class ImportMixin:
         whether that dialog is showing on the Files, Nodes, or Blocks
         layer."""
         filetypes_pattern = " ".join(f"*{ext}" for ext in LANGUAGE_EXTENSIONS)
-        filename = filedialog.askopenfilename(title="Open Code File", filetypes=[("Code files", filetypes_pattern), ("All files", "*.*")])
+        filename = filedialog.askopenfilename(
+            title="Choose a code file", filetypes=[("Code files", filetypes_pattern), ("All files", "*.*")]
+        )
         if not filename:
             return None
         self._last_picked_path = filename
@@ -548,14 +550,14 @@ class ImportMixin:
 
         return content
 
-    def open_code_to_blocks_dialog(self, prefill_from_file=False):
-        """Standalone Code->Blocks paste/convert dialog - reachable from
-        the toolbar regardless of which layer (Files/Nodes/Blocks) is
+    def open_code_to_blocks_dialog(self):
+        """File > Import Code...: paste code or choose a file, then pick what
+        to make of it. Reachable from the toolbar regardless of which layer (Files/Nodes/Blocks) is
         currently on screen, and independent of self.code_text/the
         right-hand panel's visibility. Splitting this out of that panel
         is what let the panel itself become Blocks-layer-only (see
-        update_right_panel_visibility) without losing the 'Open Code
-        File' / 'Code -> Blocks' workflow at the other two layers."""
+        update_right_panel_visibility) without losing the 'Import
+        Code' workflow at the other two layers."""
         dialog = tk.Toplevel(self)
         dialog.title("Import Code")
         dialog.geometry("700x520")
@@ -565,9 +567,13 @@ class ImportMixin:
 
         header = tk.Frame(dialog, bg=DARK_BG)
         header.pack(fill=tk.X, padx=10, pady=(10, 4))
-        tk.Label(
-            header, text="Paste or open code below, then choose how to import it.", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)
-        ).pack(side=tk.LEFT)
+        choose_btn = tk.Button(
+            header, text="\U0001f4c4 Choose File...", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9)
+        )
+        choose_btn.pack(side=tk.LEFT)
+        tk.Label(header, text="or paste code below, then pick how to import it.", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(
+            side=tk.LEFT, padx=(8, 0)
+        )
 
         btn_row = tk.Frame(dialog, bg=DARK_BG)
         btn_row.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=(4, 10))  # packed first: never clipped
@@ -580,8 +586,20 @@ class ImportMixin:
             content = self._pick_code_file_content()
             if content is None:
                 return
+            if portable.NODE_MARKER_RE.search(content) and messagebox.askyesno(
+                "Blockliner File",
+                "This file has Blockliner node markers.\n\nOpen it as a Blockliner project "
+                "(nodes and layout restored, in a new tab)?\n\nNo = import it as plain code.",
+            ):
+                dialog.destroy()
+                notes = self.load_portable_text(content, sidecar_text=self._read_sidecar(content))
+                if notes:
+                    messagebox.showinfo("Opened with notes", "\n".join("\u2022 " + n for n in notes[:12]))
+                return
             text_widget.delete(1.0, tk.END)
             text_widget.insert(1.0, content)
+
+        choose_btn.configure(command=_open_file)
 
         def _convert():
             self._convert_code_string_to_blocks(text_widget.get(1.0, tk.END), dialog=dialog)
@@ -602,7 +620,7 @@ class ImportMixin:
             cursor="hand2",
             font=("Segoe UI", 9),
             command=lambda: (dialog.destroy(), self.open_changes_dialog()),
-        ).pack(side=tk.LEFT, padx=(8, 0))
+        ).pack(side=tk.LEFT)
 
         def _as_ui():
             content = text_widget.get(1.0, tk.END)
@@ -621,16 +639,6 @@ class ImportMixin:
         ).pack(side=tk.LEFT, padx=(8, 0))
         # Files layer: the whole text as a new file of nodes is the natural choice; otherwise blocks in this node
         nodes_first = getattr(self, "view_mode", "") in ("files", "file")
-        tk.Button(
-            btn_row,
-            text="\U0001f4c4 Open File",
-            bg="#3a3a3a",
-            fg=DARK_FG,
-            relief=tk.FLAT,
-            cursor="hand2",
-            font=("Segoe UI", 9),
-            command=_open_file,
-        ).pack(side=tk.LEFT)
         tk.Button(
             btn_row, text="Cancel", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), command=dialog.destroy
         ).pack(side=tk.RIGHT)
@@ -653,25 +661,6 @@ class ImportMixin:
         width = max(700, btn_row.winfo_reqwidth() + 20)
         dialog.geometry(f"{width}x520")
         dialog.minsize(width, 320)
-
-        if prefill_from_file:
-            content = self._pick_code_file_content()
-            if content is None:
-                dialog.destroy()
-                return
-            if portable.NODE_MARKER_RE.search(content) and messagebox.askyesno(
-                "Blockliner File",
-                "This file has Blockliner node markers.\n\nOpen it as a Blockliner file "
-                "(nodes and layout restored, in a new tab)?\n\nNo = import it as plain code.",
-            ):
-                dialog.destroy()
-                notes = self.load_portable_text(content, sidecar_text=self._read_sidecar(content))
-                if notes:
-                    messagebox.showinfo("Opened with notes", "\n".join("\u2022 " + n for n in notes[:12]))
-                return
-            elif self._offer_split_unmarked(content, dialog):
-                return
-            text_widget.insert(1.0, content)
 
         return dialog
 
@@ -709,34 +698,6 @@ class ImportMixin:
                 return f.read()
         except OSError:
             return None
-
-    def _offer_split_unmarked(self, content, dialog):
-        """A file with no markers: offer (never automatic) to open it as nodes
-        split by its top-level code (portable.split_top_level - same rule for
-        every language). True if opened."""
-        if portable.NODE_MARKER_RE.search(content):
-            return False
-        if self._offer_ui_import(content):
-            dialog.destroy()
-            return True
-        chunks = portable.split_for_language(content, self.current_language)
-        if not chunks or len(chunks) < 2:
-            return False
-        how = (
-            "by its headings (each heading and the text under it becomes a node)"
-            if self.current_language in portable.MARKDOWN_LANGUAGES
-            else "by its top-level code (each top-level class / function / block becomes a node; "
-            "runs of plain top-level lines become one 'top_level' node)"
-        )
-        if not messagebox.askyesno(
-            "No node markers",
-            f"This file has no Blockliner node markers.\n\nSplit it into {len(chunks)} nodes {how} and open it in a new tab?"
-            "\n\nNo = import it as plain code.",
-        ):
-            return False
-        dialog.destroy()
-        self.open_text_as_nodes(content, chunks)
-        return True
 
     def open_text_as_nodes(self, content, chunks=None):
         """Open plain code in a NEW tab as nodes: split by top-level code (and, in Python, a class's methods)."""

@@ -46,7 +46,7 @@ class RunConfigMixin:
         if named:
             return f"in {named}"
         if self.followed_root():
-            return f"in the followed folder, {self.followed_root()}"
+            return f"in the linked folder, {self.followed_root()}"
         return "in a temporary folder that holds this project's generated files (BLOCKLINER_PROJECT_DIR is the project's own folder)"
 
     def custom_run_spec(self):
@@ -181,8 +181,8 @@ class RunConfigMixin:
             "    venv/bin/python main.py --debug\n"
             "    $BLOCKLINER_PROJECT_DIR/venv/bin/python gui.py\n"
             "    npm start\n\n"
-            "Where it runs: in the folder above if you give one (Blockliner writes nothing into it); otherwise in the followed\n"
-            "folder if you follow one; otherwise in a temporary folder holding this project's files side by side, with\n"
+            "Where it runs: in the folder above if you give one (Blockliner writes nothing into it); otherwise in the linked\n"
+            "folder if you have linked one; otherwise in a temporary folder holding this project's files side by side, with\n"
             "BLOCKLINER_PROJECT_DIR set to the folder the project is saved in. It runs through bash (cmd on Windows),\n"
             "with Stop and an input box. Only run commands you trust.",
             bg=DARK_PANEL,

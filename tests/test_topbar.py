@@ -53,25 +53,33 @@ def main():
                 "Redo",
                 "Save",
                 "Save As...",
-                "Open Blockliner File...",
-                "Open Project Folder...",
-                "Import Code File...",
-                "Paste Code as Nodes...",
+                "Open Project...",
+                "Import Code...",
+                "Import Folder...",
                 "Import GitHub Workflow...",
                 "Apply AI Changes...",
-                "Follow a Folder...",
-                "Follow a File...",
-                "Update Source Files",
+                "Link a Folder...",
+                "Link a File...",
+                "Save to Linked Files",
                 "Resolve Conflicts...",
-                "Stop Following the Folder",
-                "Export Code...",
-                "Export Plain Code...",
-                "Export with Node Markers...",
-                "Export with Markers and Layout...",
+                "Unlink Folder",
+                "Export",
                 "Clean Project...",
             ],
         ),
     )
+    export = next(e[1] for e in app.topbar_menu_spec()[0][1] if e and e[0] == "Export")
+    check(
+        "Export is a submenu of the four forms",
+        [e[0] for e in export] == ["As Set in Settings...", "Plain Code...", "With Node Markers...", "With Markers and Layout..."],
+    )
+    cascade = app.topbar_menus["File"]
+    index = next(i for i in range(cascade.index("end") + 1) if cascade.type(i) == "cascade")
+    built = app.nametowidget(cascade.entrycget(index, "menu"))
+    check("and the menu builds it", [built.entrycget(i, "label") for i in range(built.index("end") + 1)][1] == "Plain Code...")
+    check("the old words still find things", app.command_registry.search("follow folder")[0].title == "Link a Folder...")
+    check("so does 'paste'", app.command_registry.search("paste")[0].title == "Import Code...")
+    check("and 'export plain'", app.command_registry.search("export plain")[0].where().endswith("Export \u203a Plain Code..."))
     check(
         "Tools menu entries",
         starts_with(

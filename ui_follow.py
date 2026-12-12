@@ -1,4 +1,4 @@
-"""File > Follow a folder: source-first mode, phases 1 and 2 (docs/source-first-mode.md).
+"""File > Link a Folder ("follow" in the code): source-first mode, phases 1 and 2 (docs/source-first-mode.md).
 
 The files in the folder are the truth. Every source file becomes a file tab with nodes made from its structure; a timer
 looks at the folder every couple of seconds, and when an outside tool (an editor, an AI agent) adds or changes a file the
@@ -38,11 +38,11 @@ class FollowMixin:
     _follow = None  # {"folder", "snap": {rel: info}, "job"} while a folder is followed
 
     def follow_file(self, path=None, write=None):
-        """File > Follow a File...: the same as following a folder, but only that one file is read and written
+        """File > Link a File...: the same as following a folder, but only that one file is read and written
         (its folder is still where .blockliner/presence lives, so teammates following the file see each other)."""
         if path is None:
             path = filedialog.askopenfilename(
-                title="Follow a file",
+                title="Link a file",
                 filetypes=[("Source files", " ".join("*" + e for e in sorted(FOLLOW_EXTENSIONS))), ("All files", "*")],
             )
         if not path:
@@ -63,20 +63,20 @@ class FollowMixin:
         if self._follow is not None:
             self.stop_following()
         if folder is None:
-            folder = filedialog.askdirectory(title="Follow a folder - pick the project's root folder")
+            folder = filedialog.askdirectory(title="Link a folder - pick the project's root folder")
         if not folder:
             return 0
         snap = self._follow_snapshot(folder, only)
         if not snap:
             messagebox.showinfo(
-                "Follow a folder",
+                "Link a folder",
                 "Blockliner can't read that file." if only else "There are no source files Blockliner can read in that folder.",
             )
             return 0
         if write is None:
             write = messagebox.askyesno(
                 "Write edits back to the files?",
-                "Following a folder: the files on disk are the truth and Blockliner shows them as blocks.\n\n"
+                "Linked folder: the files on disk are the truth and Blockliner shows them as blocks.\n\n"
                 "Yes - when you edit a block here, only the node you changed is rewritten in its file. Everything else "
                 "in the file stays exactly as it was. (A file changed by another program in the meantime is never "
                 "overwritten: you get that version.)\n\n"
@@ -101,10 +101,10 @@ class FollowMixin:
             "replaced the next time the file changes on disk."
         )
         messagebox.showinfo(
-            "Following a folder",
-            f"Following {only if only else (os.path.basename(self._follow['folder']) or folder)}: {opened} file(s).\n\n"
+            "Folder linked",
+            f"Linked {only if only else (os.path.basename(self._follow['folder']) or folder)}: {opened} file(s).\n\n"
             "The files on disk are the truth. When another program changes a file, Blockliner updates by itself.\n"
-            f"{mode}\n\nNext time Blockliner starts it will offer to follow this folder again.",
+            f"{mode}\n\nNext time Blockliner starts it will offer to link this folder again.",
         )
         return opened
 
@@ -134,7 +134,7 @@ class FollowMixin:
         if f is not None and f.get("write") and state and state.get("writable"):
             self._follow_cancel_write(tab)
             if self.follow_sync_manual():
-                tab["follow_pending"] = True  # written when the user chooses File > Update Source Files
+                tab["follow_pending"] = True  # written when the user chooses File > Save to Linked Files
                 self._follow_manual_notice()
             else:
                 tab["follow_job"] = self.after(self.follow_delay_ms(), lambda t=tab: self._follow_write_job(t))
@@ -150,7 +150,7 @@ class FollowMixin:
             )
         else:
             self.show_change_bar(
-                "Following this folder: the file on disk is the truth. This change is not saved to it "
+                "This folder is linked: the file on disk is the truth. This change is not saved to it "
                 "and is replaced when the file changes.",
                 undo=False,
             )
@@ -195,19 +195,19 @@ class FollowMixin:
             return
         self._follow_manual_at = now
         self.show_change_bar(
-            "Edits to followed files are written when you choose File > Update Source Files (or switch to automatic in Settings).",
+            "Edits to linked files are written when you choose File > Save to Linked Files (or switch to automatic in Settings).",
             undo=False,
         )
 
     def follow_update_now(self):
-        """File > Update Source Files: write every waiting edit now. Returns the number of files written."""
+        """File > Save to Linked Files: write every waiting edit now. Returns the number of files written."""
         f = self._follow
         if f is None:
-            self.show_change_bar("Not following a folder.", undo=False)
+            self.show_change_bar("No folder is linked.", undo=False)
             return 0
         if not f.get("write"):
             self.show_change_bar(
-                "This folder is followed read-only (File > Follow a Folder... and answer Yes to write edits back).", undo=False
+                "This folder is linked read-only (File > Link a Folder... and answer Yes to write edits back).", undo=False
             )
             return 0
         wrote = 0
@@ -246,7 +246,7 @@ class FollowMixin:
             waiting = self.follow_waiting_tabs()
             if waiting and messagebox.askyesno(
                 "Update the source files?",
-                f"{len(waiting)} followed file{'s have' if len(waiting) != 1 else ' has'} edits that were not written yet.\n\n"
+                f"{len(waiting)} linked file{'s have' if len(waiting) != 1 else ' has'} edits that were not written yet.\n\n"
                 "Write them into the files now?",
             ):
                 for tab in waiting:
@@ -605,7 +605,7 @@ class FollowMixin:
         """File > Resolve Conflicts...: the followed files that contain conflict markers, one after the other."""
         f = self._follow
         if f is None:
-            self.show_change_bar("Not following a folder.", undo=False)
+            self.show_change_bar("No folder is linked.", undo=False)
             return 0
         fixed = 0
         for rel, info in sorted(f["snap"].items()):
@@ -664,8 +664,8 @@ class FollowMixin:
         write = bool(self.settings.get("follow_write"))
         how = "Edits you make will be written back into those files." if write else "Read-only: Blockliner never writes to those files."
         if not messagebox.askyesno(
-            "Follow the folder again?",
-            f"Last time you were following:\n\n  {os.path.join(folder, self.settings['follow_only']) if self.settings.get('follow_only') else folder}\n\nFollow it again? ({how})",
+            "Link the folder again?",
+            f"Last time you had this linked:\n\n  {os.path.join(folder, self.settings['follow_only']) if self.settings.get('follow_only') else folder}\n\nLink it again? ({how})",
         ):
             self.remember_follow(None)
             return False

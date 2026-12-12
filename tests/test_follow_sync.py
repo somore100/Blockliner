@@ -79,7 +79,7 @@ def main():
             app.mark_active_tab_dirty()
             settle(app, 2.2)
             check("manual: nothing is written by itself", b"return 22" not in raw(p))
-            check("manual: the user is told how to write", any("Update Source Files" in s for s in shown))
+            check("manual: the user is told how to write", any("Save to Linked Files" in s for s in shown))
             check("manual: the waiting file is known", tab in app.follow_waiting_tabs())
             check("Update Source Files writes it", app.follow_update_now() == 1 and b"return 22" in raw(p))
             check("and then nothing is waiting", app.follow_waiting_tabs() == [] and app.follow_update_now() == 0)

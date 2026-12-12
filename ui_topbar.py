@@ -17,6 +17,17 @@ class TopBarMixin:
         for e in entries:
             if e is None:
                 menu.add_separator()
+            elif isinstance(e[1], list):  # a submenu
+                sub = tk.Menu(
+                    menu,
+                    tearoff=0,
+                    bg=menu.cget("bg"),
+                    fg=menu.cget("fg"),
+                    activebackground=menu.cget("activebackground"),
+                    activeforeground=menu.cget("activeforeground"),
+                )
+                self._fill_menu(sub, e[1])
+                menu.add_cascade(label=e[0], menu=sub)
             else:
                 menu.add_command(label=e[0], command=e[1])
 

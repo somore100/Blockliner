@@ -64,7 +64,7 @@ class ExtensionsMixin:
                 unsaved = unsaved + [t + " (not written to its file)" for t in self.follow_flush()]
             except Exception:  # closing must never be blocked by a write problem, but say so
                 applog.error("writing followed files on close")
-                unsaved = unsaved + ["followed files (writing them failed, see the log)"]
+                unsaved = unsaved + ["linked files (writing them failed, see the log)"]
         if unsaved and not messagebox.askyesno(
             "Unsaved changes",
             "These projects have changes that are not saved:\n\n  "

@@ -1030,22 +1030,25 @@ class PaletteMixin:
             "Blockliner keeps a copy of unsaved projects and offers it back if it ever closes unexpectedly. 0 turns this off. It never replaces your own file."
         )
 
-        row = add_row("Followed files:")
-        fs_labels = (("auto", "Write edits automatically after a pause"), ("manual", "Write only when I choose File > Update Source Files"))
+        row = add_row("Linked files:")
+        fs_labels = (
+            ("auto", "Write edits automatically after a pause"),
+            ("manual", "Write only when I choose File > Save to Linked Files"),
+        )
         fs_var = tk.StringVar(value=dict(fs_labels).get(self.settings.get("follow_sync_mode"), fs_labels[0][1]))
         ttk.Combobox(row, textvariable=fs_var, values=[v for _k, v in fs_labels], state="readonly", width=44).pack(side=tk.LEFT)
         row = add_row("Pause before writing (seconds):")
         fs_sec_var = tk.StringVar(value=str(self.settings.get("follow_sync_seconds", 0.6)))
         ttk.Spinbox(row, from_=0.1, to=300, increment=0.5, textvariable=fs_sec_var, width=8).pack(side=tk.LEFT)
         add_help(
-            "Only for File > Follow a Folder with \"write edits back\" on. Automatic: an edit goes into the file this long after your last change. Manual: edits wait until you choose File > Update Source Files."
+            "Only for File > Link a Folder with \"write edits back\" on. Automatic: an edit goes into the file this long after your last change. Manual: edits wait until you choose File > Save to Linked Files."
         )
 
         row = add_row("Name shown to teammates:")
         presence_name_var = tk.StringVar(value=self.settings.get("presence_name", ""))
         ttk.Entry(row, textvariable=presence_name_var, width=16).pack(side=tk.LEFT)
         add_help(
-            "Used by the \"Who is editing\" extension (switch it on in the extension manager). While following a folder it writes a small file in <folder>/.blockliner/presence/ (kept out of git) saying which node you have open and which you are editing, and shows the others' on the node boxes. Needs a shared or synced folder."
+            "Used by the \"Who is editing\" extension (switch it on in the extension manager). While a folder is linked it writes a small file in <folder>/.blockliner/presence/ (kept out of git) saying which node you have open and which you are editing, and shows the others' on the node boxes. Needs a shared or synced folder."
         )
 
         row = add_row("Clean project undo (seconds):")
@@ -1169,7 +1172,7 @@ class PaletteMixin:
         )
         add_help(
             "Blockliner sits on top of your source code: a file holds nodes, a node holds blocks, and a block is one line of code. "
-            "The layers (Files, Nodes, Blocks, Code) are different views of the same code, and in a followed folder they edit your real files."
+            "The layers (Files, Nodes, Blocks, Code) are different views of the same code, and in a linked folder they edit your real files."
         )
 
         def leave_for_tour():

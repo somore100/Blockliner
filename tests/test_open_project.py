@@ -113,7 +113,7 @@ def main():
     messagebox.askyesno = lambda *a, **k: answers.append(a[0]) or True
     check(
         "File menu has Open Project",
-        any(l == "Open Project Folder..." for t, es in app.topbar_menu_spec() for l, _ in [e for e in es if e]),
+        any(l == "Import Folder..." for t, es in app.topbar_menu_spec() for l, _ in [e for e in es if e]),
     )
     n0 = len(app.tabs)
     dlg = app.open_project_dialog(folder=root)

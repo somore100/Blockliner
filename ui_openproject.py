@@ -15,7 +15,7 @@ class OpenProjectMixin:
     def open_project_dialog(self, folder=None):
         """Ask for a folder (unless given), scan it, show the list dialog."""
         if folder is None:
-            folder = filedialog.askdirectory(title="Open project - pick the project's root folder")
+            folder = filedialog.askdirectory(title="Import folder - pick the project's root folder")
         if not folder:
             return None
         entries, truncated = project_scan.scan_folder(folder, LANGUAGE_EXTENSIONS)
@@ -56,7 +56,7 @@ class OpenProjectMixin:
     # ---- dialog ---------------------------------------------------------
     def _show_project_dialog(self, folder, entries, truncated):
         dlg = tk.Toplevel(self)
-        dlg.title("Open project")
+        dlg.title("Import folder")
         dlg.geometry("720x520")
         dlg.configure(bg=DARK_BG)
         dlg.transient(self)
@@ -130,7 +130,7 @@ class OpenProjectMixin:
         dlg._import_all_btn.pack(side=tk.RIGHT, padx=(0, 8))
         tk.Button(
             row,
-            text="Paste code as nodes...",
+            text="Import code...",
             bg="#3a3a3a",
             fg=DARK_FG,
             relief=tk.FLAT,

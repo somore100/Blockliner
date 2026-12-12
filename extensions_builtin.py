@@ -77,7 +77,7 @@ def presence_panel(people, following):
         kids.append(
             {
                 "type": "label",
-                "text": "Follow a folder (File > Follow a Folder...) that others share to see who is in it.",
+                "text": "Link a folder (File > Link a Folder...) that others share to see who is in it.",
                 "style": "muted",
             }
         )

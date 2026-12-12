@@ -1,0 +1,9 @@
+{
+  "display_name": "Else",
+  "category": "Control",
+  "description": "Runs when every earlier condition was false.",
+  "template": "else\n[[body]]\n",
+  "params": [],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

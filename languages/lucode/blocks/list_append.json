@@ -1,0 +1,19 @@
+{
+  "concept_id": "list_append",
+  "display_name": "Add To List",
+  "category": "Lists",
+  "description": "Adds a value at the end.",
+  "template": "add [[item]] to [[list]]\n",
+  "params": [
+    {
+      "name": "list",
+      "type": "variable",
+      "default": "scores"
+    },
+    {
+      "name": "item",
+      "type": "expression",
+      "default": "60"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "display_name": "Else If",
+  "category": "Control",
+  "description": "Checked when the If above was false.",
+  "template": "else if [[condition]]\n[[body]]\n",
+  "params": [
+    {
+      "name": "condition",
+      "type": "boolean",
+      "default": "money > 5"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

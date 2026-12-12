@@ -1,0 +1,13 @@
+{
+  "display_name": "Use File",
+  "category": "Basic",
+  "description": "Runs another Lucode file right here; its commands and variables become yours. Put it at the top level.",
+  "template": "use \"[[file]]\"\n",
+  "params": [
+    {
+      "name": "file",
+      "type": "string",
+      "default": "helpers.luc"
+    }
+  ]
+}

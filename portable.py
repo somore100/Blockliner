@@ -587,6 +587,9 @@ _FIRST_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 def chunk_name(header):
     """A readable node name from a block's first line (falls back to 'block')."""
     h = header.strip()
+    lucode_command = re.match(r"to\s+([A-Za-z_]\w*)", h)  # Lucode: "to add a b"
+    if lucode_command:
+        return lucode_command.group(1)
     m = _GO_METHOD_RE.search(h) or _NAME_KW_RE.search(h)
     if m:
         return m.group(1)

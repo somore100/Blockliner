@@ -1,0 +1,14 @@
+{
+  "concept_id": "return",
+  "display_name": "Give",
+  "category": "Functions",
+  "description": "Ends the command and hands back a value.",
+  "template": "give [[value]]\n",
+  "params": [
+    {
+      "name": "value",
+      "type": "expression",
+      "default": "a + b"
+    }
+  ]
+}

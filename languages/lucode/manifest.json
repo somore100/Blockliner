@@ -1,0 +1,24 @@
+{
+  "name": "Lucode",
+  "version": "1.0.0",
+  "author": "Blockliner",
+  "kind": "code",
+  "comment_token": "#",
+  "run": {
+    "install": "Install Lucode (https://github.com/somore100/Lucode/releases).",
+    "steps": [
+      {
+        "tools": [
+          [
+            "lucode"
+          ]
+        ],
+        "argv": [
+          "{tool}",
+          "{file}"
+        ],
+        "start": true
+      }
+    ]
+  }
+}

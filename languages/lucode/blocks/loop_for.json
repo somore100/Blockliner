@@ -1,0 +1,21 @@
+{
+  "concept_id": "loop_for",
+  "display_name": "For Each",
+  "category": "Control",
+  "description": "Goes through a list (or the letters of a text), one item at a time.",
+  "template": "for each [[variable]] in [[iterable]]\n[[body]]\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "item"
+    },
+    {
+      "name": "iterable",
+      "type": "expression",
+      "default": "items"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

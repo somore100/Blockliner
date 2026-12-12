@@ -1,0 +1,13 @@
+{
+  "display_name": "Why",
+  "category": "Rules",
+  "description": "Shows a value and which inputs decided it.",
+  "template": "why [[name]]\n",
+  "params": [
+    {
+      "name": "name",
+      "type": "variable",
+      "default": "can_enter"
+    }
+  ]
+}

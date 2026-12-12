@@ -1,0 +1,19 @@
+{
+  "concept_id": "func_call",
+  "display_name": "Run Command",
+  "category": "Functions",
+  "description": "Runs a command: its name, then one value per input.",
+  "template": "[[name]] [[args]]\n",
+  "params": [
+    {
+      "name": "name",
+      "type": "variable",
+      "default": "greet"
+    },
+    {
+      "name": "args",
+      "type": "expression",
+      "default": "\"Sam\""
+    }
+  ]
+}

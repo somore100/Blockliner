@@ -1,0 +1,15 @@
+{
+  "display_name": "Define Command (No Inputs)",
+  "category": "Functions",
+  "description": "A command that needs no inputs.",
+  "template": "to [[name]]\n[[body]]\n",
+  "params": [
+    {
+      "name": "name",
+      "type": "variable",
+      "default": "greet"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

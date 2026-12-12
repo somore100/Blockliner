@@ -1,0 +1,16 @@
+{
+  "concept_id": "loop_while",
+  "display_name": "While",
+  "category": "Control",
+  "description": "Runs its body again and again while the condition is true.",
+  "template": "while [[condition]]\n[[body]]\n",
+  "params": [
+    {
+      "name": "condition",
+      "type": "boolean",
+      "default": "n < 10"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

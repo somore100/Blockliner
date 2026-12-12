@@ -1,4 +1,5 @@
 ## Next
+- **Lucode** is a language: blocks for variables, rules, `when` / `why`, conditions, loops, commands, lists, text and files, `.luc` files, and Run (needs `lucode` installed). Calls written without parentheses don't get wires yet.
 - **More Python blocks**: Take Out Item (`pop` at a position or key), Delete Item, Get Part (slice), Dictionary Keys / Values, Find Position, Count In List, and Except As.
 - Fixed on Windows: an imported GitHub workflow step with several lines ran only the first one.
 - Fixed: the Linux downloads could fail to start with *GLIBC_2.42 not found* on Pop!_OS, Mint and older Ubuntu. They are now built on Ubuntu 22.04.

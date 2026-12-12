@@ -1,0 +1,18 @@
+{
+  "display_name": "Remove By Position",
+  "category": "Lists",
+  "description": "Removes the item at a position (the first is 1).",
+  "template": "remove item [[position]] from [[list]]\n",
+  "params": [
+    {
+      "name": "list",
+      "type": "variable",
+      "default": "scores"
+    },
+    {
+      "name": "position",
+      "type": "expression",
+      "default": "1"
+    }
+  ]
+}

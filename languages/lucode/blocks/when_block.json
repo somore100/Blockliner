@@ -1,0 +1,15 @@
+{
+  "display_name": "When",
+  "category": "Rules",
+  "description": "Runs its body the moment the condition becomes true. Top level only.",
+  "template": "when [[condition]]\n[[body]]\n",
+  "params": [
+    {
+      "name": "condition",
+      "type": "boolean",
+      "default": "can_enter"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

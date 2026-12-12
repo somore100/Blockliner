@@ -1,0 +1,7 @@
+{
+  "display_name": "Do Nothing",
+  "category": "Control",
+  "description": "A placeholder where a block needs at least one line.",
+  "template": "skip = 0\n",
+  "params": []
+}

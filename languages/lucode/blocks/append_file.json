@@ -1,0 +1,18 @@
+{
+  "display_name": "Append To File",
+  "category": "Files",
+  "description": "Adds a line to the end of a file.",
+  "template": "append [[text]] to [[path]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "expression",
+      "default": "\"hello\""
+    },
+    {
+      "name": "path",
+      "type": "expression",
+      "default": "\"log.txt\""
+    }
+  ]
+}

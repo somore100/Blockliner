@@ -1,0 +1,18 @@
+{
+  "display_name": "Rule",
+  "category": "Rules",
+  "description": "A live formula: worked out again every time it is used.",
+  "template": "rule [[name]] = [[formula]]\n",
+  "params": [
+    {
+      "name": "name",
+      "type": "variable",
+      "default": "can_enter"
+    },
+    {
+      "name": "formula",
+      "type": "expression",
+      "default": "has_key and is_owner"
+    }
+  ]
+}

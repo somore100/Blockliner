@@ -62,7 +62,7 @@ from about_info import APP_VERSION, BUILD_NUMBER  # single source of truth: abou
 # Raw Code escape-hatch block (see make_raw_code_block_source), not a
 # full block set. python/cpp have their real block sets built on top of
 # that same starting point; the rest are ready for you to build out.
-PRESET_LANGUAGES = ["python", "cpp", "c", "csharp", "java", "javascript", "rust", "go", "html", "markdown", "text"]
+PRESET_LANGUAGES = ["python", "cpp", "c", "csharp", "java", "javascript", "rust", "go", "html", "lucode", "markdown", "text"]
 
 # For Load Code File's language detection
 LANGUAGE_EXTENSIONS = {
@@ -82,6 +82,7 @@ LANGUAGE_EXTENSIONS = {
     ".java": "java",
     ".rs": "rust",
     ".go": "go",
+    ".luc": "lucode",
     ".html": "html",
     ".htm": "html",
     ".md": "markdown",

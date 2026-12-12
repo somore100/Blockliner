@@ -1,0 +1,14 @@
+{
+  "concept_id": "comment",
+  "display_name": "Comment",
+  "category": "Basic",
+  "description": "A note for people; Lucode ignores it.",
+  "template": "# [[text]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "This is a comment"
+    }
+  ]
+}

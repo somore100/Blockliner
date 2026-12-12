@@ -1,0 +1,19 @@
+{
+  "concept_id": "list_create",
+  "display_name": "Create List",
+  "category": "Lists",
+  "description": "Makes a list from values separated by commas.",
+  "template": "[[variable]] = list [[items]]\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "scores"
+    },
+    {
+      "name": "items",
+      "type": "expression",
+      "default": "90, 75, 82"
+    }
+  ]
+}

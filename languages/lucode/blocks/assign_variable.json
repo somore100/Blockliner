@@ -1,0 +1,19 @@
+{
+  "concept_id": "assign",
+  "display_name": "Set Variable",
+  "category": "Basic",
+  "description": "Gives a variable a value, once, when this line runs.",
+  "template": "[[variable]] = [[value]]\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "money"
+    },
+    {
+      "name": "value",
+      "type": "expression",
+      "default": "1000"
+    }
+  ]
+}

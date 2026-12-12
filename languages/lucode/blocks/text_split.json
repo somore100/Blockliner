@@ -1,0 +1,23 @@
+{
+  "display_name": "Split Text",
+  "category": "Text",
+  "description": "Cuts text into a list at a separator.",
+  "template": "[[variable]] = split [[text]] by [[separator]]\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "parts"
+    },
+    {
+      "name": "text",
+      "type": "expression",
+      "default": "line"
+    },
+    {
+      "name": "separator",
+      "type": "expression",
+      "default": "\",\""
+    }
+  ]
+}

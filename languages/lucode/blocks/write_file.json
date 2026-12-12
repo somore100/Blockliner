@@ -1,0 +1,18 @@
+{
+  "display_name": "Write File",
+  "category": "Files",
+  "description": "Puts text in a file, replacing what was there.",
+  "template": "write [[text]] to [[path]]\n",
+  "params": [
+    {
+      "name": "text",
+      "type": "expression",
+      "default": "\"hello\""
+    },
+    {
+      "name": "path",
+      "type": "expression",
+      "default": "\"notes.txt\""
+    }
+  ]
+}

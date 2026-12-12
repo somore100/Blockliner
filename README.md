@@ -7,14 +7,14 @@
 <p align="center">
   <b>Visual programming. Real code.</b><br>
   Build software visually using connected nodes and drag-and-drop programming blocks, then generate real, editable source code:
-  Python, C, C++, C#, Java, JavaScript, Rust, Go or HTML. A cross-platform visual programming IDE for Linux, Windows and macOS.
+  Python, C, C++, C#, Java, JavaScript, Rust, Go, HTML or Lucode. A cross-platform visual programming IDE for Linux, Windows and macOS.
 </p>
 
 <p align="center">
   <a href="https://github.com/somore100/Blockliner/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/somore100/Blockliner?include_prereleases&label=release" /></a>
   <a href="https://github.com/somore100/Blockliner/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/somore100/Blockliner?style=flat" /></a>
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-orange" />
-  <img alt="Generates 9 programming languages" src="https://img.shields.io/badge/generates-9%20programming%20languages-4c8bf5" />
+  <img alt="Generates 10 programming languages" src="https://img.shields.io/badge/generates-10%20programming%20languages-4c8bf5" />
   <img alt="Platforms: Linux, Windows, macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey" />
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB" />
   <a href="LICENSE.md"><img alt="License: source-available" src="https://img.shields.io/badge/license-source--available-blue" /></a>
@@ -132,7 +132,7 @@ A file with no markers (one you wrote yourself, or one you followed from a folde
 - **Real code, always visible.** Blocks never hide the output: the generated source is one click away, and editing it syncs back to the blocks.
 - **Not a dead end.** Anything the block library can't express stays as a *Raw Code* block, so you are never stuck.
 - **Built for more than one file.** Projects have files, files have nodes, nodes have blocks.
-- **Eleven languages (nine of code, plus Markdown and plain text) from one editor**, defined by plain JSON language packs you can extend.
+- **Twelve languages (ten of code, plus Markdown and plain text) from one editor**, defined by plain JSON language packs you can extend.
 - **Wires are derived, never stored.** The graph and the code can't drift apart. See [How it works](#how-it-works).
 
 ## Who it's for
@@ -140,7 +140,7 @@ A file with no markers (one you wrote yourself, or one you followed from a folde
 | You are | What you get |
 |---|---|
 | **Learning to code** | Concepts without the syntax errors, and the real code to read next to your blocks |
-| **An intermediate developer** | Less repetitive typing, the same logic in nine languages |
+| **An intermediate developer** | Less repetitive typing, the same logic in ten languages |
 | **An advanced developer** | Reusable node templates, custom blocks and language packs, and a code panel that never locks you out |
 
 ## Download
@@ -239,7 +239,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 
 ## Status
 
-**Beta (version 2.x).** The core is built and used daily by its author: you can build, wire, save, reopen and export projects in all nine languages. Beta here means:
+**Beta (version 2.x).** The core is built and used daily by its author: you can build, wire, save, reopen and export projects in all ten languages. Beta here means:
 
 - It is developed and tested mainly on **Linux**. Windows and macOS builds exist but have had much less real-world use.
 - Some newer features have only been tested automatically (a headless UI test suite of 120+ files), not on every desktop.
@@ -259,7 +259,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 **Done**
 
 - [x] Block editor, code generation and the JSON language-pack system
-- [x] Nine language packs: Python, C, C++, C#, Java, JavaScript, Rust, Go, HTML
+- [x] Ten language packs: Python, C, C++, C#, Java, JavaScript, Rust, Go, HTML, Lucode
 - [x] Custom block builder
 - [x] Code-to-blocks import and live sync from the code panel
 - [x] Import as nodes: blank-line groups, Python class methods, multi-line statements, GitHub workflows

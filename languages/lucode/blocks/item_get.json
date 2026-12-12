@@ -1,0 +1,23 @@
+{
+  "display_name": "Get Item",
+  "category": "Lists",
+  "description": "Reads the item at a position (the first is 1).",
+  "template": "[[variable]] = item [[key]] of [[name]]\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "first"
+    },
+    {
+      "name": "name",
+      "type": "variable",
+      "default": "scores"
+    },
+    {
+      "name": "key",
+      "type": "expression",
+      "default": "1"
+    }
+  ]
+}

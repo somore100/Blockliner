@@ -1,0 +1,14 @@
+{
+  "concept_id": "output",
+  "display_name": "Print",
+  "category": "Basic",
+  "description": "Shows a value.",
+  "template": "print [[value]]\n",
+  "params": [
+    {
+      "name": "value",
+      "type": "expression",
+      "default": "\"Hello\""
+    }
+  ]
+}

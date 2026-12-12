@@ -1,0 +1,16 @@
+{
+  "concept_id": "if",
+  "display_name": "If",
+  "category": "Control",
+  "description": "Runs its body only when the condition is true.",
+  "template": "if [[condition]]\n[[body]]\n",
+  "params": [
+    {
+      "name": "condition",
+      "type": "boolean",
+      "default": "money > 10"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

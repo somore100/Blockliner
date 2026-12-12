@@ -1,0 +1,15 @@
+{
+  "display_name": "Repeat N Times",
+  "category": "Control",
+  "description": "Runs its body a fixed number of times.",
+  "template": "repeat [[times]] times\n[[body]]\n",
+  "params": [
+    {
+      "name": "times",
+      "type": "expression",
+      "default": "3"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

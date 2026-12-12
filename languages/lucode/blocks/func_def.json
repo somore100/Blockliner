@@ -1,0 +1,21 @@
+{
+  "concept_id": "func_def",
+  "display_name": "Define Command",
+  "category": "Functions",
+  "description": "A command with inputs, written without parentheses or commas.",
+  "template": "to [[name]] [[params]]\n[[body]]\n",
+  "params": [
+    {
+      "name": "name",
+      "type": "variable",
+      "default": "add"
+    },
+    {
+      "name": "params",
+      "type": "expression",
+      "default": "a b"
+    }
+  ],
+  "is_container": true,
+  "empty_body": "skip = 0"
+}

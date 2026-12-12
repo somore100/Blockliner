@@ -1,0 +1,18 @@
+{
+  "display_name": "Ask For A Number",
+  "category": "Basic",
+  "description": "Asks a question and turns the answer into a number.",
+  "template": "[[variable]] = number ask \"[[prompt]]\"\n",
+  "params": [
+    {
+      "name": "variable",
+      "type": "variable",
+      "default": "age"
+    },
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "Age?"
+    }
+  ]
+}

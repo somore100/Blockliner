@@ -14,3 +14,6 @@ blockliner_script.*
 user_data/extensions/
 user_data/extension_data/
 logo.icns
+
+# private working notes: kept on this computer, not published
+*Context-handoff*.txt

@@ -183,8 +183,9 @@ class FollowMixin:
             try:
                 if self._follow_plan(tab, info)[0] != state["chunks"]:
                     out.append(tab)
-            except Exception:
-                pass
+            except Exception:  # unknown counts as waiting: better to ask once too often than to drop an edit
+                applog.error("checking a followed file for waiting edits")
+                out.append(tab)
         return out
 
     def _follow_manual_notice(self):

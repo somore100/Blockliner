@@ -14,7 +14,7 @@
   <a href="https://github.com/somore100/Blockliner/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/somore100/Blockliner?include_prereleases&label=release" /></a>
   <a href="https://github.com/somore100/Blockliner/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/somore100/Blockliner?style=flat" /></a>
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-orange" />
-  <img alt="Generates 9 languages" src="https://img.shields.io/badge/generates-9%20languages-4c8bf5" />
+  <img alt="Generates 9 programming languages" src="https://img.shields.io/badge/generates-9%20programming%20languages-4c8bf5" />
   <img alt="Platforms: Linux, Windows, macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey" />
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB" />
   <a href="LICENSE.md"><img alt="License: source-available" src="https://img.shields.io/badge/license-source--available-blue" /></a>

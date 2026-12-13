@@ -199,6 +199,8 @@ DEFAULT_SETTINGS = {
     "run_command_ok": [],
     # Open / save windows: "auto" (Blockliner's own on Linux, the system's elsewhere), "blockliner" or "system".
     "file_windows": "auto",
+    # Print how long loading and drawing take in the terminal, and where the program is if the window stops answering.
+    "print_timings": False,
     # A run that dies on a missing package: "ask" before installing it, "always" install, or "never".
     "auto_install_deps": "ask",
     "cpp_compiler": "g++",

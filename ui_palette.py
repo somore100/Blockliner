@@ -5,6 +5,7 @@ from tkinter import colorchooser, messagebox, ttk
 import os
 import shutil
 import language_scaffold
+import perf_log
 import autosave
 import palette_search
 import language_groups
@@ -957,6 +958,23 @@ class PaletteMixin:
         )
         add_help("What happens when you give a node a number another node already has.")
 
+        timings_var = tk.BooleanVar(value=bool(self.settings.get("print_timings", False)))
+        tk.Checkbutton(
+            cur[0],
+            text="Print timings in the terminal",
+            variable=timings_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
+        ).pack(anchor="w", pady=(5, 0))
+        add_help(
+            "For finding what is slow: start Blockliner from a terminal and it prints how long loading and drawing take, "
+            "and where the program is if the window stops answering for 3 seconds."
+        )
+
         tour_var = tk.BooleanVar(value=not self.settings.get("tour_done", False))
         tk.Checkbutton(
             cur[0],
@@ -1279,6 +1297,10 @@ class PaletteMixin:
             self.settings["presence_name"] = presence_name_var.get().strip()
             self.settings["file_windows"] = next((k for k, v in ui_filepicker.CHOICES if v == windows_var.get()), "auto")
             ui_filepicker.configure(self.settings["file_windows"])
+            self.settings["print_timings"] = bool(timings_var.get())
+            perf_log.on = self.settings["print_timings"] or bool(os.environ.get("BLOCKLINER_TIMING"))
+            if perf_log.on:
+                perf_log.install(self)
             self.settings["follow_sync_mode"] = next((k for k, v in fs_labels if v == fs_var.get()), "auto")
             try:
                 self.settings["follow_sync_seconds"] = max(0.1, min(300.0, float(fs_sec_var.get())))

@@ -10,6 +10,7 @@ import block_zoom
 from scroll_modes import SNAP_THROTTLE_S, next_snap, normalize_mode, snap_points
 from panels import PanelSpec
 import language_scaffold
+import perf_log
 from nodes_model import default_active_node_id, find_node_by_id
 from ui_common import BLOCK_SELECTED, CATEGORY_COLORS, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_HOVER, DARK_PANEL, PRESET_LANGUAGES
 from ui_tabs import TabsMixin
@@ -152,6 +153,7 @@ class BlocklinerUI(
         tk.Tk.report_callback_exception(self, exc, val, tb)
 
     def __init__(self, initial_lang="python", languages_path="languages"):
+        started = time.perf_counter()
         super().__init__()
         applog.setup()
         self.title("Blockliner - Visual Code Builder")
@@ -162,6 +164,9 @@ class BlocklinerUI(
         self.languages_path = languages_path
         self.settings = self.load_app_settings()
         ui_filepicker.configure(self.settings.get("file_windows"))
+        perf_log.on = perf_log.on or bool(self.settings.get("print_timings"))
+        if perf_log.on:
+            perf_log.install(self)
         self._scroll_clock = time.monotonic  # tests swap this to step time
         self._rigid_last = {}
 
@@ -253,6 +258,8 @@ class BlocklinerUI(
         self.create_widgets()
         self.refresh_tab_bar()
         self.update_generated_code()
+        if perf_log.on:
+            perf_log.report(self, "startup (window drawn)", started)
 
     WHEEL_SELF_SCROLLING = ("Text", "Listbox", "Treeview", "TCombobox", "Entry")
 

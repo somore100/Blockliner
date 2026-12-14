@@ -1,4 +1,5 @@
 ## Next
+- **Colorful look** (new default): palette blocks are cards in their category color with an icon and more room; workspace blocks are tinted, with values in white bubbles. *Settings > Block palette > Look* switches back to *Plain*.
 - **UI designer: widgets follow the window's size** (tkinter): *Resize: sideways* (left, right, center, stretch) and *Resize: up/down* (top, bottom, middle, stretch) on each freely placed widget. New screens stretch to fill the window.
 - **UI designer (tkinter):** widgets inside a Frame showed in the designer but not in the running window; the frame now gets its size. On *Computer* the design surface is the window's own Size.
 - **Program Output** has a Copy button (the selection, or everything).

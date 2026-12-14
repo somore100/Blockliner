@@ -9,6 +9,7 @@ from panels import PanelManager
 import block_zoom
 from scroll_modes import SNAP_THROTTLE_S, next_snap, normalize_mode, snap_points
 from panels import PanelSpec
+import block_look
 import language_scaffold
 import perf_log
 from nodes_model import default_active_node_id, find_node_by_id
@@ -164,6 +165,7 @@ class BlocklinerUI(
         self.languages_path = languages_path
         self.settings = self.load_app_settings()
         ui_filepicker.configure(self.settings.get("file_windows"))
+        block_look.configure(self.settings.get("look"))
         perf_log.on = perf_log.on or bool(self.settings.get("print_timings"))
         if perf_log.on:
             perf_log.install(self)

@@ -1,5 +1,6 @@
 """Block palette, categories, languages and the settings dialog."""
 
+import block_look
 import tkinter as tk
 from tkinter import colorchooser, messagebox, ttk
 import os
@@ -296,7 +297,13 @@ class PaletteMixin:
             for c in self.get_ordered_categories()
             if c in self.blocks_by_category
         )
-        return (self.current_language, cats, tuple(sorted(CATEGORY_COLORS.items())), bool(self.settings.get("animate_blocks", False)))
+        return (
+            self.current_language,
+            cats,
+            tuple(sorted(CATEGORY_COLORS.items())),
+            bool(self.settings.get("animate_blocks", False)),
+            block_look.current,
+        )
 
     def build_palette(self):
         """Build the block palette. Opening a file or switching layers asks for a rebuild every time; when nothing
@@ -393,7 +400,7 @@ class PaletteMixin:
                     self.add_block_from_drop,
                     self.show_drop_indicator,
                 )
-                place(item, fill=tk.X, pady=1)
+                place(item, fill=tk.X, **item.pack_options)
 
     PALETTE_CHUNK = 12  # block rows built per idle step after the first category
 
@@ -430,7 +437,7 @@ class PaletteMixin:
                 self.add_block_from_drop,
                 self.show_drop_indicator,
             )
-            item.pack(fill=tk.X, pady=1, after=last[category])
+            item.pack(fill=tk.X, after=last[category], **item.pack_options)
             last[category] = item
 
         first, blocks = cats[0]
@@ -874,6 +881,11 @@ class PaletteMixin:
         ).pack(anchor="w", pady=(5, 0))
 
         section("Block palette")
+        row = add_row("Look:")
+        look_labels = dict(block_look.CHOICES)
+        look_var = tk.StringVar(value=look_labels.get(self.settings.get("look"), look_labels[block_look.DEFAULT]))
+        ttk.Combobox(row, textvariable=look_var, values=list(look_labels.values()), state="readonly", width=20).pack(side=tk.LEFT)
+        add_help("Colorful: blocks and the palette in their category colors, with icons and more room. Plain: dark rows.")
         # --- Switch animation ---
         animate_var = tk.BooleanVar(value=self.settings.get("animate_blocks", False))
         tk.Checkbutton(
@@ -1281,6 +1293,9 @@ class PaletteMixin:
             self.settings["confirm_delete"] = confirm_var.get()
             self.settings["show_notifications"] = notify_var.get()
             self.settings["animate_blocks"] = animate_var.get()
+            self.settings["look"] = next((k for k, v in block_look.CHOICES if v == look_var.get()), block_look.DEFAULT)
+            look_changed = self.settings["look"] != block_look.current
+            block_look.configure(self.settings["look"])
             self.settings["live_search"] = bool(live_search_var.get())
             self.settings["tour_done"] = not tour_var.get()
             self.settings["show_coords"] = bool(coords_var.get())
@@ -1318,6 +1333,9 @@ class PaletteMixin:
             self.settings["zoom_around"] = next((k for k, label in ZOOM_AROUND_CHOICES if label == around_var.get()), DEFAULT_ZOOM_AROUND)
             self.save_app_settings()
             dialog.destroy()
+            if look_changed:
+                self.refresh_palette()
+                self.refresh_workspace()
             if self.canvas_layer_active():
                 self.apply_zoom()  # a new zoomed-out look shows at once
             else:

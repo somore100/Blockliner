@@ -280,6 +280,8 @@ class Pack:
         self.visibility = data.get("visibility")  # lines that add show_widget / hide_widget / show_screen
         self.actions = data.get("actions") or []  # lines that add set_text, move_widget ... (the library's own way)
         self.options = data.get("options") or []  # option names the Set Widget Option block offers
+        # this library does not grow a box around freely placed widgets, so the code must give the box its size
+        self.size_placed_containers = data.get("size_placed_containers", False)
         self.preview = data["preview"]
         self.widgets = widgets  # type -> definition, in file order
         self.folder = folder
@@ -430,6 +432,7 @@ def load_pack(folder, scope="prebuilt"):
         "run": data["run"] if isinstance(data.get("run"), str) else "",
         "layouts": _clean_layouts(data.get("layouts"), name, notes),
         "visibility": ([ln for ln in data["visibility"] if isinstance(ln, str)] if isinstance(data.get("visibility"), list) else None),
+        "size_placed_containers": data.get("size_placed_containers") is True,
         "actions": ([ln for ln in data["actions"] if isinstance(ln, str)] if isinstance(data.get("actions"), list) else []),
         "options": (
             [o for o in data["options"] if isinstance(o, str) and o.isidentifier()] if isinstance(data.get("options"), list) else []

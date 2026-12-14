@@ -54,6 +54,8 @@ class RunView:
         self.again_btn.pack(side=tk.RIGHT, padx=(0, 10), pady=6)
         self.stop_btn = self._button(header, "■ Stop", self.stop, bg="#c0392b")
         self.stop_btn.pack(side=tk.RIGHT, padx=6, pady=6)
+        self.copy_btn = self._button(header, "⧉ Copy", self.copy)
+        self.copy_btn.pack(side=tk.RIGHT, pady=6)
 
         bottom = tk.Frame(self.win, bg=DARK_PANEL)
         bottom.pack(side=tk.BOTTOM, fill=tk.X)
@@ -96,6 +98,8 @@ class RunView:
         )
         self.text.pack(fill=tk.BOTH, expand=True)
         bar.config(command=self.text.yview)
+        # a disabled text takes no focus by itself: without this, Ctrl+C on a selection does nothing
+        self.text.bind("<Button-1>", lambda _e: self.text.focus_set(), add="+")
         self.text.tag_config("err", foreground="#ff5555")
         self.text.tag_config("typed", foreground="#9cdcfe")
         self.text.tag_config("note", foreground="#888888")
@@ -462,6 +466,15 @@ class RunView:
 
     def contents(self):
         return self.text.get("1.0", tk.END)
+
+    def copy(self):
+        """The selected part of the output, or all of it, onto the clipboard."""
+        ranges = self.text.tag_ranges("sel")
+        text = self.text.get(*ranges[:2]) if ranges else self.text.get("1.0", "end-1c")
+        self.win.clipboard_clear()
+        self.win.clipboard_append(text)
+        self.copy_btn.config(text="✓ Copied")
+        self.win.after(1200, lambda: self.copy_btn.winfo_exists() and self.copy_btn.config(text="⧉ Copy"))
 
 
 class RunWindowMixin:

@@ -1,4 +1,6 @@
 ## Next
+- **UI designer (tkinter):** widgets inside a Frame showed in the designer but not in the running window; the frame now gets its size. On *Computer* the design surface is the window's own Size.
+- **Program Output** has a Copy button (the selection, or everything).
 - **Timings in the terminal** (Settings > General, off by default, or start with `BLOCKLINER_TIMING=1`): how long loading and drawing take, and where the program is if the window stops answering.
 - **Lucode** is a language: blocks for variables, rules, `when` / `why`, conditions, loops, commands, lists, text and files, `.luc` files, and Run (needs `lucode` installed). Calls written without parentheses don't get wires yet.
 - **More Python blocks**: Take Out Item (`pop` at a position or key), Delete Item, Get Part (slice), Dictionary Keys / Values, Find Position, Count In List, and Except As.

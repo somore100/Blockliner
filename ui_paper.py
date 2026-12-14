@@ -4,6 +4,8 @@ grid children get rows/columns sized by their contents, place children go at
 their x/y, anything else is stacked. Real widgets are never created here, so
 it works for any pack. The Tk side is in designer_editor.py."""
 
+import re
+
 # key -> (label, paper width, paper height)
 DEVICES = {
     "desktop": ("Computer", 560, 380),
@@ -68,6 +70,16 @@ def format_font(family, size, styles=()):
 def device_size(device):
     _label, w, h = DEVICES.get(device) or DEVICES[DEFAULT_DEVICE]
     return w, h
+
+
+def paper_size(tree, device):
+    """The paper for this design: on Computer it is the window's own Size (what the program opens at), so what sticks
+    out of the paper sticks out of the window; Phone and Tablet are fixed shapes to try the layout in."""
+    if device == DEFAULT_DEVICE:
+        m = re.match(r"\s*(\d+)x(\d+)", str(tree.root["props"].get("geometry") or ""))
+        if m:
+            return max(120, int(m.group(1))), max(80, int(m.group(2)))
+    return device_size(device)
 
 
 def _num(value, fallback=0):

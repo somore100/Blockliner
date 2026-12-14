@@ -281,7 +281,7 @@ class UIDesignerEditor:
         holder = {}
 
         def change(t):
-            pw, ph = ui_paper.device_size(self._dz_device(t))
+            pw, ph = ui_paper.paper_size(t, self._dz_device(t))
             wid = t.add(
                 t.root["id"],
                 "frame",
@@ -424,7 +424,7 @@ class UIDesignerEditor:
     def _dz_draw_paper(self, tree, pack):
         canvas = self._dz_canvas
         cw, ch = canvas.winfo_width(), canvas.winfo_height()
-        pw, ph = ui_paper.device_size(self._dz_device(tree))
+        pw, ph = ui_paper.paper_size(tree, self._dz_device(tree))
         view = self._dz().get("view")
         if view is None:
             s, ox, oy = paper_view.fit((cw, ch), (pw, ph), PAPER_MARGIN)

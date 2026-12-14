@@ -20,6 +20,7 @@ specific to a library. Nothing raises on odd input: a widget the pack doesn't
 know is skipped and reported in `problems`.
 """
 
+import ui_paper
 import re
 import json
 import string
@@ -121,6 +122,14 @@ def _template_values(name, parent, handler, props_schema, node_values, quote, ex
     return values
 
 
+def _needs_size(tree, pack, node):
+    """A box whose widgets are all placed freely: tkinter would leave it 1 pixel big and hide them."""
+    if not getattr(pack, "size_placed_containers", False) or node is tree.root:
+        return False
+    placed = [c for c in node["children"] if isinstance(c, dict) and c["type"] not in ui_paper.VIRTUAL]
+    return bool(placed) and all(c["layout"].get("manager") == "place" for c in placed)
+
+
 def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
     """Returns {"imports", "function", "call", "run", "problems"}, each a list of lines.
 
@@ -154,6 +163,10 @@ def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
             spec = pack.layouts.get(manager)
             if spec is not None:
                 set_values = {k: v for k, v in node["layout"].items() if k not in ("manager", "extra")}
+                if manager == "place" and _needs_size(tree, pack, node):
+                    wide, high = ui_paper.Paper(tree, pack).measure(node)  # the size the designer draws
+                    set_values.setdefault("width", int(wide))
+                    set_values.setdefault("height", int(high))
                 lvals = _template_values(name, parent_name, None, spec["props"], set_values, quote, node["layout"].get("extra"))
                 body.extend(fill(line, lvals) for line in spec["code"])
             elif manager is None and not w.get("no_layout"):

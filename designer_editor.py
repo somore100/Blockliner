@@ -293,6 +293,8 @@ class UIDesignerEditor:
             node = t.find(wid)
             if "x" in node["layout"]:
                 node["layout"].update(x=0, y=0, width=int(pw), height=int(ph))
+                if "stick_x" in {p["key"] for p in pack.layouts[node["layout"]["manager"]]["props"]}:
+                    node["layout"].update(stick_x="stretch", stick_y="stretch")  # a screen fills the window
             t.set_screen(wid, True)
             holder["id"] = wid
 
@@ -1289,7 +1291,11 @@ class UIDesignerEditor:
                     return
                 self._dz_set_layout(wid, **{p["key"]: parsed})
 
-            self._dz_field(parent, p["label"], dm.show_value(p["kind"], widget["layout"].get(p["key"])), commit)
+            if p["kind"] == "enum":
+                current = widget["layout"].get(p["key"]) or p["default"] or p["options"][0]
+                self._dz_combo(parent, p["label"], p["options"], current, commit)
+            else:
+                self._dz_field(parent, p["label"], dm.show_value(p["kind"], widget["layout"].get(p["key"])), commit)
 
     def _dz_function_names(self):
         """[(name, id)] of the functions an event can call."""

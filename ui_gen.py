@@ -21,6 +21,7 @@ know is skipped and reported in `problems`.
 """
 
 import ui_paper
+import ui_stick
 import re
 import json
 import string
@@ -167,7 +168,12 @@ def generate(tree, pack, handler_name=None, function_name=None, ui_name="ui"):
                     wide, high = ui_paper.Paper(tree, pack).measure(node)  # the size the designer draws
                     set_values.setdefault("width", int(wide))
                     set_values.setdefault("height", int(high))
-                lvals = _template_values(name, parent_name, None, spec["props"], set_values, quote, node["layout"].get("extra"))
+                options = node["layout"].get("extra")
+                if manager == "place":
+                    set_values, relative = ui_stick.write(set_values, tree, pack, node)
+                    if relative:
+                        options = {**(options or {}), **relative}
+                lvals = _template_values(name, parent_name, None, spec["props"], set_values, quote, options)
                 body.extend(fill(line, lvals) for line in spec["code"])
             elif manager is None and not w.get("no_layout"):
                 problems.append(f"'{name}' has no layout manager, so it won't be placed")

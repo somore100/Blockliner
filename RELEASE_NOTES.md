@@ -1,4 +1,5 @@
 ## Next
+- **UI designer: widgets follow the window's size** (tkinter): *Resize: sideways* (left, right, center, stretch) and *Resize: up/down* (top, bottom, middle, stretch) on each freely placed widget. New screens stretch to fill the window.
 - **UI designer (tkinter):** widgets inside a Frame showed in the designer but not in the running window; the frame now gets its size. On *Computer* the design surface is the window's own Size.
 - **Program Output** has a Copy button (the selection, or everything).
 - **Timings in the terminal** (Settings > General, off by default, or start with `BLOCKLINER_TIMING=1`): how long loading and drawing take, and where the program is if the window stops answering.

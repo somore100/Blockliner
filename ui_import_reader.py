@@ -23,6 +23,7 @@ import re
 import textwrap
 from dataclasses import dataclass, field
 
+import ui_stick
 import ui_import_class
 from ui_tree import UITree
 
@@ -215,6 +216,7 @@ def read(source, pack):
 
     tree.extra["pre_code"], tree.extra["post_code"] = pre, post
     tree.extra["expose_globals"] = True
+    ui_stick.restore(tree, pack)
     tree._undo, tree._redo = [], []
     res.tree = tree
     res.before = "\n\n".join(x for x in before if x.strip())

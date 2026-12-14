@@ -91,6 +91,34 @@
           "label": "Height",
           "kind": "int",
           "optional": true
+        },
+        {
+          "key": "stick_x",
+          "label": "Resize: sideways",
+          "kind": "enum",
+          "options": [
+            "left",
+            "right",
+            "center",
+            "stretch"
+          ],
+          "default": "left",
+          "omit_when": "left",
+          "optional": true
+        },
+        {
+          "key": "stick_y",
+          "label": "Resize: up/down",
+          "kind": "enum",
+          "options": [
+            "top",
+            "bottom",
+            "middle",
+            "stretch"
+          ],
+          "default": "top",
+          "omit_when": "top",
+          "optional": true
         }
       ],
       "code": "{name}.place({args})"

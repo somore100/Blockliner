@@ -842,7 +842,7 @@ class LayersMixin:
         else:
             self.editor_frame.pack_forget()
             self.workspace_scrollbar.pack(side=tk.RIGHT, fill=tk.Y, after=self.crumb_bar)
-            self.workspace_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, after=self.crumb_bar)
+            self.workspace_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, after=self.workspace_scrollbar)
 
     def refresh_workspace(self):
         """Refresh the visual workspace - either the file-level node
@@ -971,9 +971,9 @@ class LayersMixin:
             return
         top = bool(getattr(self, "_reset_block_view", False)) or y0 < -4 or y0 >= content_h or y0 + h <= 0
         self._reset_block_view = False
-        if x0 != 0 or top:
+        if abs(x0) > 1 or top:  # a confined canvas sits 1px off, its border
             self._set_view_origin(0, 0 if top else y0)
-            c.configure(scrollregion=c.bbox("all"))
+            self._fit_scrollregion(c)
 
     # ---- lazy block rendering (Blocks layer) ------------------------------
     # Only a window [_win_start, _win_end) of the top-level blocks is built

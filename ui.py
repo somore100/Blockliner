@@ -353,16 +353,29 @@ class BlocklinerUI(
         else:
             canvas.yview_scroll(step, "units")
 
+    def _fit_scrollregion(self, canvas):
+        """The scroll area of a column of widgets: from 0, 0, and never shorter than the canvas. (Tk lets a shorter
+        area slide anywhere inside the window, so the content could be scrolled down into nothing above it.)"""
+        if canvas is self.workspace_canvas and getattr(self, "view_mode", None) != "node":
+            return  # the Files and Nodes layers pan freely and size their own area
+        try:
+            canvas.configure(confine=True)
+            box = canvas.bbox("all")
+            if box:
+                canvas.configure(scrollregion=(0, 0, box[2], max(box[3], canvas.winfo_height())))
+                if box[3] <= canvas.winfo_height():
+                    canvas.yview_moveto(0)
+        except tk.TclError:
+            pass
+
     def _clamp_block_scrollregion(self):
         """The canvas is shared with the panning layers, which stretch its scroll area up and to the left; the Blocks
         layer's content starts at 0, 0, so the area is cut back to the content before the wheel scrolls."""
-        c = self.workspace_canvas
-        try:
-            box = c.bbox("all")
-            if box:
-                c.configure(scrollregion=(0, 0, box[2], box[3]))
-        except tk.TclError:
-            pass
+        self._fit_scrollregion(self.workspace_canvas)
+
+    def _workspace_height_changed(self, _event):
+        if getattr(self, "view_mode", None) == "node":
+            self._clamp_block_scrollregion()
 
     def _snap_targets(self, canvas):
         """Top y (canvas coordinates) of every item rigid mode can snap to:
@@ -554,15 +567,20 @@ class BlocklinerUI(
         palette_scrollbar = ttk.Scrollbar(left_panel, orient="vertical", command=self.palette_canvas.yview)
         self.palette_frame = tk.Frame(self.palette_canvas, bg=DARK_PANEL)
 
-        self.palette_frame.bind("<Configure>", lambda e: self.palette_canvas.configure(scrollregion=self.palette_canvas.bbox("all")))
+        palette_window = self.palette_canvas.create_window((0, 0), window=self.palette_frame, anchor="nw", width=260)
+        self.palette_frame.bind("<Configure>", lambda e: self._fit_scrollregion(self.palette_canvas))
 
-        self.palette_canvas.create_window((0, 0), window=self.palette_frame, anchor="nw", width=260)
+        def palette_resized(event):  # the blocks are as wide as the panel
+            self.palette_canvas.itemconfigure(palette_window, width=event.width)
+            self._fit_scrollregion(self.palette_canvas)
+
+        self.palette_canvas.bind("<Configure>", palette_resized)
         self.palette_canvas.configure(yscrollcommand=palette_scrollbar.set)
 
         # Wheel: one permanent handler (see _install_wheel) instead of Enter/Leave binds.
 
-        self.palette_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
-        palette_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        palette_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)  # first: a narrow panel squeezes the canvas, not the bar
+        self.palette_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(5, 2))
 
         # Build palette
         self.build_palette()
@@ -601,7 +619,8 @@ class BlocklinerUI(
         self.workspace_scrollbar = workspace_scrollbar
         self.workspace_frame = tk.Frame(self.workspace_canvas, bg=DARK_BG)
 
-        self.workspace_frame.bind("<Configure>", lambda e: self.workspace_canvas.configure(scrollregion=self.workspace_canvas.bbox("all")))
+        self.workspace_frame.bind("<Configure>", lambda e: self._fit_scrollregion(self.workspace_canvas))
+        self.workspace_canvas.bind("<Configure>", self._workspace_height_changed, add="+")
 
         self.workspace_frame_width = 600
         self.workspace_frame_window_id = self.workspace_canvas.create_window(
@@ -613,8 +632,8 @@ class BlocklinerUI(
         self._install_select_all()
         self.install_block_hover()
 
-        self.workspace_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         workspace_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.workspace_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         # An embedded editor (see editors.py) gets this plain frame instead of the
         # scrolling canvas; show_editor_frame() swaps the two.
         self.editor_frame = tk.Frame(middle_panel, bg=DARK_BG)

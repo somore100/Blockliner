@@ -28,7 +28,7 @@ def main():
     app.refresh_workspace()
     app.update()
     app.update()
-    check("fresh: view at the origin", c.canvasx(0) == 0 and c.canvasy(0) <= 1)
+    check("fresh: view at the origin", abs(c.canvasx(0)) <= 1 and c.canvasy(0) <= 1)
     app.switch_to_file_view()
     app.update()
     app._set_view_origin(900, 700)
@@ -39,7 +39,7 @@ def main():
     app.update()
     app.update()
     app.update()
-    check("Blocks layer: view back at x = 0", c.canvasx(0) == 0)
+    check("Blocks layer: view back at x = 0", abs(c.canvasx(0)) <= 1)  # 1px: the border of a confined canvas
     check("Blocks layer: view back at the top", c.canvasy(0) <= 1)
     blk = [w for w in app.workspace_frame.winfo_children() if w.winfo_ismapped()]
     check("block is on screen", bool(blk) and 0 <= blk[0].winfo_rooty() - c.winfo_rooty() < c.winfo_height())
@@ -48,7 +48,7 @@ def main():
     app.refresh_workspace()
     app.update()
     app.update()
-    check("a refresh in the same layer keeps the view", c.canvasx(0) == 0 and c.canvasy(0) <= 1)
+    check("a refresh in the same layer keeps the view", abs(c.canvasx(0)) <= 1 and c.canvasy(0) <= 1)
     app.destroy()
     print("\nFAILURES:" if FAILURES else "\nALL OK", FAILURES or "")
     sys.exit(1 if FAILURES else 0)

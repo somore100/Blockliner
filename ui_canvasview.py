@@ -309,12 +309,14 @@ class CanvasViewMixin:
     def _set_view_origin(self, tlx, tly):
         c = self.workspace_canvas
         dx, dy = tlx - c.canvasx(0), tly - c.canvasy(0)
+        c.configure(confine=False)
         c.scan_mark(0, 0)
         c.scan_dragto(int(round(-dx)), int(round(-dy)), gain=1)
         self._expand_scrollregion_to_view()
 
     def _expand_scrollregion_to_view(self):
         c = self.workspace_canvas
+        c.configure(confine=False)
         vx0, vy0 = c.canvasx(0), c.canvasy(0)
         vx1, vy1 = c.canvasx(c.winfo_width()), c.canvasy(c.winfo_height())
         try:

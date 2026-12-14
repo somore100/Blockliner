@@ -1371,6 +1371,7 @@ class CanvasMixin:
         it. Pan/zoom proper is deferred (see handoff carry-forward
         item 1) - this first pass reuses the plain vertical/horizontal
         scrollbar machinery already in place for the block editor."""
+        self.workspace_canvas.configure(confine=False)  # the Blocks layer confines it; here it pans freely
         bbox = self.workspace_canvas.bbox("fileview")
         if self._ghosts():  # unbuilt boxes still count: the region comes from the model
             z = self.canvas_zoom

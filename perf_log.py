@@ -24,9 +24,14 @@ def say(text):
         print(f"[timing] {text}", file=sys.stderr, flush=True)
 
 
+LAYERS = {"files": "Files", "file": "Nodes", "node": "Blocks"}  # view_mode -> the name on its button
+
+
 def report(app, name, started):
-    """Print `name` once what it drew is on screen (idle callbacks run after the pending redraws)."""
-    app.after_idle(lambda: say(f"{name}: {(time.perf_counter() - started) * 1000:.0f} ms"))
+    """Print `name`, with the layer on screen, once what it drew is there (idle callbacks run after the pending redraws)."""
+    layer = LAYERS.get(getattr(app, "view_mode", None))
+    where = f" ({layer} view)" if layer else ""
+    app.after_idle(lambda: say(f"{name}{where}: {(time.perf_counter() - started) * 1000:.0f} ms"))
 
 
 def _wrap(app, name, method):

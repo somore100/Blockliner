@@ -27,7 +27,7 @@ def main():
             perf_log.install(app)
             app.refresh_workspace()
             app.update()
-        check("a step is timed once", out.getvalue().count("[timing] refresh_workspace:") == 1)
+        check("a step is timed once, with the view it was in", out.getvalue().count("[timing] refresh_workspace (Blocks view):") == 1)
         dog = app._perf_watchdog
         dog.stop.set()  # drive it by hand
         out = io.StringIO()

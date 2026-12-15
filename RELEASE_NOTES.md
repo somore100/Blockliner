@@ -1,4 +1,5 @@
 ## Next
+- **UI designer: a formatting bar over the paper** for the selected widget: font, size (− / + or type it), bold, italic, underline, strike-through, text and background colour, and reset.
 - Fixed: a narrow palette hid its scrollbar, palette blocks did not widen with the panel, and a short block list or palette could be scrolled into empty space.
 - **Colorful look** (new default): palette blocks are cards in their category color with an icon and more room; workspace blocks are tinted, with values in white bubbles. *Settings > Block palette > Look* switches back to *Plain*.
 - **UI designer: widgets follow the window's size** (tkinter): *Resize: sideways* (left, right, center, stretch) and *Resize: up/down* (top, bottom, middle, stretch) on each freely placed widget. New screens stretch to fill the window.

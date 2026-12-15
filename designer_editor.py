@@ -169,6 +169,7 @@ class UIDesignerEditor:
             elif self._dz_out.selection():
                 self._dz_out.selection_remove(*self._dz_out.selection())
         self._dz_draw_paper(tree, pack)
+        self._dz_format_bar(tree, pack)
         if not st.get("hide_props"):
             self._dz_render_props(tree, pack)
 
@@ -379,6 +380,9 @@ class UIDesignerEditor:
     # ---- the paper -------------------------------------------------------
     def _dz_paper(self, parent, tree, pack):
         """Drawn on every resize, shrunk (never grown) to fit the space."""
+        self._dz_fmt = tk.Frame(parent, bg=DARK_PANEL, height=34)  # text formatting for the selected widget
+        self._dz_fmt.pack(fill=tk.X, pady=(0, 4))
+        self._dz_fmt.pack_propagate(False)
         canvas = tk.Canvas(parent, bg="#2a2a2e", highlightthickness=0)
         canvas.pack(fill=tk.BOTH, expand=True)
         self._dz_canvas, self._dz_boxes, self._dz_origin, self._dz_scale = canvas, [], (0, 0), 1.0
@@ -405,6 +409,96 @@ class UIDesignerEditor:
         self._dz_space = False
         self._dz_inline = None
         self._dz_zoom_controls(canvas)
+        self._dz_format_bar(tree, pack)
+
+    def _dz_format_bar(self, tree, pack):
+        """Font, size, bold / italic / underline / strike and colours for the selected widget, over the paper.
+        Every change is one step in the design (Undo takes it back)."""
+        bar = getattr(self, "_dz_fmt", None)
+        if bar is None or not bar.winfo_exists():
+            return
+        for child in bar.winfo_children():
+            child.destroy()
+        wid = self._dz().get("sel")
+        widget = tree.find(wid) if wid else None
+        wdef = pack.widget(widget["type"]) if widget else None
+        props = {p["key"]: p for p in (wdef["props"] if wdef else [])}
+        if "font" not in props:
+            hint = "Select text on the paper to format it" if widget is None else "This widget has no text to format"
+            tk.Label(bar, text=hint, bg=DARK_PANEL, fg="#777777", font=("Segoe UI", 9)).pack(side=tk.LEFT, padx=10)
+            return
+        value = widget["props"].get("font")
+        family, size, styles = ui_paper.parse_font(value)
+
+        def change(**kw):
+            self._dz_set_prop(wid, props["font"], ui_paper.restyle(value, **kw), own_step=True)
+
+        fam_var, size_var = tk.StringVar(value=family), tk.StringVar(value=str(size))
+        fam = ttk.Combobox(bar, textvariable=fam_var, values=FONT_FAMILIES, width=12)
+        fam.pack(side=tk.LEFT, padx=(8, 6), pady=4)
+        fam.bind("<<ComboboxSelected>>", lambda e: change(family=fam_var.get()))
+        fam.bind("<Return>", lambda e: change(family=fam_var.get()))
+
+        def button(text, command, on=False, font=("Segoe UI", 10), width=3):
+            b = tk.Label(
+                bar,
+                text=text,
+                width=width,
+                cursor="hand2",
+                font=font,
+                bg=DARK_ACCENT if on else DARK_BG,
+                fg="#ffffff" if on else DARK_FG,
+                highlightthickness=1,
+                highlightbackground=DARK_BORDER,
+            )
+            b.pack(side=tk.LEFT, padx=1, pady=4)
+            b.bind("<Button-1>", lambda e: command())
+            return b
+
+        button("\u2212", lambda: change(step=-1), width=2)
+        entry = tk.Entry(
+            bar, textvariable=size_var, width=4, justify="center", bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT
+        )
+        entry.pack(side=tk.LEFT, padx=1, pady=6, ipady=2)
+
+        def typed_size(_e=None):
+            try:
+                change(size=int(size_var.get()))
+            except ValueError:
+                self.host.bell()
+
+        entry.bind("<Return>", typed_size)
+        entry.bind("<FocusOut>", typed_size)
+        button("+", lambda: change(step=1), width=2)
+        tk.Frame(bar, bg=DARK_BORDER, width=1).pack(side=tk.LEFT, fill=tk.Y, padx=6, pady=6)
+        button("B", lambda: change(toggle="bold"), "bold" in styles, ("Segoe UI", 10, "bold"))
+        button("I", lambda: change(toggle="italic"), "italic" in styles, ("Segoe UI", 10, "italic"))
+        button("U", lambda: change(toggle="underline"), "underline" in styles, ("Segoe UI", 10, "underline"))
+        button("S", lambda: change(toggle="overstrike"), "overstrike" in styles, ("Segoe UI", 10, "overstrike"))
+        tk.Frame(bar, bg=DARK_BORDER, width=1).pack(side=tk.LEFT, fill=tk.Y, padx=6, pady=6)
+        for key, label in (("foreground", "A"), ("background", "\u25a7")):
+            if key not in props:
+                continue
+            colour = widget["props"].get(key)
+
+            def pick(key=key, colour=colour):
+                try:
+                    _rgb, code = colorchooser.askcolor(color=colour or None, parent=self.host.frame, title=props[key]["label"])
+                except tk.TclError:
+                    _rgb, code = colorchooser.askcolor(parent=self.host.frame, title=props[key]["label"])
+                if code:
+                    self._dz_set_prop(wid, props[key], code, own_step=True)
+
+            holder = tk.Frame(bar, bg=DARK_PANEL)
+            holder.pack(side=tk.LEFT, padx=2)
+            btn = tk.Label(holder, text=label, width=3, cursor="hand2", font=("Segoe UI", 10, "bold"), bg=DARK_BG, fg=DARK_FG)
+            btn.pack(pady=(4, 0))
+            btn.bind("<Button-1>", lambda e, f=pick: f())
+            tk.Frame(holder, bg=colour or "#777777", height=3).pack(fill=tk.X)  # the colour in use, under the letter
+        if value:
+            reset = tk.Label(bar, text="reset", bg=DARK_PANEL, fg="#888888", cursor="hand2", font=("Segoe UI", 8, "underline"))
+            reset.pack(side=tk.LEFT, padx=10)
+            reset.bind("<Button-1>", lambda e: self._dz_set_prop(wid, props["font"], None, own_step=True))
 
     def _dz_zoom_controls(self, canvas):
         """A small - 100% + Fit strip in the paper's bottom-right corner."""
@@ -499,7 +593,7 @@ class UIDesignerEditor:
         kind, text = b["type"], str((node["props"].get("text") or "") if node else "")
         props = node["props"] if node else {}
         family, size, styles = ui_paper.parse_font(props.get("font"))
-        font = (family, max(5, round(size * s)), *[st for st in styles if st in ("bold", "italic")])
+        font = (family, max(5, round(size * s)), *styles)
         fg = self._dz_colour(props.get("foreground"), PAPER_FG)
         bg = self._dz_colour(props.get("background"), None)
         is_root = b["depth"] == 0
@@ -805,7 +899,7 @@ class UIDesignerEditor:
             return False
         self._dz_close_inline(commit=True)
         family, size, styles = ui_paper.parse_font(node["props"].get("font"))
-        font = (family, max(7, round(size * self._dz_scale)), *[st for st in styles if st in ("bold", "italic")])
+        font = (family, max(7, round(size * self._dz_scale)), *styles)
         entry = tk.Entry(
             self._dz_canvas,
             font=font,
@@ -1348,11 +1442,18 @@ class UIDesignerEditor:
         self.port.mark_dirty()
         self.host.after_idle(self._dz_update)
 
-    def _dz_set_prop(self, wid, p, value):
-        if value is None:
-            self._dz_apply(lambda t: t.clear_prop(wid, p["key"]))
-        else:
-            self._dz_apply(lambda t: t.set_prop(wid, p["key"], value))
+    def _dz_set_prop(self, wid, p, value, own_step=False):
+        """own_step: a click on a button is a step of its own for Undo (typing in a field is one step per field)."""
+
+        def change(t):
+            if own_step:
+                t._last_key = None
+            if value is None:
+                t.clear_prop(wid, p["key"])
+            else:
+                t.set_prop(wid, p["key"], value)
+
+        self._dz_apply(change)
 
     def _dz_state_has_extra_ui(self):
         """The 'Other options' row is always offered for widgets of a code-imported window (see ui_import_reader)."""

@@ -67,6 +67,22 @@ def format_font(family, size, styles=()):
     return " ".join([fam, str(int(size))] + [s for s in FONT_STYLES if s in styles])
 
 
+def restyle(value, family=None, size=None, toggle=None, step=None):
+    """The font value after one formatting change: a new family, a new size (or `step` points more or fewer), or a
+    style turned on / off (`toggle` is one of FONT_STYLES). Other parts stay as they were."""
+    fam, points, styles = parse_font(value)
+    if family:
+        fam = family
+    if size is not None:
+        points = size
+    if step:
+        points += step
+    points = max(4, min(int(points), 200))
+    if toggle in FONT_STYLES:
+        styles = [s for s in styles if s != toggle] if toggle in styles else styles + [toggle]
+    return format_font(fam, points, styles)
+
+
 def device_size(device):
     _label, w, h = DEVICES.get(device) or DEVICES[DEFAULT_DEVICE]
     return w, h

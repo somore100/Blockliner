@@ -1,4 +1,5 @@
 ## Next
+- **Self-check** (Help > Self-check..., also in Settings > Help): checks this very build in a few seconds: the bundled files, the data folder, every language pack and block, the UI designer for tkinter, customtkinter and Kivy (writing code, reading it back, opening a window), finding Python and running a program, importing libraries. *Copy result* puts the report on the clipboard for a bug report. `python self_check.py` or `blockliner --self-check` runs the same checks without the window; a release build now runs it on the file it just built.
 - **Code panel:** Ctrl+F finds in the code (Enter / Shift+Enter step, Aa for case), and a full-screen button gives it the whole window (Esc or the same button goes back).
 - **Searching blocks** now follows what you type after a short pause (Settings > Block palette can turn it back to Enter).
 - **UI designer:** the Delete key removes the selected widget (Undo brings it back).

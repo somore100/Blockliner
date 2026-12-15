@@ -147,6 +147,15 @@ CORE = [
     ("help.tour", "Take the tour", "Help", 0, lambda a: a.start_tour(), "", "tutorial guide intro welcome help learn"),
     ("help.feedback", "Leave Feedback...", "Help", 0, lambda a: a.show_feedback(), "", "report bug idea"),
     ("help.about", "About Blockliner", "Help", 0, lambda a: a.show_about(), "", "version license"),
+    (
+        "help.selfcheck",
+        "Self-check...",
+        "Help",
+        1,
+        lambda a: a.show_self_check(),
+        "",
+        "test tests check diagnose problem packaged build bug",
+    ),
 ]
 
 

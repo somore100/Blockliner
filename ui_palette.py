@@ -1222,6 +1222,7 @@ class PaletteMixin:
             ("How is a project built?", self.show_structure_help),
             ("Take the tour (closes Settings)", None),
             ("About Blockliner", self.show_about),
+            ("Self-check (is this build working?)", self.show_self_check),
         ):
             tk.Button(
                 cur[0],

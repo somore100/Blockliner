@@ -117,7 +117,27 @@ def main():
     start_ui(blocks, languages_path=LANGUAGES_PATH)
 
 
+def self_check_and_exit():
+    """`blockliner --self-check`: the checks of Help > Self-check without a window (a release build runs this on the
+    file it just built, so a packaged build that is missing something fails before it is published)."""
+    import self_check
+    from ui_uinode import UI_PACKS_ROOT
+
+    python = os.environ.get("BLOCKLINER_PYTHON", "python3")
+    ctx = self_check.Context(LANGUAGES_PATH, UI_PACKS_ROOT, python)
+    results = list(self_check.run_all(ctx))
+    text = self_check.report(ctx, results)
+    print(text)
+    after = sys.argv[sys.argv.index("--self-check") + 1 :]
+    if after:  # a windowed Windows build has no console: the report goes to this file as well
+        with open(after[0], "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    sys.exit(1 if any(s == "fail" for _n, s, _d in results) else 0)
+
+
 if __name__ == "__main__":
+    if "--self-check" in sys.argv[1:]:
+        self_check_and_exit()
     try:
         main()
     except Exception as e:

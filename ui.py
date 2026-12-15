@@ -51,6 +51,7 @@ from ui_canvasview import CanvasViewMixin
 from ui_groups import GroupsMixin
 from ui_openproject import OpenProjectMixin
 from ui_follow import FollowMixin
+from ui_selfcheck import SelfCheckMixin
 from ui_presence import PresenceMixin
 from ui_multiopen import MultiOpenMixin
 from ui_uinode import UINodeMixin
@@ -124,6 +125,7 @@ class BlocklinerUI(
     MultiOpenMixin,
     OpenProjectMixin,
     FollowMixin,
+    SelfCheckMixin,
     PresenceMixin,
     UINodeMixin,
     NodeWidgetsMixin,

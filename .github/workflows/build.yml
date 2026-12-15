@@ -48,6 +48,14 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: python build.py --target exe
 
+      - name: Self-check the built exe
+        working-directory: ${{ env.APP_DIR }}
+        # a windowed exe has no console and does not wait, so: wait for it and read the report it writes
+        run: |
+          $p = Start-Process -FilePath ./dist/Blockliner.exe -ArgumentList "--self-check", "selfcheck.txt" -Wait -PassThru
+          Get-Content selfcheck.txt
+          if ($p.ExitCode -ne 0) { exit 1 }
+
       - uses: actions/upload-artifact@v4
         with:
           name: Blockliner-Windows
@@ -89,6 +97,10 @@ jobs:
       - name: Build macOS app
         working-directory: ${{ env.APP_DIR }}
         run: python build.py --target macapp
+
+      - name: Self-check the built app
+        working-directory: ${{ env.APP_DIR }}
+        run: dist/Blockliner.app/Contents/MacOS/Blockliner --self-check
 
       - uses: actions/upload-artifact@v4
         with:
@@ -132,6 +144,11 @@ jobs:
       - name: Build Linux AppImage, .deb and .rpm
         working-directory: ${{ env.APP_DIR }}
         run: python build.py --target linux-all
+
+      # The program the build just made checks itself: bundled files, packs, the designer, running Python.
+      - name: Self-check the built Linux binary
+        working-directory: ${{ env.APP_DIR }}
+        run: ./dist/Blockliner --self-check
 
       # A clean system with none of the build machine's libraries: install the .deb and see that the app stays open.
       - name: Check the .deb starts on a clean Ubuntu 22.04

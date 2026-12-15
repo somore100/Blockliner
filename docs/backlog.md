@@ -329,3 +329,6 @@ The Add language dialog writes a starter pack without a `run` recipe, so a new l
 - README: lead with screenshots and one sentence, fewer bold phrases and less "it is / it is not".
 - `ui_palette.py` and `ui_custom_blocks.py` each hold a function of more than 600 lines; split by responsibility.
 - About 140 modules sit flat in the repository root; group them into packages as part of other structural work.
+
+## Found by the self-check (2026-12-15)
+- Kivy: the window the designer writes (`class UIApp(App)` with a `run_with` class method) is not read back by `ui_import_kivy`, so after code edits the design can't be re-attached. tkinter and customtkinter read back fine.

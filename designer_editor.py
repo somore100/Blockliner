@@ -14,6 +14,7 @@ import threading
 import tkinter as tk
 from tkinter import colorchooser, messagebox, ttk
 
+import block_look
 import canvas_view
 import paper_view
 import ui_designer_model as dm
@@ -336,7 +337,18 @@ class UIDesignerEditor:
     def _dz_tree_now(self):
         return self._dz_tree()
 
+    @staticmethod
+    def _dz_colour_map(pack):
+        """{widget type or group name: colour}: one colour per palette group, in order."""
+        out = {}
+        for i, (category, widgets) in enumerate(pack.palette()):
+            out[category] = block_look.designer_color(i)
+            for w in widgets:
+                out[w["type"]] = out[category]
+        return out
+
     def _dz_palette(self, body, tree, pack):
+        self._dz_colours = self._dz_colour_map(pack)
         """Widget types; click one to add it (inside the selected container,
         else next to the selected widget, else into the window)."""
         frame = tk.Frame(body, bg=DARK_PANEL, width=PALETTE_WIDTH)
@@ -357,10 +369,18 @@ class UIDesignerEditor:
         hint.pack(side=tk.BOTTOM, fill=tk.X, padx=8, pady=(0, 6))
         pal = ttk.Treeview(frame, show="tree", selectmode="none", style="Designer.Treeview")
         pal.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
-        for category, widgets in pack.palette():
-            cat = pal.insert("", "end", iid=f"c:{category}", text=category, open=True)
+        colorful = block_look.colorful()
+        for i, (category, widgets) in enumerate(pack.palette()):
+            colour = block_look.designer_color(i)
+            tag = f"cat{i}"
+            if colorful:  # like the blocks: a solid bar per group, tinted rows under it
+                pal.tag_configure(tag, background=block_look.mix(colour, DARK_BG, 0.2), foreground=DARK_FG)
+                pal.tag_configure(tag + "h", background=colour, foreground=block_look.text_on(colour), font=("Segoe UI", 9, "bold"))
+            head = block_look.icon(category) + " " if colorful else ""
+            cat = pal.insert("", "end", iid=f"c:{category}", text=head + category, open=True, tags=(tag + "h",))
             for w in widgets:
-                pal.insert(cat, "end", iid=f"w:{w['type']}", text=f"{w['icon']} {w['label']}".strip())
+                pal.insert(cat, "end", iid=f"w:{w['type']}", text=f"{w['icon']} {w['label']}".strip(), tags=(tag,))
+
         pal.bind("<ButtonRelease-1>", self._dz_palette_click)
 
         def describe(event):
@@ -371,6 +391,7 @@ class UIDesignerEditor:
         pal.bind("<Motion>", describe)
         pal.bind("<Leave>", lambda e: hint.configure(text=pack.description or ""))
         self._dz_pal, self._dz_pal_hint = pal, hint
+        pal.configure(style="Designer.Treeview")
 
     def _dz_palette_click(self, event):
         row = self._dz_pal.identify_row(event.y)
@@ -574,8 +595,15 @@ class UIDesignerEditor:
                 (y0 + y1) / 2,
                 text=str(m["layout"].get("text") or "Menu"),
                 fill="#202020",
-                font=("Segoe UI", max(5, round(9 * s))),
+                font=self._dz_font("Segoe UI", 9, s),
             )
+
+    def _dz_font(self, family, size, scale, styles=()):
+        """A font that grows and shrinks exactly with the paper. Points would be rounded to whole numbers and
+        stopped at a minimum, so zoomed out the text stayed big while its box got small. Pixels (a negative
+        size in Tk) follow the scale smoothly; `size` is in points, as in the program the designer writes."""
+        pixels = size * self._dz_canvas.winfo_fpixels("1p") * scale
+        return (family, -max(4, round(pixels)), *styles)
 
     def _dz_menu_at(self, tree, px, py):
         """Id of the menu (or the menu bar) under a paper point on the strip, else None."""
@@ -594,7 +622,7 @@ class UIDesignerEditor:
         kind, text = b["type"], str((node["props"].get("text") or "") if node else "")
         props = node["props"] if node else {}
         family, size, styles = ui_paper.parse_font(props.get("font"))
-        font = (family, max(5, round(size * s)), *styles)
+        font = self._dz_font(family, size, s, styles)
         fg = self._dz_colour(props.get("foreground"), PAPER_FG)
         bg = self._dz_colour(props.get("background"), None)
         is_root = b["depth"] == 0
@@ -900,7 +928,7 @@ class UIDesignerEditor:
             return False
         self._dz_close_inline(commit=True)
         family, size, styles = ui_paper.parse_font(node["props"].get("font"))
-        font = (family, max(7, round(size * self._dz_scale)), *styles)
+        font = self._dz_font(family, size, self._dz_scale, styles)
         entry = tk.Entry(
             self._dz_canvas,
             font=font,
@@ -1120,7 +1148,7 @@ class UIDesignerEditor:
             ).pack(padx=10, pady=14, anchor="w")
             return
         wid = widget["id"]
-        self._dz_section(frame, f"{wdef['label']}")
+        self._dz_section(frame, f"{wdef['label']}", self._dz_colour_map(pack).get(widget["type"], block_look.designer_color(0)))
         if wdef.get("description"):
             tk.Label(
                 frame,
@@ -1187,7 +1215,21 @@ class UIDesignerEditor:
             for ev in wdef["events"]:
                 self._dz_event_row(frame, wid, widget, ev, names)
 
-    def _dz_section(self, parent, text):
+    def _dz_section(self, parent, text, colour=None):
+        """A heading. Colorful look: a solid bar in the colour of the widget's group (or of Layout / Events)."""
+        colour = colour or block_look.SECTION_COLORS.get(text)
+        if block_look.colorful() and colour:
+            bar = tk.Frame(parent, bg=colour)
+            bar.pack(fill=tk.X, padx=6, pady=(12, 4))
+            tk.Label(
+                bar,
+                text=f"{block_look.icon(text)} {text}" if text in block_look.SECTION_COLORS else text,
+                bg=colour,
+                fg=block_look.text_on(colour),
+                font=("Segoe UI", 9, "bold"),
+                anchor="w",
+            ).pack(fill=tk.X, padx=8, pady=3)
+            return
         tk.Label(parent, text=text, bg=DARK_PANEL, fg="#9cdcfe", font=("Segoe UI", 9, "bold"), anchor="w").pack(
             fill=tk.X, padx=10, pady=(10, 2)
         )

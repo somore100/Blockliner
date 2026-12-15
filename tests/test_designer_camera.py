@@ -11,6 +11,7 @@ from tkinter import messagebox
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import paper_view
 import ui_node
 from ui import BlocklinerUI
 
@@ -64,10 +65,10 @@ def main():
         check("the % label follows", ed._dz_zoom_label.cget("text") == f"{round(ed._dz_scale * 100)}%")
         for _ in range(60):
             ed._dz_paper_wheel(ev(*anchor, num=4))
-        check("zoom stops at the maximum", abs(ed._dz_scale - 4.0) < 1e-6)
+        check("zoom stops at the maximum", abs(ed._dz_scale - paper_view.ZOOM_MAX) < 1e-6)
         for _ in range(200):
             ed._dz_paper_wheel(ev(*anchor, num=5))
-        check("zoom stops at the minimum", abs(ed._dz_scale - 0.2) < 1e-6)
+        check("zoom stops at the minimum", abs(ed._dz_scale - paper_view.ZOOM_MIN) < 1e-6)
 
         # pick a widget while zoomed: the hit test follows the camera
         ed._dz_zoom_reset()

@@ -22,6 +22,15 @@ ICONS = {
 DEFAULT_ICON = "◆"
 
 
+# the designer's widget groups (Containers, Input ...) are not block categories: they take these colours in order
+DESIGNER_COLORS = ("#c586c0", "#4ec9b0", "#569cd6", "#dcdcaa", "#ce9178", "#b5cea8", "#f48771", "#4fc1ff")
+SECTION_COLORS = {"Layout": "#569cd6", "Events": "#ffb454"}
+
+
+def designer_color(index):
+    return DESIGNER_COLORS[index % len(DESIGNER_COLORS)]
+
+
 def configure(choice):
     global current
     current = choice if choice in dict(CHOICES) else DEFAULT

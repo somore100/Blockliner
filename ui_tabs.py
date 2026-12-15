@@ -6,6 +6,7 @@ import os
 import json
 import uuid
 import time
+import block_order
 import clean_undo
 from nodes_model import default_active_node_id, find_node_by_id, make_node
 from ui_common import APP_SETTINGS_PATH, DARK_ACCENT, DARK_BORDER, DARK_FG, DARK_PANEL, DEFAULT_SETTINGS, get_block_attr
@@ -369,7 +370,8 @@ class TabsMixin:
         # Group blocks by category
         self.blocks_by_category = {}
         self._block_ids = {id(d): bid for bid, d in self.blocks.items()}  # for search by id
-        for block_id, block_def in self.blocks.items():
+        rank = block_order.rank_of(self.languages_path)
+        for block_id, block_def in sorted(self.blocks.items(), key=lambda kv: (rank.get(kv[0], len(rank)), kv[0])):
             category = get_block_attr(block_def, "category", "Basic")
             self.blocks_by_category.setdefault(category, []).append(block_def)
 

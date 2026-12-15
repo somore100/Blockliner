@@ -1,4 +1,7 @@
-## Next
+## What's new in 2.9.1
+- **Blocks in the palette go from simple to involved** (Print, Set Variable, Input ... before Try / With / Class), the same order in every language. The list is `languages/block_order.json`.
+- **UI designer, colorful:** the widget list has a coloured bar per group with tinted rows, and the Settings panel has coloured headings (the widget's group, Layout, Events). Plain look keeps both dark.
+- **UI designer zoom:** text now shrinks and grows exactly with the paper (zoomed out it used to stay big in a small box). The zoom range is 40% to 300%.
 - **Self-check** (Help > Self-check..., also in Settings > Help): checks this very build in a few seconds: the bundled files, the data folder, every language pack and block, the UI designer for tkinter, customtkinter and Kivy (writing code, reading it back, opening a window), finding Python and running a program, importing libraries. *Copy result* puts the report on the clipboard for a bug report. `python self_check.py` or `blockliner --self-check` runs the same checks without the window; a release build now runs it on the file it just built.
 - **Code panel:** Ctrl+F finds in the code (Enter / Shift+Enter step, Aa for case), and a full-screen button gives it the whole window (Esc or the same button goes back).
 - **Searching blocks** now follows what you type after a short pause (Settings > Block palette can turn it back to Enter).

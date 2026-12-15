@@ -696,6 +696,7 @@ class BlocklinerUI(
             wrap=tk.NONE,
         )
         self.code_text.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        self.install_code_find()
         self.install_code_guard()
         self.attach_autoclose(self.code_text)
         self.build_code_options_row(code_header, lang_frame)

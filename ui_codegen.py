@@ -324,6 +324,8 @@ class CodegenMixin:
             activeforeground=DARK_FG,
         )
         tk.Button(title_row, text="\u2715", command=self.toggle_code_panel, **flat).pack(side=tk.RIGHT, padx=(2, 8))
+        self.code_full_btn = tk.Button(title_row, text="\u26f6", command=self.toggle_code_fullscreen, **flat)
+        self.code_full_btn.pack(side=tk.RIGHT, padx=2)
         self.line_count_label.pack(side=tk.RIGHT, padx=5)
         tools = tk.Frame(lang_row.master, bg=DARK_PANEL)
         tk.Button(tools, text="\U0001f504 Sync", command=self.sync_code_now, **flat).pack(side=tk.RIGHT, padx=2)
@@ -379,6 +381,119 @@ class CodegenMixin:
 
     def safe_mode_setting(self):
         return bool(self.settings.get("safe_mode", True))
+
+    # ---- full screen -------------------------------------------------------
+    def toggle_code_fullscreen(self):
+        """The code panel takes the whole window (the palette and workspace step aside); again, or Esc, puts them back."""
+        if getattr(self, "_code_full", None):
+            return self.exit_code_fullscreen()
+        panels = self.panels
+        self._code_full = {
+            "palette": panels.is_visible("palette"),
+            "workspace": panels.is_visible("workspace"),
+            "width": panels.width("code"),
+        }
+        panels.hide("palette")
+        panels.hide("workspace")
+        self.update_idletasks()
+        panels.set_width("code", max(panels.paned.winfo_width() - 4, 300))
+        self.code_full_btn.config(text="\u2937")
+        self.code_text.focus_set()
+
+    def exit_code_fullscreen(self):
+        was, self._code_full = getattr(self, "_code_full", None), None
+        if not was:
+            return
+        self.code_full_btn.config(text="\u26f6")
+        self.panels.set_width("code", was["width"])
+        self.panels.set_visible("workspace", was["workspace"])
+        self.panels.set_visible("palette", was["palette"])
+
+    # ---- find in the code (Ctrl+F) -----------------------------------------
+    MAX_FOUND = 5000
+
+    def install_code_find(self):
+        text = self.code_text
+        text.tag_configure("find", background="#5c4b00")
+        text.tag_configure("find_cur", background=DARK_ACCENT, foreground="#ffffff")
+        bar = tk.Frame(self.right_panel, bg=DARK_PANEL)
+        self.code_find_bar = bar
+        self.find_var = tk.StringVar()
+        self.find_case = tk.BooleanVar(value=False)
+        entry = tk.Entry(bar, textvariable=self.find_var, bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT)
+        entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(10, 4), pady=5, ipady=3)
+        self.find_entry = entry
+        self.find_count = tk.Label(bar, text="", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8), width=7)
+        self.find_count.pack(side=tk.LEFT)
+        flat = dict(bg=DARK_PANEL, fg=DARK_FG, relief=tk.FLAT, font=("Segoe UI", 9), cursor="hand2", activebackground=DARK_HOVER)
+        tk.Button(bar, text="\u25b2", command=lambda: self.find_step(-1), **flat).pack(side=tk.LEFT)
+        tk.Button(bar, text="\u25bc", command=lambda: self.find_step(1), **flat).pack(side=tk.LEFT)
+        tk.Checkbutton(bar, text="Aa", variable=self.find_case, command=self.find_refresh, selectcolor=DARK_BG, **flat).pack(side=tk.LEFT)
+        tk.Button(bar, text="\u2715", command=self.close_code_find, **flat).pack(side=tk.LEFT, padx=(0, 8))
+        self.find_var.trace_add("write", lambda *_: self.find_refresh())
+        entry.bind("<Return>", lambda e: (self.find_step(1), "break")[1])
+        entry.bind("<Shift-Return>", lambda e: (self.find_step(-1), "break")[1])
+        entry.bind("<Escape>", lambda e: (self.close_code_find(), "break")[1])
+        for widget in (text, entry):
+            for seq in ("<Control-f>", "<Control-F>"):
+                widget.bind(seq, lambda e: (self.open_code_find(), "break")[1])
+        text.bind("<Escape>", lambda e: self.exit_code_fullscreen() if getattr(self, "_code_full", None) else None, add="+")
+        self._found = []
+        self._found_at = -1
+
+    def open_code_find(self):
+        if not self.code_find_bar.winfo_ismapped():
+            self.code_find_bar.pack(side=tk.BOTTOM, fill=tk.X, before=self.code_text)
+        try:
+            picked = self.code_text.get("sel.first", "sel.last")
+        except tk.TclError:
+            picked = ""
+        if picked and "\n" not in picked:
+            self.find_var.set(picked)
+        self.find_entry.focus_set()
+        self.find_entry.selection_range(0, tk.END)
+        self.find_refresh()
+
+    def close_code_find(self):
+        self.code_find_bar.pack_forget()
+        self.code_text.tag_remove("find", "1.0", tk.END)
+        self.code_text.tag_remove("find_cur", "1.0", tk.END)
+        self.code_text.focus_set()
+
+    def find_refresh(self):
+        """Mark every match; the first one at or after the cursor is the current one."""
+        text, query = self.code_text, self.find_var.get()
+        text.tag_remove("find", "1.0", tk.END)
+        text.tag_remove("find_cur", "1.0", tk.END)
+        self._found, self._found_at = [], -1
+        if query:
+            start = "1.0"
+            while len(self._found) < self.MAX_FOUND:
+                at = text.search(query, start, stopindex=tk.END, nocase=not self.find_case.get())
+                if not at:
+                    break
+                end = f"{at}+{len(query)}c"
+                self._found.append((at, end))
+                text.tag_add("find", at, end)
+                start = end
+        if self._found:
+            cursor = text.index(tk.INSERT)
+            self._found_at = next((i for i, (a, _b) in enumerate(self._found) if text.compare(a, ">=", cursor)), 0) - 1
+            self.find_step(1)
+        else:
+            self.find_count.config(text="0/0" if query else "")
+
+    def find_step(self, delta):
+        if not self._found:
+            return
+        text = self.code_text
+        text.tag_remove("find_cur", "1.0", tk.END)
+        self._found_at = (self._found_at + delta) % len(self._found)
+        a, b = self._found[self._found_at]
+        text.tag_add("find_cur", a, b)
+        text.see(a)
+        text.mark_set(tk.INSERT, a)
+        self.find_count.config(text=f"{self._found_at + 1}/{len(self._found)}")
 
     def install_code_guard(self):
         """Route every edit of the code panel through a check: with safe mode

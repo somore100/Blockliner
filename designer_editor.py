@@ -402,6 +402,7 @@ class UIDesignerEditor:
         canvas.bind("<Double-Button-1>", self._dz_paper_double)
         canvas.bind("<Return>", lambda e: self._dz_edit_selected())
         canvas.bind("<F2>", lambda e: self._dz_edit_selected())
+        canvas.bind("<Delete>", lambda e: self._dz_remove())  # the selected widget goes (Undo brings it back)
         canvas.bind("<KeyPress-space>", lambda e: self._dz_set_space(True))
         canvas.bind("<KeyRelease-space>", lambda e: self._dz_set_space(False))
         self._dz_drag = None
@@ -668,7 +669,7 @@ class UIDesignerEditor:
                 canvas.create_text(
                     x0 + 8,
                     y0 + 12 * s,
-                    text="no tabs yet: add a frame",
+                    text="no tabs yet: with this selected, add a Frame",
                     anchor="w",
                     fill="#999999",
                     font=("Segoe UI", max(5, round(8 * s))),

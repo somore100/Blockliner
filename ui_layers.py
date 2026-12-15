@@ -794,7 +794,10 @@ class LayersMixin:
         - self.code_text is kept current regardless (update_generated_code()
         now runs unconditionally in refresh_workspace), a Tk widget's
         .get() works whether or not it's currently on screen."""
-        self.panels.set_visible("code", self.view_mode == "node" and not getattr(self, "_code_panel_user_hidden", False))
+        if getattr(self, "_code_full", None) and self.view_mode != "node":
+            self.exit_code_fullscreen()  # the other layers have no code panel to fill the window
+        if not getattr(self, "_code_full", None):
+            self.panels.set_visible("code", self.view_mode == "node" and not getattr(self, "_code_panel_user_hidden", False))
         self._sync_code_strip()
         self._sync_palette_for_layer()
 

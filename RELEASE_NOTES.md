@@ -1,4 +1,7 @@
 ## Next
+- **Code panel:** Ctrl+F finds in the code (Enter / Shift+Enter step, Aa for case), and a full-screen button gives it the whole window (Esc or the same button goes back).
+- **Searching blocks** now follows what you type after a short pause (Settings > Block palette can turn it back to Enter).
+- **UI designer:** the Delete key removes the selected widget (Undo brings it back).
 - **UI designer: a formatting bar over the paper** for the selected widget: font, size (− / + or type it), bold, italic, underline, strike-through, text and background colour, and reset.
 - Fixed: a narrow palette hid its scrollbar, palette blocks did not widen with the panel, and a short block list or palette could be scrolled into empty space.
 - **Colorful look** (new default): palette blocks are cards in their category color with an icon and more room; workspace blocks are tinted, with values in white bubbles. *Settings > Block palette > Look* switches back to *Plain*.

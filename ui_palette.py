@@ -484,11 +484,20 @@ class PaletteMixin:
         self.build_palette()
 
     def filter_palette(self, *args):
-        """Typing in the search box. By default the palette is filtered when
-        Enter is pressed (or the box is emptied); with the 'live_search'
-        setting it follows every keystroke."""
-        if self.settings.get("live_search", False) or not self.search_var.get():
+        """Typing in the search box: the palette follows it after a short pause (Enter does it at once). With the
+        'live_search' setting off it waits for Enter."""
+        if not self.search_var.get():
             self.refresh_palette()
+        elif self.settings.get("live_search", True):
+            # a short pause after the last key, so a fast typist builds the palette once
+            job = getattr(self, "_search_job", None)
+            if job is not None:
+                self.after_cancel(job)
+            self._search_job = self.after(250, self._run_palette_search)
+
+    def _run_palette_search(self):
+        self._search_job = None
+        self.refresh_palette()
 
     def on_language_pick(self, event=None):
         """The user chose a language in the dropdown. A file has one language,
@@ -900,7 +909,7 @@ class PaletteMixin:
             font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(5, 0))
 
-        live_search_var = tk.BooleanVar(value=bool(self.settings.get("live_search", False)))
+        live_search_var = tk.BooleanVar(value=bool(self.settings.get("live_search", True)))
         tk.Checkbutton(
             cur[0],
             text="Search blocks while typing (off: press Enter to search)",

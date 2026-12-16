@@ -1,4 +1,5 @@
 ## Next
+- **Import changes:** code from a chat can be pasted as it is (Python): each whole function replaces the node with the same name, or becomes a new node. A **Format** button shows how to write changes, with an example, to copy for an AI. Shortened code ("... rest unchanged") is now refused instead of being put into the program.
 - The terminal timings (Settings > General) now also cover zooming the Nodes canvas and switching Boxes on or off.
 - Widget boxes on the Nodes layer (*Boxes*) move and zoom with less work: each window's widgets are looked at once per step, and dragging several nodes redraws the wires once.
 - Source files now carry a short ownership header (project, file, repository, author, license), and the pack manifests an `origin` entry. Code Blockliner generates for you never gets one: it is yours.

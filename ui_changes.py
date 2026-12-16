@@ -25,8 +25,8 @@ class ChangesMixin:
         dlg.transient(self)
         tk.Label(
             dlg,
-            text="Paste the changes your AI suggested. Each one names a function (node) and quotes the code, "
-            "so no line numbers are needed.",
+            text="Paste the changes your AI suggested: whole functions (they replace the node of the same name), or "
+            "=== edit / replace / new sections. Line numbers are never needed. See Format.",
             bg=DARK_BG,
             fg="#888888",
             font=("Segoe UI", 9),
@@ -71,6 +71,16 @@ class ChangesMixin:
             font=("Segoe UI", 9),
             command=copy_instructions,
         ).pack(side=tk.LEFT)
+        tk.Button(
+            row,
+            text="Format",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            command=self.show_change_format,
+        ).pack(side=tk.LEFT, padx=(8, 0))
         tk.Button(row, text="Paste", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), command=paste).pack(
             side=tk.LEFT, padx=(8, 0)
         )
@@ -90,6 +100,35 @@ class ChangesMixin:
         dlg._changes_box, dlg._changes_preview = box, preview
         box.focus_set()
         return dlg
+
+    def show_change_format(self):
+        """How to type a change, with an example; both can be copied (for yourself or for an AI)."""
+        win = tk.Toplevel(self)
+        win.title("Format of changes")
+        win.geometry("640x560")
+        win.minsize(420, 300)
+        win.configure(bg=DARK_BG)
+        win.transient(self)
+        row = tk.Frame(win, bg=DARK_BG)
+        row.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=(4, 10))
+        text = tk.Text(win, bg=BLOCK_BG, fg=DARK_FG, relief=tk.FLAT, wrap=tk.WORD, font=("Consolas", 10), padx=10, pady=8)
+        text.pack(fill=tk.BOTH, expand=True, padx=10, pady=(10, 4))
+        full = change_import.INSTRUCTIONS + "\n\nExample:\n\n" + change_import.EXAMPLE
+        text.insert("1.0", full + "\nYou can also just paste whole functions (Python): each replaces the node with its name.\n")
+        text.configure(state=tk.DISABLED)
+        text.bind("<Button-1>", lambda _e: text.focus_set())  # so Ctrl+C works on a selection
+
+        def copy(what):
+            self.clipboard_clear()
+            self.clipboard_append(what)
+
+        flat = dict(bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9), padx=8)
+        tk.Button(row, text="Copy for AI (rules and example)", command=lambda: copy(full), **flat).pack(side=tk.LEFT)
+        tk.Button(row, text="Copy example", command=lambda: copy(change_import.EXAMPLE), **flat).pack(side=tk.LEFT, padx=8)
+        tk.Button(row, text="Close", command=win.destroy, **flat).pack(side=tk.RIGHT)
+        win.bind("<Escape>", lambda _e: win.destroy())
+        win._format_text = text
+        return win
 
     def _change_plan(self, ops):
         self.sync_active_tab_state()

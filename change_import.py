@@ -21,10 +21,14 @@ text template instead, where every change names a NODE (a function) and says wha
     def helper():
         ...
 
+Code pasted WITHOUT any === line works too (Python): each whole function in it replaces the node of the same
+name, or becomes a new node. So "here is the new version of main()" can be pasted as it is.
+
 `Class.method` names a method node; a plain name works when only one node has it (the node id works too).
 `plan` checks every change against the current code and says what would happen; nothing is applied here.
 """
 
+import ast
 import re
 import textwrap
 from dataclasses import dataclass, field
@@ -47,7 +51,32 @@ and name the function (node) each change is for:
 
 Rules: the SEARCH text must appear exactly once in that function (add a neighbouring line if needed). For a method
 write <Class>.<method>. Use "edit" for small changes and "replace" when most of the function changes. Do not
-include anything else inside the sections; explanations go before the first ===."""
+include anything else inside the sections; explanations go before the first ===.
+Never describe a place by line number ("around line 50-60"), and never shorten code with "..." or
+"rest unchanged": what you write is put into my program exactly as it is."""
+
+EXAMPLE = """=== edit: greet
+<<<<<<< SEARCH
+    print("Hello")
+=======
+    print("Hello,", name)
+>>>>>>> REPLACE
+
+=== replace: add
+def add(a, b):
+    return a + b
+
+=== new: farewell
+def farewell():
+    print("Bye")
+"""
+
+_ABBREVIATED = re.compile(
+    r"^\s*(?:#|//)?\s*(?:\.\.\.|\u2026).{0,40}\b(?:rest|existing|unchanged|same|previous|remaining|other code)\b"
+    r"|^\s*(?:#|//).{0,40}\b(?:rest of|existing code|unchanged|same as before|remains the same)\b",
+    re.I | re.M,
+)
+_FENCED = re.compile(r"^[ \t]*```[\w+-]*[ \t]*\n(.*?)^[ \t]*```[ \t]*$", re.S | re.M)
 
 _HEAD_RE = re.compile(r"^\s*={3,}\s*(edit|replace|new)\b\s*(?:node|function)?\s*[:\-]?\s*(.*?)\s*=*\s*$", re.I)
 _OPEN_RE = re.compile(r"^\s*<{5,}\s*(?:SEARCH|FIND)?\s*$", re.I)
@@ -63,6 +92,7 @@ class Op:
     edits: list = field(default_factory=list)  # edit: [(search, replacement)]
     code: str = ""  # replace / new
     line: int = 0  # where it starts in the pasted text (1-based)
+    plain: bool = False  # came from code pasted without a === line: replace if the node exists, else new
 
 
 @dataclass
@@ -103,7 +133,7 @@ def parse(text):
             cur[3].append(ln)
     ops, problems = [], []
     if not sections:
-        return [], ["No changes found. Each change starts with a line like  === edit: function_name  (see 'Copy instructions for AI')."]
+        return _parse_plain(text)
     for kind, name, line, body in sections:
         where = f"line {line} ({kind}: {name or '?'})"
         if not name:
@@ -125,6 +155,58 @@ def parse(text):
             else:
                 ops.append(Op(kind, name, code=code + "\n", line=line))
     return ops, problems
+
+
+def _parse_plain(text):
+    """Code with no === lines: one op per whole function or class in it (Python)."""
+    text = text.replace("\r\n", "\n")
+    blocks = _FENCED.findall(text) or [text]  # a chat answer: only what is inside its code boxes
+    ops, problems, loose = [], [], 0
+    for block in blocks:
+        code = textwrap.dedent(block).strip("\n")
+        if not code.strip():
+            continue
+        try:
+            tree = ast.parse(code)
+        except (SyntaxError, ValueError):
+            continue
+        lines = code.split("\n")
+        for st in tree.body:
+            if not isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                loose += 1
+                continue
+            first = min([st.lineno] + [d.lineno for d in st.decorator_list])
+            end = st.end_lineno
+            while end < len(lines) and (not lines[end].strip() or lines[end][:1] in (" ", "\t")):
+                end += 1  # indented comments after the last statement belong to it
+            body = "\n".join(lines[first - 1 : end]).rstrip() + "\n"
+            ops.append(Op("replace", st.name, code=body, plain=True))
+    if not ops:
+        return [], [
+            "No changes found. Paste whole functions, or sections that start with a line like  === edit: function_name  "
+            "(the Format button shows how). Line numbers can't be used."
+        ]
+    if loose:
+        problems.append(f"{loose} line(s) outside a function (imports, loose code) were left out.")
+    return ops, problems
+
+
+def _only_that_def(code, name):
+    """Is this node's code just the one function (comments aside)?"""
+    try:
+        body = ast.parse(textwrap.dedent(code)).body
+    except (SyntaxError, ValueError):
+        return False
+    return len(body) == 1 and getattr(body[0], "name", None) == name
+
+
+def _leading_comments(code):
+    out = []
+    for ln in textwrap.dedent(code).split("\n"):
+        if not ln.startswith("#"):
+            break
+        out.append(ln)
+    return "".join(line + "\n" for line in out)
 
 
 def _parse_edits(body):
@@ -222,6 +304,16 @@ def plan(nodes, ops, node_code, is_locked=lambda node: ""):
     out, created, latest = [], set(), {}  # latest: a node changed twice builds on its first change
     for op in ops:
         node, err = resolve(nodes, op.node)
+        written = [op.code] if op.kind != "edit" else [repl for _s, repl in op.edits]
+        if any(_ABBREVIATED.search(part) for part in written):
+            out.append(Change(op, error="the code is shortened ('... unchanged'): ask for the complete code"))
+            continue
+        if op.plain and node is None:
+            if any(n["name"] == op.node for n, _p in _walk(nodes)):
+                out.append(Change(op, error=f"{op.node!r} is not a single function node: paste its methods one by one"))
+                continue
+            if "more than one" not in err:
+                op.kind = "new"
         if op.kind == "new":
             leaf = op.node.rpartition(".")[2]
             if node is not None or leaf in created:
@@ -238,6 +330,12 @@ def plan(nodes, ops, node_code, is_locked=lambda node: ""):
         if reason:
             out.append(Change(op, node, old, error=reason))
             continue
+        if op.plain:
+            if not _only_that_def(old, node["name"]):
+                out.append(Change(op, node, old, error="this node holds more than that function: use an edit section"))
+                continue
+            if not op.code.startswith("#"):
+                op.code = _leading_comments(old) + op.code  # keep the comment above the function
         if op.kind == "replace":
             latest[id(node)] = op.code
             out.append(Change(op, node, old, op.code))

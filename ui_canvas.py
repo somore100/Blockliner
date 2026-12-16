@@ -617,7 +617,7 @@ class CanvasMixin:
                     self.workspace_canvas.coords(wid, new_x * self.canvas_zoom, new_y * self.canvas_zoom)
                 self.draw_wires_for(sid)
                 self.place_widget_boxes(sid)
-                self.draw_widget_wires()
+            self.draw_widget_wires()  # once for the whole drag step, not once per dragged node
 
         def _release(e, nid=node["id"]):
             if drag_state["dragging"]:

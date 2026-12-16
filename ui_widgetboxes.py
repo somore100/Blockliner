@@ -89,11 +89,15 @@ class WidgetBoxMixin:
 
     def widget_box_origin(self, node, wid):
         """Model position (x, y) a widget's box is drawn at, or None."""
-        rows = ui_node.widget_rows(node, self._ui_pack_of(node), self._ui_lookup())[:BOX_LIMIT]
-        off = self._offsets(node, rows).get(wid)
+        off = self._window_offsets(node).get(wid)
         if off is None:
             return None
         return node.get("canvas_x", 0) + off[0], node.get("canvas_y", 0) + off[1]
+
+    def _window_offsets(self, node):
+        """{widget id: offset from its window} for all boxes of one window."""
+        rows = ui_node.widget_rows(node, self._ui_pack_of(node), self._ui_lookup())[:BOX_LIMIT]
+        return self._offsets(node, rows)
 
     # ---- build / clear -------------------------------------------------------
     def clear_widget_boxes(self, ui_id):
@@ -207,13 +211,17 @@ class WidgetBoxMixin:
     def place_widget_boxes(self, ui_id=None):
         """Put every widget box (of one window, or all) where its window and offset say, at the current zoom."""
         z, tab = self.canvas_zoom, self._ui_tab()
+        windows = {}  # one look at each window's widgets, not one per box (30 boxes used to mean 30 walks of 30)
         for (nid, wid), (win, _box, _p) in list(self.widget_boxes().items()):
             if ui_id is not None and nid != ui_id:
                 continue
-            node = find_node_by_id(tab["nodes"], nid)
-            o = self.widget_box_origin(node, wid) if node else None
-            if o is not None:
-                self.workspace_canvas.coords(win, o[0] * z, o[1] * z)
+            if nid not in windows:
+                node = find_node_by_id(tab["nodes"], nid)
+                windows[nid] = (node, self._window_offsets(node) if node else {})
+            node, offs = windows[nid]
+            off = offs.get(wid)
+            if off is not None:
+                self.workspace_canvas.coords(win, (node.get("canvas_x", 0) + off[0]) * z, (node.get("canvas_y", 0) + off[1]) * z)
 
     def draw_widget_wires(self):
         c, z = self.workspace_canvas, self.canvas_zoom

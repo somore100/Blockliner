@@ -1,4 +1,5 @@
 ## Next
+- Widget boxes on the Nodes layer (*Boxes*) move and zoom with less work: each window's widgets are looked at once per step, and dragging several nodes redraws the wires once.
 - Source files now carry a short ownership header (project, file, repository, author, license), and the pack manifests an `origin` entry. Code Blockliner generates for you never gets one: it is yours.
 
 ## What's new in 2.9.1

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_applog.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """applog (pure): the log file is created, errors carry their traceback, thread crashes are recorded."""
 
 import os, sys, tempfile, threading, time

@@ -1,3 +1,6 @@
+# Blockliner: ui_structure.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The "How is a project built?" window: a file holds nodes, a node holds blocks, a block is one line of
 code. Drawn as nested boxes next to the code they make, with a button per level that takes you to its layer."""
 

@@ -1,3 +1,6 @@
+# Blockliner: block_split.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure logic (no Tk) for "make a node from the selected blocks".
 
 A node is a chunk of the file's code that runs in a set order, so pulling blocks

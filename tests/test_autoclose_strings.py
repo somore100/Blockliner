@@ -1,3 +1,6 @@
+# Blockliner: tests/test_autoclose_strings.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Quote handling in auto-close (pure helpers, no Tk)."""
 
 import os, sys

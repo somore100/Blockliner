@@ -1,3 +1,6 @@
+# Blockliner: tests/test_workflow_open.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): File > Import GitHub Workflow opens a workflow as nodes in a new tab - one per job, the
 `needs` of a job become wires, and a file that is not a workflow is refused with a message."""
 

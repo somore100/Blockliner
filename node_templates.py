@@ -1,3 +1,6 @@
+# Blockliner: node_templates.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node templates (no Tk): saved node structures you can drop in instead of
 building from scratch.
 

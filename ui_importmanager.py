@@ -1,3 +1,6 @@
+# Blockliner: ui_importmanager.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Imports manager window (Tools > Imports...): tick libraries for the current
 file, browse what each offers, apply a preset, and tidy the file's imports.
 The rules are pure (libraries.py); this file only shows them and applies the

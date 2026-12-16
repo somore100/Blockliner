@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_tabs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Tabs (ttk.Notebook): a frame added into it becomes a tab page with a title, the code adds the page, it reads back,
 the paper shows one page at a time, and a widget dropped on the notebook becomes a page. Pure, no Tk."""
 

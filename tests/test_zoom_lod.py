@@ -1,3 +1,6 @@
+# Blockliner: tests/test_zoom_lod.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Zoom: the zoomed-out look (setting lod_mode: details / names / gray, older
 lod_hide_details still honoured), boxes keep their size relative to the zoom,
 zooming resizes the live boxes in place (no rebuild, no stand-ins), a look

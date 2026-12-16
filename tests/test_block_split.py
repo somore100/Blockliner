@@ -1,3 +1,6 @@
+# Blockliner: tests/test_block_split.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure test: pulling selected blocks out of a node into a new node (block_split.py)."""
 
 import os

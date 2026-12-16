@@ -1,3 +1,6 @@
+# Blockliner: docs/examples/kivy_calculator.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A small Kivy calculator to try Blockliner's Kivy import (File > Import Code > Open as UI window)."""
 
 from kivy.app import App

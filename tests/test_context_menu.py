@@ -1,3 +1,6 @@
+# Blockliner: tests/test_context_menu.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Workspace right-click menu: per-layer top entry, Panels submenu,
 cursor placement of new nodes/categories/files, bindings."""
 

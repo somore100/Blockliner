@@ -1,3 +1,6 @@
+# Blockliner: ui_commands.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The app's commands and the command palette (Ctrl+Shift+P).
 
 The commands themselves are described once, here, in CORE; menus are built

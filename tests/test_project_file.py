@@ -1,3 +1,6 @@
+# Blockliner: tests/test_project_file.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Whole-project JSON Save/Load: full node tree round trip, old formats,
 damaged data, opens on the Files layer in a new tab. Run under Xvfb."""
 

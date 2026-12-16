@@ -1,3 +1,6 @@
+# Blockliner: designer_editor.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The UI designer as a component: a widget palette, an outline of the widget
 tree, a paper to arrange widgets on, and a properties panel.
 

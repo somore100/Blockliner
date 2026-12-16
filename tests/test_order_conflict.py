@@ -1,3 +1,6 @@
+# Blockliner: tests/test_order_conflict.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Setting 'order_conflict' (take / swap / ask) for the node-order dialog and
 its Settings row. Run under Xvfb like the other tests."""
 

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_safe_write_mode.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """safe_write keeps an existing file's permissions and gives a new file the normal ones (pure)."""
 
 import os, stat, sys, tempfile

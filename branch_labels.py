@@ -1,3 +1,6 @@
+# Blockliner: branch_labels.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Branch labels for call wires. Pure module (no Tk).
 
 A call that sits inside an if / elif / else body only runs when that branch is

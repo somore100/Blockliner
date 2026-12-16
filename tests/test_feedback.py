@@ -1,3 +1,6 @@
+# Blockliner: tests/test_feedback.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Leave Feedback on the shared feedback_kit (pure rules, no Tk, nothing is really sent)."""
 
 import json, os, sys, tempfile, urllib.error, urllib.parse, urllib.request

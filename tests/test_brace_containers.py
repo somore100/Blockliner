@@ -1,3 +1,6 @@
+# Blockliner: tests/test_brace_containers.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): brace-style containers (JS, C, C++,
 C#, Java, Rust, Go) parse into real nested blocks, driven by braces

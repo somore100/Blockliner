@@ -1,3 +1,6 @@
+# Blockliner: ui_filepicker.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blockliner's own open / save / choose-folder window, in the app's colours and with search.
 
 The functions have the names and arguments of tkinter.filedialog, so callers only import this instead. The system's

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_order.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node execution order: numbers drive generated-code order, entry point
 is locked at 1, new nodes get the next number, changing to a taken
 number swaps or unassigns (red), unassigned nodes still generate (last).

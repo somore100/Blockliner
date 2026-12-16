@@ -1,3 +1,6 @@
+# Blockliner: source_follow.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Source-first, phase 1 (see docs/source-first-mode.md): follow a folder of source files read-only. Pure (no Tk).
 
 snapshot() remembers every readable source file (size, modification time, content hash); diff() says what an outside

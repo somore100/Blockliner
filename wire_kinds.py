@@ -1,3 +1,6 @@
+# Blockliner: wire_kinds.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Wire kinds and how they look. Pure module (no Tk).
 
 Every wire is DERIVED from the code, never stored; its kind is derived too:

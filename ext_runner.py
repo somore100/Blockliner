@@ -1,3 +1,6 @@
+# Blockliner: ext_runner.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Running outside extensions (pure, no Tk): start a program, speak JSON lines
 with it, keep it from ever blocking or crashing Blockliner. See
 docs/design-extensions.md (sections 4 and 5).

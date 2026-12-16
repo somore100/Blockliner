@@ -1,3 +1,6 @@
+# Blockliner: tests/test_run_project.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Run > Run Whole Project: every Python file of the project runs side by side and the open one starts. Run under Xvfb."""
 
 import os, sys, time

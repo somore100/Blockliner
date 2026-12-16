@@ -14,6 +14,7 @@ Code that Blockliner generates, and projects, nodes, templates and UI designs yo
 create with it, belong to you. You may use, sell or license them under any terms you
 like, including commercially, with no fee and no credit required. This includes the
 code that comes from the prebuilt blocks, packs and templates shipped with Blockliner.
+Blockliner's own copyright header is on Blockliner's source files only: it is never added to the code generated for you.
 
 ## Name and logo
 

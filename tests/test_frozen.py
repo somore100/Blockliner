@@ -1,3 +1,6 @@
+# Blockliner: tests/test_frozen.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A frozen node survives save/reload (project file and portable form) and counts as protected (pure)."""
 
 import os, sys

@@ -1,3 +1,6 @@
+# Blockliner: tests/run_one.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Runs ONE test script the hermetic way: dialogs are answered instead of shown (a test cannot hang on a
 modal box nobody can click) and the caller points BLOCKLINER_DATA_DIR at a throw-away folder (see run_all.py).
 A test that needs a specific answer sets its own stub afterwards, as before."""

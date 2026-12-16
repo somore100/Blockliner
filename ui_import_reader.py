@@ -1,3 +1,6 @@
+# Blockliner: ui_import_reader.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Read a HAND-WRITTEN UI program into a designer tree (pure, no Tk).
 
 ui_parse reads only the exact shape the generator writes. This reads ordinary code: a script that creates a window

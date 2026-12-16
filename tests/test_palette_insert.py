@@ -1,3 +1,6 @@
+# Blockliner: tests/test_palette_insert.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Palette drop inserts at the drop position (absolute index, lazy window
 safe) instead of appending; click-add still appends; indicator line follows
 the drag. Run under Xvfb like the other tests."""

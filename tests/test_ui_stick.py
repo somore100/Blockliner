@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_stick.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Placed widgets follow a window resize as their stick settings say; at the drawn size nothing moves; reading the
 code back gives the same design. Scripted UI test (run under Xvfb)."""
 

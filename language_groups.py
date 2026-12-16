@@ -1,3 +1,6 @@
+# Blockliner: language_groups.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """How the language dropdown is ordered and grouped (pure, no Tk).
 
 A language's manifest.json may say what kind it is:  "kind": "code" (default),

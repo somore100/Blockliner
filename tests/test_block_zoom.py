@@ -1,3 +1,6 @@
+# Blockliner: tests/test_block_zoom.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure test: block zoom steps and the wheel choice (block_zoom.py)."""
 
 import os

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_workflow_import.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """GitHub workflow import: the small YAML reader, the job graph, and the generated Python (it must run). Pure, no Tk."""
 
 import os, sys, subprocess, tempfile

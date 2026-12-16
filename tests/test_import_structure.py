@@ -1,3 +1,6 @@
+# Blockliner: tests/test_import_structure.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Importing Python code: a multi-line statement is one block, an unmatched header keeps its body inside it, raw lines
 inside a body don't get extra indent, and the code regenerates the same. Scripted UI test (run under Xvfb)."""
 

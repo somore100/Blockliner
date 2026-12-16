@@ -1,3 +1,6 @@
+# Blockliner: statements.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Where a statement ends (pure, no Tk): used by the importer to keep a multi-line statement as one block."""
 
 

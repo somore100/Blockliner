@@ -1,3 +1,6 @@
+# Blockliner: tests/test_run_requirements.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The project's requirement list: installed before Run (asking first by default), edited in a dialog, grown by installs. Run under Xvfb."""
 
 import os, sys, time

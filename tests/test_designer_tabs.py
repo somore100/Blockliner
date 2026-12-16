@@ -1,3 +1,6 @@
+# Blockliner: tests/test_designer_tabs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): tabs in the real designer - a notebook, two pages, only one page on the paper, a
 click on a tab (found by _dz_tab_at) and selecting a widget inside the other page switch the page, titles are editable."""
 

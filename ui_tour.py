@@ -1,3 +1,6 @@
+# Blockliner: ui_tour.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The first-run tour: an explanation card and a cyan outline drawn INSIDE the main window
 (no extra windows, so nothing can be left floating when the window is minimized).
 Steps and card placement are in tour.py (pure). Some steps switch layer for you and some ask you

@@ -1,3 +1,6 @@
+# Blockliner: ui_follow.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """File > Link a Folder ("follow" in the code): source-first mode, phases 1 and 2 (docs/source-first-mode.md).
 
 The files in the folder are the truth. Every source file becomes a file tab with nodes made from its structure; a timer

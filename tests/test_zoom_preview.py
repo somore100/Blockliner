@@ -1,3 +1,6 @@
+# Blockliner: tests/test_zoom_preview.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): turning the wheel shows exact-size stand-ins instead of resizing every real
 box on every notch; they are replaced by the real boxes once the wheel is still; the point under the pointer stays put."""
 

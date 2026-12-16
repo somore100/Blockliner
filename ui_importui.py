@@ -1,3 +1,6 @@
+# Blockliner: ui_importui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Open a hand-written UI program (tkinter, customtkinter) in the UI designer. The reading is ui_import_reader (pure);
 this part builds the file: ordinary nodes for the code around the window, and one UI node for the window itself."""
 

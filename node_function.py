@@ -1,3 +1,6 @@
+# Blockliner: node_function.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Make an ordinary node into a function node (pure, no Tk).
 
 The node's Node Input blocks become the parameters of a Define Function named like the node, its Node

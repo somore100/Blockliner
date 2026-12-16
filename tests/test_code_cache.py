@@ -1,3 +1,6 @@
+# Blockliner: tests/test_code_cache.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Generated code is reused while nothing changed and made again after any edit; references are worked out again only
 after an edit. Run under Xvfb."""
 

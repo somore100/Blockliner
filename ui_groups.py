@@ -1,3 +1,6 @@
+# Blockliner: ui_groups.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Canvas groups on the Files and Nodes layers (UI side, see groups_model)."""
 
 from tkinter import simpledialog

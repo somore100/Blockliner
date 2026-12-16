@@ -1,3 +1,6 @@
+# Blockliner: tests/test_commands.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Command registry (pure, no Tk)."""
 
 import os, sys

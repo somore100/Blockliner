@@ -1,3 +1,6 @@
+# Blockliner: tests/test_project_needs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Project needs: cleaned, saved with the project (never in the code), reported on open, never installed. Run under Xvfb."""
 
 import json, os, sys, tempfile

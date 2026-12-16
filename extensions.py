@@ -1,3 +1,6 @@
+# Blockliner: extensions.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Extensions (pure, no Tk): reading manifests, checking compatibility, deciding
 what is enabled and what goes where in the interface. See docs/design-extensions.md.
 

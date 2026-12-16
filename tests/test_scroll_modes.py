@@ -1,3 +1,6 @@
+# Blockliner: tests/test_scroll_modes.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scroll mode setting: smooth (default) vs rigid (snap block to block).
 Run under Xvfb like the other tests."""
 

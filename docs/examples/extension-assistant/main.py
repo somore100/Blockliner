@@ -1,3 +1,6 @@
+# Blockliner: docs/examples/extension-assistant/main.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """AI assistant for Blockliner: a chat panel whose model can read the project and
 edit it through the extension API. Standard library only.
 

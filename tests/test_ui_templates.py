@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_templates.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI windows as node templates (pure, no Tk)."""
 
 import os, sys, itertools, tempfile

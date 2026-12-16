@@ -1,3 +1,6 @@
+# Blockliner: tests/test_more_blocks_langs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): every JavaScript and C++ block's code turns back into the same block with its values and body."""
 
 import os

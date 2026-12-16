@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_declared_ports.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure test: Node Input / Node Output blocks declare a node's ports, and the data wires follow them
 (node_ports.declared_names / node_interface / data_wires)."""
 

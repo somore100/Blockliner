@@ -1,3 +1,6 @@
+# Blockliner: tests/test_language_pick.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): choosing another language in the dropdown.
 A file with a UI design refuses; a file with blocks asks first (Cancel keeps

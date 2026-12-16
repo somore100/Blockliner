@@ -1,3 +1,6 @@
+// Blockliner: feedback_kit/apps_script.gs - https://github.com/somore100/Blockliner
+// Copyright (c) 2026-2027 somore100 (original author)
+// SPDX-License-Identifier: PolyForm-Shield-1.0.0
 // Relay for feedback_kit. Deploy it under the Google account that should RECEIVE the reports
 // (support.somore100@gmail.com) so no password ever ships inside an app:
 //   1. script.google.com -> New project -> paste this file.

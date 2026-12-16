@@ -1,3 +1,6 @@
+# Blockliner: tests/test_run_install.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): a run that dies on a missing package offers to install it, installs it (faked here),
 and runs again; the three settings behave; things pip can't supply are only explained."""
 

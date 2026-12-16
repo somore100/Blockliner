@@ -1,3 +1,6 @@
+# Blockliner: tests/test_skip_node.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Right-click > Skip (purple, ComfyUI "bypass"): the node AND every call to it
 stay in the generated code as ## comments (never run); Skip and Ignore exclude each other; saved with
 the project. Headless (Xvfb)."""

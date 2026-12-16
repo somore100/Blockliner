@@ -1,3 +1,6 @@
+# Blockliner: project_scan.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scan a project folder for the 'Open project' dialog. Pure (no Tk).
 Never raises: unreadable things are listed as unsupported with a reason."""
 

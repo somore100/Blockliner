@@ -1,3 +1,6 @@
+# Blockliner: node_ports.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node ports (ComfyUI style). Pure module (no Tk).
 
 A CATEGORY has OUTPUT ports too: every output port of the nodes inside it

@@ -1,3 +1,6 @@
+# Blockliner: ui_layers.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Layer navigation (Files/Nodes/Blocks/Code), keybinds, panel show/hide, workspace refresh."""
 
 import tkinter as tk

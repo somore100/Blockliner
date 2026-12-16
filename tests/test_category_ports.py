@@ -1,3 +1,6 @@
+# Blockliner: tests/test_category_ports.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Category OUTPUT ports: a category shows on its edge every output port of a
 node inside it (any depth) that no OTHER inner node uses. Function node =
 used when another inner node calls it; variable port = used when another inner

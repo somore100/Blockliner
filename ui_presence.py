@@ -1,3 +1,6 @@
+# Blockliner: ui_presence.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Team editing, phase B (docs/team-editing.md): see who else is in the followed folder and which node (and line)
 they are editing. It is the built-in extension "Who is editing" (extensions/builtin/presence), off until switched on in the
 extension manager. The pure part is presence.py."""

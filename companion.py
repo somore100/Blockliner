@@ -1,3 +1,6 @@
+# Blockliner: companion.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The AI Companion's words and rules (pure, no Tk): the system prompt for each mode, what context is sent, and how a
 Guide-mode reply that still contains code is folded. See docs/ai-companion.md. The window is ui_companion.py."""
 

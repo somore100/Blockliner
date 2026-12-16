@@ -1,3 +1,6 @@
+# Blockliner: ui_libraries.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Libraries in the app: command results in the palette search, and per-file
 imports. The data and rules are pure (libraries.py); this file only shows them.
 

@@ -1,3 +1,6 @@
+# Blockliner: ui_designer.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The UI designer inside the app: finds out when an attached UI node should show
 the designer, registers it as an editor, and takes a node back from code-only.
 The designer itself is designer_editor.UIDesignerEditor."""

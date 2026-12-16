@@ -1,3 +1,6 @@
+# Blockliner: syntax_fix.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Offer a fix for a plain syntax mistake (pure, no Tk).
 
 When a Python run dies with a SyntaxError, `suggest(code)` looks at the first error and tries a short list of

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_box_menus.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node-box and file-box right-click menus + the operations behind them
 (rename with reference rewriting, delete with orphan count, move to
 category, close file). Run under Xvfb like the other tests."""

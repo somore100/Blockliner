@@ -1,3 +1,6 @@
+# Blockliner: tests/test_dep_install.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Installing a program's missing packages: reading the error, choosing a package, and where it goes (no Tk, no network)."""
 
 import os, sys, tempfile

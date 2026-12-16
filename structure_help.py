@@ -1,3 +1,6 @@
+# Blockliner: structure_help.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Content of the "How is a project built?" window (pure, no Tk).
 
 A project is made of FILES; a file is made of NODES (a batch of code that does one job);

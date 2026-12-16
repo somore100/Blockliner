@@ -1,3 +1,6 @@
+# Blockliner: ui_codesync.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Code panel (right side) -> blocks sync: when and how edits typed in the
 panel become blocks. Pure diff logic lives in code_sync.py."""
 

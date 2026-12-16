@@ -1,3 +1,6 @@
+# Blockliner: tests/test_perf_log.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Timings in the terminal: off by default; on, each step is reported once drawn and a stall prints where the program is.
 Scripted UI test (run under Xvfb)."""
 

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_follow_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): Follow a folder opens its source files as file tabs with nodes from their
 structure, and when another program changes, adds or deletes a file the layers follow - nodes keep their places,
 the user's current tab stays current, and nothing is written into the folder."""

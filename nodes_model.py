@@ -1,3 +1,6 @@
+# Blockliner: nodes_model.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure node-tree helpers (no Tk): node dicts, lookup, execution order."""
 
 

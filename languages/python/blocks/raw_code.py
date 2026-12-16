@@ -1,3 +1,6 @@
+# Blockliner: languages/python/blocks/raw_code.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 block_id = "raw_code"
 display_name = "Custom Code"
 category = "Advanced"

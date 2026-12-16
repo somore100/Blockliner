@@ -1,3 +1,6 @@
+# Blockliner: tests/test_wire_kinds.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Wire kinds (call / data / import): derived, never stored, one style table.
 Pure rules (wire_kinds.py) + what the canvas actually draws. Headless (Xvfb)."""
 

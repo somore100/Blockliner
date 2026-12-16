@@ -1,3 +1,6 @@
+# Blockliner: workflow_import.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Read a GitHub Actions workflow (.github/workflows/*.yml) and turn it into Python nodes (pure, no Tk).
 
 Each job becomes a function node. Its `needs:` become calls to the jobs it waits for, so the node wires show the job

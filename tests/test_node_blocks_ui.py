@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_blocks_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): Node Output / Node Input blocks give a node real ports and a data wire,
 and the generated code runs."""
 

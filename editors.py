@@ -1,3 +1,6 @@
+# Blockliner: editors.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Which editor owns the centre of the window. Pure module, no Tk.
 
 The shell describes what is open as an EditorContext (document type, facet,

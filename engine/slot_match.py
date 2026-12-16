@@ -1,3 +1,6 @@
+# Blockliner: engine/slot_match.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Phase F (v1): recognizing raw-typed code in an expression slot.
 

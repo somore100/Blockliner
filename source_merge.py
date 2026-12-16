@@ -1,3 +1,6 @@
+# Blockliner: source_merge.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Three-way merge of a source file by node (pure: no Tk, no files). See docs/team-editing.md.
 
 A node is one top-level part of the file (portable.split_top_level). The three versions are lists of (id, text):

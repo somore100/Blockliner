@@ -1,3 +1,6 @@
+# Blockliner: codebuilder_api.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The part of Code Builder the UI designer is allowed to use.
 
 The designer reads and changes one function node of the open file. It goes

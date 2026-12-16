@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_ports.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node ports: inputs = parameters / outputs = returned values of a def named
 like the node; auto colours + manual override; shown on the node box; saved
 in the project file and the sidecar. Headless (Xvfb)."""

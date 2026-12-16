@@ -1,3 +1,6 @@
+# Blockliner: feedback_kit/core.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Report data, validation and the structured email text."""
 
 import json

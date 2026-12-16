@@ -1,3 +1,6 @@
+# Blockliner: tests/test_presence.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Presence: the pure file format (who is where, stale files, git exclude) and the UI (two apps in one folder: tags on
 node boxes, an own file written and removed, a warning when both edit one node)."""
 

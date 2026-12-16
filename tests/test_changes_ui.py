@@ -1,3 +1,6 @@
+# Blockliner: tests/test_changes_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """File > Apply AI Changes: paste, review, apply as one undoable step. Scripted UI test (run under Xvfb)."""
 
 import os, sys

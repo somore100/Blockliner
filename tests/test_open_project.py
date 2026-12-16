@@ -1,3 +1,6 @@
+# Blockliner: tests/test_open_project.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Open project: language-independent top-level split + folder scan + import dialog. Headless (Xvfb)."""
 
 import os, sys, tempfile

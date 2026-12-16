@@ -1,3 +1,6 @@
+# Blockliner: ext_storage.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Settings and secrets of extensions (pure, no Tk).
 
 Each extension gets its own folder under user_data/extension_data/<id>/ (never

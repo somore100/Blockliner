@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_node.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI-builder nodes: pure parts (ui_node, save/load, portable round trip). No Tk."""
 
 import copy, json, os, sys

@@ -1,3 +1,6 @@
+# Blockliner: ui_aisettings.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Settings > AI: provider, server, model, API key, what may be sent, and how the AI Companion should help.
 The values live in ai_settings.py's shape; the key goes to the owner-only secrets file, never settings.json.
 Nothing here sends anything; Tools > AI Companion... (ui_companion.py) is what uses these values, and only when you ask it."""

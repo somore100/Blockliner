@@ -1,3 +1,6 @@
+## Next
+- Source files now carry a short ownership header (project, file, repository, author, license), and the pack manifests an `origin` entry. Code Blockliner generates for you never gets one: it is yours.
+
 ## What's new in 2.9.1
 - **Blocks in the palette go from simple to involved** (Print, Set Variable, Input ... before Try / With / Class), the same order in every language. The list is `languages/block_order.json`.
 - **UI designer, colorful:** the widget list has a coloured bar per group with tinted rows, and the Settings panel has coloured headings (the widget's group, Layout, Events). Plain look keeps both dark.

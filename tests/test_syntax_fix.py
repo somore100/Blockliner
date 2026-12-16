@@ -1,3 +1,6 @@
+# Blockliner: tests/test_syntax_fix.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """syntax_fix (pure): the mechanical repairs, and the refusals."""
 
 import os, sys

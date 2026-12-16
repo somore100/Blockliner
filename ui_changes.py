@@ -1,3 +1,6 @@
+# Blockliner: ui_changes.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """File > Apply AI Changes...: paste changes an AI chat suggested (see change_import for the format), look at each
 one as a before/after, and apply the ones you want as ONE undoable step."""
 

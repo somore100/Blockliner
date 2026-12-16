@@ -1,3 +1,6 @@
+# Blockliner: presence.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Who else is in the followed folder, and where (pure: no Tk). See docs/team-editing.md, phase B.
 
 Every running Blockliner that follows a folder writes one small JSON file, `<folder>/.blockliner/presence/<id>.json`,

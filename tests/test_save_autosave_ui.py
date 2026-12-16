@@ -1,3 +1,6 @@
+# Blockliner: tests/test_save_autosave_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): Ctrl+S saves in place or asks where, saves are all-or-nothing with a .bak,
 an existing app-folder file asks before being replaced, recovery copies are written and removed, and what a crash
 leaves behind is offered back at the next start."""

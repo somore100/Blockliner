@@ -1,3 +1,6 @@
+# Blockliner: tests/test_code_commit_deferred.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The FocusOut commit's destructive rebuild is deferred to after_idle
 (Handoff #4's real-desktop caveat: clicking straight from one edited
 code box into another could have its click/caret swallowed because the

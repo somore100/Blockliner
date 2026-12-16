@@ -1,3 +1,6 @@
+# Blockliner: tests/test_quit_prompt.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): closing the window asks first when a project has unsaved changes."""
 
 import os

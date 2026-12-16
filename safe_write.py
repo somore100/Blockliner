@@ -1,3 +1,6 @@
+# Blockliner: safe_write.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Writing a file so a crash or a full disk can never leave half of it (pure, no Tk)."""
 
 import os

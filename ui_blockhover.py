@@ -1,3 +1,6 @@
+# Blockliner: ui_blockhover.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blocks layer: what follows the pointer, and keeping the blocks as wide as the panel.
 
 The block under the pointer shows its buttons, and a "+" sits on the gap above or below it (whichever half the pointer

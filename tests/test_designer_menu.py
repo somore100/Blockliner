@@ -1,3 +1,6 @@
+# Blockliner: tests/test_designer_menu.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): a menu bar in the real designer - a menu is added (making the bar), the strip is
 drawn, clicking a title selects that menu, and the Layout settings are hidden for a menu item."""
 

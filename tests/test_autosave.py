@@ -1,3 +1,6 @@
+# Blockliner: tests/test_autosave.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Atomic writes and recovery copies (pure)."""
 
 import json, os, sys, tempfile

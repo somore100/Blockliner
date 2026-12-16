@@ -1,3 +1,6 @@
+# Blockliner: ruff.toml - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 # Lint: only the checks that find real mistakes (unused or undefined names, syntax errors). Run:  ruff check .
 # CI runs it before the tests (.github/workflows/tests.yml). A deliberate re-export gets `# noqa: F401`.
 target-version = "py311"

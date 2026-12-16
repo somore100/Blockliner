@@ -1,3 +1,6 @@
+# Blockliner: ui_paper.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Paper preview for the UI designer (pure, no Tk): where each widget of a
 UITree is drawn on the design surface. A rough layouter, not the real toolkit:
 grid children get rows/columns sized by their contents, place children go at

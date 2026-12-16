@@ -1,3 +1,6 @@
+# Blockliner: tests/test_widget_blocks.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Widget blocks (set text / set option / read input) and what they need from
 the designer: the widget names of a UI node, the text setting a widget lets
 you type on the paper, and generated code that actually works against the

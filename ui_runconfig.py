@@ -1,3 +1,6 @@
+# Blockliner: ui_runconfig.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A project's own run command: the settings window, the approval question, and Run with Project Command.
 
 See run_config.py for what the command is and where it runs. The command is saved in the project file, so a command

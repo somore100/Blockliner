@@ -1,3 +1,6 @@
+# Blockliner: tests/test_structure_help.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure + window check of the "How is a project built?" explainer."""
 
 import os, sys

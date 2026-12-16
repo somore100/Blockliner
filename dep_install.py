@@ -1,3 +1,6 @@
+# Blockliner: dep_install.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Install the Python packages a program is missing (no Tk).
 
 When a run ends with `ModuleNotFoundError: No module named 'requests'`, Blockliner can install `requests` for you. It is

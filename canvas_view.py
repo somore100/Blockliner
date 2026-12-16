@@ -1,3 +1,6 @@
+# Blockliner: canvas_view.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure helpers for canvas zoom and the coordinate grid (no Tk)."""
 
 import math

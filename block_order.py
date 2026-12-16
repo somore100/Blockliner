@@ -1,3 +1,6 @@
+# Blockliner: block_order.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The order blocks appear in inside a palette category: simple first (Print, Variable, Input ...), involved last.
 `languages/block_order.json` lists block ids once for every language; ids it doesn't know follow, by name. Pure module."""
 

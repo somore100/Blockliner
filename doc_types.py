@@ -1,3 +1,6 @@
+# Blockliner: doc_types.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Document types: what kind of file is this? Pure module, no Tk.
 
 Saves carry a "type" key. Files without one (versions 1 to 3 from before

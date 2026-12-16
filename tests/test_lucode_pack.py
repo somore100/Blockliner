@@ -1,3 +1,6 @@
+# Blockliner: tests/test_lucode_pack.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The Lucode pack: Lucode code reads into the right blocks and comes back line for line; node names come from `to`.
 Runs the result with `lucode` when it is installed. Scripted UI test (run under Xvfb)."""
 

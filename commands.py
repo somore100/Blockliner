@@ -1,3 +1,6 @@
+# Blockliner: commands.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Commands: everything the app can do, by id (pure, no Tk).
 
 Menus, the command palette and extensions all work from one registry, so a

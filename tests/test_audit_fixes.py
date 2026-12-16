@@ -1,3 +1,6 @@
+# Blockliner: tests/test_audit_fixes.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure checks for the audit round: export helpers, new-language scaffold,
 project ids, metadata in any comment style, extension consent."""
 

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_run_window.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): Run opens a window, output streams in, input() is answered from the box,
 Stop ends a loop, errors show, Run again works, closing the window ends the program."""
 

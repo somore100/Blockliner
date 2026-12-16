@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_nodewidgets.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): a UI window's box on the Nodes layer opens to its widgets, each event has a dot,
 an empty dot makes and links a function, wires start at the dots, the function's box names who runs it, clicking a
 widget opens the designer on it, and the open/closed state is saved."""

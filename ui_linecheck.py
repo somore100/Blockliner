@@ -1,3 +1,6 @@
+# Blockliner: ui_linecheck.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Free-writing check in the code panel: a gutter marker per line and a bulb
 that explains a doubtful line and offers the fix. The judging itself is pure
 (line_check.py); this file only shows it. Nothing is ever changed without a click.

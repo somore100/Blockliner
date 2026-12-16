@@ -1,3 +1,6 @@
+# Blockliner: tests/run_all.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Runs every test script, each in its own process with its own empty data folder.
 
     python tests/run_all.py                 all tests (window tests need a display: on Linux use xvfb-run)

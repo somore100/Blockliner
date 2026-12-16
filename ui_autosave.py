@@ -1,3 +1,6 @@
+# Blockliner: ui_autosave.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Ctrl+S / Ctrl+Shift+S, recovery copies of unsaved projects, and the offer to bring them back after a crash.
 Rules and file handling are in autosave.py (pure). Recovery copies never replace the user's own file."""
 

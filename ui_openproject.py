@@ -1,3 +1,6 @@
+# Blockliner: ui_openproject.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """File > Open project...: pick a folder, list its files, import them into the
 current workspace (each file becomes a file tab). See project_scan."""
 

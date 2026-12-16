@@ -1,3 +1,6 @@
+# Blockliner: tests/test_palette_collapse.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Left-palette collapse via the edge strip (toggle_palette + strip glyph)."""
 
 import os, sys

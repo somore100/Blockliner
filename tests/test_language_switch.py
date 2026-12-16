@@ -1,3 +1,6 @@
+# Blockliner: tests/test_language_switch.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Switching a file's language: what is lost, and when to refuse (pure, no Tk)."""
 
 import os, sys

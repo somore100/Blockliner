@@ -1,3 +1,6 @@
+# Blockliner: ui_stick.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """What a freely placed widget does when its window (or box) is resized (pure, no Tk).
 
 The design keeps plain x / y / width / height at the size it was drawn. `stick_x` and `stick_y` say what should move

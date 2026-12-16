@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_scroll_table.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scrollbars (vertical / horizontal) that link to the widget they scroll, and the table (Treeview): generated code,
 the link lines only when a target is set, reading the code back, and running against a stub tkinter. Pure, no Tk."""
 

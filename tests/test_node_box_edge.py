@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_box_edge.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): a Nodes-layer box looks like a Files-layer box (a thin ring, not a thick band),
 its resize strips follow the ring colour, and dragging an edge still resizes the node."""
 

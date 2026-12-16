@@ -1,3 +1,6 @@
+# Blockliner: tests/test_behaviour_view.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): the Behaviour view of a UI window. It lists
 each linked event with the blocks of the function it runs, edits go to that

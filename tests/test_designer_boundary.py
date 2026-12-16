@@ -1,3 +1,6 @@
+# Blockliner: tests/test_designer_boundary.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The designer reaches Code Builder's document only through codebuilder_api
 (pure: reads source text, and drives the facade with a fake app)."""
 

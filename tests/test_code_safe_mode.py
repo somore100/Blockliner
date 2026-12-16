@@ -1,3 +1,6 @@
+# Blockliner: tests/test_code_safe_mode.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Code panel checkboxes: Safe mode (marker lines + embedded metadata block
 can't be edited) and Show markers (clean code vs marker text, also for
 Export). Run under Xvfb."""

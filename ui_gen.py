@@ -1,3 +1,6 @@
+# Blockliner: ui_gen.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI builder code generator (pure, no Tk): UITree + Pack -> source lines.
 
 Deterministic: the same tree and pack always give the same text, so diffs and

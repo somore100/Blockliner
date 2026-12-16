@@ -1,3 +1,6 @@
+# Blockliner: feedback_kit/transport.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Delivering a report. No credentials live in the app:
 1. endpoint set  -> HTTP POST (JSON) to a relay you own (apps_script.gs forwards it to your inbox);
 2. no endpoint   -> the user's own mail app opens with the report filled in (they press Send)."""

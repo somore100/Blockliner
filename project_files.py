@@ -1,3 +1,6 @@
+# Blockliner: project_files.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Which files make up "Run Whole Project" (pure, no Tk).
 
 The Python files (tabs) of the open project are written side by side in one temp folder under

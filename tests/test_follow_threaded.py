@@ -1,3 +1,6 @@
+# Blockliner: tests/test_follow_threaded.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The follow watcher walks the folder on a helper thread: the window keeps running during a slow walk, an outside change is
 still picked up by itself, and a walk that started before our own write is thrown away. Run under Xvfb."""
 

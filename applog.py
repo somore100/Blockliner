@@ -1,3 +1,6 @@
+# Blockliner: applog.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A small log file for things that go wrong (pure, no Tk): <data folder>/logs/blockliner.log, 3 x 200 KB, rotated.
 
 Packaged builds have no console, so errors in timers, callbacks and threads used to vanish. `setup()` is called once at

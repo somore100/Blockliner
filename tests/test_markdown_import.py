@@ -1,3 +1,6 @@
+# Blockliner: tests/test_markdown_import.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Markdown import: one node per heading, lines kept exactly (blank lines become Blank Line blocks). Run under Xvfb."""
 
 import os, sys

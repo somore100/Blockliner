@@ -1,3 +1,6 @@
+# Blockliner: tests/test_language_dropdown.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): the language dropdown is ordered, shows
 section headings only when there is more than one kind of language, and a

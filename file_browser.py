@@ -1,3 +1,6 @@
+# Blockliner: file_browser.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """What the file picker shows (pure, no Tk): listing a folder, the file-type filter, and searching its subfolders."""
 
 import fnmatch

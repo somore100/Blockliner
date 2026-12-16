@@ -1,3 +1,6 @@
+# Blockliner: ui_widgetboxes.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A UI window's widgets as their own draggable boxes on the Nodes layer ("▣ As boxes" on the window's box).
 
 Each widget gets a small box (name, type, one line per event with a dot). A thin dotted line ties it to its window, and

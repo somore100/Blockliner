@@ -1,3 +1,6 @@
+# Blockliner: tests/test_palette_cache.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): opening a file / switching layers keeps the palette widgets when nothing the
 palette shows changed (rebuilding ~450 widgets each time made opening a file slow on a real desktop); a search,
 a language switch or a colour change still rebuilds it."""

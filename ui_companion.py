@@ -1,3 +1,6 @@
+# Blockliner: ui_companion.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Tools > AI Companion...: a chat window that helps you build things yourself (step 1 of docs/ai-companion.md).
 
 It reads the open project (as much as Settings > AI allows), asks the provider chosen there, and shows the answer. It

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_portable.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure tests for portable.py (no Tk): markers, metadata block, strip,
 parse, skeleton rebuild, fallback placement, damaged input."""
 

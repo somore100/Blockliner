@@ -1,3 +1,6 @@
+# Blockliner: ui_canvasview.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Files/Nodes canvas: wheel zoom, coordinate grid, view anchoring."""
 
 import time

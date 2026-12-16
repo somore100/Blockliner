@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_import_reader.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """ui_import_reader: a hand-written tkinter program becomes a designer tree; nothing is lost (pure, no Tk)."""
 
 import os, sys

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_change_import.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """change_import: AI-suggested changes by node name and quoted code (pure, no Tk)."""
 
 import os, sys

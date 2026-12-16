@@ -1,3 +1,6 @@
+# Blockliner: ui_tree.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI builder widget tree (pure, no Tk).
 
 The single source of truth for a designed UI: a tree of widget nodes, each

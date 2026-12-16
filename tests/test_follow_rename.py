@@ -1,3 +1,6 @@
+# Blockliner: tests/test_follow_rename.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): renaming a node while following a folder with write-back renames the function in
 its file (Python and JavaScript) and, for Python, fixes the files that import it."""
 

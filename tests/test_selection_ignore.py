@@ -1,3 +1,6 @@
+# Blockliner: tests/test_selection_ignore.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Ignore (right-click), Shift+right-click multi-select + move together, id vs order
 display, popup lifetime, palette hidden on Files layer, zoom preview. Headless (Xvfb)."""
 

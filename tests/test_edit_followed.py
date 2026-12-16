@@ -1,3 +1,6 @@
+# Blockliner: tests/test_edit_followed.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """AI-tool / extension edits on followed files: an edit to a file that is not the open one still gets written, and an
 edit approved while another program changed the file is not applied over that change. Run under Xvfb."""
 

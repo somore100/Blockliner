@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_identity.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blocks layer: the open node's run order and id are shown, the order opens the dialog, the id copies. Run under Xvfb."""
 
 import os, sys

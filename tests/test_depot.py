@@ -1,3 +1,6 @@
+# Blockliner: tests/test_depot.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Depot: listing, comparing and safely installing extension packages (pure, no Tk)."""
 
 import json, os, stat, sys, tempfile, zipfile

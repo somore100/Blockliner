@@ -1,3 +1,6 @@
+# Blockliner: tests/test_designer_format_bar.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The designer's formatting bar: font, size, bold / italic / underline / strike, colours and reset for the selected
 widget, each one undoable. Scripted UI test (run under Xvfb)."""
 

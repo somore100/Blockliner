@@ -1,3 +1,6 @@
+# Blockliner: tests/test_merge_random.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """source_merge on randomised files: my edit to one statement and their inserts/deletes/edits elsewhere must merge with
 no conflict, whatever the loose top-level statements' positions are (pure). Seeded, so a failure repeats."""
 

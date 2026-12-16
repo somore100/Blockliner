@@ -1,3 +1,6 @@
+# Blockliner: ui_runwindow.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The "Run in Blockliner" window: the program runs in its own process (program_runner.py),
 its output streams in as it is printed, a line box answers input(), and Stop ends it."""
 

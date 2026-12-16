@@ -1,3 +1,6 @@
+# Blockliner: tests/test_designer_colorful.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Colorful designer: the widget list has a coloured bar per group, the settings panel coloured headings; Plain look
 keeps both dark; zoomed-out text shrinks with its box. Scripted UI test (run under Xvfb)."""
 

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_files_layer_code_edit.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): the Files-layer 'View Code' toggle is
 now editable PER NODE (all nodes of all open tabs, including ones nested

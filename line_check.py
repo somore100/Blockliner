@@ -1,3 +1,6 @@
+# Blockliner: line_check.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Free-writing code check (pure, no Tk): how well does Blockliner understand a line?
 
     known       the line fits a block pattern, so it becomes a real block

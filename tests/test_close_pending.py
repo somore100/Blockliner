@@ -1,3 +1,6 @@
+# Blockliner: tests/test_close_pending.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Followed-file edits that are still waiting are not lost on close (manual and automatic sync), write-back keeps the
 file's permissions, and a symlinked file is read-only. Run under Xvfb."""
 

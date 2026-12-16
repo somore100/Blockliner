@@ -1,3 +1,6 @@
+# Blockliner: tests/test_text_packs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The Markdown and Text packs: they load as kind 'text', make the text their blocks say, open by file ending, and
 the dropdown groups them under 'Text and data'. Run under Xvfb."""
 

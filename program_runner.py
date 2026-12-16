@@ -1,3 +1,6 @@
+# Blockliner: program_runner.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Runs a generated Python program in its OWN process (no Tk, pure).
 
 Why: running it inside Blockliner meant a loop could never be stopped, two runs

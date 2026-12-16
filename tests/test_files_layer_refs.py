@@ -1,3 +1,6 @@
+# Blockliner: tests/test_files_layer_refs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Files-layer scripted test (run under Xvfb): file-to-file import wire
 resolution (recompute_file_references) and default tab canvas grid

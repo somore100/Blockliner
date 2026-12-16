@@ -1,3 +1,6 @@
+# Blockliner: ui_culling.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Nodes layer with many nodes: only the boxes near the view are built as widgets.
 
 A box is ~25 Tk widgets, so 1000 nodes meant ~28k widgets and a ~1.5 s rebuild on every refresh. Above CULL_AT nodes

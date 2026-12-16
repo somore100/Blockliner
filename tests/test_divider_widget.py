@@ -1,3 +1,6 @@
+# Blockliner: tests/test_divider_widget.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): a divider shows as a slim coloured line, can be picked
 with other blocks and grouped into a node."""
 

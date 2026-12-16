@@ -1,3 +1,6 @@
+# Blockliner: libraries.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Libraries and imports (pure, no Tk): what each language's libraries offer,
 the import lines they need, presets, and a tidy-up report.
 

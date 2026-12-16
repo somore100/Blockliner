@@ -1,3 +1,6 @@
+# Blockliner: ui_control.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Outside AI tools (Tools > AI tools connection...). Switching it on starts a local,
 token-protected channel (control_server.py) that the MCP bridge (blockliner_mcp.py)
 talks to, so an AI agent such as Claude Code can read the open project and, if the

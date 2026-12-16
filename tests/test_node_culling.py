@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_culling.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Nodes layer with many nodes: only boxes near the view are built; panning builds the ones that come into view,
 wires still reach unbuilt boxes, few nodes build everything. Headless (Xvfb)."""
 

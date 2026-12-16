@@ -1,3 +1,6 @@
+# Blockliner: tests/test_portable_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Portable markers in the UI: preview shows them, Run/clean text doesn't,
 strip == old output in all 9 languages, round trip through
 load_portable_text, Code -> Blocks ignores markers. Run under Xvfb."""

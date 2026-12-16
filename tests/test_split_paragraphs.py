@@ -1,3 +1,6 @@
+# Blockliner: tests/test_split_paragraphs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """portable.split_top_level: top-level code separated by blank lines becomes separate nodes (pure, no Tk)."""
 
 import os, sys

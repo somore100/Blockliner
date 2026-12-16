@@ -1,3 +1,6 @@
+# Blockliner: tests/test_audit_fixes_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): the audit's window-side fixes - renaming a function node keeps the
 program working, Export & Run never runs the code, headers fit the language, late approvals are dropped,
 undo history belongs to its project, user-added languages count as available."""

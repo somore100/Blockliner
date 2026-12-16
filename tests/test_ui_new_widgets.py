@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_new_widgets.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Every widget of the shipped UI libraries can be added, generates code that compiles, and reads back the same."""
 
 import os, sys

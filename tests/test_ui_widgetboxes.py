@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_widgetboxes.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): a UI window's widgets as separate draggable boxes on the Nodes layer: one box per
 widget, a wire from each linked event to its function, dragging moves a box (and the wire), the window carries its
 boxes along, the positions are saved, a dot makes a function beside its box, switching back removes the boxes."""

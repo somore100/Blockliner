@@ -1,3 +1,6 @@
+# Blockliner: tests/test_save_format.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Save format setting: sidecar (default) vs embedded node data, strict sidecar
 parsing, rebuild when the sidecar is missing/stale/damaged, splitting a file
 with no markers by top-level class/def. Run under Xvfb."""

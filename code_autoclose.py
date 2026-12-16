@@ -1,3 +1,6 @@
+# Blockliner: code_autoclose.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Auto-closing brackets/quotes for the code Text widgets (editor style).
 
 ( [ { " '  insert the pair and put the caret between; typing the closer

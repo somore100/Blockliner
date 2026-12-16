@@ -1,3 +1,6 @@
+# Blockliner: tests/test_companion.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """AI Companion steps 1 and 2: request shapes, Guide-mode folding, context scope, the window talking to a fake local
 model server (no real network), and "Ask about this" from the run window and the line check. Run under Xvfb."""
 

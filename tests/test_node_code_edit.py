@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_code_edit.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): build-order item 3, option 1 - the
 Nodes-layer 'View Code' toggle is now editable PER NODE rather than a

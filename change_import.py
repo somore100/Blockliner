@@ -1,3 +1,6 @@
+# Blockliner: change_import.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Import changes suggested by an AI chat (pure, no Tk).
 
 Chatbots that can't touch files tend to say "change line 30 to ...", and line numbers drift. This reads a small

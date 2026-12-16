@@ -1,3 +1,6 @@
+# Blockliner: ui_needs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Tools > Project Needs...: the extensions (later engines) a project says it needs, and the note shown when a project
 with unmet needs is opened. The list itself is pure (project_needs.py) and saved with the project; nothing here ever
 installs or switches on an extension."""

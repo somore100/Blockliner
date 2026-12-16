@@ -1,3 +1,6 @@
+# Blockliner: docs/examples/extension-hello/main.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Smallest useful Blockliner extension: speaks JSON lines on stdin/stdout.
 See docs/design-extensions.md."""
 

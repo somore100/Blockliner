@@ -1,4 +1,7 @@
 #!/bin/sh
+# Blockliner: githooks/pre-push - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 # Runs the whole test suite before a push, so a broken commit is caught on your machine instead of on GitHub Actions.
 # Turn on once with:   git config core.hooksPath githooks
 # Skip for one push:   SKIP_TESTS=1 git push

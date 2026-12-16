@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_menu.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Menu bar (tk.Menu): menus go in the bar, items in menus, a menu made first gets a bar, items need no placement,
 the code reads back with the handlers, and menus are not boxes on the paper. Pure, no Tk."""
 

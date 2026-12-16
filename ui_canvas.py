@@ -1,3 +1,6 @@
+# Blockliner: ui_canvas.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node/file canvas rendering, dragging and wires."""
 
 import keyword

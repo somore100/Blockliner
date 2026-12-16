@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ext_runner.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Running extensions: start, hello, permissions, timeouts, restarts (no Tk; real child processes)."""
 
 import os, sys, time

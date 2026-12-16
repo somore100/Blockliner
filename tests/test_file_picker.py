@@ -1,3 +1,6 @@
+# Blockliner: tests/test_file_picker.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blockliner's file window: listing, filtering, searching subfolders, open / save / folder choices. Run under Xvfb."""
 
 import os, sys, tempfile

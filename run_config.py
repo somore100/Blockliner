@@ -1,3 +1,6 @@
+# Blockliner: run_config.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A project's own run command (pure, no Tk).
 
 "Run in Blockliner" starts a generated Python file with Blockliner's own Python. Many projects start differently:

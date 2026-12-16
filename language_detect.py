@@ -1,3 +1,6 @@
+# Blockliner: language_detect.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Guess which language a piece of source code is written in (pure, no Tk).
 
 Used when code is pasted or opened for Code -> Blocks, so Blockliner can offer to switch to the right language instead

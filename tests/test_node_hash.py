@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_hash.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Per-node code hash in the metadata: written, ignored for harmless whitespace, and reported when code changed outside (pure)."""
 
 import os, sys

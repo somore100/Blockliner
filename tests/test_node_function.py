@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_function.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure test: making an ordinary node a function (node_function.py)."""
 
 import contextlib

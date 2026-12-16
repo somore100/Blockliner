@@ -1,3 +1,6 @@
+# Blockliner: ui_pack.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI builder packs (pure, no Tk): data that teaches the builder one library.
 
 Folder layout (see docs/ui-builder-design.md):

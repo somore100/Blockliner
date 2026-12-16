@@ -1,3 +1,6 @@
+# Blockliner: ui_projectundo.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Project-wide undo in the app: File > Undo / Redo, Ctrl+Z / Ctrl+Y, and the
 small bar that follows a change ("Hello changed the project: ... [Undo]").
 The rules are pure (project_undo.py). Snapshots are recorded before an

@@ -1,3 +1,6 @@
+# Blockliner: ui_nodewidgets.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Widgets on the Nodes layer: a UI window's box can open up to list its widgets, each with a dot for every event it
 has. A filled dot is linked to a function node (the wire starts at that dot, click the name to open the function), an
 empty dot makes a new function and links it. Clicking a widget's name opens the window in the designer with that

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_c3_wiredrag.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Phase C3 scripted UI test (run under Xvfb): manual wire-drag.
 

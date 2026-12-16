@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_kivy.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The Kivy UI pack: code generated for it is valid, reads back (screens included), and runs against a stand-in for
 kivy (real Kivy isn't needed or installed for this test; the output was not run on real Kivy by this test)."""
 

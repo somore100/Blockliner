@@ -1,3 +1,6 @@
+# Blockliner: tests/test_wire_fixes.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure test: function nodes are written before the code that calls them, and a wire to a plain
 node is a run-order change (nodes_model.is_pure_function_node / sorted_function_nodes / run_after)."""
 

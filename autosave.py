@@ -1,3 +1,6 @@
+# Blockliner: autosave.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Recovery copies of unsaved projects (pure, no Tk).
 
 Every minute or so the app writes the projects with unsaved changes into a recovery folder, NEVER over the

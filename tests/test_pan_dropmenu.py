@@ -1,3 +1,6 @@
+# Blockliner: tests/test_pan_dropmenu.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Left-drag panning, wire-drop menu with starter nodes, palette hidden on
 the Nodes layer. Run under Xvfb."""
 

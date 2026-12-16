@@ -1,3 +1,6 @@
+# Blockliner: tests/test_designer_camera.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): the designer's camera. The wheel zooms
 around the pointer, dragging empty space (or the middle button, or Space) pans,

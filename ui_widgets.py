@@ -1,3 +1,6 @@
+# Blockliner: ui_widgets.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Reusable widgets: palette item, block widget, expression slot."""
 
 import tkinter as tk

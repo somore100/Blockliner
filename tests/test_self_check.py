@@ -1,3 +1,6 @@
+# Blockliner: tests/test_self_check.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The self-check: every check runs and none fails in a normal checkout; a broken pack makes it fail with a name.
 Scripted UI test (run under Xvfb)."""
 

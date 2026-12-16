@@ -1,3 +1,6 @@
+# Blockliner: ui_zoompreview.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Smooth wheel zoom on the Files/Nodes canvas.
 
 The boxes are real widgets (about 14 each). Resizing all of them on every wheel notch cost ~40 ms per notch at

@@ -1,3 +1,6 @@
+# Blockliner: ui_depot.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The depot window (Extensions > Depot...): packages in the depot folder that
 can be installed or updated. The rules are pure (depot.py); this file only shows
 them. Installing copies files and leaves the extension OFF; turning it on in the

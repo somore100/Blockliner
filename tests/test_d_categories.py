@@ -1,3 +1,6 @@
+# Blockliner: tests/test_d_categories.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Phase D scripted UI test (run under Xvfb): category nodes (pure visual
 folders, zero codegen effect).

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_project_files.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Which tabs make up Run Whole Project (pure)."""
 
 import os, sys

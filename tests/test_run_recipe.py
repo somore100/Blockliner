@@ -1,3 +1,6 @@
+# Blockliner: tests/test_run_recipe.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Run recipes: manifest "run" entries -> commands (pure)."""
 
 import json, os, sys

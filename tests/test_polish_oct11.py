@@ -1,3 +1,6 @@
+# Blockliner: tests/test_polish_oct11.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Desktop-polish fixes (2026-10-11): hidden frame no longer covers the y=0 axis,
 clicking the wire-drop menu no longer closes it before its command runs,
 wider zoom range, '+ New Group' button. Headless (Xvfb)."""

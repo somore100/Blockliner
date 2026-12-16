@@ -1,3 +1,6 @@
+# Blockliner: tests/test_c2_canvas.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Phase C2 scripted UI test (run under Xvfb): full ComfyUI-style canvas.
 

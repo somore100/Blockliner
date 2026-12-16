@@ -1,3 +1,6 @@
+# Blockliner: feedback_window.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Leave Feedback window (Tk). Reusable: needs the feedback_kit package and a FeedbackConfig.
 
     open_feedback_window(parent, config, colors={"bg", "panel", "fg", "accent", "muted"})

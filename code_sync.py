@@ -1,3 +1,6 @@
+# Blockliner: code_sync.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure logic for code-panel -> blocks sync (no Tk).
 
 A node's blocks and the code typed in the panel are compared by GENERATED

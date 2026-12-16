@@ -1,3 +1,6 @@
+# Blockliner: build.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Blockliner Build Script (cross-platform)
 =========================================
@@ -249,7 +252,7 @@ def package_mac_app(app_path: Path):
             info = plistlib.load(f)
         info["CFBundleShortVersionString"] = APP_VERSION
         info["CFBundleVersion"] = APP_VERSION
-        info["NSHumanReadableCopyright"] = "Blockliner - somore100"
+        info["NSHumanReadableCopyright"] = "Copyright (c) 2026-2027 somore100"
         with open(plist_path, "wb") as f:
             plistlib.dump(info, f)
         print(f"✓ App version set to {APP_VERSION}")

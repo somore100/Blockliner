@@ -1,3 +1,6 @@
+# Blockliner: source_rename.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Renaming a function/class inside source text, token by token (so strings and comments are never touched).
 
 Python uses the real tokenizer; the C-like languages (JavaScript, Go, Rust, Java, C#, C, C++) use a small scanner that

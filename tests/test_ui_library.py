@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_library.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI libraries (packs): several per language, a default, a pick rule for new UI
 nodes, a description for every widget, and a second library that generates
 runnable code. Pure, no Tk."""

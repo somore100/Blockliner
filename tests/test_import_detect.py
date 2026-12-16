@@ -1,3 +1,6 @@
+# Blockliner: tests/test_import_detect.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): pasting code of another language offers to switch to it."""
 
 import os, sys

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_port_wire.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Dragging from an output port to another node adds the ready-made call to the
 TARGET node (data direction); click on the dot still opens the colour menu.
 Headless (Xvfb)."""

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_files_layer_canvas.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Files-layer scripted UI test (run under Xvfb): the files-as-boxes
 canvas itself (render_files_view/create_filesview_file_box/

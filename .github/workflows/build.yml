@@ -1,3 +1,6 @@
+# Blockliner: .github/workflows/build.yml - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 name: Build Blockliner
 
 # Builds a Windows .exe, two macOS apps (Apple Silicon and Intel zips) and a Linux .AppImage, .deb and .rpm (dnf) with build.py.

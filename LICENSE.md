@@ -1,8 +1,9 @@
-Required Notice: Copyright (c) 2026 somore100 (somore100@gmail.com)
+Required Notice: Copyright (c) 2026-2027 somore100 (somore100@gmail.com)
 
 The terms below are the PolyForm Shield License 1.0.0, unmodified.
 See NOTICE.md for what that means for programs made with Blockliner,
-and for the name and logo.
+and for the name and logo. In short: code Blockliner generates for you,
+and the programs you make with it, are yours. No notice or credit is required in them.
 
 ---
 

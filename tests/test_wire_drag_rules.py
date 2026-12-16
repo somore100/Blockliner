@@ -1,3 +1,6 @@
+# Blockliner: tests/test_wire_drag_rules.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): a wire dragged to a plain node sets run order instead of writing a
 call to a non-function, a wire to a function node writes a real call, and the generated code runs."""
 

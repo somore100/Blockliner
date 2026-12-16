@@ -1,3 +1,6 @@
+# Blockliner: tests/test_designer_standalone.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): the designer editor on its own - a bare Tk
 window as host and an in-memory document as port, no BlocklinerUI.

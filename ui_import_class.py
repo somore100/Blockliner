@@ -1,3 +1,6 @@
+# Blockliner: ui_import_class.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Turn a class-based tkinter program into the flat shape ui_import_reader reads (pure, no Tk).
 
     class App(tk.Tk):                          root = tk.Tk()

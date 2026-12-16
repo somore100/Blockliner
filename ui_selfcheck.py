@@ -1,3 +1,6 @@
+# Blockliner: ui_selfcheck.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Help > Self-check...: the checks of self_check.py in a window, with Copy for a bug report."""
 
 import tkinter as tk

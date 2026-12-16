@@ -1,3 +1,6 @@
+# Blockliner: tests/test_follow_writeback.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): source-first phase 2. Following a folder with write-back on puts an edit made to a
 block back into its file - only the edited node, everything else byte for byte - and never overwrites a file that
 another program changed first."""

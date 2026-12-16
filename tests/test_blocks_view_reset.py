@@ -1,3 +1,6 @@
+# Blockliner: tests/test_blocks_view_reset.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blocks layer: a pan offset left over from the Nodes layer must not hide the blocks.
 Headless (Xvfb)."""
 

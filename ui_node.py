@@ -1,3 +1,6 @@
+# Blockliner: ui_node.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI-builder nodes (pure, no Tk).
 
 A UI node is an ordinary function-kind node that also carries its widget tree:

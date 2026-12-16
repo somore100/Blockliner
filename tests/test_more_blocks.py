@@ -1,3 +1,6 @@
+# Blockliner: tests/test_more_blocks.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): every Python block's code turns back into the same block (so typed code
 and pasted code are recognised), params and bodies survive, realistic lines go to the right block, and a program
 written with the new blocks reads back, regenerates identical code and runs."""

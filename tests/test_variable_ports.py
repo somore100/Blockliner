@@ -1,3 +1,6 @@
+# Blockliner: tests/test_variable_ports.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Nodes WITHOUT a function: output ports = variables assigned at top level;
 dragging one adds a print (node) or "<input> = <variable>" (input port) to the
 target. Headless (Xvfb)."""

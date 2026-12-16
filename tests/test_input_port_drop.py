@@ -1,3 +1,6 @@
+# Blockliner: tests/test_input_port_drop.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Dropping an output port ON a specific input port of another node adds the
 call to that node, stored in a variable named like the input port. Dropping on
 the node body keeps the old behaviour. Headless (Xvfb)."""

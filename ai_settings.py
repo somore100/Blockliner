@@ -1,3 +1,6 @@
+# Blockliner: ai_settings.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The AI page of Settings (pure, no Tk): which model provider Blockliner may use, how much of a project may be sent,
 and extra instructions. See docs/ai-companion.md (step 0 of its roadmap).
 

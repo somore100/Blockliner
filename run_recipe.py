@@ -1,3 +1,6 @@
+# Blockliner: run_recipe.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """How a language is run: the "run" recipe in a language pack's manifest.json (pure, no Tk).
 
     "run": {

@@ -1,3 +1,6 @@
+# Blockliner: requirements.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A project's list of packages it needs (pure, no Tk).
 
 Kept per project (all its files together), one pip requirement per entry: `requests`, `numpy>=1.24`.

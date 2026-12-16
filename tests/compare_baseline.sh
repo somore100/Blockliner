@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Blockliner: tests/compare_baseline.sh - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 # Which Tk tests fail now but passed at an older commit?
 #   tests/compare_baseline.sh <ref>      e.g. fd754f8
 # Runs every tests/test_*.py (exit code = pass/fail) under Xvfb in the current

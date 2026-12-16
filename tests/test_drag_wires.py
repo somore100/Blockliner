@@ -1,3 +1,6 @@
+# Blockliner: tests/test_drag_wires.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node drag redraws only the wires touching the dragged node (draw_wires_for),
 and the result is identical to a full draw_wires(). Run under Xvfb."""
 

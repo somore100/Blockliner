@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Blockliner: blockliner_mcp.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blockliner MCP bridge: lets an MCP client (Claude Code, Claude Desktop, ...) read and
 change the project open in a running Blockliner. Standard library only.
 

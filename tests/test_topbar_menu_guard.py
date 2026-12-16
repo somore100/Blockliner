@@ -1,3 +1,6 @@
+# Blockliner: tests/test_topbar_menu_guard.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): top-bar dropdowns and the Run arrow open and STAY open when
 clicked, and a menu left open is closed by the popup guard (so it can't stay on screen after minimizing)."""
 

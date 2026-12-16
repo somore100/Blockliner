@@ -1,3 +1,6 @@
+# Blockliner: tests/test_event_rows.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """ui_node.event_rows: what each widget of a UI window does, for the Behaviour
 view. Pure, no Tk."""
 

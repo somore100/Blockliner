@@ -1,3 +1,6 @@
+# Blockliner: app_paths.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Where the app's files live. Pure module, no Tk.
 
 bundle_dir()      read-only files shipped with the app

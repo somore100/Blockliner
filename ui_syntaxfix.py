@@ -1,3 +1,6 @@
+# Blockliner: ui_syntaxfix.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Offer to repair a syntax error after a run (the pure part is syntax_fix.py).
 
 `plan_syntax_fix(ran_code)` says which node owns the broken line and what that node's code would become;

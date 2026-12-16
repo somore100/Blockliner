@@ -1,3 +1,6 @@
+# Blockliner: control_server.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Local control channel for outside AI tools (pure, no Tk). See
 docs/design-extensions.md section 14.
 

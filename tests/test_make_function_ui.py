@@ -1,3 +1,6 @@
+# Blockliner: tests/test_make_function_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): right-click > Make this node a function turns the node into a
 Define Function, nodes that used its output call it, the program prints the same, and Undo brings it back."""
 

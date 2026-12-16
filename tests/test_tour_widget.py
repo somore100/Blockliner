@@ -1,3 +1,6 @@
+# Blockliner: tests/test_tour_widget.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): the first-run tour draws a card and an outline inside the
 window, switches layers, notices when you did what it asked, and remembers that it was seen."""
 

@@ -1,3 +1,6 @@
+# Blockliner: paper_view.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Camera maths for the UI designer's paper: fit, zoom, pan (pure, no Tk).
 
 The paper is drawn at `scale` with its top-left corner at `origin` (pixels on

@@ -1,3 +1,6 @@
+# Blockliner: feedback_kit/sysinfo.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Opt-in system information. Only hardware/OS basics: no username, hostname, serial numbers, IP/MAC or file paths."""
 
 import os

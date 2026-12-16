@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_import_kivy.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Hand-written Kivy code read into the designer (pure, no Tk; kivy itself is stubbed)."""
 
 import os, sys

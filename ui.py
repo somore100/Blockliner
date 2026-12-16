@@ -1,3 +1,6 @@
+# Blockliner: ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blockliner main window. The heavy lifting lives in the ui_* mixin modules;
 this file keeps window construction (__init__, create_widgets, theme) and start_ui()."""
 

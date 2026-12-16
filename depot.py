@@ -1,3 +1,6 @@
+# Blockliner: depot.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The depot: a folder of extension packages you can install from (pure, no Tk).
 
 A package is a folder or a .zip holding an extension.json (at its root, or inside

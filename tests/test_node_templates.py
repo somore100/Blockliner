@@ -1,3 +1,6 @@
+# Blockliner: tests/test_node_templates.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node templates: format, folders, saving, variables, instantiate, and the
 UI (save dialog, add from menus, variable dialog). Run under Xvfb."""
 

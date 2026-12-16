@@ -1,3 +1,6 @@
+# Blockliner: ui_designer_model.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure helpers for the UI designer view (no Tk): where a new widget goes, what
 layout it starts with, turning typed text into property values, outline rows.
 The Tk side is in designer_editor.py."""

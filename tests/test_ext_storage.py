@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ext_storage.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Extension settings and secrets, and removal (pure, no Tk)."""
 
 import os, stat, sys, tempfile

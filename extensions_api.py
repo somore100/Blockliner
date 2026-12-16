@@ -1,3 +1,6 @@
+# Blockliner: extensions_api.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """What extensions may see of the project (pure, no Tk).
 
 `snapshot(files)` is a plain, JSON-safe COPY of the open workspace: nothing in it

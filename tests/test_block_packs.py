@@ -1,3 +1,6 @@
+# Blockliner: tests/test_block_packs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Every language pack's block files are well formed (pure): known keys, template placeholders that name real
 params, defaults, dropdown defaults that are in their list, no two blocks with the same name, containers with a body."""
 

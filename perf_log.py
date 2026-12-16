@@ -1,3 +1,6 @@
+# Blockliner: perf_log.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Timings in the terminal, for finding what is slow (pure: needs only the Tk object handed to it). Off unless the
 setting "Print timings in the terminal" is on or BLOCKLINER_TIMING=1 is set.
 

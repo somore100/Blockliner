@@ -1,3 +1,6 @@
+# Blockliner: tests/test_run_config.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """run_config (pure) and ProgramRun's own-command mode: cleaning, approval, shell line, file plan, and real runs."""
 
 import os, sys, tempfile, time

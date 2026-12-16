@@ -1,3 +1,6 @@
+# Blockliner: tests/test_nodes_layer_code_toggle.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Scripted UI test (run under Xvfb): the Nodes-layer 'View Code' toggle,
 the right-hand Generated Code panel becoming Blocks-layer-only, and

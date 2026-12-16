@@ -1,3 +1,6 @@
+# Blockliner: tests/test_mcp_bridge.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The MCP bridge against a real control server (loopback, no Tk, no network)."""
 
 import json, os, subprocess, sys, tempfile

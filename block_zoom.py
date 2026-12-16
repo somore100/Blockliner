@@ -1,3 +1,6 @@
+# Blockliner: block_zoom.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Zoom of the Blocks layer (no Tk): the scale steps, and what the mouse wheel does.
 
 The blocks are ordinary widgets, so zooming means drawing them again with bigger or

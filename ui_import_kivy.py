@@ -1,3 +1,6 @@
+# Blockliner: ui_import_kivy.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Read a HAND-WRITTEN Kivy program (Python, `add_widget` style) into a designer tree (pure, no Tk).
 
     class CalcApp(App):                                   root = RelativeLayout()   (the window)

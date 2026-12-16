@@ -1,3 +1,6 @@
+# Blockliner: tests/test_follow_merge.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): the "Merge" answer of the file-changed-on-disk dialog - clean merges, conflicts
 resolved on the spot or written as markers, Resolve Conflicts, and cancelling."""
 

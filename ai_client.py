@@ -1,3 +1,6 @@
+# Blockliner: ai_client.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Talks to the model provider chosen in Settings > AI (standard library only, no Tk).
 
 Two request shapes cover all the providers in ai_settings.PROVIDERS:

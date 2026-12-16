@@ -1,3 +1,6 @@
+# Blockliner: ui_nodetemplates.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Node templates in the UI: save a node as a template, add one from the
 wire-drop menu / Nodes-layer right-click menu, fill in its variables."""
 

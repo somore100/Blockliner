@@ -1,3 +1,6 @@
+# Blockliner: tests/test_f_slotmatch.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Phase F scripted test, same convention as test_c2_canvas.py/test_c3_wiredrag.py/
 test_d_categories.py: plain script + check() helper under Xvfb, not pytest.

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_newer_and_faithful.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure: a project from a newer format is flagged; unfaithful regeneration (a re-indented multi-line string) is detected."""
 
 import json, os, sys, tempfile

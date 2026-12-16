@@ -1,3 +1,6 @@
+# Blockliner: tests/test_source_writeback.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure test: source_writeback (source-first phase 2) - edits go back into only the nodes that changed."""
 
 import os

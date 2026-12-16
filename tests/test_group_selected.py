@@ -1,3 +1,6 @@
+# Blockliner: tests/test_group_selected.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Group selected nodes: Shift+right-click several, then wrap them in one group. Headless (Xvfb)."""
 
 import os, sys, types

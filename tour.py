@@ -1,3 +1,6 @@
+# Blockliner: tour.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The first-run tour (no Tk): the steps, how you move through them, and where the
 explanation card goes so it never covers the thing it talks about."""
 

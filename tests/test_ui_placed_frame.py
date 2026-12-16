@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_placed_frame.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A label placed in a placed frame is really visible when the generated window runs; the Computer paper is the
 window's Size; Program Output can be copied. Scripted UI test (run under Xvfb)."""
 

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_paper.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Paper preview layout (pure, no Tk)."""
 
 import os, sys

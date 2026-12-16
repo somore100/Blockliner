@@ -1,3 +1,6 @@
+# Blockliner: tests/test_assistant_example.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The AI assistant example, end to end against a stub model server (no network, no key)."""
 
 import json, os, sys, threading, time

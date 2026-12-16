@@ -1,3 +1,6 @@
+# Blockliner: tests/test_port_types.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Port colours: meaning when the type is certain, name hash otherwise. Pure (no Tk)."""
 
 import os, sys

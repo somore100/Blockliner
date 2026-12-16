@@ -1,3 +1,6 @@
+# Blockliner: ui_blockedit.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blocks-layer editing: add/edit/move/delete blocks and block list rendering."""
 
 import uuid

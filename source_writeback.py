@@ -1,3 +1,6 @@
+# Blockliner: source_writeback.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Source-first, phase 2 (see docs/source-first-mode.md): put an edit made in Blockliner back into the source file,
 touching only the nodes that were edited. Pure (no Tk); the only thing here that writes is write_source().
 

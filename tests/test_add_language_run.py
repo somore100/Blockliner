@@ -1,3 +1,6 @@
+# Blockliner: tests/test_add_language_run.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Add language with a run command: the manifest gets a run recipe the app can use; .ino opens as C++. Run under Xvfb."""
 
 import json, os, shutil, sys, tempfile

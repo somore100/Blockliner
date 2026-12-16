@@ -1,3 +1,6 @@
+# Blockliner: clean_undo.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Clean project: a short undo window. Pure module (no Tk).
 
 "Clean project" empties the open project but keeps a copy in memory for a

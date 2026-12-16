@@ -1,3 +1,6 @@
+# Blockliner: ui_extensions.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Extensions in the app: the icon strip and "..." menu, side panels, and the
 manager window (Tools > Extensions...). The rules are pure (extensions.py,
 extensions_builtin.py); this file only shows them. See docs/design-extensions.md.

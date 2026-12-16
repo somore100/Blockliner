@@ -1,3 +1,6 @@
+# Blockliner: tests/test_run_command.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A project's own run command: saved with the project, approval before the first run, Run with Project Command, and the
 settings window. Run under Xvfb."""
 

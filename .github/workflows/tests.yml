@@ -1,3 +1,6 @@
+# Blockliner: .github/workflows/tests.yml - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 name: Tests
 
 # Runs every test script (tests/run_all.py): each in its own process with an empty data folder and

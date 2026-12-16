@@ -1,3 +1,6 @@
+# Blockliner: tests/kivy_stub.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A stand-in for the parts of kivy the generated UI code uses (shared by the Kivy tests; not a test itself)."""
 
 import types

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_block_multiselect.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Scripted UI test (run under Xvfb): Ctrl/Shift+click picks several blocks and
 "Group into node..." moves them into a new node that runs right after the original."""
 

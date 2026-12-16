@@ -1,3 +1,6 @@
+# Blockliner: tests/test_engine.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """
 Run directly (`python tests/test_engine.py` from the V2/ folder) to
 prove the new engine works end-to-end: JSON loading + schema

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_data_wires.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Derived DATA wires: node B reads a variable that an earlier def-less node
 assigns -> dashed blue wire producer -> user, labelled with the name. Pure
 derivation (node_ports.data_wires) + canvas drawing. Headless (Xvfb)."""

@@ -1,3 +1,6 @@
+# Blockliner: self_check.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Blockliner's self-check (no test framework needed, so it also runs in the packaged app).
 
 Some problems only show in a packaged build: a data folder that was left out, a Python that can't be found, a library

@@ -1,3 +1,6 @@
+# Blockliner: ui_palette.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Block palette, categories, languages and the settings dialog."""
 
 import block_look

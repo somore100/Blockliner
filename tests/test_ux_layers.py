@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ux_layers.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UX pass: layer bar + keybinds, palette drag-and-drop, right-edge hide
 strip. Run under Xvfb like the other tests."""
 

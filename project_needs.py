@@ -1,3 +1,6 @@
+# Blockliner: project_needs.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """What a project needs besides Blockliner itself (pure, no Tk). See docs/external-tools.md section 7.
 
 Most projects need nothing: languages, blocks and a run command cover them. A project that only works with a certain

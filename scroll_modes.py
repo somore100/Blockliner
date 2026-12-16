@@ -1,3 +1,6 @@
+# Blockliner: scroll_modes.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure helpers for the "rigid" scroll mode (no Tk in here).
 
 Rigid mode: one wheel step snaps the view so the next (or previous) item

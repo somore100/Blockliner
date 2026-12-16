@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_import_open.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A hand-written tkinter program opens in the designer: window as a UI node, functions as nodes, handlers linked, and
 the generated program still works. Scripted UI test (run under Xvfb)."""
 

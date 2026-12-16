@@ -1,3 +1,6 @@
+# Blockliner: designer_port.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """What the UI designer needs from the document it edits. No Tk imports.
 
 UIDocumentPort is the interface; CodeBuilderUIPort implements it for the UI

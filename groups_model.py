@@ -1,3 +1,6 @@
+# Blockliner: groups_model.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Canvas groups (ComfyUI style): coloured, labelled, resizable regions
 drawn behind boxes. Pure module (no Tk). Positions/sizes are model units
 (the same units as canvas_x / canvas_y)."""

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_screens.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Screens and show/hide in a UI (run under Xvfb): the tree marks screens, the code has show_widget / hide_widget /
 show_screen, it reads back, and it really shows and hides widgets in tkinter (place and grid)."""
 

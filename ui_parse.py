@@ -1,3 +1,6 @@
+# Blockliner: ui_parse.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Read UI code back into a widget tree (pure, no Tk): the inverse of ui_gen.
 
 It only understands the shape the generator writes. Each line of the build

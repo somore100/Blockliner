@@ -1,3 +1,6 @@
+# Blockliner: language_scaffold.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Starting files for a new language pack (pure, no Tk). A pack is a folder with
 manifest.json and blocks/*.json; the loader skips a folder without a manifest."""
 

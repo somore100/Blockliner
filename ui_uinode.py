@@ -1,3 +1,6 @@
+# Blockliner: ui_uinode.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """UI-builder nodes inside the app: creating them and keeping their derived
 code current. The pure logic is in ui_node.py; the widget tree in ui_tree.py."""
 

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_follow_guards.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Guards: cancelling 'save mine as a copy' keeps the edit; a node holding a multi-line string is not rewritten;
 saving over a newer-format project asks. Run under Xvfb."""
 

@@ -1,3 +1,6 @@
+# Blockliner: tests/test_frozen_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A frozen node can't be edited, deleted, renamed or reordered; unfreezing needs its exact name. Run under Xvfb."""
 
 import os, sys

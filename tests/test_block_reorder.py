@@ -1,3 +1,6 @@
+# Blockliner: tests/test_block_reorder.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Drag-reorder of top-level workspace blocks (whole block is the grab area).
 Run under Xvfb like the other tests."""
 

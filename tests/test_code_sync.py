@@ -1,3 +1,6 @@
+# Blockliner: tests/test_code_sync.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Code panel -> blocks sync: modes (line / char / manual), the amber decision
 banner (Replace all / Keep blocks / See all), the one-time warning, hidden
 markers, new/missing nodes. Run under Xvfb."""

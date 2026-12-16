@@ -1,3 +1,6 @@
+# Blockliner: tests/test_source_follow.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Pure test: snapshot / diff / carry_layout of source_follow (source-first phase 1)."""
 
 import os

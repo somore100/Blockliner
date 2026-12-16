@@ -1,3 +1,6 @@
+# Blockliner: block_look.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The two looks of the palette and the blocks (pure, no Tk): "colorful" (solid category colors, icons, values in
 white bubbles, more room) and "plain" (dark rows with a thin color stripe)."""
 

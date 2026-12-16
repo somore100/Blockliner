@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_actions.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Widget actions (set text, read value, enable, move, resize ...) work for each UI library: they are written by the
 library's pack into the generated code. tkinter runs for real (needs a display, e.g. Xvfb); customtkinter and kivy
 run against stand-ins that behave the way those libraries' widgets do (neither is installed for this test)."""

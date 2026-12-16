@@ -1,3 +1,6 @@
+# Blockliner: tests/test_code_find_fullscreen.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Code panel: Ctrl+F marks and steps through matches; the full-screen button gives it the window and gives it back;
 the palette search follows typing; Delete removes a designer widget. Scripted UI test (run under Xvfb)."""
 

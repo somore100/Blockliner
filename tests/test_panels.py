@@ -1,3 +1,6 @@
+# Blockliner: tests/test_panels.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Panel manager tests (panels.py) + integration with the main window.
 
 Headless: run under Xvfb (see runtests). Exits non-zero on any failure.

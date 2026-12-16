@@ -1,3 +1,6 @@
+# Blockliner: language_switch.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """What changing a file's language does to the file (pure, no Tk).
 
 A file (tab) has one language. Its blocks are that language's blocks, and a UI

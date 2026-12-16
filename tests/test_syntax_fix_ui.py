@@ -1,3 +1,6 @@
+# Blockliner: tests/test_syntax_fix_ui.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """A run that dies on a plain syntax mistake offers a fix (before/after), applies it as one Undo step and runs again;
 frozen nodes and 'No' are respected. Run under Xvfb."""
 

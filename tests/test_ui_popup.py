@@ -1,3 +1,6 @@
+# Blockliner: tests/test_ui_popup.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Popup windows and the 'open window' button (pure, no Tk)."""
 
 import os, sys

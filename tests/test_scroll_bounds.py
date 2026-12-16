@@ -1,3 +1,6 @@
+# Blockliner: tests/test_scroll_bounds.py - https://github.com/somore100/Blockliner
+# Copyright (c) 2026-2027 somore100 (original author)
+# SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """The palette keeps its scrollbar at any width and its blocks fill it; a column shorter than its panel can't be
 scrolled into empty space. Scripted UI test (run under Xvfb)."""
 

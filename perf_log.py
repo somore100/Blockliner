@@ -17,7 +17,7 @@ STALL_SECONDS = 3.0
 BEAT_MS = 250
 # the app's methods worth timing: looked up by name, so a missing one is simply skipped
 TIMED = ("load_blocks_for_language", "on_language_change", "refresh_palette", "refresh_workspace", "update_generated_code",
-         "load_portable_text")  # fmt: skip
+         "load_portable_text", "apply_zoom", "toggle_ui_boxes")  # fmt: skip
 
 on = bool(os.environ.get("BLOCKLINER_TIMING"))
 

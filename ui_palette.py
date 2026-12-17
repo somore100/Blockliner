@@ -24,11 +24,14 @@ from canvas_view import (
     DEFAULT_ZOOM_AROUND,
     DEFAULT_ZOOM_SPEED,
     DEFAULT_ZOOM_STYLE,
+    DEFAULT_ZOOM_FEEL,
+    ZOOM_FEEL_CHOICES,
     ZOOM_STYLE_CHOICES,
     LOD_MODE_CHOICES,
     ZOOM_AROUND_CHOICES,
     ZOOM_SPEED_CHOICES,
     lod_mode,
+    zoom_feel,
 )
 from code_sync import SYNC_MODE_CHOICES, normalize_sync_mode
 from ui_common import (
@@ -962,6 +965,14 @@ class PaletteMixin:
         ttk.Combobox(row, textvariable=around_var, values=list(around_labels.values()), state="readonly", width=38).pack(side=tk.LEFT)
         add_help("Which point stays still while you zoom: under the mouse, or the middle of the view.")
 
+        row = add_row("Zoom feel:")
+        feel_labels = dict(ZOOM_FEEL_CHOICES)
+        feel_var = tk.StringVar(value=feel_labels[zoom_feel(self.settings)])
+        ttk.Combobox(row, textvariable=feel_var, values=list(feel_labels.values()), state="readonly", width=44).pack(side=tk.LEFT)
+        add_help(
+            "Smooth glides to the new zoom (the boxes are flat shapes on the way, the real ones appear when it stops). Classic jumps a step per notch, as in earlier versions."
+        )
+
         row = add_row("While zooming, boxes:")
         style_labels = dict(ZOOM_STYLE_CHOICES)
         style_var = tk.StringVar(
@@ -1342,6 +1353,7 @@ class PaletteMixin:
             except ValueError:
                 pass
             self.schedule_line_check(0)
+            self.settings["zoom_feel"] = next((k for k, label in ZOOM_FEEL_CHOICES if label == feel_var.get()), DEFAULT_ZOOM_FEEL)
             self.settings["zoom_style"] = next((k for k, label in ZOOM_STYLE_CHOICES if label == style_var.get()), DEFAULT_ZOOM_STYLE)
             self.settings["zoom_around"] = next((k for k, label in ZOOM_AROUND_CHOICES if label == around_var.get()), DEFAULT_ZOOM_AROUND)
             self.save_app_settings()

@@ -5,7 +5,7 @@
 
 import math
 
-ZOOM_MIN = 0.2
+ZOOM_MIN = 0.3  # further out nothing can be read; boxes are already compact long before this
 ZOOM_MAX = 4.0
 ZOOM_STEP = 1.1
 # Setting "zoom_speed": how much one wheel notch zooms.
@@ -24,6 +24,27 @@ def zoom_anchor_point(settings, pointer, size):
     if mode == "centre":
         return size[0] / 2, size[1] / 2
     return pointer
+
+
+# Setting "zoom_feel": how the wheel moves the view. Smooth glides to the new zoom (flat stand-ins are drawn on the way,
+# the real boxes come back once it has settled); classic jumps one step per notch, as before.
+ZOOM_FEEL_CHOICES = [("smooth", "Smooth: glides to the new zoom"), ("classic", "Classic: one jump per wheel notch")]
+DEFAULT_ZOOM_FEEL = "smooth"
+ZOOM_EASE = 0.35  # the share of the remaining distance (in zoom steps, on a log scale) covered per frame
+ZOOM_FRAME_MS = 16
+
+
+def zoom_feel(settings):
+    value = (settings if isinstance(settings, dict) else {}).get("zoom_feel", DEFAULT_ZOOM_FEEL)
+    return value if value in dict(ZOOM_FEEL_CHOICES) else DEFAULT_ZOOM_FEEL
+
+
+def ease_zoom(shown, target, rate=ZOOM_EASE):
+    """The zoom one frame later when gliding from `shown` to `target`: equal steps on a log scale, so zooming in and
+    out feel the same, and the last bit snaps to the target instead of crawling."""
+    if shown <= 0 or target <= 0 or abs(target / shown - 1) < 0.004:
+        return target
+    return shown * (target / shown) ** rate
 
 
 # Setting "zoom_style": what the boxes do while the wheel turns.

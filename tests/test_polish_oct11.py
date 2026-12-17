@@ -26,8 +26,8 @@ def button_texts(frame):
 
 
 def main():
-    check("zoom range is 0.2 .. 4.0", cv.ZOOM_MIN == 0.2 and cv.ZOOM_MAX == 4.0)
-    check("grid stays readable at the new extremes", all(cv.grid_step(z) * z >= cv.MIN_GRID_PX for z in (0.2, 0.3, 3, 4)))
+    check("zoom range is 0.3 .. 4.0", cv.ZOOM_MIN == 0.3 and cv.ZOOM_MAX == 4.0)
+    check("grid stays readable at the new extremes", all(cv.grid_step(z) * z >= cv.MIN_GRID_PX for z in (0.3, 0.4, 3, 4)))
 
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
     app.save_app_settings = lambda: None
@@ -56,7 +56,7 @@ def main():
     check("back on nodes: hidden again", c.itemcget(wid, "state") == "hidden")
 
     # ---- extreme zoom still draws
-    for z in (0.2, 4.0):
+    for z in (0.3, 4.0):
         app.set_zoom(z)
         app.update()
         app.update()

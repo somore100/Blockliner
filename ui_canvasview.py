@@ -7,7 +7,10 @@ import time
 import tkinter as tk
 import tkinter.font as tkfont
 from canvas_view import (
+    ZOOM_FRAME_MS,
     ZOOM_SETTLE_MS,
+    ease_zoom,
+    zoom_feel,
     use_zoom_preview,
     anchor_view_origin,
     box_look,
@@ -196,6 +199,8 @@ class CanvasViewMixin:
         self._zoom_anchor = (mx, my, sx, sy)
         self.canvas_zoom = z1
         self._cancel_zoom_job()
+        if zoom_feel(getattr(self, "settings", {})) == "smooth":
+            return self._glide_zoom(mx, my, sx, sy)
         if self._zprev is not None or use_zoom_preview(getattr(self, "settings", {}), len(self._preview_sources())):
             # Many boxes: turning the wheel only moves cheap stand-in rectangles; the real boxes (text, buttons)
             # are resized once, when the wheel has been still for a moment. Resizing them on every notch cost
@@ -205,7 +210,33 @@ class CanvasViewMixin:
         else:
             self._zoom_job = self.after_idle(self.apply_zoom)  # few boxes: resize them live, as before
 
+    def _glide_zoom(self, mx, my, sx, sy):
+        """Smooth zoom: show the canvas at an eased zoom each frame (stand-ins only), then put the real boxes back."""
+        self._glide_anchor = (mx, my, sx, sy)
+        if getattr(self, "_glide_job", None) is None:
+            self._glide_view = self.shown_canvas_zoom()
+            self._glide_job = self.after(0, self._glide_frame)
+
+    def _glide_frame(self):
+        self._glide_job = None
+        if not self.canvas_layer_active():
+            return
+        target = self.canvas_zoom
+        self._glide_view = view = ease_zoom(self._glide_view, target)
+        self.zoom_preview_update(*self._glide_anchor, view)
+        if view != target:
+            self._glide_job = self.after(ZOOM_FRAME_MS, self._glide_frame)
+        else:
+            self._zoom_job = self.after(ZOOM_SETTLE_MS, self.apply_zoom)  # still: now the real boxes
+
     def _cancel_zoom_job(self):
+        job = getattr(self, "_glide_job", None)
+        if job is not None:
+            try:
+                self.after_cancel(job)
+            except tk.TclError:
+                pass
+            self._glide_job = None
         if self._zoom_job is not None:
             try:
                 self.after_cancel(self._zoom_job)

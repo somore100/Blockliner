@@ -42,6 +42,7 @@ def header_of(box):
 
 def main():
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
+    app.settings["zoom_feel"] = "classic"  # about the classic wheel
     app.save_app_settings = lambda: None
     app.maybe_notify = lambda *a, **k: None
     app.geometry("1400x800")

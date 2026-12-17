@@ -40,6 +40,7 @@ def texts(w):
 
 def build():
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
+    app.settings["zoom_feel"] = "classic"  # these tests are about the classic wheel (test_zoom_glide.py is the smooth one)
     app.save_app_settings = lambda: None
     app.maybe_notify = lambda *a, **k: None
     app.geometry("1400x800")
@@ -232,9 +233,15 @@ def main():
 
     # ---- zooming inside the compact look resizes in place too
     b = app._fileview_boxes["verify"][1]
+    app.set_zoom(0.4)
+    app.update()
+    app.update()
+    b = app._fileview_boxes["verify"][1]
     app.zoom_step(1, 300, 200)
     app.update()
     check("compact boxes also resize in place", app._fileview_boxes["verify"][1] is b)
+    app.update()
+    app.update()
     check("compact box keeps ~215 model units", 190 <= size(app, "verify")[0] <= 260)
 
     # ---- full refresh destroys the old boxes too (they used to pile up)

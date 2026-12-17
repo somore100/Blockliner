@@ -14,6 +14,7 @@ from tkinter import filedialog as system_dialogs
 from tkinter import messagebox, ttk
 
 import file_browser as F
+import file_preview
 from ui_common import BLOCKLINER_SAVES_PATH, DARK_ACCENT, DARK_BG, DARK_BORDER, DARK_FG, DARK_PANEL, safe_grab_set
 
 CHOICES = (("auto", "Automatic (Blockliner's on Linux)"), ("blockliner", "Blockliner's, with search"), ("system", "The system's"))
@@ -150,6 +151,7 @@ class FilePicker:
         side.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 8))
         for name, place in _places(self.folder):
             tk.Button(side, text=name, anchor="w", command=lambda p=place: self.go(p), **flat).pack(fill=tk.X, pady=1)
+        self.build_preview(middle)
         bar = ttk.Scrollbar(middle, orient=tk.VERTICAL)
         bar.pack(side=tk.RIGHT, fill=tk.Y)
         tree = self.tree = ttk.Treeview(
@@ -158,7 +160,7 @@ class FilePicker:
         tree.heading("#0", text="Name", anchor="w")
         tree.heading("size", text="Size", anchor="e")
         tree.heading("when", text="Changed", anchor="w")
-        tree.column("#0", width=420, stretch=True)
+        tree.column("#0", width=200, minwidth=140, stretch=True)
         tree.column("size", width=90, anchor="e", stretch=False)
         tree.column("when", width=130, stretch=False)
         tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -175,6 +177,77 @@ class FilePicker:
         self.search_var.trace_add("write", lambda *_a: self.refresh())
         self.refresh()
         self.search_entry.focus_set()
+
+    # ---- the preview on the right --------------------------------------------------
+    PREVIEW_WIDTH = 270
+    MAX_IMAGE_BYTES = 6_000_000
+
+    def build_preview(self, parent):
+        pane = tk.Frame(parent, bg=DARK_PANEL, width=self.PREVIEW_WIDTH)
+        pane.pack(side=tk.RIGHT, fill=tk.Y, padx=(8, 0))
+        pane.pack_propagate(False)
+        self.preview_title = tk.Label(pane, text="", bg=DARK_PANEL, fg=DARK_FG, font=("Segoe UI", 10, "bold"), anchor="w", justify="left")
+        self.preview_title.pack(fill=tk.X, padx=8, pady=(6, 0))
+        self.preview_note = tk.Label(
+            pane, text="", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8), anchor="w", wraplength=self.PREVIEW_WIDTH - 16
+        )
+        self.preview_note.pack(fill=tk.X, padx=8, pady=(0, 4))
+        self.preview_text = tk.Text(
+            pane,
+            bg=DARK_BG,
+            fg="#b8b8b8",
+            relief=tk.FLAT,
+            wrap=tk.NONE,
+            font=("Consolas", 8),
+            state=tk.DISABLED,
+            takefocus=0,
+            cursor="arrow",
+        )
+        self.preview_text.pack(fill=tk.BOTH, expand=True, padx=6, pady=(0, 6))
+        self.preview_image = tk.Label(pane, bg=DARK_PANEL)
+        self.preview_photo = None
+        self.preview_job = None
+
+    def show_preview(self, path=None):
+        """Fill the pane for `path` (nothing selected: it is emptied)."""
+        self.preview_job = None
+        info = file_preview.preview(path) if path else None
+        text, image = self.preview_text, self.preview_image
+        self.preview_photo = None
+        image.pack_forget()
+        text.configure(state=tk.NORMAL)
+        text.delete("1.0", tk.END)
+        if info is None:
+            self.preview_title.config(text="")
+            self.preview_note.config(text="Select a file to see what is in it.")
+        else:
+            self.preview_title.config(text=info["title"])
+            self.preview_note.config(text=info["note"])
+            text.insert("1.0", "\n".join(info["lines"]))
+            if info["kind"] == "image":
+                self.show_image(path)
+        text.configure(state=tk.DISABLED)
+
+    def show_image(self, path):
+        try:
+            if os.path.getsize(path) > self.MAX_IMAGE_BYTES:
+                self.preview_note.config(text=self.preview_note.cget("text") + " (too big to preview)")
+                return
+            photo = tk.PhotoImage(file=path)
+            shrink = max(1, -(-photo.width() // (self.PREVIEW_WIDTH - 20)), -(-photo.height() // 300))
+            self.preview_photo = photo.subsample(shrink) if shrink > 1 else photo
+            self.preview_image.config(image=self.preview_photo)
+            self.preview_image.pack(before=self.preview_text, pady=4)
+            self.preview_note.config(text=f"{photo.width()} x {photo.height()}, {self.preview_note.cget('text')}")
+        except (tk.TclError, OSError):
+            self.preview_note.config(text="cannot show this picture")
+
+    def schedule_preview(self):
+        """A short wait, so holding the arrow key down the list doesn't read every file it passes."""
+        if self.preview_job is not None:
+            self.win.after_cancel(self.preview_job)
+        e = self.selected()
+        self.preview_job = self.win.after(120, lambda p=(e["path"] if e else None): self.show_preview(p))
 
     # ---- moving about -----------------------------------------------------------
     def go(self, folder):
@@ -227,6 +300,7 @@ class FilePicker:
             self.job = None
 
     def refresh(self):
+        self.show_preview(None)
         self.stop_search()
         self.path_var.set(self.folder)
         self.tree.delete(*self.tree.get_children())
@@ -261,6 +335,7 @@ class FilePicker:
         return self.rows.get(picked[0]) if picked else None
 
     def on_select(self):
+        self.schedule_preview()
         e = self.selected()
         if e and not e["is_dir"] and self.mode == "save":
             self.name_var.set(os.path.basename(e["path"]))

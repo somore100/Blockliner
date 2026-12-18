@@ -1,4 +1,5 @@
 ## Next
+- Zooming while dragging: the real boxes now come back only after you let go, so nothing is rebuilt under a drag.
 - Fixed: the view could still jump when it was moved while a zoom was finishing (the moment the flat shapes turn back into boxes). Whatever moved it now keeps it there.
 - **UI designer:** the window title sits in a title bar above the paper, no longer as faint text inside the window.
 - Fixed: zooming with the wheel while dragging the Nodes canvas could throw the view thousands of pixels away (and the Nodes layer then opened there too). The zoom no longer takes over the drag's reference point.

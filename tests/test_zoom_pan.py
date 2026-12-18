@@ -79,6 +79,18 @@ def main():
             settle(app, 0.8)
             shift = c.canvasx(0) / app.canvas_zoom - before
             check(f"{feel}: that movement survives the settle ({shift:.0f} units)", app._zprev is None and shift > 180)
+
+            # holding the drag keeps the flat shapes; the real boxes come back after the release
+            app.set_zoom(1.0)
+            settle(app, 0.4)
+            c.event_generate("<ButtonPress-1>", x=px, y=py, rootx=rx + px, rooty=ry + py)
+            app.update()
+            app.zoom_step(-1, 500, 300)
+            settle(app, 0.8)
+            check(f"{feel}: no swap while the button is held", app._pan_active and app._zprev is not None)
+            c.event_generate("<ButtonRelease-1>", x=px, y=py, rootx=rx + px, rooty=ry + py)
+            settle(app, 0.6)
+            check(f"{feel}: swapped after the release", app._zprev is None and abs(app._rendered_zoom - app.canvas_zoom) < 1e-6)
             app.settings["zoom_style"] = "auto"
     finally:
         app.destroy()

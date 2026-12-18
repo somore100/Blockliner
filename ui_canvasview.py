@@ -208,7 +208,7 @@ class CanvasViewMixin:
             # ~40 ms a notch at 150 nodes and made them breathe (fonts round off differently from positions).
             self.zoom_preview_update(mx, my, sx, sy, z1)
             self._note_zoom_origin()
-            self._zoom_job = self.after(ZOOM_SETTLE_MS, self.apply_zoom)
+            self._zoom_job = self.after(ZOOM_SETTLE_MS, self._settle_zoom)
         else:
             self._zoom_job = self.after_idle(self.apply_zoom)  # few boxes: resize them live, as before
 
@@ -231,7 +231,15 @@ class CanvasViewMixin:
         if view != target:
             self._glide_job = self.after(ZOOM_FRAME_MS, self._glide_frame)
         else:
-            self._zoom_job = self.after(ZOOM_SETTLE_MS, self.apply_zoom)  # still: now the real boxes
+            self._zoom_job = self.after(ZOOM_SETTLE_MS, self._settle_zoom)  # still: now the real boxes
+
+    def _settle_zoom(self):
+        """Swap the flat shapes back for the real boxes, but not under a drag of the view: rebuilding them in the middle
+        of one is where the view could still twitch. The shapes move with the drag, and the swap waits for the release."""
+        if getattr(self, "_pan_active", False):
+            self._zoom_job = self.after(ZOOM_SETTLE_MS, self._settle_zoom)
+            return
+        self.apply_zoom()
 
     def _cancel_zoom_job(self):
         job = getattr(self, "_glide_job", None)

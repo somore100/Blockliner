@@ -7,6 +7,7 @@ this file keeps window construction (__init__, create_widgets, theme) and start_
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog, colorchooser  # noqa: F401 (re-exported: tests patch ui.messagebox etc.)
 import os
+import sys
 import time
 from panels import PanelManager
 import block_zoom
@@ -771,9 +772,11 @@ class BlocklinerUI(
         style.map("TCombobox", fieldbackground=[('readonly', DARK_BG)], selectbackground=[('readonly', DARK_BG)])
 
 
-def start_ui(blocks=None, initial_lang="python", languages_path="languages"):
+def start_ui(blocks=None, initial_lang="python", languages_path="languages", open_paths=()):
     """Start the Blockliner UI"""
     app = BlocklinerUI(initial_lang=initial_lang, languages_path=languages_path)
     app.goto_layer("files")  # open on the Files layer; tests build BlocklinerUI directly and keep the Blocks start
-    app.after(700, app.startup_sequence)  # offered once, to someone who hasn't seen it
+    if sys.platform == "darwin":  # macOS hands "Open With" files over as an event, not as arguments
+        app.createcommand("::tk::mac::OpenDocument", lambda *paths: [app.open_path(str(p)) for p in paths])
+    app.after(700, lambda: app.startup_sequence(open_paths))  # offered once, to someone who hasn't seen it
     app.mainloop()

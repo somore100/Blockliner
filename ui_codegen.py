@@ -17,6 +17,7 @@ import code_autoclose
 import export_helpers
 import safe_write
 from ui_common import (
+    FOLLOW_EXTENSIONS,
     BLOCKLINER_SAVES_PATH,
     LANGUAGE_EXTENSIONS,
     DARK_ACCENT,
@@ -859,12 +860,37 @@ class CodegenMixin:
             messagebox.showerror("Save Error", f"Failed to save: {e}")
             return False
 
-    def load_project(self):
+    def open_path(self, path):
+        """Open a file or folder handed to Blockliner from outside ("Open with"). A project is loaded; a source file is
+        linked, so what you change is written back to that file (it asks first); a folder is linked."""
+        path = os.path.abspath(path)
+        if os.path.isdir(path):
+            return self.follow_folder(path)
+        if not os.path.isfile(path):
+            messagebox.showerror("Can't Open", f"There is no such file:\n{path}")
+            return None
+        if path.lower().endswith((".json", ".blockliner")) and self._looks_like_project(path):
+            return self.load_project(path)
+        if os.path.splitext(path)[1].lower() in FOLLOW_EXTENSIONS:
+            return self.follow_file(path)
+        messagebox.showinfo("Can't Open", f"Blockliner doesn't open this kind of file:\n{os.path.basename(path)}")
+        return None
+
+    @staticmethod
+    def _looks_like_project(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return False
+        return isinstance(data, dict) and any(key in data for key in ("files", "nodes", "blocks"))
+
+    def load_project(self, path=None):
         """Load a project JSON. A blank, untouched tab is reused; any
         other tab is left alone and the project opens in a NEW tab.
         Either way it lands on the Files layer."""
         initial_dir = BLOCKLINER_SAVES_PATH if os.path.isdir(BLOCKLINER_SAVES_PATH) else "."
-        filename = filedialog.askopenfilename(
+        filename = path or filedialog.askopenfilename(
             filetypes=[("Blockliner Project", "*.json"), ("All Files", "*.*")], title="Load Blockliner Project", initialdir=initial_dir
         )
         if filename:

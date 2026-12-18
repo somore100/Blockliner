@@ -253,6 +253,14 @@ def package_mac_app(app_path: Path):
         info["CFBundleShortVersionString"] = APP_VERSION
         info["CFBundleVersion"] = APP_VERSION
         info["NSHumanReadableCopyright"] = "Copyright (c) 2026-2027 somore100"
+        info["CFBundleDocumentTypes"] = [
+            {
+                "CFBundleTypeName": "Source code or Blockliner project",
+                "CFBundleTypeRole": "Editor",
+                "LSHandlerRank": "Alternate",
+                "LSItemContentTypes": ["public.source-code", "public.json"],
+            }
+        ]
         with open(plist_path, "wb") as f:
             plistlib.dump(info, f)
         print(f"✓ App version set to {APP_VERSION}")
@@ -271,6 +279,21 @@ def package_mac_app(app_path: Path):
     subprocess.check_call(["ditto", "-c", "-k", "--keepParent", str(app_path), str(zip_path)])
     print(f"✓ Zipped {zip_path}  ({zip_path.stat().st_size / (1024 * 1024):.1f} MB)")
     return zip_path
+
+
+# what "Open with" offers Blockliner for (it never makes itself the default)
+MIME_TYPES = (
+    "text/x-python", "text/x-python3", "text/x-csrc", "text/x-chdr", "text/x-c++src", "text/x-c++hdr", "text/x-csharp",
+    "text/javascript", "application/javascript", "text/x-java", "text/rust", "text/x-go", "text/html", "application/json",
+)  # fmt: skip
+
+
+def desktop_entry(command):
+    """The .desktop file of the packages: `%F` hands over the chosen files, MimeType lists what "Open with" shows it for."""
+    return (
+        f"[Desktop Entry]\nType=Application\nName={APP_NAME}\nExec={command} %F\n"
+        f"Icon={APP_NAME.lower()}\nCategories=Development;\nTerminal=false\nMimeType={';'.join(MIME_TYPES)};\n"
+    )
 
 
 def has_libfuse2():
@@ -339,15 +362,7 @@ def build_appimage(binary_path: Path):
         icon_dest = None
 
     # 3. .desktop file (required by appimagetool).
-    desktop_content = f"""[Desktop Entry]
-Type=Application
-Name={APP_NAME}
-Exec={APP_NAME}
-Icon={APP_NAME.lower()}
-Categories=Development;
-Terminal=false
-"""
-    (appdir / f"{APP_NAME}.desktop").write_text(desktop_content)
+    (appdir / f"{APP_NAME}.desktop").write_text(desktop_entry(APP_NAME))
 
     # 4. AppRun - the entrypoint appimagetool executes.
     apprun_content = f"""#!/bin/sh
@@ -410,10 +425,7 @@ def build_linux_packages(binary_path: Path):
     exe = root / "usr" / "bin" / APP_NAME.lower()
     shutil.copy2(binary_path, exe)
     exe.chmod(0o755)
-    (root / "usr" / "share" / "applications" / f"{APP_NAME.lower()}.desktop").write_text(
-        f"[Desktop Entry]\nType=Application\nName={APP_NAME}\nExec={APP_NAME.lower()}\n"
-        f"Icon={APP_NAME.lower()}\nCategories=Development;\nTerminal=false\n"
-    )
+    (root / "usr" / "share" / "applications" / f"{APP_NAME.lower()}.desktop").write_text(desktop_entry(APP_NAME.lower()))
     logo = find_logo()
     if logo and logo.suffix.lower() == ".png":
         icons = root / "usr" / "share" / "icons" / "hicolor" / "256x256" / "apps"

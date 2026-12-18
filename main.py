@@ -97,6 +97,11 @@ def _tell_user(text):
         pass
 
 
+def paths_to_open(args):
+    """The files (or folders) Blockliner was started with: "Open with", a file dropped on the program, or typed after it."""
+    return [os.path.abspath(a) for a in args if not a.startswith("-") and os.path.exists(a)]
+
+
 def main():
     print("Starting Blockliner...")
     print(f"Languages folder: {LANGUAGES_PATH}")
@@ -117,7 +122,7 @@ def main():
 
     if MIGRATION and MIGRATION[0]:
         _tell_user(MIGRATION[1])
-    start_ui(blocks, languages_path=LANGUAGES_PATH)
+    start_ui(blocks, languages_path=LANGUAGES_PATH, open_paths=paths_to_open(sys.argv[1:]))
 
 
 def self_check_and_exit():

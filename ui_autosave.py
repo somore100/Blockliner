@@ -89,10 +89,15 @@ class AutosaveMixin:
         autosave.clear_all(self.recovery_folder())
 
     # ---- bringing them back --------------------------------------------------------------
-    def startup_sequence(self):
-        """After the window is up: offer lost work first, then the tour (never both at once)."""
+    def startup_sequence(self, open_paths=()):
+        """After the window is up: offer lost work first, then open what Blockliner was started with (or offer the
+        last linked folder again), then the tour (never two at once)."""
         try:
-            if not self.offer_recovery():
+            recovered = self.offer_recovery()
+            if open_paths:
+                for path in open_paths:
+                    self.open_path(path)
+            elif not recovered:
                 self.offer_follow_again()
         finally:
             self.maybe_start_tour()

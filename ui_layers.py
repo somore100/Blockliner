@@ -636,11 +636,15 @@ class LayersMixin:
         self.open_node(new_category["id"])
 
     def toggle_palette(self):
-        """Collapse / expand the left block palette (edge-strip click)."""
+        """Collapse / expand the left panel (edge-strip click): the block palette, or the node panel on the Nodes canvas."""
+        if self.nodes_canvas_showing():
+            self.toggle_node_panel()
+            self._sync_palette_for_layer()
+            return
         self.panels.toggle("palette")
 
     def _on_panel_visibility_changed(self, panel_id, visible):
-        if panel_id == "palette":
+        if panel_id in ("palette", "nodes"):
             self.palette_strip_glyph.config(text="\u25c2" if visible else "\u25b8")
         elif panel_id == "code":
             self.code_strip_glyph.config(text="\u25b8" if visible else "\u25c2")
@@ -806,8 +810,8 @@ class LayersMixin:
 
     def _sync_palette_for_layer(self):
         """The block palette is useless on the Nodes layer (view_mode ==
-        "file"): hide it and its edge strip there, and put both back the
-        way they were when you leave."""
+        "file"): hide it there and put it back the way it was when you leave. The Nodes canvas has its own panel
+        (ready-made nodes) behind the same edge strip."""
         on_nodes = (self.view_mode in ("file", "files")) or self.current_editor() is not None
         hidden = getattr(self, "_palette_hidden_by_layer", False)
         if on_nodes and not hidden:
@@ -819,6 +823,13 @@ class LayersMixin:
             self.palette_strip.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 3), before=self.panels.paned)
             self.panels.set_visible("palette", getattr(self, "_palette_was_visible", True))
             self._palette_hidden_by_layer = False
+        self.sync_node_panel()
+        if self.nodes_canvas_showing() and not self.palette_strip.winfo_manager():
+            self.palette_strip.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 3), before=self.panels.paned)
+        elif on_nodes and not self.nodes_canvas_showing() and self.palette_strip.winfo_manager():
+            self.palette_strip.pack_forget()
+        if on_nodes:
+            self.palette_strip_glyph.config(text="\u25c2" if self.panels.is_visible("nodes") else "\u25b8")
 
     def editor_context(self):
         """What is open, for the editor registry."""

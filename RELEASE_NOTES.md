@@ -1,4 +1,5 @@
 ## Next
+- **Node panel on the Nodes layer:** ready-made nodes on the left (empty function, class, category, raw code, UI windows, prebuilt templates and your own). Click to add one in the middle of the view, or drag it where you want it. It has a search box, closes with the edge strip (remembered), and a node saved with *Save as node template* shows up at once.
 - Zooming while dragging: the real boxes now come back only after you let go, so nothing is rebuilt under a drag.
 - Fixed: the view could still jump when it was moved while a zoom was finishing (the moment the flat shapes turn back into boxes). Whatever moved it now keeps it there.
 - **UI designer:** the window title sits in a title bar above the paper, no longer as faint text inside the window.

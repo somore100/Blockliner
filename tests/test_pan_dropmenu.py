@@ -34,7 +34,10 @@ def ev(widget, x, y):
 # --- palette hidden on Nodes layer, restored after
 app.goto_layer("nodes")
 app.update()
-check("Nodes layer: palette + strip hidden", not app.panels.is_visible("palette") and not app.palette_strip.winfo_ismapped())
+check(
+    "Nodes layer: palette hidden, the node panel and its strip instead",
+    not app.panels.is_visible("palette") and app.panels.is_visible("nodes") and app.palette_strip.winfo_ismapped(),
+)
 app.goto_layer("blocks")
 app.update()
 check("Blocks layer: palette back", app.panels.is_visible("palette") and app.palette_strip.winfo_ismapped())

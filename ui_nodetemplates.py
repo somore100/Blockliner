@@ -277,6 +277,7 @@ class NodeTemplatesMixin:
                 messagebox.showerror("Save Error", f"Could not save the template: {ex}")
                 return
             dialog.destroy()
+            self.sync_node_panel()  # the new one shows in the list at once
             self.maybe_notify("Saved", f"Node template saved to:\n{path}")
 
         btns = tk.Frame(dialog, bg=DARK_PANEL)

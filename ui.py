@@ -55,6 +55,7 @@ from ui_groups import GroupsMixin
 from ui_openproject import OpenProjectMixin
 from ui_follow import FollowMixin
 from ui_selfcheck import SelfCheckMixin
+from ui_nodepanel import WIDTH as NODE_PANEL_WIDTH, NodePanelMixin
 from ui_presence import PresenceMixin
 from ui_multiopen import MultiOpenMixin
 from ui_uinode import UINodeMixin
@@ -129,6 +130,7 @@ class BlocklinerUI(
     OpenProjectMixin,
     FollowMixin,
     SelfCheckMixin,
+    NodePanelMixin,
     PresenceMixin,
     UINodeMixin,
     NodeWidgetsMixin,
@@ -543,6 +545,12 @@ class BlocklinerUI(
 
         # Left panel: Block Palette
         left_panel = self.panels.create_panel(PanelSpec("palette", "Blocks", dock="left", width=280, min_width=180), bg=DARK_PANEL)
+
+        # The Nodes layer's own left panel (ready-made nodes); shown there instead of the palette.
+        nodes_panel = self.panels.create_panel(
+            PanelSpec("nodes", "Nodes", dock="left", width=NODE_PANEL_WIDTH, min_width=160), bg=DARK_PANEL, visible=False
+        )
+        self.build_node_panel(nodes_panel)
 
         palette_header = tk.Frame(left_panel, bg=DARK_PANEL, height=50)
         palette_header.pack(fill=tk.X)

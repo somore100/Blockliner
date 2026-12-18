@@ -194,7 +194,7 @@ def integration_tests():
     app.update()
 
     pm = app.panels
-    check("app registers the three areas", pm.ids() == ["palette", "workspace", "code"])
+    check("app registers its areas", pm.ids() == ["palette", "nodes", "workspace", "code"])
     check("app.right_panel is the manager's code frame", app.right_panel is pm.frame("code"))
 
     # Old layout geometry: palette 280, code 400, 6px gaps, workspace fills.

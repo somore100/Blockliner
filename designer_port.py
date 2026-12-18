@@ -112,7 +112,9 @@ class CodeBuilderUIPort(UIDocumentPort):
         self._cb.show_behaviour()
 
     def detach(self):
-        ui_node.detach(self._cb.active_node())
+        node = self._cb.active_node()
+        ui_node.detach(node)
+        self._cb.split_into_blocks(node)
 
     def python_command(self):
         import sys

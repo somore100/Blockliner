@@ -144,6 +144,15 @@ class DesignerMixin:
         self.block_count_label.config(text=f"{len(rows)} event{'s' if len(rows) != 1 else ''}")
 
     # ---- back from code-only ------------------------------------------------
+    def split_ui_node_into_blocks(self):
+        """For a code-only window still held as one big code block (made before this, or typed in)."""
+        node, _pack = self.cb.context()
+        if ui_node.is_ui_node(node) and self.cb.split_into_blocks(node):
+            self.cb.mark_dirty()
+            self.refresh_workspace()
+        else:
+            messagebox.showinfo("Split into blocks", "This code can't be turned into blocks without changing it, so it stays as it is.")
+
     def reattach_ui_node(self):
         """Hand a code-only UI node back to the designer. If the code still has
         the shape the designer writes, it is read back (edits included); if not,
@@ -154,7 +163,10 @@ class DesignerMixin:
         resolve = self.cb.handler_resolver()
         names = {(ui_node.function_name(n) if ui_node.is_ui_node(n) else n["name"]): n["id"] for n in self.cb.function_nodes(exclude=node)}
         text = self.cb.raw_code_text(node)
-        tree, problems = (None, ["the node has blocks other than one code block"])
+        if text is None and pack is not None:  # real blocks: written out, with the designer's blank lines put back
+            reference, _problems = ui_node.generate_text(node, pack, resolve)
+            text = ui_node.with_blank_lines(self.cb.node_code_text(node), reference)
+        tree, problems = (None, ["the node has no code"])
         if text is not None and pack is not None:
             tree, problems = ui_parse.read_back(node, pack, text, resolve, names.get, previous=ui_node.load_tree(node, pack))
         if tree is not None:

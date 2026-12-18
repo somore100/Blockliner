@@ -1,4 +1,5 @@
 ## Next
+- **A designer window's code as blocks:** *</> Code...* now gives real, editable blocks (imports, the function with each line as its own block) instead of one big Custom Code block. They write exactly the same code. *Back to designer* reads them back, your edits included. A window already held as one code block has a **Split into blocks** button.
 - **Node panel on the Nodes layer:** ready-made nodes on the left (empty function, class, category, raw code, UI windows, prebuilt templates and your own). Click to add one in the middle of the view, or drag it where you want it. It has a search box, closes with the edge strip (remembered), and a node saved with *Save as node template* shows up at once.
 - Zooming while dragging: the real boxes now come back only after you let go, so nothing is rebuilt under a drag.
 - Fixed: the view could still jump when it was moved while a zoom was finishing (the moment the flat shapes turn back into boxes). Whatever moved it now keeps it there.

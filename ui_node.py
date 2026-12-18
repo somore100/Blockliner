@@ -15,6 +15,7 @@ whenever it changes; once detached they are the user's to edit and the tree is
 kept but no longer drives anything. See docs/ui-builder-design.md.
 """
 
+import difflib
 import re
 
 import ui_gen
@@ -297,6 +298,29 @@ def matches_code(node, pack, code, resolve_handler=None):
     generates - i.e. nobody hand-edited it. Whitespace at the ends is ignored."""
     text, _problems = generate_text(node, pack, resolve_handler)
     return text is not None and text.strip() == (code or "").strip()
+
+
+def with_blank_lines(code, reference):
+    """`code` (blank lines lost, as blocks write it) laid out like `reference`: the designer only reads its own layout
+    back. Lines that differ are taken from `code`; blank lines come from `reference`."""
+    wanted = [ln.rstrip() for ln in (code or "").splitlines() if ln.strip()]
+    layout = [ln.rstrip() for ln in (reference or "").splitlines()]
+    at = [i for i, ln in enumerate(layout) if ln]  # where the reference's non-blank lines sit
+    matcher = difflib.SequenceMatcher(None, [layout[i] for i in at], wanted, autojunk=False)
+    out, done = [], 0
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for k in range(i2 - i1):
+                pos = at[i1 + k]
+                out += [""] * sum(1 for i in range(done, pos) if not layout[i])
+                out.append(wanted[j1 + k])
+                done = pos + 1
+        else:
+            if i1 < i2:  # replaced or removed: the blank lines before the first one stay
+                out += [""] * sum(1 for i in range(done, at[i1]) if not layout[i])
+                done = at[i2 - 1] + 1
+            out += wanted[j1:j2]
+    return "\n".join(out)
 
 
 def detach(node):

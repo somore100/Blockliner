@@ -95,6 +95,27 @@ class CodeBuilderFacade:
             return None
         return "\n".join(str(p.get(param, "")) for _b, p in node["blocks"])
 
+    def node_code_text(self, node):
+        """All of the node's code as one text, whatever blocks it is made of."""
+        return self.raw_code_text(node) or self._app.generate_code_for_node(node, self.language()).rstrip("\n")
+
+    def split_into_blocks(self, node):
+        """Turn a node that is only raw code into real, editable blocks. Done only when the blocks write exactly the
+        same code (blank lines aside), so nothing can change by looking at it differently. True when it was done."""
+        text = self.raw_code_text(node)
+        if not text or self.language() != self._app.current_language:
+            return False
+        blocks, _matched, _raw = self._app.import_code_to_blocks(text)
+
+        def lines(code):
+            return [line.rstrip() for line in code.splitlines() if line.strip()]
+
+        written = self._app.generate_code_for_node(dict(node, blocks=blocks, ui=None), self.language())
+        if not blocks or lines(written) != lines(text):
+            return False
+        node["blocks"][:] = blocks  # in place: the app keeps this same list as project_blocks
+        return True
+
     def regenerate(self):
         """Rewrite the generated code of attached UI nodes and show it."""
         self._app.regenerate_ui_nodes()

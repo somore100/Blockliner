@@ -301,6 +301,18 @@ class LayersMixin:
                     font=("Segoe UI", 9),
                     command=self.reattach_ui_node,
                 ).pack(side=tk.LEFT, padx=(0, 4))
+                raw_id = self.get_raw_code_block_id(tab["language"])
+                if len(active_node.get("blocks") or []) == 1 and active_node["blocks"][0][0] == raw_id:
+                    tk.Button(
+                        self.node_nav_frame,
+                        text="Split into blocks",
+                        bg="#3a3a3a",
+                        fg=DARK_FG,
+                        relief=tk.FLAT,
+                        cursor="hand2",
+                        font=("Segoe UI", 9),
+                        command=self.split_ui_node_into_blocks,
+                    ).pack(side=tk.LEFT, padx=(0, 4))
             if len(nodes) > 1 or (len(nodes) == 1 and nodes[0].get("kind") in ("class", "category")):
                 tk.Button(
                     self.node_nav_frame,

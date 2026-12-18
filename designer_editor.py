@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import threading
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import colorchooser, messagebox, ttk
 
 import block_look
@@ -601,6 +602,20 @@ class UIDesignerEditor:
                 font=self._dz_font("Segoe UI", 9, s),
             )
 
+    def _dz_clip(self, text, font, width):
+        """`text` cut to fit `width` pixels, as a real widget clips what doesn't fit (it must not spill out of its box)."""
+        fonts = self.__dict__.setdefault("_dz_measure", {})
+        if font not in fonts:
+            fonts[font] = tkfont.Font(root=self._dz_canvas, font=font)
+        measure = fonts[font].measure
+        if width <= 0:
+            return ""
+        if measure(text) <= width:
+            return text
+        while text and measure(text) > width:
+            text = text[:-1]
+        return text
+
     def _dz_font(self, family, size, scale, styles=()):
         """A font that grows and shrinks exactly with the paper. Points would be rounded to whole numbers and
         stopped at a minimum, so zoomed out the text stayed big while its box got small. Pixels (a negative
@@ -634,33 +649,37 @@ class UIDesignerEditor:
             canvas.create_rectangle(x0, y0 - 0, x1, y0 + 1, fill="#888888", outline="")
             title = str(node["props"].get("title") or "") if node else ""
             if title:
-                canvas.create_text(x0 + 6, y0 + 4, text=title, anchor="nw", fill="#999999", font=("Segoe UI", 8))
+                canvas.create_text(x0 + 6 * s, y0 + 4 * s, text=title, anchor="nw", fill="#999999", font=self._dz_font("Segoe UI", 8, s))
         elif kind == "label":
             if bg:
                 canvas.create_rectangle(x0, y0, x1, y1, fill=bg, outline="")
-            canvas.create_text(x0, (y0 + y1) / 2, text=text or "Label", anchor="w", fill=fg, font=font)
+            canvas.create_text(x0, (y0 + y1) / 2, text=self._dz_clip(text or "Label", font, x1 - x0), anchor="w", fill=fg, font=font)
         elif kind in ("button", "togglebutton"):
             canvas.create_rectangle(x0, y0, x1, y1, fill=bg or "#e1e1e1", outline="#9a9a9a")
-            canvas.create_text((x0 + x1) / 2, (y0 + y1) / 2, text=text or "Button", fill=fg, font=font)
+            canvas.create_text((x0 + x1) / 2, (y0 + y1) / 2, text=self._dz_clip(text or "Button", font, x1 - x0 - 8), fill=fg, font=font)
         elif kind == "checkbutton":
             if bg:
                 canvas.create_rectangle(x0, y0, x1, y1, fill=bg, outline="")
             canvas.create_rectangle(x0, (y0 + y1) / 2 - 6, x0 + 12, (y0 + y1) / 2 + 6, fill="#ffffff", outline="#777777")
-            canvas.create_text(x0 + 18, (y0 + y1) / 2, text=text or "Check", anchor="w", fill=fg, font=font)
+            canvas.create_text(
+                x0 + 18, (y0 + y1) / 2, text=self._dz_clip(text or "Check", font, x1 - x0 - 18), anchor="w", fill=fg, font=font
+            )
         elif kind in ("frame", "scrollframe"):
             canvas.create_rectangle(x0, y0, x1, y1, fill="", outline="#b5b5b5", dash=(3, 3))
         elif kind == "labelframe":
             canvas.create_rectangle(x0, y0 + 7, x1, y1, fill="", outline="#b5b5b5")
-            canvas.create_text(x0 + 8, y0 + 7, text=" " + (text or "Group") + " ", anchor="w", fill=fg, font=font)
+            canvas.create_text(
+                x0 + 8, y0 + 7, text=" " + self._dz_clip(text or "Group", font, x1 - x0 - 24) + " ", anchor="w", fill=fg, font=font
+            )
         elif kind == "radiobutton":
             cy = (y0 + y1) / 2
             canvas.create_oval(x0, cy - 6, x0 + 12, cy + 6, fill="#ffffff", outline="#777777")
-            canvas.create_text(x0 + 18, cy, text=text or "Option", anchor="w", fill=fg, font=font)
+            canvas.create_text(x0 + 18, cy, text=self._dz_clip(text or "Option", font, x1 - x0 - 18), anchor="w", fill=fg, font=font)
         elif kind in ("switch",):
             cy = (y0 + y1) / 2
             canvas.create_rectangle(x0, cy - 7, x0 + 28, cy + 7, fill="#cccccc", outline="#888888")
             canvas.create_oval(x0 + 1, cy - 6, x0 + 13, cy + 6, fill="#ffffff", outline="#888888")
-            canvas.create_text(x0 + 34, cy, text=text or "Switch", anchor="w", fill=fg, font=font)
+            canvas.create_text(x0 + 34, cy, text=self._dz_clip(text or "Switch", font, x1 - x0 - 34), anchor="w", fill=fg, font=font)
         elif kind == "scale":
             cy = (y0 + y1) / 2
             if (props.get("orient") or "horizontal") == "vertical":

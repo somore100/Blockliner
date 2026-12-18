@@ -346,7 +346,21 @@ class CanvasViewMixin:
         c.configure(confine=False)
         c.scan_mark(0, 0)
         c.scan_dragto(int(round(-dx)), int(round(-dy)), gain=1)
+        if getattr(self, "_pan_active", False):
+            # This used up the canvas's one drag reference point. A drag of the view that is still going on needs it
+            # back at the mouse, or its next move is measured from the corner and throws the view far away.
+            c.scan_mark(*self._pan_last)
         self._expand_scrollregion_to_view()
+
+    def _rebase_zoom_anchor(self):
+        """The view was dragged while a zoom is still settling: the point that must stay under the pointer is now a
+        different model point."""
+        anchor = getattr(self, "_zoom_anchor", None)
+        if anchor is None:
+            return
+        _mx, _my, sx, sy = anchor
+        c, gz = self.workspace_canvas, self.shown_canvas_zoom()
+        self._zoom_anchor = self._glide_anchor = (c.canvasx(sx) / gz, c.canvasy(sy) / gz, sx, sy)
 
     def _expand_scrollregion_to_view(self):
         c = self.workspace_canvas

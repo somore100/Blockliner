@@ -1451,6 +1451,7 @@ class CanvasMixin:
             if self._pan_blocking_items(x, y):
                 return
         c.scan_mark(rx, ry)
+        self._pan_last = (rx, ry)
         self._pan_active = True
         c.configure(cursor="fleur")
 
@@ -1459,7 +1460,9 @@ class CanvasMixin:
             return
         self._pan_moved = True
         c = self.workspace_canvas
-        c.scan_dragto(e.x_root - c.winfo_rootx(), e.y_root - c.winfo_rooty(), gain=1)
+        self._pan_last = (e.x_root - c.winfo_rootx(), e.y_root - c.winfo_rooty())
+        c.scan_dragto(*self._pan_last, gain=1)
+        self._rebase_zoom_anchor()  # a zoom still settling must keep what you just dragged, not pull the view back
         vx0, vy0 = c.canvasx(0), c.canvasy(0)
         vx1, vy1 = c.canvasx(c.winfo_width()), c.canvasy(c.winfo_height())
         try:

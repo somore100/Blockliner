@@ -1,4 +1,6 @@
 ## Next
+- Fixed: zooming with the wheel while dragging the Nodes canvas could throw the view thousands of pixels away (and the Nodes layer then opened there too). The zoom no longer takes over the drag's reference point.
+- **UI designer:** the "My app" title on the paper scales with the zoom like the rest, and a widget's text is cut to its box instead of spilling out of it.
 - **Smooth zoom** on the Files and Nodes canvas (Settings > Canvas > Zoom feel, on by default): the wheel glides to the new zoom instead of jumping a step per notch; *Classic* keeps the old feel. The lowest zoom is now 30% (it was 20%).
 - **File window preview:** the open/save window shows what the selected file holds on its right: the first lines of a code file, the files of a Blockliner project, a picture (png, gif), or a folder's contents.
 - **Import changes:** code from a chat can be pasted as it is (Python): each whole function replaces the node with the same name, or becomes a new node. A **Format** button shows how to write changes, with an example, to copy for an AI. Shortened code ("... rest unchanged") is now refused instead of being put into the program.

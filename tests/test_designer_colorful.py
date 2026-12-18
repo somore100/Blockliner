@@ -77,6 +77,9 @@ def main():
         )
         block_look.configure("colorful")
 
+        clipped = ed._dz_clip("A very long caption that cannot fit", ed._dz_font("Segoe UI", 9, 1.0), 60)
+        check(f"text is cut to its box ({clipped!r})", 0 < len(clipped) < 20)
+        check("short text is left alone", ed._dz_clip("Hi", ed._dz_font("Segoe UI", 9, 1.0), 200) == "Hi")
         small, big = ed._dz_font("Segoe UI", 10, 0.5), ed._dz_font("Segoe UI", 10, 2.0)
         check(f"text follows the zoom ({small[1]}, {big[1]})", small[1] < 0 and big[1] < small[1] and abs(big[1]) >= 3.5 * abs(small[1]))
     finally:

@@ -1462,7 +1462,6 @@ class CanvasMixin:
         c = self.workspace_canvas
         self._pan_last = (e.x_root - c.winfo_rootx(), e.y_root - c.winfo_rooty())
         c.scan_dragto(*self._pan_last, gain=1)
-        self._rebase_zoom_anchor()  # a zoom still settling must keep what you just dragged, not pull the view back
         vx0, vy0 = c.canvasx(0), c.canvasy(0)
         vx1, vy1 = c.canvasx(c.winfo_width()), c.canvasy(c.winfo_height())
         try:

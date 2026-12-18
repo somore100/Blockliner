@@ -65,6 +65,21 @@ def main():
             far = max(abs(x1 - x0), abs(y1 - y0))
             check(f"{feel}: the view stays near where it was ({far:.0f} px)", far < 1500)
             check(f"{feel}: the real boxes are back", app._zprev is None)
+
+            # the view is moved by something else while the stand-ins are still up, just before the real boxes return
+            app.settings["zoom_style"] = "fast"
+            app.set_zoom(1.0)
+            settle(app, 0.4)
+            app.zoom_step(-1, 500, 300)
+            settle(app, 0.1)
+            check(f"{feel}: still settling", app._zoom_anchor is not None)
+            z = app.shown_canvas_zoom()
+            before = c.canvasx(0) / z
+            app._set_view_origin(c.canvasx(0) + 300, c.canvasy(0))
+            settle(app, 0.8)
+            shift = c.canvasx(0) / app.canvas_zoom - before
+            check(f"{feel}: that movement survives the settle ({shift:.0f} units)", app._zprev is None and shift > 180)
+            app.settings["zoom_style"] = "auto"
     finally:
         app.destroy()
     print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")

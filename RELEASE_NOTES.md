@@ -1,4 +1,6 @@
 ## Next
+- Fixed: the view could still jump when it was moved while a zoom was finishing (the moment the flat shapes turn back into boxes). Whatever moved it now keeps it there.
+- **UI designer:** the window title sits in a title bar above the paper, no longer as faint text inside the window.
 - Fixed: zooming with the wheel while dragging the Nodes canvas could throw the view thousands of pixels away (and the Nodes layer then opened there too). The zoom no longer takes over the drag's reference point.
 - **UI designer:** the "My app" title on the paper scales with the zoom like the rest, and a widget's text is cut to its box instead of spilling out of it.
 - **Smooth zoom** on the Files and Nodes canvas (Settings > Canvas > Zoom feel, on by default): the wheel glides to the new zoom instead of jumping a step per notch; *Classic* keeps the old feel. The lowest zoom is now 30% (it was 20%).

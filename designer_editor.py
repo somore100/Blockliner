@@ -549,7 +549,8 @@ class UIDesignerEditor:
         pw, ph = ui_paper.paper_size(tree, self._dz_device(tree))
         view = self._dz().get("view")
         if view is None:
-            s, ox, oy = paper_view.fit((cw, ch), (pw, ph), PAPER_MARGIN)
+            s, ox, oy = paper_view.fit((cw, ch), (pw, ph + self.TITLE_H), PAPER_MARGIN)  # leave room for the title bar
+            oy += self.TITLE_H * s
         else:
             s = paper_view.clamp_scale(view["s"])
             ox, oy = paper_view.clamp_origin((view["ox"], view["oy"]), s, (pw, ph), (cw, ch))
@@ -569,6 +570,7 @@ class UIDesignerEditor:
         self._dz_draw_menu_strip(canvas, tree, ox, oy, s, sel)
         self._dz_place_inline()
 
+    TITLE_H = 20  # the title bar drawn above the window (paper units)
     MENU_Y, MENU_H = 24, 20  # the menu bar's strip on the paper: just under the window's title
 
     def _dz_menu_bar(self, tree):
@@ -648,8 +650,18 @@ class UIDesignerEditor:
             canvas.create_rectangle(x0, y0, x1, y1, fill=PAPER_BG, outline="#888888")
             canvas.create_rectangle(x0, y0 - 0, x1, y0 + 1, fill="#888888", outline="")
             title = str(node["props"].get("title") or "") if node else ""
-            if title:
-                canvas.create_text(x0 + 6 * s, y0 + 4 * s, text=title, anchor="nw", fill="#999999", font=self._dz_font("Segoe UI", 8, s))
+            if title:  # a title bar above the window, as the running program shows it (not part of its content)
+                bar = y0 - self.TITLE_H * s
+                canvas.create_rectangle(x0, bar, x1, y0, fill="#d9d9d9", outline="#888888", tags=("titlebar",))
+                font = self._dz_font("Segoe UI", 8, s)
+                canvas.create_text(
+                    (x0 + x1) / 2,
+                    (bar + y0) / 2,
+                    text=self._dz_clip(title, font, x1 - x0 - 8),
+                    fill="#222222",
+                    font=font,
+                    tags=("titlebar",),
+                )
         elif kind == "label":
             if bg:
                 canvas.create_rectangle(x0, y0, x1, y1, fill=bg, outline="")

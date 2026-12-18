@@ -197,6 +197,7 @@ class CanvasViewMixin:
         gz = self.shown_canvas_zoom()
         mx, my = c.canvasx(sx) / gz, c.canvasy(sy) / gz
         self._zoom_anchor = (mx, my, sx, sy)
+        self._note_zoom_origin()
         self.canvas_zoom = z1
         self._cancel_zoom_job()
         if zoom_feel(getattr(self, "settings", {})) == "smooth":
@@ -206,6 +207,7 @@ class CanvasViewMixin:
             # are resized once, when the wheel has been still for a moment. Resizing them on every notch cost
             # ~40 ms a notch at 150 nodes and made them breathe (fonts round off differently from positions).
             self.zoom_preview_update(mx, my, sx, sy, z1)
+            self._note_zoom_origin()
             self._zoom_job = self.after(ZOOM_SETTLE_MS, self.apply_zoom)
         else:
             self._zoom_job = self.after_idle(self.apply_zoom)  # few boxes: resize them live, as before
@@ -222,8 +224,10 @@ class CanvasViewMixin:
         if not self.canvas_layer_active():
             return
         target = self.canvas_zoom
+        self._follow_view_moves()
         self._glide_view = view = ease_zoom(self._glide_view, target)
         self.zoom_preview_update(*self._glide_anchor, view)
+        self._note_zoom_origin()
         if view != target:
             self._glide_job = self.after(ZOOM_FRAME_MS, self._glide_frame)
         else:
@@ -252,6 +256,7 @@ class CanvasViewMixin:
 
     def apply_zoom(self):
         self._cancel_zoom_job()
+        self._follow_view_moves()
         self.zoom_preview_end()
         anchor, self._zoom_anchor = self._zoom_anchor, None
         if not self.canvas_layer_active():
@@ -352,9 +357,22 @@ class CanvasViewMixin:
             c.scan_mark(*self._pan_last)
         self._expand_scrollregion_to_view()
 
-    def _rebase_zoom_anchor(self):
-        """The view was dragged while a zoom is still settling: the point that must stay under the pointer is now a
-        different model point."""
+    def _note_zoom_origin(self):
+        """Where the zoom last left the view (see _follow_view_moves)."""
+        c = self.workspace_canvas
+        self._zoom_origin = (c.canvasx(0), c.canvasy(0))
+
+    def _follow_view_moves(self):
+        """While a zoom is settling it holds a point under the pointer. If something else moved the view since (a drag,
+        a scroll, the touchpad), that is what the user wants: hold the model point that is there now instead, or
+        finishing the zoom would pull the view back."""
+        anchor = getattr(self, "_zoom_anchor", None)
+        was = getattr(self, "_zoom_origin", None)
+        if anchor is None or was is None:
+            return
+        c = self.workspace_canvas
+        if abs(c.canvasx(0) - was[0]) < 1.5 and abs(c.canvasy(0) - was[1]) < 1.5:
+            return
         anchor = getattr(self, "_zoom_anchor", None)
         if anchor is None:
             return

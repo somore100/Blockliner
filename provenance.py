@@ -75,7 +75,9 @@ def stamped(text, cfg, rel):
         rest = rest[size:]
     elif any(re.match(r"\s*(#|//|<!--|\*)\s*(Copyright\b|SPDX-)", line) for line in lines[:30]):
         return text  # a third party's notice: keep the file as it is
-    return "".join(lines[:at] + header(cfg, rel) + rest)
+    newline = "\r\n" if "\r\n" in text else "\n"  # a Windows checkout has CRLF: that is not a different header
+    ours_now = [line.rstrip("\n") + newline for line in header(cfg, rel)]
+    return "".join(lines[:at] + ours_now + rest)
 
 
 def _stamped_manifest(text, cfg):

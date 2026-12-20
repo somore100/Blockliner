@@ -431,6 +431,10 @@ def build_linux_packages(binary_path: Path):
         icons = root / "usr" / "share" / "icons" / "hicolor" / "256x256" / "apps"
         icons.mkdir(parents=True)
         shutil.copy2(logo, icons / f"{APP_NAME.lower()}.png")
+    # Every PyInstaller program starts with the same prebuilt bootloader, so they all have the same GNU build ID. rpmbuild
+    # would list /usr/lib/.build-id/<that id> as a file of the package, and dnf then refuses to install it next to any
+    # other PyInstaller program. There is no debug information to find through those links, so there are none.
+    extra = {"deb": [], "rpm": ["--rpm-rpmbuild-define", "_build_id_links none"]}
     for kind in ("deb", "rpm"):
         subprocess.run(
             [
@@ -439,6 +443,7 @@ def build_linux_packages(binary_path: Path):
                 "dir",
                 "-t",
                 kind,
+                *extra[kind],
                 "-n",
                 APP_NAME.lower(),
                 "-v",
@@ -448,7 +453,7 @@ def build_linux_packages(binary_path: Path):
                 "--license",
                 "see LICENSE.md",
                 "--url",
-                "https://github.com/",
+                "https://github.com/somore100/Blockliner",
                 "-p",
                 str(DIST_DIR),
                 "-C",

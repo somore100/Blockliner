@@ -9,6 +9,7 @@ read-only or read-and-edit, and can require approval of every change.
 Requests are answered on the Tk thread, like extension requests. See
 docs/design-extensions.md section 14."""
 
+import ui_stacking
 import json
 import os
 import queue
@@ -111,8 +112,7 @@ class ControlMixin:
     def show_control_dialog(self):
         existing = getattr(self, "_control_win", None)
         if existing is not None and existing.winfo_exists():
-            existing.lift()
-            existing.focus_force()
+            ui_stacking.bring_forward(self, existing)
             return existing
         win = tk.Toplevel(self)
         self._control_win = win

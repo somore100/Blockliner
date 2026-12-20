@@ -1,3 +1,8 @@
+## Next
+- Fixed: the .rpm could not be installed on Fedora next to another program built the same way (a "conflicts with file" error about `/usr/lib/.build-id`). The package no longer contains those links.
+- Fixed: a window opened from another one could end up underneath it (About or Self-check from Settings, message boxes). New windows now open on top of the one you are working in.
+- **Import code:** *Add as nodes* puts the code into the current file as nodes, below the ones already there (Undo takes it back). *Nodes in new tab* does what *Open as nodes* did.
+
 ## What's new in 2.9.3
 (2.9.2 was never published, so its changes are in this list too.)
 - **Updating on Linux:** installing a newer .deb or .rpm replaces the old version; no uninstall needed. The entry that `./add_to_open_with.sh` adds for a copy run from source is now called *Blockliner (source)*, so it is not mistaken for the installed one (run the script again to rename it).

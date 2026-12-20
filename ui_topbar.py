@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Top bar menus (hamburger + File/Run/Tools/Help) and the About window."""
 
+import ui_stacking
 import os
 import time
 import tkinter as tk
@@ -123,8 +124,7 @@ class TopBarMixin:
     def show_about(self, tab="About"):
         win = getattr(self, "_about_win", None)
         if win is not None and win.winfo_exists():
-            win.lift()
-            win.focus_force()
+            ui_stacking.bring_forward(self, win)
             self._about_show_tab(tab)
             return win
         win = tk.Toplevel(self)

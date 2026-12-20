@@ -9,6 +9,7 @@ Nothing is collected or sent until the user presses Send. System information is
 only gathered when its box is ticked, and the exact text is shown first.
 """
 
+import ui_stacking
 import dataclasses
 import threading
 import tkinter as tk
@@ -23,8 +24,7 @@ def open_feedback_window(parent, config, colors=None):
     c = {**DEFAULT_COLORS, **(colors or {})}
     existing = getattr(parent, "_feedback_win", None)
     if existing is not None and existing.winfo_exists():
-        existing.lift()
-        existing.focus_force()
+        ui_stacking.bring_forward(parent.winfo_toplevel(), existing)
         return existing
 
     win = tk.Toplevel(parent)

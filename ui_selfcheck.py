@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: PolyForm-Shield-1.0.0
 """Help > Self-check...: the checks of self_check.py in a window, with Copy for a bug report."""
 
+import ui_stacking
 import tkinter as tk
 from tkinter import ttk  # noqa: F401  (kept for the theme's styles)
 
@@ -23,8 +24,7 @@ class SelfCheckMixin:
     def show_self_check(self, start=True):
         win = getattr(self, "_selfcheck_win", None)
         if win is not None and win.winfo_exists():
-            win.lift()
-            win.focus_force()
+            ui_stacking.bring_forward(self, win)
             return win
         win = tk.Toplevel(self)
         self._selfcheck_win = win

@@ -6,6 +6,7 @@ can be installed or updated. The rules are pure (depot.py); this file only shows
 them. Installing copies files and leaves the extension OFF; turning it on in the
 manager still asks about its permissions."""
 
+import ui_stacking
 import os
 import subprocess
 import sys
@@ -62,7 +63,7 @@ class DepotMixin:
     def show_depot(self):
         existing = getattr(self, "_depot_win", None)
         if existing is not None and existing.winfo_exists():
-            existing.lift()
+            ui_stacking.bring_forward(self, existing)
             return existing
         win = tk.Toplevel(self)
         self._depot_win = win

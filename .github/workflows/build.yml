@@ -153,6 +153,14 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: ./dist/Blockliner --self-check
 
+      # The .rpm must own no /usr/lib/.build-id links: they clash with other PyInstaller programs (see build.py).
+      - name: Check the .rpm has no build-ID links
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          files=$(rpm -qlp dist/*.rpm)
+          echo "$files"
+          ! echo "$files" | grep -q build-id
+
       # A clean system with none of the build machine's libraries: install the .deb and see that the app stays open.
       - name: Check the .deb starts on a clean Ubuntu 22.04
         working-directory: ${{ env.APP_DIR }}

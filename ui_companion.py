@@ -7,6 +7,7 @@ It reads the open project (as much as Settings > AI allows), asks the provider c
 never changes the project. In Guide mode code in an answer is folded away until you ask for it. The request runs on a
 background thread, so a slow model never freezes the window. Nothing is sent until you press Send or Next step."""
 
+import ui_stacking
 import queue
 import threading
 import tkinter as tk
@@ -99,8 +100,7 @@ class CompanionMixin:
     def show_companion(self):
         existing = self.__dict__.get("_companion_win")
         if existing is not None and existing.winfo_exists():
-            existing.lift()
-            existing.focus_force()
+            ui_stacking.bring_forward(self, existing)
             return existing
         win = tk.Toplevel(self)
         self._companion_win = win

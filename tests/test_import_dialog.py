@@ -1,7 +1,7 @@
 # Blockliner: tests/test_import_dialog.py - https://github.com/somore100/Blockliner
 # Copyright (c) 2026-2027 somore100 (original author)
 # SPDX-License-Identifier: PolyForm-Shield-1.0.0
-"""The Import Code dialog: its buttons are always reachable (even in a small window) and 'Open as nodes' opens a new tab of nodes. Scripted UI test (run under Xvfb)."""
+"""The Import Code dialog: its buttons are always reachable (even in a small window) and 'Add as nodes' puts nodes into the current file, 'Nodes in new tab' opens them apart. Scripted UI test (run under Xvfb)."""
 
 import os, sys
 
@@ -43,10 +43,28 @@ def main():
         text = [c for c in dlg.winfo_children() if c.winfo_class() == "Text"][0]
         text.insert("1.0", "import os\n\nclass A:\n    def f(self):\n        return 1\n\n    def g(self):\n        return 2\n")
         before = len(app.tabs)
-        next(b for t, b in texts.items() if "nodes" in t).invoke()
+        texts["Nodes in new tab"].invoke()
         check("a new tab opened", len(app.tabs) == before + 1)
         names = [n["name"] for n in app.tabs[-1]["nodes"]]
         check(f"it holds imports and the class ({names})", names == ["imports", "A"])
+
+        tabs = len(app.tabs)
+        for turn, want in ((1, ["imports", "A"]), (2, ["imports", "A", "imports 2", "A"])):
+            dlg = app.open_code_to_blocks_dialog()
+            [c for c in dlg.winfo_children() if c.winfo_class() == "Text"][0].insert("1.0", "import os\n\n\ndef A():\n    return 1\n")
+            if turn == 1:
+                app.new_tab()
+                dlg.lift()
+            next(b for b in buttons(dlg) if b.cget("text") == "Add as nodes").invoke()
+            tab = app.tabs[app.active_tab_index]
+            names = [n["name"] for n in tab["nodes"]]
+            check(f"added into the current file, no new tab ({names})", len(names) == 2 * turn and len(app.tabs) == tabs + 1)
+            ids = [n["id"] for n in tab["nodes"]]
+            check("every node has its own id", len(set(ids)) == len(ids))
+        ys = [n["canvas_y"] for n in tab["nodes"]]
+        check(f"the second batch sits below the first ({ys})", min(ys[2:]) > max(ys[:2]))
+        app.undo_project()
+        check("undo takes the last batch back", len(app.tabs[app.active_tab_index]["nodes"]) == 2)
     finally:
         app.destroy()
     print("ALL OK" if not FAILURES else f"FAILURES: {FAILURES}")

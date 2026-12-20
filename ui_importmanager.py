@@ -6,6 +6,7 @@ file, browse what each offers, apply a preset, and tidy the file's imports.
 The rules are pure (libraries.py); this file only shows them and applies the
 fixes you click. Nothing is changed without a click."""
 
+import ui_stacking
 import os
 import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
@@ -26,8 +27,7 @@ class ImportManagerMixin:
     def show_import_manager(self):
         existing = getattr(self, "_imports_win", None)
         if existing is not None and existing.winfo_exists():
-            existing.lift()
-            existing.focus_force()
+            ui_stacking.bring_forward(self, existing)
             return existing
         tab = self.tabs[self.active_tab_index]
         lang = tab["language"]
@@ -298,7 +298,7 @@ class ImportManagerMixin:
         miss it or never use it. "Add missing everywhere" is the only button that changes anything."""
         existing = getattr(self, "_project_imports_win", None)
         if existing is not None and existing.winfo_exists():
-            existing.lift()
+            ui_stacking.bring_forward(self, existing)
             return existing
         win = tk.Toplevel(self)
         self._project_imports_win = win

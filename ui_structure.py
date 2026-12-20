@@ -4,6 +4,7 @@
 """The "How is a project built?" window: a file holds nodes, a node holds blocks, a block is one line of
 code. Drawn as nested boxes next to the code they make, with a button per level that takes you to its layer."""
 
+import ui_stacking
 import tkinter as tk
 
 import structure_help as SH
@@ -14,8 +15,7 @@ class StructureMixin:
     def show_structure_help(self):
         existing = self.__dict__.get("_structure_win")
         if existing is not None and existing.winfo_exists():
-            existing.lift()
-            existing.focus_force()
+            ui_stacking.bring_forward(self, existing)
             return existing
         win = tk.Toplevel(self)
         self._structure_win = win

@@ -11,6 +11,7 @@ Handlers are looked up by name when a command runs, so replacing a method
 
 import tkinter as tk
 
+import ui_stacking
 from commands import Command, CommandRegistry
 from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
@@ -215,8 +216,7 @@ class CommandsMixin:
     def show_command_palette(self):
         existing = getattr(self, "_palette_win", None)
         if existing is not None and existing.winfo_exists():
-            existing.lift()
-            existing.focus_force()
+            ui_stacking.bring_forward(self, existing)
             return existing
         win = tk.Toplevel(self)
         self._palette_win = win

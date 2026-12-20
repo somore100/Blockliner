@@ -15,6 +15,7 @@ import portable
 import workflow_import
 from statements import statement_end
 from block_templates import _net_braces, _pattern_from_rendered, build_reverse_pattern, get_choice_combos, make_custom_block_generate_code
+from nodes_model import default_active_node_id, find_node_by_id, function_nodes_in_tree_order, next_order
 from ui_common import APP_SETTINGS_PATH, BLOCK_BG, CUSTOM_BLOCKS_PATH, DARK_ACCENT, DARK_BG, DARK_FG, LANGUAGE_EXTENSIONS, get_block_attr
 
 
@@ -607,12 +608,12 @@ class ImportMixin:
         def _convert():
             self._convert_code_string_to_blocks(text_widget.get(1.0, tk.END), dialog=dialog)
 
-        def _as_nodes():
+        def _as_nodes(open_them):
             content = text_widget.get(1.0, tk.END)
             if not content.strip():
                 return
             dialog.destroy()
-            self.open_text_as_nodes(content)
+            open_them(content)
 
         tk.Button(
             btn_row,
@@ -647,7 +648,8 @@ class ImportMixin:
         ).pack(side=tk.RIGHT)
         for label, cmd, primary in (
             (("Convert to blocks (this node)", _convert, not nodes_first)),
-            ("Open as nodes (new tab)", _as_nodes, nodes_first),
+            ("Add as nodes", lambda: _as_nodes(self.add_text_as_nodes), nodes_first),
+            ("Nodes in new tab", lambda: _as_nodes(self.open_text_as_nodes), False),
         ):
             tk.Button(
                 btn_row,
@@ -713,6 +715,50 @@ class ImportMixin:
         how = "by headings" if self.current_language in portable.MARKDOWN_LANGUAGES else "by top-level code"
         notes = [f"Opened as nodes (split {how}) - names come from the text; layout is a default grid."] + (notes or [])
         messagebox.showinfo("Opened with notes", "\n".join("\u2022 " + n for n in notes[:12]))
+
+    def add_text_as_nodes(self, content):
+        """Put plain code into the CURRENT file as nodes (split like "new tab"), below the ones that are there, as one
+        step Undo takes back. A file that still has only its empty first node loses it. Returns the new nodes."""
+        self.sync_active_tab_state()
+        tab = self.tabs[self.active_tab_index]
+        lang = tab["language"]
+        token = self.get_comment_token(lang) or "#"
+        chunks = portable.split_for_language(content, lang) or [("main", content)]
+        nodes, _active, _notes = self.nodes_from_portable_text(portable.wrap_with_classes(chunks, token, lang), lang)
+        if not nodes:
+            return []
+        self.record_project_undo("Add imported code")
+        first = tab["nodes"][0] if len(tab["nodes"]) == 1 else None
+        if first and first.get("kind", "function") == "function" and not first["blocks"] and not first.get("ui"):
+            tab["nodes"].clear()
+            tab["file_view_path"] = []
+        target = self.get_current_node_list(tab) if self.view_mode == "file" else tab["nodes"]
+        placed = [n["canvas_y"] for n in target if "canvas_y" in n]
+        drop = max(placed) + 220 - min(n.get("canvas_y", 0) for n in nodes) if placed else 0
+        for node in nodes:
+            self._give_new_ids(node)
+            self._make_node_names_unique(tab, node)
+            if "canvas_y" in node:
+                node["canvas_y"] += drop
+                node["_auto_pos"] = (node["canvas_x"], node["canvas_y"])
+            order = next_order(tab["nodes"])
+            for fn in function_nodes_in_tree_order([node]):
+                fn["order"], order = order, order + 1
+            target.append(node)
+        if find_node_by_id(tab["nodes"], tab.get("active_node_id")) is None:
+            tab["active_node_id"] = default_active_node_id(tab["nodes"])
+        self.project_blocks = self.get_active_node(tab)["blocks"]
+        self.mark_active_tab_dirty()
+        self.refresh_workspace()
+        self.update_generated_code()
+        self.show_change_bar(f"Added {len(nodes)} node(s) from the code")
+        return nodes
+
+    def _give_new_ids(self, node):
+        """Imported nodes are named after their markers ("main", "imports"), which the file may already use."""
+        node["id"] = str(uuid.uuid4())[:8]
+        for child in node.get("child_nodes", []):
+            self._give_new_ids(child)
 
     def load_and_merge_custom_blocks(self):
         """

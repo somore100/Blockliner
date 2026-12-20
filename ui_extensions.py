@@ -9,6 +9,7 @@ The two extensions that ship with Blockliner run in-process; outside ones run as
 program (ext_runner.py) and talk to Blockliner through the permissioned API in extensions_api.py.
 """
 
+import ui_stacking
 import copy
 import json
 import applog
@@ -554,8 +555,7 @@ class ExtensionsMixin:
     def show_extension_manager(self):
         existing = getattr(self, "_ext_win", None)
         if existing is not None and existing.winfo_exists():
-            existing.lift()
-            existing.focus_force()
+            ui_stacking.bring_forward(self, existing)
             return existing
         win = tk.Toplevel(self)
         self._ext_win = win

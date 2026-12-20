@@ -50,6 +50,7 @@ from ui_control import ControlMixin
 from ui_commands import CommandsMixin
 from ui_depot import DepotMixin
 from ui_nodetemplates import NodeTemplatesMixin
+import ui_stacking
 from ui_topbar import TopBarMixin
 from ui_canvasview import CanvasViewMixin
 from ui_groups import GroupsMixin
@@ -164,6 +165,7 @@ class BlocklinerUI(
     def __init__(self, initial_lang="python", languages_path="languages"):
         started = time.perf_counter()
         super().__init__()
+        ui_stacking.install(self)
         applog.setup()
         self.title("Blockliner - Visual Code Builder")
         self.set_app_icon()

@@ -552,8 +552,10 @@ class UIDesignerEditor:
             middle = row * FORMAT_ROW + FORMAT_ROW // 2
             if isinstance(w, tk.Frame) and not w.winfo_children():  # a separator line
                 w.place(x=x + before, y=middle, anchor="w", width=1, height=FORMAT_ROW - 12)
+            elif width > 1 and need > width:  # wider than the whole bar (the font box, big system fonts): shrink it
+                w.place(x=before, y=middle, anchor="w", width=max(1, width - before - after))
             else:
-                w.place(x=x + before, y=middle, anchor="w")
+                w.place(x=x + before, y=middle, anchor="w", width="")  # its own width again after a shrink
             x += need
         height = (row + 1) * FORMAT_ROW
         if int(bar.cget("height")) != height:

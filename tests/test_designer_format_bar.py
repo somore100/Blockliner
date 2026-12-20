@@ -82,7 +82,7 @@ def main():
         check("reset goes back to the default font", font() is None)
         click(labels(ed._dz_fmt)["B"])  # a set font, so that reset is there too
         settle(app)
-        for size in ("1400x900", "1100x800"):
+        for size in ("1400x900", "1100x800", "1060x800", "1400x900"):
             app.geometry(size)
             settle(app)
             fmt = ed._dz_fmt

@@ -255,7 +255,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - Run works for Python, JavaScript, C, C++, C#, Java, Rust and Go, but only if that language's tools are installed (see [Supported languages](#supported-languages)); HTML has nothing to run. Python's run is the best tested.
 - Importing existing C, C++, C# or Java code puts it inside the app's generated `main`/class wrapper, and in these languages raw code blocks lose indentation and blank lines.
 - Code that Blockliner doesn't recognise stays as raw code; there is no full automatic conversion of arbitrary projects yet.
-- Wires are not drawn to or from a *collapsed* category, and zoomed-out (compact) node boxes have no ports.
+- Zoomed-out (compact) node boxes have no ports.
 - Outside extensions can read and edit the project (with permissions) but cannot yet read or write files on their own (`files.read` / `files.write` are declared, not implemented) and are not sandboxed: they run as you.
 
 ## Roadmap
@@ -281,9 +281,6 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - [x] Guided tour, a "How it fits" explainer, Node Input/Output blocks and *Make this node a function*
 - [x] Run in its own process with Stop and an input box
 - [x] Safer saving: Ctrl+S, all-or-nothing writes with a .bak, recovery copies after a crash
-
-**Next**
-
 - [x] Source-first mode, phase 1: File > Link a Folder - nodes made automatically, layers follow outside edits, renamed functions keep their place, folder remembered ([design](docs/source-first-mode.md))
 - [x] Source-first mode, phase 2: opt-in write-back - an edited block is spliced into its file (only the edited nodes, atomic, never over a file another program changed first)
 - [x] Source-first mode, phase 3: a "file changed on disk" dialog (keep mine / take theirs / save as copy)
@@ -291,17 +288,28 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - [x] Source-first mode: renames written back, with the files that use the name fixed too (Python, JS, Go, Rust, Java, C#, C/C++)
 - [x] Team editing, phase A: node-level three-way merge with conflict markers (docs/team-editing.md)
 - [x] Team editing, phase B: presence (who has which node open or is editing it, with the starting line)
-- [ ] Source-first mode, later: more languages, renames outside the followed folder
-- [ ] Per-language program skeletons so C, Go and Rust output compiles
 - [x] A custom run command per project (your own venv, which file starts, arguments), instead of only Blockliner's own run environment
-- [ ] Calmer zoom on the Nodes layer: node boxes visibly resize as you zoom, which gets distracting with many nodes
-- [ ] More blocks for every language (the palettes are still small)
-- [ ] Testing and polish on Windows and macOS (the author develops on Linux)
-- [ ] Wires to and from collapsed categories, and a legend for the wire kinds
-- [ ] Wires between files on the Files layer, and import nodes
+- [x] Calmer zoom: the wheel glides to the new zoom (*Classic* is in Settings), 30% at the lowest
+- [x] Wires to and from categories and classes (rolled up to the box, with a count) and a legend for the wire kinds
+- [x] Settings in categories
+- [x] A designer window's code as real blocks, a ready-made node panel, *Open with Blockliner*, and a self-check every release build runs
+- [x] Wires between files on the Files layer, drawn from their imports
+
+**Next**
+
+- [ ] Testing and polish on Windows and macOS (the builds check themselves; real use is still little, the author develops on Linux)
+- [ ] Program skeletons so C, Go and Rust output compiles (C++, C# and Java already get one)
+- [ ] Reading a Kivy window made by the designer back into the designer (tkinter and customtkinter already do)
+- [ ] Drag a wire between two files to write the import
 - [ ] Group ⇄ category conversion
-- [ ] Output ports that follow the branches of a node's code (for example one port for "approved" and one for "declined")
-- [ ] Settings reorganisation
+- [ ] Output ports that follow the branches of a node's code (call wires are already labelled with their branch)
+- [ ] Source-first mode, later: write-back and renames for more languages, renames outside the followed folder
+- [ ] More blocks for every language (ongoing)
+
+**Toward 3.0** (no date; [what counts as 3.0](docs/backlog.md#what-would-make-this-30-versioning-rule))
+
+- [ ] A project layer above single projects: connect several into a library ([idea](docs/backlog.md#a-layer-above-the-project-library-idea))
+- [ ] A choice of interface besides Tk, added rather than replacing it: Kivy, web, or one written in another language such as Rust or Java
 
 **Later / ideas**
 
@@ -312,10 +320,7 @@ Each language is a folder of JSON files under `languages/` (one file per block),
 - [ ] Block descriptions that show the real generated syntax
 - [x] Plain text and Markdown packs (blocks, `.md`/`.txt` open by ending, no Run; Markdown opens as one node per heading)
 - [ ] More non-code files inside a project, in order: JSON, then shell scripts and terminal commands for Unix and Windows (see [the plan](docs/backlog.md#other-languages-and-non-code-files-order-not-dates))
-- [ ] A layer above the project: connect several projects into a library ([idea](docs/backlog.md#a-layer-above-the-project-library-idea))
 - [ ] A "push to git" button
-- [ ] A faster interface: rewrite the UI layer in a faster language or toolkit (big; the pure Python core would stay)
-- [ ] A web version (no mobile app is planned)
 
 ## Contributing
 

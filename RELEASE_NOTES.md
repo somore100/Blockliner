@@ -1,4 +1,6 @@
-## What's new in 2.9.2
+## What's new in 2.9.3
+(2.9.2 was never published, so its changes are in this list too.)
+- **Updating on Linux:** installing a newer .deb or .rpm replaces the old version; no uninstall needed. The entry that `./add_to_open_with.sh` adds for a copy run from source is now called *Blockliner (source)*, so it is not mistaken for the installed one (run the script again to rename it).
 - Fixed: in the UI designer, a narrow window cut controls off the text formatting bar (*reset* first, at 1100 px wide nearly all of them). The bar now wraps onto more rows.
 - **Open with Blockliner:** Blockliner opens files and folders it is started with. A source file is linked (it asks whether to write changes back into it), a project is loaded. The .deb, .rpm and AppImage list Blockliner under *Open with* for code files; macOS too; on Windows use *Open with > Choose another app*. Running from source on Linux: `./add_to_open_with.sh` adds it for you.
 - **A designer window's code as blocks:** *</> Code...* now gives real, editable blocks (imports, the function with each line as its own block) instead of one big Custom Code block. They write exactly the same code. *Back to designer* reads them back, your edits included. A window already held as one code block has a **Split into blocks** button.

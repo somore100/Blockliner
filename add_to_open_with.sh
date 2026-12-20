@@ -2,7 +2,7 @@
 # Blockliner: add_to_open_with.sh - https://github.com/somore100/Blockliner
 # Copyright (c) 2026-2027 somore100 (original author)
 # SPDX-License-Identifier: PolyForm-Shield-1.0.0
-# Linux, running from source: adds "Blockliner" to your file manager's "Open With" list (for your user only).
+# Linux, running from source: adds "Blockliner (source)" to your file manager's "Open With" list (for your user only).
 # Run it again after moving this folder. Take it away with:  ./add_to_open_with.sh --remove
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -19,7 +19,7 @@ else
     cat >"$entry" <<ENTRY
 [Desktop Entry]
 Type=Application
-Name=Blockliner
+Name=Blockliner (source)
 Exec="$python" "$here/main.py" %F
 Icon=$here/logo.png
 Categories=Development;

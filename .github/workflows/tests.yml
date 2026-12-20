@@ -23,6 +23,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      # The packages take their version from about_info.py. If the tag says something else, a new .deb or .rpm
+      # can carry the old number and will not replace the installed one.
+      - name: The tag matches the app's version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          app=$(python -c "from about_info import APP_VERSION; print(APP_VERSION)")
+          test "v$app" = "$GITHUB_REF_NAME" || { echo "about_info.py says $app, the tag is $GITHUB_REF_NAME"; exit 1; }
       - name: Lint
         run: |
           pip install ruff==0.17.6

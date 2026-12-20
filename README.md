@@ -151,6 +151,10 @@ If there is no download for your system yet, [run it from source](#quick-start);
 
 Linux packages: `sudo apt install ./blockliner_*.deb` (Debian, Ubuntu) or `sudo dnf install ./blockliner-*.rpm` (Fedora). The Linux downloads are built on Ubuntu 22.04 and need glibc 2.35 or newer.
 
+**Updating:** run the same command on the newer `.deb` or `.rpm`. The package is always named `blockliner`, so it replaces the installed version; there is nothing to uninstall first. An `.AppImage` is a single file: delete the old one. Your settings and projects stay.
+
+The packages also list Blockliner under *Open with* for code files. **Help > Self-check** checks that an installed copy has everything it needs.
+
 ## Quick start
 
 You need **Python 3.11+** and **tkinter**. Tkinter is bundled with the python.org installers on Windows and macOS; on Linux it is a separate package that the setup script installs for you. With a Homebrew Python on macOS, install the matching `python-tk` package first.

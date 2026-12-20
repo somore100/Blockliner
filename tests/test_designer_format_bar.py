@@ -80,6 +80,18 @@ def main():
         click(labels(ed._dz_fmt)["reset"])
         settle(app)
         check("reset goes back to the default font", font() is None)
+        click(labels(ed._dz_fmt)["B"])  # a set font, so that reset is there too
+        settle(app)
+        for size in ("1400x900", "1100x800"):
+            app.geometry(size)
+            settle(app)
+            fmt = ed._dz_fmt
+            cut = [
+                w.winfo_class()
+                for w in fmt.winfo_children()
+                if not w.winfo_ismapped() or w.winfo_x() + w.winfo_width() > fmt.winfo_width() or w.winfo_y() > fmt.winfo_height()
+            ]
+            check(f"{size}: every control fits in the bar ({fmt.winfo_width()}x{fmt.winfo_height()}) {cut}", not cut)
         ed._dz()["sel"] = ed._dz_tree_now().root["id"]
         ed._dz_update(code=False)
         settle(app)

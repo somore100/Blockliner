@@ -36,6 +36,7 @@ PAPER_BG = "#f4f4f4"
 PAPER_FG = "#222222"
 FONT_FAMILIES = ("Helvetica", "Arial", "Times", "Courier", "Segoe UI", "DejaVu Sans", "Verdana", "Georgia")
 DRAG_START = 3  # px the pointer moves before a press becomes a drag
+FORMAT_ROW = 34  # one row of the text formatting bar
 HANDLE_CURSORS = {
     "n": "sb_v_double_arrow",
     "s": "sb_v_double_arrow",
@@ -405,7 +406,7 @@ class UIDesignerEditor:
     # ---- the paper -------------------------------------------------------
     def _dz_paper(self, parent, tree, pack):
         """Drawn on every resize, shrunk (never grown) to fit the space."""
-        self._dz_fmt = tk.Frame(parent, bg=DARK_PANEL, height=34)  # text formatting for the selected widget
+        self._dz_fmt = tk.Frame(parent, bg=DARK_PANEL, height=FORMAT_ROW)  # text formatting for the selected widget
         self._dz_fmt.pack(fill=tk.X, pady=(0, 4))
         self._dz_fmt.pack_propagate(False)
         canvas = tk.Canvas(parent, bg="#2a2a2e", highlightthickness=0)
@@ -445,6 +446,8 @@ class UIDesignerEditor:
             return
         for child in bar.winfo_children():
             child.destroy()
+        bar.unbind("<Configure>")
+        bar.configure(height=FORMAT_ROW)
         wid = self._dz().get("sel")
         widget = tree.find(wid) if wid else None
         wdef = pack.widget(widget["type"]) if widget else None
@@ -459,9 +462,18 @@ class UIDesignerEditor:
         def change(**kw):
             self._dz_set_prop(wid, props["font"], ui_paper.restyle(value, **kw), own_step=True)
 
+        items = []  # (widget, space before, space after), in reading order: _dz_flow places them
+
+        def put(w, before=1, after=1):
+            items.append((w, before, after))
+            return w
+
+        def separator():
+            put(tk.Frame(bar, bg=DARK_BORDER, width=1), 6, 6)
+
         fam_var, size_var = tk.StringVar(value=family), tk.StringVar(value=str(size))
         fam = ttk.Combobox(bar, textvariable=fam_var, values=FONT_FAMILIES, width=12)
-        fam.pack(side=tk.LEFT, padx=(8, 6), pady=4)
+        put(fam, 8, 6)
         fam.bind("<<ComboboxSelected>>", lambda e: change(family=fam_var.get()))
         fam.bind("<Return>", lambda e: change(family=fam_var.get()))
 
@@ -477,7 +489,7 @@ class UIDesignerEditor:
                 highlightthickness=1,
                 highlightbackground=DARK_BORDER,
             )
-            b.pack(side=tk.LEFT, padx=1, pady=4)
+            put(b)
             b.bind("<Button-1>", lambda e: command())
             return b
 
@@ -485,7 +497,7 @@ class UIDesignerEditor:
         entry = tk.Entry(
             bar, textvariable=size_var, width=4, justify="center", bg=DARK_BG, fg=DARK_FG, insertbackground=DARK_FG, relief=tk.FLAT
         )
-        entry.pack(side=tk.LEFT, padx=1, pady=6, ipady=2)
+        put(entry)
 
         def typed_size(_e=None):
             try:
@@ -496,12 +508,12 @@ class UIDesignerEditor:
         entry.bind("<Return>", typed_size)
         entry.bind("<FocusOut>", typed_size)
         button("+", lambda: change(step=1), width=2)
-        tk.Frame(bar, bg=DARK_BORDER, width=1).pack(side=tk.LEFT, fill=tk.Y, padx=6, pady=6)
+        separator()
         button("B", lambda: change(toggle="bold"), "bold" in styles, ("Segoe UI", 10, "bold"))
         button("I", lambda: change(toggle="italic"), "italic" in styles, ("Segoe UI", 10, "italic"))
         button("U", lambda: change(toggle="underline"), "underline" in styles, ("Segoe UI", 10, "underline"))
         button("S", lambda: change(toggle="overstrike"), "overstrike" in styles, ("Segoe UI", 10, "overstrike"))
-        tk.Frame(bar, bg=DARK_BORDER, width=1).pack(side=tk.LEFT, fill=tk.Y, padx=6, pady=6)
+        separator()
         for key, label in (("foreground", "A"), ("background", "\u25a7")):
             if key not in props:
                 continue
@@ -516,15 +528,36 @@ class UIDesignerEditor:
                     self._dz_set_prop(wid, props[key], code, own_step=True)
 
             holder = tk.Frame(bar, bg=DARK_PANEL)
-            holder.pack(side=tk.LEFT, padx=2)
+            put(holder, 2, 2)
             btn = tk.Label(holder, text=label, width=3, cursor="hand2", font=("Segoe UI", 10, "bold"), bg=DARK_BG, fg=DARK_FG)
             btn.pack(pady=(4, 0))
             btn.bind("<Button-1>", lambda e, f=pick: f())
             tk.Frame(holder, bg=colour or "#777777", height=3).pack(fill=tk.X)  # the colour in use, under the letter
         if value:
             reset = tk.Label(bar, text="reset", bg=DARK_PANEL, fg="#888888", cursor="hand2", font=("Segoe UI", 8, "underline"))
-            reset.pack(side=tk.LEFT, padx=10)
+            put(reset, 10, 10)
             reset.bind("<Button-1>", lambda e: self._dz_set_prop(wid, props["font"], None, own_step=True))
+        bar.update_idletasks()  # the holders' sizes
+        bar.bind("<Configure>", lambda e: self._dz_flow(bar, items))
+        self._dz_flow(bar, items)
+
+    def _dz_flow(self, bar, items):
+        """Left to right, wrapping onto more rows when the paper is narrow, so no control is ever cut off."""
+        width = bar.winfo_width()
+        x = row = 0
+        for w, before, after in items:
+            need = before + w.winfo_reqwidth() + after
+            if x and width > 1 and x + need > width:
+                x, row = 0, row + 1
+            middle = row * FORMAT_ROW + FORMAT_ROW // 2
+            if isinstance(w, tk.Frame) and not w.winfo_children():  # a separator line
+                w.place(x=x + before, y=middle, anchor="w", width=1, height=FORMAT_ROW - 12)
+            else:
+                w.place(x=x + before, y=middle, anchor="w")
+            x += need
+        height = (row + 1) * FORMAT_ROW
+        if int(bar.cget("height")) != height:
+            bar.configure(height=height)
 
     def _dz_zoom_controls(self, canvas):
         """A small - 100% + Fit strip in the paper's bottom-right corner."""

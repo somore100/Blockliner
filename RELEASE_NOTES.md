@@ -1,4 +1,4 @@
-## Next
+## What's new in 2.9.4
 - Fixed: the .rpm could not be installed on Fedora next to another program built the same way (a "conflicts with file" error about `/usr/lib/.build-id`). The package no longer contains those links.
 - Fixed: a window opened from another one could end up underneath it (About or Self-check from Settings, message boxes). New windows now open on top of the one you are working in.
 - **Import code:** *Add as nodes* puts the code into the current file as nodes, below the ones already there (Undo takes it back). *Nodes in new tab* does what *Open as nodes* did.

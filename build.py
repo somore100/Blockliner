@@ -213,6 +213,7 @@ def run_pyinstaller(windowed: bool, icon_path: Path | None, mac_app: bool = Fals
             "--hidden-import=PIL",
             "--hidden-import=PIL.Image",
             "--hidden-import=PIL.ImageTk",
+            "--hidden-import=PIL._tkinter_finder",  # ImageTk looks it up by name: without it no picture is shown
         ]
     )
 

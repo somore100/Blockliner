@@ -1,3 +1,7 @@
+## Next
+- Fixed: installed builds kept the language packs of the first version ever run, so upgrading never brought new blocks or languages. They are now updated at start. Your own languages and edits stay; anything replaced that may have been edited is kept in `languages_backup` in the data folder.
+- Fixed: About showed a plain hexagon instead of the logo in installed builds.
+
 ## What's new in 2.9.4
 - Fixed: the .rpm could not be installed on Fedora next to another program built the same way (a "conflicts with file" error about `/usr/lib/.build-id`). The package no longer contains those links.
 - Fixed: a window opened from another one could end up underneath it (About or Self-check from Settings, message boxes). New windows now open on top of the one you are working in.

@@ -148,7 +148,12 @@ class TopBarMixin:
             win._logo = ImageTk.PhotoImage(img)
             tk.Label(head, image=win._logo, bg=DARK_BG).pack()
         except Exception:
-            tk.Label(head, text="⬢", bg=DARK_BG, fg=DARK_ACCENT, font=("Segoe UI", 40)).pack()
+            try:  # Tk reads a PNG by itself, only scaling it more roughly
+                full = tk.PhotoImage(file=self._about_logo_path())
+                win._logo = full.subsample(max(1, full.width() // 88))
+                tk.Label(head, image=win._logo, bg=DARK_BG).pack()
+            except tk.TclError:
+                tk.Label(head, text="⬢", bg=DARK_BG, fg=DARK_ACCENT, font=("Segoe UI", 40)).pack()
         tk.Label(head, text=about_info.APP_NAME, bg=DARK_BG, fg=DARK_ACCENT, font=("Segoe UI", 18, "bold")).pack()
         tk.Label(head, text=about_info.TAGLINE, bg=DARK_BG, fg="#aaaaaa", font=("Segoe UI", 9)).pack()
         tk.Label(head, text=about_info.version_text(), bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(pady=(2, 0))

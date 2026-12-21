@@ -77,6 +77,20 @@ def check_bundled_files(ctx):
     return f"{len(BUNDLED_DIRS)} folders and {len(BUNDLED_FILES)} files are there"
 
 
+def check_pictures(ctx):
+    """Pillow and the part of it that hands pictures to Tk (the logo, file previews)."""
+    try:
+        import PIL._tkinter_finder  # noqa: F401 - imported by name at run time, so a build can miss it
+        from PIL import Image, ImageTk  # noqa: F401
+    except ImportError as e:
+        if not getattr(sys, "frozen", False):
+            raise Skip("Pillow is not installed") from e
+        raise AssertionError(f"the build lacks {e.name}") from e
+    with Image.open(os.path.join(app_paths.bundle_dir(), "logo.png")) as logo:
+        logo.load()
+    return "Pillow is there and reads the logo"
+
+
 def check_data_folder(ctx):
     folder = app_paths.data_root()
     os.makedirs(folder, exist_ok=True)
@@ -325,6 +339,7 @@ def check_extensions(ctx):
 
 CHECKS = (
     ("Program files are all there", check_bundled_files),
+    ("Pictures can be shown", check_pictures),
     ("Data folder can be written", check_data_folder),
     ("Temporary folder can be written", check_temp_folder),
     ("Language packs load", check_language_packs),

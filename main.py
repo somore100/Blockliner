@@ -12,12 +12,13 @@ engine.loader before the UI ever sees it.
 
 import faulthandler
 import os
-import shutil
 import signal
 import sys
 
+import about_info
 import app_paths
 import data_migration
+import lang_sync
 
 # If the window ever freezes: `kill -USR1 <pid of main.py>` prints where every thread is stuck (to the terminal
 # that started it), without stopping the program. Not available on Windows.
@@ -44,37 +45,26 @@ get_persistent_data_path = app_paths.data_root
 
 def ensure_languages_available():
     """
-    On first run of a frozen build, copy the bundled default
-    languages/ folder out to a persistent location next to the actual
-    exe/AppImage. After that, always use the persistent copy - usable
-    immediately (ships with Python etc. packs) and safe to edit or add
-    to, since edits there survive restarts.
-
-    Checks for an EMPTY directory too, not just its existence: an
-    empty persistent_languages folder left over from get_persistent_
-    data_path() once resolving to the wrong location (see that
-    function's docstring) would otherwise pass the plain isdir() check
-    forever and never get repopulated, even after the path itself is
-    fixed.
+    A frozen build runs its language packs from a copy of the bundled languages/ folder in the data folder, so they can
+    be edited and added to. The copy is made on the first run and brought up to date on every later one (lang_sync:
+    newer blocks and languages arrive, the user's own changes stay).
     """
     if not getattr(sys, "frozen", False):
         # From source the bundled languages/ is the working copy.
         return os.path.join(get_bundle_path(), "languages")
     persistent_languages = os.path.join(get_persistent_data_path(), "languages")
-
-    if not os.path.isdir(persistent_languages) or not os.listdir(persistent_languages):
-        bundled_languages = os.path.join(get_bundle_path(), "languages")
-        if os.path.isdir(bundled_languages):
-            os.makedirs(persistent_languages, exist_ok=True)
-            for entry in os.listdir(bundled_languages):
-                src = os.path.join(bundled_languages, entry)
-                dst = os.path.join(persistent_languages, entry)
-                if not os.path.exists(dst):
-                    if os.path.isdir(src):
-                        shutil.copytree(src, dst)
-                    else:
-                        shutil.copy2(src, dst)
-            print(f"First run: copied default languages to {persistent_languages}")
+    bundled_languages = os.path.join(get_bundle_path(), "languages")
+    backups = os.path.join(get_persistent_data_path(), "languages_backup", about_info.APP_VERSION)
+    if os.path.isdir(bundled_languages):
+        try:
+            written, kept = lang_sync.sync(bundled_languages, persistent_languages, backups)
+        except OSError as e:  # a read-only or full disk must not stop the app
+            print(f"Could not update the languages in {persistent_languages}: {e}")
+        else:
+            if written:
+                print(f"Updated {len(written)} language file(s) in {persistent_languages}")
+            if kept:
+                print(f"The previous versions of {len(kept)} of them are in {backups}")
 
     return persistent_languages
 

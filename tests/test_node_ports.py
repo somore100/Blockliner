@@ -65,6 +65,9 @@ def pure():
         "junk blocks do not crash", np_.node_interface(make_node("j", node_id="j", blocks=[None, ("func_def", None), ("x",)])) == ([], [])
     )
 
+    some = fn("load", "", [("return_statement", {"value": "data"}), ("return_statement", {"value": "None"})])
+    check("return None beside a real result is no port", np_.node_interface(some) == ([], ["data"]))
+
     ports = np_.node_ports(n)
     check("inputs listed before outputs", [p["side"] for p in ports] == ["in", "in", "out", "out", "out"])
     cols_out = [p["color"] for p in ports if p["side"] == "out"]

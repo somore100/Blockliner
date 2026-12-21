@@ -232,6 +232,13 @@ def main():
     wheel(pal, DOWN)
     pal.yview_scroll = preal
     check("palette smooth: plain units scroll", pc == [(1, "units")])
+    # sideways touchpad movement arrives as Shift + wheel, either way: the list stays where it is
+    before = top_of(pal)
+    for delta in (120, -120):
+        e = tk.Event()
+        e.num, e.delta, e.state = "??", delta, 0x1
+        wheel(pal, e)
+    check("palette: a sideways swipe moves nothing", top_of(pal) == before)
     # throttle is per canvas
     app.settings["scroll_mode"] = "rigid"
     app.open_node("n0")

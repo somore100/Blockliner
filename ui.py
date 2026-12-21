@@ -338,7 +338,13 @@ class BlocklinerUI(
         <Button-5> (scroll down) instead, so without handling event.num
         the scroll wheel silently does nothing on Linux, which is what
         was happening here.
+
+        Tk reports sideways movement (a touchpad's two fingers always drift a
+        little) as Shift + wheel, in either direction. Taken as a scroll it
+        made the list jump up and down, so it does nothing here.
         """
+        if event.num not in (4, 5) and getattr(event, "state", 0) & 0x1:
+            return
         if event.num == 4:
             step = -1
         elif event.num == 5:

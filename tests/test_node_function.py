@@ -96,7 +96,8 @@ check(
     info["caller"] == "taker" and nodes[2]["blocks"][0] == ("assign_variable", {"variable": "text", "value": "maker(base)"}),
 )
 check("the later user did not get a second call", nodes[3]["blocks"] == [("print_output", {"value": "text + '!'"})])
-check("the function is a pure function node, so it is written first", sorted_function_nodes(nodes)[0] is maker)
+written = [n["name"] for n in sorted_function_nodes(nodes)]
+check(f"the function is written before the node that calls it ({written})", written.index("maker") < written.index("taker"))
 after = run(program(nodes))
 check("the program does the same thing as before", after == before)
 

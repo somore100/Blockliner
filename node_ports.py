@@ -213,17 +213,22 @@ def node_interface(node):
             continue
         inputs = param_names(params.get("params") if isinstance(params.get("params"), str) else "")
         outputs = []
-        for bid, p in _walk(params.get("_children")):
-            if bid == "return_statement" and isinstance(p, dict) and isinstance(p.get("value"), str):
-                value = p["value"].strip()
-                if len(value) >= 2 and value[0] in "([" and value[-1] in ")]" and len(split_commas(value[1:-1])) > 1:
-                    value = value[1:-1]
-                for piece in split_commas(value):
-                    name = _short(_port_name(piece))
-                    if name == "result":  # several unnamed results get result, result_2, ...
-                        outputs.append(name)
-                    elif name not in outputs:  # the same returned name twice is one port
-                        outputs.append(name)
+        returned = [
+            p["value"].strip()
+            for bid, p in _walk(params.get("_children"))
+            if bid == "return_statement" and isinstance(p, dict) and isinstance(p.get("value"), str)
+        ]
+        if any(v not in ("", "None") for v in returned):
+            returned = [v for v in returned if v != "None"]  # "return None" beside real results hands nothing over
+        for value in returned:
+            if len(value) >= 2 and value[0] in "([" and value[-1] in ")]" and len(split_commas(value[1:-1])) > 1:
+                value = value[1:-1]
+            for piece in split_commas(value):
+                name = _short(_port_name(piece))
+                if name == "result":  # several unnamed results get result, result_2, ...
+                    outputs.append(name)
+                elif name not in outputs:  # the same returned name twice is one port
+                    outputs.append(name)
         return inputs, _unique(outputs)
     declared_out = declared_names(node, "node_output")
     return declared_names(node, "node_input"), (declared_out or assigned_names(node))

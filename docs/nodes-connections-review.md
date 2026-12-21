@@ -57,7 +57,8 @@ Wire drag, by target:
   right after the source (`nodes_model.run_after`) and a message says so; if the source has no run order it says that instead.
   A wire onto a FUNCTION node (it defines a function named like itself, `node_ports.has_function`) still writes the Call Function block.
 - Nodes that only define functions (`nodes_model.is_pure_function_node`: Define Function named like the node, plus comments, dividers,
-  imports) are written first in the generated code, in their own order, so a call never runs before its definition. The run-order number on
+  imports) move up to just before the first code that uses them, so a call never runs before its definition (since
+  2026-12-21; before that they all went to the very top, which put imported code's functions above its imports). The run-order number on
   the box is unchanged; only where the definition sits in the file changes.
 - Tests: tests/test_wire_fixes.py (pure), tests/test_wire_drag_rules.py (Tk, runs the generated code); tests/test_c3_wiredrag.py and
   tests/test_node_templates.py were updated because their "wired" nodes were ordinary nodes.

@@ -54,11 +54,25 @@ check(
     )
     == ["b", "a"],
 )
-two = [make_node("f2", blocks=[fdef("f2")], order=5), make_node("f1", blocks=[fdef("f1")], order=3), main]
+caller = make_node("main", node_id="m", blocks=[("print_output", {"value": "f1() + f2()"})], order=1)
+two = [make_node("f2", blocks=[fdef("f2")], order=5), make_node("f1", blocks=[fdef("f1")], order=3), caller]
 check("function nodes keep their own order among themselves", names(two) == ["f1", "f2", "main"])
 unassigned = make_node("late", node_id="l", blocks=[fdef("late")])
 unassigned["order"] = None
-check("an unassigned function node is still written first", names([main, unassigned]) == ["late", "main"])
+user = make_node("main", node_id="m", blocks=[("print_output", {"value": "late()"})], order=1)
+check("an unassigned function node that is used is written first", names([user, unassigned]) == ["late", "main"])
+check("a function nothing uses stays where its number puts it", names([main, unassigned]) == ["main", "late"])
+imports = make_node("imports", blocks=[("import_module", {"module": "os"})], order=1)
+helper = make_node("sep", blocks=[fdef("sep")], order=2)
+check("imported code keeps its order: imports stay above", names([imports, helper]) == ["imports", "sep"])
+doc = make_node("top", blocks=[("raw_code", {"code": '"""Call sep to begin."""'})], order=1)
+check("a docstring that mentions it moves nothing", names([doc, helper]) == ["top", "sep"])
+inner = make_node("inner", blocks=[fdef("inner")], order=4)
+outer = make_node(
+    "outer", blocks=[("func_def", {"name": "outer", "params": "", "_children": [("return_statement", {"value": "inner()"})]})], order=3
+)
+start = make_node("start", node_id="s", blocks=[("print_output", {"value": "outer()"})], order=2)
+check("what a used function uses moves up with it", names([imports, start, outer, inner]) == ["imports", "outer", "inner", "start"])
 
 # run_after
 a, b, c = (make_node(n, node_id=n, blocks=[("print_output", {"value": "1"})], order=i) for i, n in enumerate("abc", 1))

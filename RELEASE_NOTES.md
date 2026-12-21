@@ -1,4 +1,7 @@
-## Next
+## What's new in 2.9.5
+- Fixed: scrolling with two fingers on a touchpad could make the list jump up and down (sideways movement was read as scrolling).
+- Fixed: code generated from imported files could put functions above the imports they need. A function now moves up only when code before it uses it.
+- Fixed: a function that returns something or `return None` no longer shows an extra output port named None.
 - Fixed: installed builds kept the language packs of the first version ever run, so upgrading never brought new blocks or languages. They are now updated at start. Your own languages and edits stay; anything replaced that may have been edited is kept in `languages_backup` in the data folder.
 - Fixed: About showed a plain hexagon instead of the logo in installed builds.
 

@@ -11,13 +11,19 @@ and the grid is redrawn. apply_zoom() puts the real boxes back once at the final
 
 A stand-in has the shape the real box will have at the zoom it is drawn for: below the "zoomed out" limit a box is only
 its title strip, so the stand-in is too, or the box would jump when the wheel stops. And when the real boxes have to be
-rebuilt for that, the stand-ins stay on screen until the new boxes are drawn over them."""
+rebuilt for that, the stand-ins stay on screen until the new boxes are drawn over them.
+
+Boxes that are only resized do not scale in a straight line (fonts stop shrinking, paddings round), so when the wheel
+stops the real boxes are first resized while still hidden, their sizes read, and the stand-ins ease to exactly those
+sizes (zoom_preview_fit / zoom_preview_morph) before the real boxes take over."""
 
 import tkinter as tk
 
 from canvas_view import box_look, lod_mode
 
 HEADER_H = 36  # a box's title strip, in model units
+MORPH_STEPS, MORPH_MS = 4, 16  # the stand-ins ease to the real size in about a tenth of a second
+FILE_STRIP_W = 190  # a file box's width once it is only a strip (ui_canvas.render_files_view)
 COMPACT_PAD = 4  # pixels a compact box is larger than its strip (ui_canvasview._fix_compact_size)
 FULL_H_GUESS = 100  # a full box's height (model units) when only its compact form has ever been seen
 TITLE_MAX = 30
@@ -80,6 +86,7 @@ class ZoomPreviewMixin:
             c.itemconfigure(win, state="hidden")
             entries.append(
                 {
+                    "box": box,
                     "win": win,
                     "x": x / rz,
                     "y": y / rz,
@@ -103,27 +110,74 @@ class ZoomPreviewMixin:
             self._zoom_preview_begin()
         zp = self._zprev["zoom"]
         self._set_view_origin(mx * z - sx, my * z - sy)
-        size = max(5, int(round(10 * z)))
-        look = box_look(z, lod_mode(getattr(self, "settings", {})))
         for e in self._zprev["entries"]:
-            x0, y0 = e["x"] * z, e["y"] * z
-            if look == "full":
-                x1, y1 = x0 + e["w"] * z, y0 + e["h"] * z
-                band_h = min(HEADER_H * z, e["h"] * z)
-            else:  # the strip alone, exactly as ui_canvasview._fix_compact_size draws it
-                x1, y1 = x0 + max(1, round(e["w"] * z)) + COMPACT_PAD, y0 + max(1, round(HEADER_H * z)) + COMPACT_PAD
-                band_h = y1 - y0
-            c.coords(e["frame"], x0, y0, x1, y1)
-            c.coords(e["band"], x0, y0, x1, y0 + band_h)
-            c.coords(e["name"], x0 + 8 * z, y0 + band_h / 2)
-            c.itemconfigure(e["band"], fill="#5a5a5a" if look == "gray" else e["strip"])
-            c.itemconfigure(e["name"], font=("Segoe UI", size, "bold"), state="normal" if size >= 6 and look != "gray" else "hidden")
+            e.pop("fit", None)  # a measured size belongs to one zoom
+        self._place_stand_ins(z, 0.0)
         if zp:
             f = z / zp
             c.scale("wire", 0, 0, f, f)
             c.scale("group", 0, 0, f, f)
         self._zprev["zoom"] = z
         self.redraw_grid()
+
+    def _place_stand_ins(self, z, eased):
+        """Draw the stand-ins for zoom z. eased 0 = the straight-line size, 1 = the measured size of the real box."""
+        c = self.workspace_canvas
+        size = max(5, int(round(10 * z)))
+        look = box_look(z, lod_mode(getattr(self, "settings", {})))
+        for e in self._zprev["entries"]:
+            x0, y0 = e["x"] * z, e["y"] * z
+            if look == "full":
+                w, h = e["w"] * z, e["h"] * z
+                band_h = min(HEADER_H * z, e["h"] * z)
+            else:  # the strip alone, exactly as ui_canvasview._fix_compact_size draws it
+                strip_w = FILE_STRIP_W if self.view_mode == "files" else e["w"]  # a file's strip has its own width
+                w, h = max(1, round(strip_w * z)) + COMPACT_PAD, max(1, round(HEADER_H * z)) + COMPACT_PAD
+                band_h = h
+            if "fit" in e:
+                w, h = w + (e["fit"][0] - w) * eased, h + (e["fit"][1] - h) * eased
+                band_h = min(band_h, h)
+            c.coords(e["frame"], x0, y0, x0 + w, y0 + h)
+            c.coords(e["band"], x0, y0, x0 + w, y0 + band_h)
+            c.coords(e["name"], x0 + 8 * z, y0 + band_h / 2)
+            c.itemconfigure(e["band"], fill="#5a5a5a" if look == "gray" else e["strip"])
+            c.itemconfigure(e["name"], font=("Segoe UI", size, "bold"), state="normal" if size >= 6 and look != "gray" else "hidden")
+
+    def zoom_preview_fit(self):
+        """Resize the real boxes to the final zoom while they are hidden and read the size each one takes. False when
+        there is nothing to do: no stand-ins, or the boxes will be rebuilt anyway (their strip size is predicted)."""
+        zp = self._zprev
+        if zp is None or self._look_now() != self._rendered_look or not self._canvas_box_widgets():
+            return False
+        for key, f in (self._zoom_fonts or {}).items():
+            want = self._zfont_size(key[0])
+            if int(f.cget("size")) != want:
+                f.configure(size=want)
+        for w, fn in list(self._zoom_hooks or []):
+            try:
+                if w.winfo_exists():
+                    fn()
+            except tk.TclError:
+                pass
+        self.update_idletasks()
+        for e in zp["entries"]:
+            try:
+                e["fit"] = (e["box"].winfo_reqwidth(), e["box"].winfo_reqheight())
+            except tk.TclError:
+                e.pop("fit", None)
+        return True
+
+    def zoom_preview_morph(self, done, step=0):
+        """Ease the stand-ins to the sizes zoom_preview_fit measured, then call done()."""
+        if self._zprev is None:
+            return
+        step += 1
+        self._place_stand_ins(self._zprev["zoom"], min(1.0, step / MORPH_STEPS))
+        if step >= MORPH_STEPS:
+            self._morph_job = None
+            done()
+        else:
+            self._morph_job = self.after(MORPH_MS, lambda: self.zoom_preview_morph(done, step))
 
     def zoom_preview_clear(self):
         """The real boxes are on the canvas now: the stand-ins go."""

@@ -1,5 +1,5 @@
 ## What's new in 2.9.5
-- Zooming the Nodes layer: the flat shapes shown while zooming now have the size the real box will have, also past the zoomed-out limit where a box becomes only its title strip, and they stay until the new boxes are drawn. Before, the boxes jumped and flashed blank when the zoom stopped.
+- Zooming the Files and Nodes layers: the flat shapes shown while zooming now end at exactly the size of the real boxes (the real boxes are resized out of sight first, and the shapes ease to that size), also in the *Show all details* look, and past the zoomed-out limit where a box becomes only its title strip. Before, the boxes jumped, and flashed blank, when the zoom stopped.
 - **Node boxes:** right-click > *Color...* gives a node its own colour (*Default color* takes it back) and *Description...* adds a note that is shown on the box. The box also lists the variables its code sets, and the id is easier to read; click it to copy it.
 - Fixed: scrolling with two fingers on a touchpad could make the list jump up and down (sideways movement was read as scrolling).
 - Fixed: code generated from imported files could put functions above the imports they need. A function now moves up only when code before it uses it.

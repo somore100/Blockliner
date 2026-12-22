@@ -239,9 +239,20 @@ class CanvasViewMixin:
         if getattr(self, "_pan_active", False):
             self._zoom_job = self.after(ZOOM_SETTLE_MS, self._settle_zoom)
             return
+        if self.zoom_preview_fit():  # the shapes take the real boxes' exact size first, so the swap does not jump
+            self._zoom_job = None
+            self.zoom_preview_morph(self.apply_zoom)
+            return
         self.apply_zoom()
 
     def _cancel_zoom_job(self):
+        morph = getattr(self, "_morph_job", None)
+        if morph is not None:
+            try:
+                self.after_cancel(morph)
+            except tk.TclError:
+                pass
+            self._morph_job = None
         job = getattr(self, "_glide_job", None)
         if job is not None:
             try:

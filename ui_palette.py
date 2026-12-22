@@ -30,6 +30,7 @@ from canvas_view import (
     LOD_MODE_CHOICES,
     ZOOM_AROUND_CHOICES,
     ZOOM_SPEED_CHOICES,
+    lod_auto,
     lod_mode,
     zoom_feel,
 )
@@ -949,6 +950,18 @@ class PaletteMixin:
         lod_var = tk.StringVar(value=lod_labels[lod_mode(self.settings)])
         ttk.Combobox(row, textvariable=lod_var, values=[v for _k, v in LOD_MODE_CHOICES], state="readonly", width=38).pack(side=tk.LEFT)
         add_help("How node and file boxes look on the Files/Nodes canvas when you zoom far out.")
+        lod_auto_var = tk.BooleanVar(value=lod_auto(self.settings))
+        tk.Checkbutton(
+            cur[0],
+            text="Only when boxes would overlap (otherwise they stay full)",
+            variable=lod_auto_var,
+            bg=DARK_PANEL,
+            fg=DARK_FG,
+            selectcolor=DARK_BG,
+            activebackground=DARK_PANEL,
+            activeforeground=DARK_FG,
+            font=("Segoe UI", 9),
+        ).pack(anchor="w", pady=(0, 4))
 
         # --- Zoom speed ---
         row = add_row("Wheel zoom speed:")
@@ -1325,6 +1338,7 @@ class PaletteMixin:
             self.settings["show_coords"] = bool(coords_var.get())
             self.settings["lod_mode"] = next((k for k, v in LOD_MODE_CHOICES if v == lod_var.get()), "names")
             self.settings["lod_hide_details"] = self.settings["lod_mode"] != "details"
+            self.settings["lod_auto"] = bool(lod_auto_var.get())
             self.settings["order_conflict"] = next((k for k, v in ORDER_CONFLICT_CHOICES if v == conflict_var.get()), "take")
             self.settings["scroll_mode"] = next((k for k, v in SCROLL_MODE_CHOICES if v == scroll_var.get()), "smooth")
             self.settings["block_zoom_wheel"] = next((k for k, v in block_zoom.WHEEL_CHOICES if v == wheel_var.get()), "ctrl")

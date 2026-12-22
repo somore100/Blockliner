@@ -173,6 +173,8 @@ DEFAULT_SETTINGS = {
     # Files/Nodes canvas: when zoomed far out, draw boxes as just their
     # coloured title (no ports, ids, buttons) like ComfyUI does.
     "lod_hide_details": True,
+    # ...but only when the boxes would otherwise run into each other (canvas_view.auto_compact_zoom); off = below 60%.
+    "lod_auto": True,
     # What boxes look like then is "lod_mode": "details" (full, just smaller),
     # "names" (title strip) or "gray" (plain grey boxes). It has NO default
     # here on purpose: canvas_view.lod_mode() falls back to lod_hide_details,

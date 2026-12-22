@@ -17,7 +17,9 @@ from canvas_view import (
     clamp_zoom,
     grid_step,
     grid_values,
+    lod_auto,
     lod_mode,
+    auto_compact_zoom,
     zoom_after_wheel,
     zoom_anchor_point,
     zoom_factor,
@@ -115,7 +117,34 @@ class CanvasViewMixin:
 
     def _look_now(self):
         """ "full", "names" or "gray" for the current zoom and setting."""
-        return box_look(self.canvas_zoom, lod_mode(getattr(self, "settings", {})))
+        return self._look_at(self.canvas_zoom)
+
+    def _look_at(self, zoom):
+        settings = getattr(self, "settings", {})
+        mode = lod_mode(settings)
+        return box_look(zoom, mode, self._auto_limit() if mode != "details" and lod_auto(settings) else None)
+
+    def _auto_limit(self):
+        """The zoom below which full boxes would overlap (canvas_view.auto_compact_zoom), worked out from where the boxes
+        are now; kept for a moment, since it is asked for once per box."""
+        now = time.monotonic()
+        cached = getattr(self, "_auto_limit_cache", None)
+        key = (self.view_mode, self.active_tab_index)
+        if cached and cached[0] == key and now - cached[1] < 1.0:
+            return cached[2]
+        files = self.view_mode == "files"
+        heights = self.__dict__.get("_full_box_heights", {})
+        rects = []
+        if files:
+            for i, tab in enumerate(self.tabs):
+                rects.append((tab.get("canvas_x", 0), tab.get("canvas_y", 0), 190, heights.get(("files", i), 86)))
+        else:
+            for node in self.get_current_node_list(self.tabs[self.active_tab_index]):
+                w, h = self._node_size(node["id"])
+                rects.append((node.get("canvas_x", 0), node.get("canvas_y", 0), w, h or heights.get(("file", node["id"]), 94)))
+        limit = auto_compact_zoom(rects, files)
+        self._auto_limit_cache = (key, now, limit)
+        return limit
 
     def _lod_compact(self):
         """True when boxes should be drawn as just a title strip (zoomed far out)."""

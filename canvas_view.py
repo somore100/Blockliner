@@ -106,11 +106,67 @@ MIN_GRID_PX = 40
 LOD_ZOOM = 0.6
 
 
-def compact_at(zoom, enabled=True):
+def compact_at(zoom, enabled=True, limit=None):
+    """True below the zoom where boxes become title strips: LOD_ZOOM, or `limit` (auto_compact_zoom) when given."""
     try:
-        return bool(enabled) and float(zoom) < LOD_ZOOM
+        return bool(enabled) and float(zoom) < (LOD_ZOOM if limit is None else limit)
     except (TypeError, ValueError):
         return False
+
+
+# Automatic look: full boxes stay as long as they do not run into each other. Scaled in a straight line they never
+# would (positions scale the same way); they do far out only because text stops shrinking, so a small box is bigger
+# than its scaled size. auto_compact_zoom finds the zoom below which that makes some pair overlap.
+AUTO_TOP = 0.8  # from here up, boxes are close enough to their scaled size
+AUTO_GAP = 2  # px two boxes must keep apart
+
+
+def lod_auto(settings):
+    """The "only when boxes would overlap" setting (on unless switched off)."""
+    return not (isinstance(settings, dict) and settings.get("lod_auto") is False)
+
+
+def grown_size(w, h, zoom, files=False):
+    """A full box's size in px at `zoom`: its model size scaled, plus what small text adds below AUTO_TOP (measured)."""
+    k = max(0.0, AUTO_TOP - zoom)
+    return w * zoom * (1 + k * (1.5 if files else 0.2)), h * zoom * (1 + 0.83 * k)
+
+
+def _overlapping(rects):
+    """Index pairs of rectangles (x, y, w, h) that touch or overlap (AUTO_GAP counted in)."""
+    order = sorted(range(len(rects)), key=lambda i: rects[i][0])
+    found = set()
+    for pos, i in enumerate(order):
+        xi, yi, wi, hi = rects[i]
+        for j in order[pos + 1 :]:
+            xj, yj, wj, hj = rects[j]
+            if xj > xi + wi + AUTO_GAP:
+                break
+            if yj < yi + hi + AUTO_GAP and yi < yj + hj + AUTO_GAP:
+                found.add((min(i, j), max(i, j)))
+    return found
+
+
+def auto_compact_zoom(rects, files=False):
+    """The zoom below which full boxes would overlap boxes they did not overlap at the model's own scale: ZOOM_MIN when
+    that never happens, AUTO_TOP when it already does there. `rects` are (x, y, w, h) in model units."""
+    if len(rects) < 2:
+        return ZOOM_MIN
+    known = _overlapping(rects)
+
+    def fits(z):
+        scaled = [(x * z, y * z) + grown_size(w, h, z, files) for x, y, w, h in rects]
+        return _overlapping(scaled) <= known
+
+    if fits(ZOOM_MIN):
+        return ZOOM_MIN
+    if not fits(AUTO_TOP):
+        return AUTO_TOP
+    lo, hi = ZOOM_MIN, AUTO_TOP  # lo overlaps, hi does not
+    for _ in range(8):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if fits(mid) else (mid, hi)
+    return hi
 
 
 # What a box looks like when zoomed out past LOD_ZOOM (setting "lod_mode"):
@@ -134,9 +190,9 @@ def lod_mode(settings):
     return "details" if settings.get("lod_hide_details") is False else "names"
 
 
-def box_look(zoom, mode):
+def box_look(zoom, mode, limit=None):
     """How boxes are drawn at this zoom: "full", "names" or "gray"."""
-    if mode not in ("names", "gray") or not compact_at(zoom):
+    if mode not in ("names", "gray") or not compact_at(zoom, True, limit):
         return "full"
     return mode
 

@@ -163,6 +163,7 @@ def main():
 
     # ---------------- UI
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
+    app.settings["lod_auto"] = False  # these tests are about the fixed 60% rule (test_zoom_auto_look.py is the automatic one)
     app.save_app_settings = lambda: None
     app.maybe_notify = lambda *a, **k: None
     app.geometry("1400x800")

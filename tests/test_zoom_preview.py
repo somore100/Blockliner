@@ -36,6 +36,7 @@ def settle(app, seconds=0.0):
 def main():
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
     app.settings["zoom_feel"] = "classic"  # these tests are about the classic wheel (test_zoom_glide.py is the smooth one)
+    app.settings["lod_auto"] = False  # these tests are about the fixed 60% rule (test_zoom_auto_look.py is the automatic one)
     app.geometry("1400x900+0+0")
     try:
         settle(app)

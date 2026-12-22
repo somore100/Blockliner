@@ -19,8 +19,6 @@ sizes (zoom_preview_fit / zoom_preview_morph) before the real boxes take over.""
 
 import tkinter as tk
 
-from canvas_view import box_look, lod_mode
-
 HEADER_H = 36  # a box's title strip, in model units
 MORPH_STEPS, MORPH_MS = 4, 16  # the stand-ins ease to the real size in about a tenth of a second
 FILE_STRIP_W = 190  # a file box's width once it is only a strip (ui_canvas.render_files_view)
@@ -61,6 +59,7 @@ class ZoomPreviewMixin:
         c = self.workspace_canvas
         rz = self._rendered_zoom or 1.0
         entries = []
+        self._auto_limit_cache = None  # the boxes may have been moved since: look again
         compact_now = self._rendered_look not in (None, "full")
         heights = self.__dict__.setdefault("_full_box_heights", {})  # model units, by box key, once seen in full
         for key, (win, box) in self._preview_items():
@@ -159,7 +158,7 @@ class ZoomPreviewMixin:
         """Draw the stand-ins for zoom z. eased 0 = the straight-line size, 1 = the measured size of the real box."""
         c = self.workspace_canvas
         size = max(5, int(round(10 * z)))
-        look = box_look(z, lod_mode(getattr(self, "settings", {})))
+        look = self._look_at(z)
         for e in self._zprev["entries"]:
             x0, y0 = e["x"] * z, e["y"] * z
             if look == "full":

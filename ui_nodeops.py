@@ -502,6 +502,58 @@ class NodeOpsMixin:
         self.refresh_workspace()
         return True, "", holder
 
+    # ---- a node's own colour and note (looks only: no effect on the generated code) ----
+    def set_node_color(self, node_id, color):
+        """Give the node a colour ("#rrggbb"), or None for the default one. One step Undo takes back."""
+        tab = self.tabs[self.active_tab_index]
+        node = find_node_by_id(tab["nodes"], node_id)
+        wanted, color = color, nodes_model.clean_color(color)
+        if node is None or (wanted is not None and color is None) or color == node.get("color"):
+            return False  # no such node, not a colour, or nothing to change
+        self.record_project_undo("Node color")
+        if color:
+            node["color"] = color
+        else:
+            node.pop("color", None)
+        self.mark_active_tab_dirty()
+        self.refresh_workspace()
+        return True
+
+    def set_node_color_dialog(self, node_id):
+        from tkinter import colorchooser
+
+        node = find_node_by_id(self.tabs[self.active_tab_index]["nodes"], node_id)
+        if node is None:
+            return
+        _rgb, code = colorchooser.askcolor(color=node.get("color") or None, parent=self, title=f"Color of '{node['name']}'")
+        if code:
+            self.set_node_color(node_id, code)
+
+    def set_node_description(self, node_id, text):
+        tab = self.tabs[self.active_tab_index]
+        node = find_node_by_id(tab["nodes"], node_id)
+        text = nodes_model.clean_description(text)
+        if node is None or text == node.get("description"):
+            return False
+        self.record_project_undo("Node description")
+        if text:
+            node["description"] = text
+        else:
+            node.pop("description", None)
+        self.mark_active_tab_dirty()
+        self.refresh_workspace()
+        return True
+
+    def set_node_description_dialog(self, node_id):
+        node = find_node_by_id(self.tabs[self.active_tab_index]["nodes"], node_id)
+        if node is None:
+            return
+        text = simpledialog.askstring(
+            "Description", f"A note shown on the box of '{node['name']}' (empty removes it):", initialvalue=node.get("description") or ""
+        )
+        if text is not None:
+            self.set_node_description(node_id, text)
+
     def set_node_order_dialog(self, node_id):
         tab = self.tabs[self.active_tab_index]
         node = find_node_by_id(tab["nodes"], node_id)

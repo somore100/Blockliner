@@ -23,6 +23,7 @@ import run_config as run_config_mod
 import node_ports
 import ui_node
 import doc_types
+import nodes_model
 from nodes_model import make_node, normalize_orders, default_active_node_id
 
 # the characters the node marker lines can carry (portable.NODE_MARKER_RE)
@@ -101,6 +102,9 @@ def _node_from_json(raw, seen_ids, notes):
         node["skipped"] = True
     if raw.get("frozen") is True:
         node["frozen"] = True
+    for key, clean in (("color", nodes_model.clean_color), ("description", nodes_model.clean_description)):
+        if clean(raw.get(key)):
+            node[key] = clean(raw.get(key))
     pc = node_ports.clean_port_colors(raw.get("port_colors"))
     if pc:
         node["port_colors"] = pc

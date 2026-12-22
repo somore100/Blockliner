@@ -29,6 +29,7 @@ import re
 
 import node_ports
 import ui_node
+import nodes_model
 from nodes_model import function_nodes_in_tree_order
 
 META_VERSION = 1
@@ -121,6 +122,9 @@ def build_metadata(nodes, language, active_node_id=None, hashes=None):
                     entry[key] = node[key]
             if node.get("port_colors"):
                 entry["port_colors"] = node["port_colors"]
+            for key in ("color", "description"):
+                if node.get(key):
+                    entry[key] = node[key]
             if ui_node.is_ui_node(node):
                 entry[ui_node.UI_KEY] = node[ui_node.UI_KEY]
                 if ui_node.is_detached(node):
@@ -379,6 +383,9 @@ def rebuild_nodes(text, language, wrapper_indent="", wrapper_text="", meta_overr
             node["skipped"] = True
         if entry.get("frozen") is True:
             node["frozen"] = True
+        for key, clean in (("color", nodes_model.clean_color), ("description", nodes_model.clean_description)):
+            if clean(entry.get(key)):
+                node[key] = clean(entry.get(key))
         pc = node_ports.clean_port_colors(entry.get("port_colors"))
         if pc:
             node["port_colors"] = pc

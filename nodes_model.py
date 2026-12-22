@@ -115,6 +115,50 @@ def function_nodes_in_tree_order(nodes):
 _DEFINITION_ONLY = ("func_def", "comment", "divider", "import_module")
 
 
+COLOR_RE = re.compile(r"#[0-9a-fA-F]{6}")
+DESCRIPTION_MAX = 400
+
+
+def clean_color(value):
+    """A node's own colour as "#rrggbb", or None."""
+    return value.lower() if isinstance(value, str) and COLOR_RE.fullmatch(value) else None
+
+
+def clean_description(value):
+    """A node's note, trimmed and cut to a sensible length, or None."""
+    text = " ".join(value.split()) if isinstance(value, str) else ""
+    return text[:DESCRIPTION_MAX] or None
+
+
+def readable_on(color):
+    """Black or white text, whichever reads better on `color`."""
+    c = clean_color(color) or "#444444"
+    r, g, b = (int(c[i : i + 2], 16) for i in (1, 3, 5))
+    return "#000000" if 0.299 * r + 0.587 * g + 0.114 * b > 150 else "#ffffff"
+
+
+def variables_set_in(node, limit=6):
+    """Names the node's code assigns (anywhere inside it), in order: (shown, how many more)."""
+    seen = []
+
+    def walk(blocks):
+        for entry in blocks or []:
+            try:
+                block_id, params = entry
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(params, dict):
+                continue
+            if block_id == "assign_variable" and isinstance(params.get("variable"), str):
+                for name in re.split(r"\s*,\s*", params["variable"].strip().strip("()[]")):
+                    if name.isidentifier() and name not in seen:
+                        seen.append(name)
+            walk(params.get("_children"))
+
+    walk(node.get("blocks"))
+    return seen[:limit], max(0, len(seen) - limit)
+
+
 def is_pure_function_node(node):
     """A node that only defines functions (plus comments, dividers, imports) and one of them is
     named like the node itself. Defining runs nothing, so such a node can safely be written before

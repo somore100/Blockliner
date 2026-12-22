@@ -265,9 +265,11 @@ class CanvasViewMixin:
     def apply_zoom(self):
         self._cancel_zoom_job()
         self._follow_view_moves()
-        self.zoom_preview_end()
+        rebuild = self._zprev is not None and (self._look_now() != self._rendered_look or not self._canvas_box_widgets())
+        self.zoom_preview_end(keep_shapes=rebuild)
         anchor, self._zoom_anchor = self._zoom_anchor, None
         if not self.canvas_layer_active():
+            self.zoom_preview_clear()
             return
         c = self.workspace_canvas
         if anchor is None:
@@ -283,6 +285,7 @@ class CanvasViewMixin:
         if self._look_now() != self._rendered_look or not self._canvas_box_widgets():
             self.rerender_canvas_layer()
             self.redraw_grid()
+            self.zoom_preview_clear()  # the new boxes are drawn: only now do the stand-ins go
         else:
             self.rescale_canvas_layer()
             self.schedule_cull()

@@ -1,4 +1,6 @@
 ## What's new in 2.9.5
+- Zooming the Nodes layer: the flat shapes shown while zooming now have the size the real box will have, also past the zoomed-out limit where a box becomes only its title strip, and they stay until the new boxes are drawn. Before, the boxes jumped and flashed blank when the zoom stopped.
+- **Node boxes:** right-click > *Color...* gives a node its own colour (*Default color* takes it back) and *Description...* adds a note that is shown on the box. The box also lists the variables its code sets, and the id is easier to read; click it to copy it.
 - Fixed: scrolling with two fingers on a touchpad could make the list jump up and down (sideways movement was read as scrolling).
 - Fixed: code generated from imported files could put functions above the imports they need. A function now moves up only when code before it uses it.
 - Fixed: a function that returns something or `return None` no longer shows an extra output port named None.

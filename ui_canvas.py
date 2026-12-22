@@ -380,6 +380,9 @@ class CanvasMixin:
         else:
             box_color = CATEGORY_COLORS.get("Basic", "#4a4a4a")
         text_fg = "#ffffff" if (is_container or is_ui) else "#000000"
+        if nodes_model.clean_color(node.get("color")):  # the colour the user gave this node
+            box_color = node["color"]
+            text_fg = nodes_model.readable_on(box_color)
         ignored = bool(node.get("ignored"))
         if ignored:
             box_color, text_fg = "#555555", "#cccccc"
@@ -514,7 +517,9 @@ class CanvasMixin:
             ).pack(anchor="w")
             # The id is NOT the run order (the \u25b6N badge in the header is);
             # it is the stable name wires and saved files refer to.
-            tk.Label(info, text=f"id {node['id']}", bg=BLOCK_BG, fg="#7a7a7a", font=self._zfont(7), anchor="w").pack(anchor="w")
+            id_label = tk.Label(info, text=f"id {node['id']}", bg=BLOCK_BG, fg="#b5b5b5", font=self._zfont(8), anchor="w", cursor="hand2")
+            id_label.pack(anchor="w")
+            id_label.bind("<Button-1>", lambda e, nid=node["id"], w=id_label: self.copy_node_id(nid, w))  # click: copy it
             who = self.presence_tag_for_node(node)  # someone else in the followed folder has this node open
             if who and who[0]:
                 tk.Label(info, text=who[0], bg=BLOCK_BG, fg=who[1], font=self._zfont(8, "bold"), anchor="w").pack(anchor="w")
@@ -524,6 +529,7 @@ class CanvasMixin:
             tk.Button(
                 body, text="Open \u2192", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=self._zfont(9), command=_open
             ).pack(side=tk.RIGHT)
+            self._build_node_notes(box, node, is_container or is_ui)
             if is_ui and not ui_node.is_detached(node):
                 opened = node.get("ui_open") is True
                 boxed = node.get("ui_open") == "boxes"
@@ -635,6 +641,25 @@ class CanvasMixin:
             port.bind("<ButtonPress-1>", lambda e, nid=node["id"]: self._port_press(e, nid))
             port.bind("<B1-Motion>", self._port_motion)
             port.bind("<ButtonRelease-1>", self._port_release)
+
+    def _build_node_notes(self, box, node, skip_variables):
+        """Under the box's main row: the node's own note and the variables its code sets."""
+        note = node.get("description")
+        names, more = ([], 0) if skip_variables else nodes_model.variables_set_in(node)
+        if not (note or names):
+            return
+        notes = tk.Frame(box, bg=BLOCK_BG)
+        self._zpack(notes, fill=tk.X, padx=10, pady=(0, 8))
+        if note:
+            width = self._zi((self._node_size(node["id"])[0] if node.get("canvas_w") else NODE_W) - 30)
+            tk.Label(notes, text=note, bg=BLOCK_BG, fg="#cfcfcf", font=self._zfont(9), anchor="w", justify=tk.LEFT, wraplength=width).pack(
+                anchor="w"
+            )
+        if names:
+            shown = ", ".join(names) + (f" +{more}" if more else "")
+            tk.Label(notes, text="variables: " + shown, bg=BLOCK_BG, fg="#7fb2d9", font=self._zfont(8), anchor="w", justify=tk.LEFT).pack(
+                anchor="w", pady=(2, 0)
+            )
 
     # ---- resizing a node box (all edges and corners) -----------------------
     RESIZE_EDGE = 3  # px strip along each side that grabs the edge (laid over the box's own 2 px ring)

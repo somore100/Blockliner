@@ -24,6 +24,7 @@ from canvas_view import box_look, lod_mode
 HEADER_H = 36  # a box's title strip, in model units
 MORPH_STEPS, MORPH_MS = 4, 16  # the stand-ins ease to the real size in about a tenth of a second
 FILE_STRIP_W = 190  # a file box's width once it is only a strip (ui_canvas.render_files_view)
+LINEAR_FROM = 0.8  # from this zoom up, a box's size is close enough to its model size x zoom to scale it
 COMPACT_PAD = 4  # pixels a compact box is larger than its strip (ui_canvasview._fix_compact_size)
 FULL_H_GUESS = 100  # a full box's height (model units) when only its compact form has ever been seen
 TITLE_MAX = 30
@@ -86,6 +87,7 @@ class ZoomPreviewMixin:
             c.itemconfigure(win, state="hidden")
             entries.append(
                 {
+                    "key": key,
                     "box": box,
                     "win": win,
                     "x": x / rz,
@@ -99,7 +101,40 @@ class ZoomPreviewMixin:
                     "name": name,
                 }
             )
+        if not compact_now and rz < LINEAR_FROM:
+            self._measure_model_sizes(entries, heights)
         self._zprev = {"entries": entries, "zoom": rz}
+
+    def _measure_model_sizes(self, entries, heights):
+        """Where boxes were drawn small, their size is not the model size times the zoom (the text has stopped
+        shrinking), and scaling that up would give shapes far bigger than the real boxes. So read each box's size at
+        zoom 1 instead: resize the hidden boxes to it, read it, and leave them for zoom_preview_fit / apply_zoom."""
+        target, self.canvas_zoom = self.canvas_zoom, 1.0
+        try:
+            self._resize_boxes_now()
+            for e in entries:
+                try:
+                    e["w"], e["h"] = float(e["box"].winfo_reqwidth()), float(e["box"].winfo_reqheight())
+                except tk.TclError:
+                    continue
+        finally:
+            self.canvas_zoom = target
+        for e in entries:
+            heights[(self.view_mode, e["key"])] = e["h"]
+
+    def _resize_boxes_now(self):
+        """The fonts and sizes of the real boxes at self.canvas_zoom (they are hidden), laid out."""
+        for key, f in (self._zoom_fonts or {}).items():
+            want = self._zfont_size(key[0])
+            if int(f.cget("size")) != want:
+                f.configure(size=want)
+        for w, fn in list(self._zoom_hooks or []):
+            try:
+                if w.winfo_exists():
+                    fn()
+            except tk.TclError:
+                pass
+        self.update_idletasks()
 
     def zoom_preview_update(self, mx, my, sx, sy, z):
         """Show the canvas at zoom z with the model point (mx, my) at screen point (sx, sy)."""
@@ -149,17 +184,7 @@ class ZoomPreviewMixin:
         zp = self._zprev
         if zp is None or self._look_now() != self._rendered_look or not self._canvas_box_widgets():
             return False
-        for key, f in (self._zoom_fonts or {}).items():
-            want = self._zfont_size(key[0])
-            if int(f.cget("size")) != want:
-                f.configure(size=want)
-        for w, fn in list(self._zoom_hooks or []):
-            try:
-                if w.winfo_exists():
-                    fn()
-            except tk.TclError:
-                pass
-        self.update_idletasks()
+        self._resize_boxes_now()
         for e in zp["entries"]:
             try:
                 e["fit"] = (e["box"].winfo_reqwidth(), e["box"].winfo_reqheight())

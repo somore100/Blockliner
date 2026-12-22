@@ -107,6 +107,25 @@ def main():
                     )
                     check(f"{what}: no stand-in is left", not app.workspace_canvas.find_withtag("zprev"))
 
+        # zooming in from far out in the all-details look: the shapes are not blown up on the way
+        app.settings["lod_mode"] = "details"
+        for layer in ("files", "nodes"):
+            app.goto_layer(layer)
+            settle(app)
+            for start, mid in ((0.4, 0.7), (0.4, 1.0), (0.5, 0.8)):
+                app.canvas_zoom = start
+                app.apply_zoom()
+                settle(app)
+                app.canvas_zoom = mid
+                app._zoom_anchor = (0, 0, 0, 0)
+                app.zoom_preview_update(0, 0, 0, 0, mid)
+                shapes = stand_in_sizes(app)
+                app.apply_zoom()
+                settle(app)
+                check(
+                    f"{layer} {start}->{mid} in the middle of a zoom: {shapes} / {real_sizes(app)}", close(shapes, real_sizes(app), 8, 0.1)
+                )
+
         # the shapes stay while the boxes are rebuilt, then go
         app.settings["lod_mode"] = "names"
         app.canvas_zoom = 1.0

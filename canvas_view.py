@@ -122,8 +122,8 @@ AUTO_GAP = 2  # px two boxes must keep apart
 
 
 def lod_auto(settings):
-    """The "only when boxes would overlap" setting (on unless switched off)."""
-    return not (isinstance(settings, dict) and settings.get("lod_auto") is False)
+    """The "only when boxes would overlap" setting (off unless switched on)."""
+    return isinstance(settings, dict) and settings.get("lod_auto") is True
 
 
 def grown_size(w, h, zoom, files=False):

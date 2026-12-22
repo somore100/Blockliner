@@ -26,7 +26,7 @@ def row(step, n=4):
 
 def main():
     # ---- pure
-    check("on unless switched off", cv.lod_auto({}) and cv.lod_auto(None) and not cv.lod_auto({"lod_auto": False}))
+    check("off unless switched on", not cv.lod_auto({}) and not cv.lod_auto(None) and cv.lod_auto({"lod_auto": True}))
     check("spread-out boxes never need strips", cv.auto_compact_zoom(row(300)) == cv.ZOOM_MIN)
     tight = cv.auto_compact_zoom(row(230))
     check(f"close boxes need them below some zoom ({tight:.2f})", cv.ZOOM_MIN < tight < cv.AUTO_TOP)
@@ -68,8 +68,9 @@ def main():
             app.canvas_zoom = z
             return app._look_now()
 
+        check("default: off", app.settings.get("lod_auto") is False)
+        app.settings["lod_auto"] = True
         lay_out(300)
-        check("default: on", app.settings.get("lod_auto") is True)
         check("spread out: still full far out", look_at(0.35) == "full" and look_at(1.0) == "full")
         lay_out(230)
         limit = app._auto_limit()

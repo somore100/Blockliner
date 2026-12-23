@@ -134,7 +134,7 @@ def main():
     check("plain + result: data style", look("wire_caller_both_t") == ("#4f8fd6", "6 4", 2.0))
     check(
         "the dot at the end has the kind's colour",
-        any(c.type(i) == "oval" and c.itemcget(i, "fill") == "#4f8fd6" for i in c.find_withtag("wire_caller_result_t")),
+        any(c.type(i) == "oval" and c.itemcget(i, "fill") == "#4f8fd6" for i in c.find_withtag("wire_caller_result_t_end")),
     )
     check("variable data wire has the data look too", look("dwire_gen_user") == ("#4f8fd6", "6 4", 2.0))
 

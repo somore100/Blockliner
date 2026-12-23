@@ -191,7 +191,7 @@ Blockliner has four layers, switched from the bar at the top right. Each one is 
 | **Blocks** | The blocks inside one node (drag from the palette) |
 | **Code** | The generated source, editable, synced back to the blocks |
 
-**Nodes and wires.** A node is a part of your program: usually a function, or a group of statements. Calls between nodes appear as wires automatically; dragging a wire between two nodes writes the call for you. Delete the wire and the call goes with it. Wires come in three kinds, all derived from the code:
+**Nodes and wires.** A node is a part of your program: usually a function, or a group of statements. Calls between nodes appear as wires automatically; dragging a wire between two nodes writes the call for you. Delete the wire (double-click it, or drag its end away) and the call goes with it; drop the end on another node to move the call there. Wires come in three kinds, all derived from the code:
 
 | Wire | Meaning | Look |
 |---|---|---|

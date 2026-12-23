@@ -215,6 +215,7 @@ class CanvasViewMixin:
         return True
 
     def zoom_step(self, step, sx, sy):
+        self._dismiss_popup()  # a menu left open (a port's colours, a right-click menu) must not stay while the boxes resize
         z0 = self.canvas_zoom
         z1 = zoom_after_wheel(z0, step, zoom_factor(getattr(self, "settings", {})))
         if z1 == z0:
@@ -298,6 +299,7 @@ class CanvasViewMixin:
 
     def set_zoom(self, z):
         """Programmatic zoom (keeps the view's top-left model point)."""
+        self._dismiss_popup()
         self.canvas_zoom = clamp_zoom(z)
         self._zoom_anchor = None
         self.apply_zoom()

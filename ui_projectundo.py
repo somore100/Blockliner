@@ -54,6 +54,10 @@ class ProjectUndoMixin:
         ws = self.workspaces[self.active_ws_index]
         self._undo_stack().record(label, project_undo.files_state(ws["files"], ws["active_index"]))
 
+    def drop_project_undo(self):
+        """The change record_project_undo was called for did not happen: forget that step."""
+        self._undo_stack().drop_last()
+
     def undo_project(self, redo=False):
         self.sync_active_tab_state()
         ws = self.workspaces[self.active_ws_index]

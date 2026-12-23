@@ -25,6 +25,11 @@ class UndoStack:
         del self._undo[: -self.limit]
         self._redo.clear()
 
+    def drop_last(self):
+        """Forget the step just recorded (the change it was for did not happen)."""
+        if self._undo:
+            self._undo.pop()
+
     def can_undo(self):
         return bool(self._undo)
 

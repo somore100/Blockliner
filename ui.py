@@ -68,6 +68,7 @@ from ui_designer import DESIGNER_SPEC, DesignerMixin
 from ui_tour import TourMixin
 from ui_structure import StructureMixin
 from ui_zoompreview import ZoomPreviewMixin
+from ui_wirepick import WirePickMixin
 from ui_autosave import AutosaveMixin
 from editors import EditorRegistry
 
@@ -143,6 +144,7 @@ class BlocklinerUI(
     StructureMixin,
     AutosaveMixin,
     ZoomPreviewMixin,
+    WirePickMixin,
     tk.Tk,
 ):
     def set_app_icon(self):
@@ -345,6 +347,8 @@ class BlocklinerUI(
         """
         if event.num not in (4, 5) and getattr(event, "state", 0) & 0x1:
             return
+        if getattr(self, "_active_popup", None) is not None or getattr(self, "_drop_menu", None) is not None:
+            self._dismiss_popup()  # a menu left open must not stay behind while the view scrolls or zooms under it
         if event.num == 4:
             step = -1
         elif event.num == 5:

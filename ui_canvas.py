@@ -252,6 +252,7 @@ class CanvasMixin:
         self._wire_drag_source = None
         self._wire_drag_temp_id = None
         self._wire_drag_hover_id = None
+        self._wire_pick = None
 
         if not nodes:
             self.show_empty_state()
@@ -791,7 +792,26 @@ class CanvasMixin:
                 dot.bind("<B1-Motion>", self._port_motion)
                 dot.bind("<ButtonRelease-1>", self._port_release)
             else:
-                dot.bind("<Button-1>", lambda e, nid=owner, s=p["side"], n=p["name"]: self._popup(self.build_port_color_menu(nid, s, n), e))
+                # a click opens the colour menu; on an input dot a drag picks up the wire ending at this node (ui_wirepick)
+                dot.bind(
+                    "<ButtonPress-1>",
+                    lambda e, box=node["id"], nid=owner, s=p["side"], n=p["name"]: self._port_dot_press(e, box, nid, s, n),
+                )
+                dot.bind("<B1-Motion>", self.wire_pick_motion)
+                dot.bind("<ButtonRelease-1>", self.wire_pick_release)
+
+    def _port_dot_press(self, e, box_id, owner, side, name):
+        """A press on a port dot that has nothing to drag: its colour menu, at once. On an input dot of a node a call
+        wire ends at: a drag picks that wire up, and only a click (no movement) opens the menu."""
+
+        def menu():
+            return self._popup(self.build_port_color_menu(owner, side, name), e)
+
+        source = self.incoming_call_source(box_id) if side == "in" else None
+        if source is None:
+            return menu()
+        self.wire_pick_press(e, source, box_id, click=menu)
+        return None
 
     def _oport_press(self, e, source_id, port_name, owner=None):
         """Start a data-direction wire: from this node's output port to the
@@ -1034,7 +1054,7 @@ class CanvasMixin:
             z = self.canvas_zoom
             self.show_drop_menu(source_id, (max(0, cx / z), max(0, cy / z)), e.x_root, e.y_root)
 
-    def _node_box_at(self, cx, cy, exclude_id=None):
+    def _node_box_at(self, cx, cy, exclude_id=None, functions_only=True):
         """Return the id of whichever currently-drawn function-kind node
         box contains canvas point (cx, cy), or None. Used both to
         highlight a hover target mid-drag and to resolve the actual
@@ -1043,7 +1063,7 @@ class CanvasMixin:
         for node in self.get_current_node_list(tab):
             if node["id"] == exclude_id:
                 continue
-            if node.get("kind", "function") != "function":
+            if functions_only and node.get("kind", "function") != "function":
                 continue
             wid_pair = self._fileview_boxes.get(node["id"])
             if wid_pair is None:
@@ -1056,7 +1076,7 @@ class CanvasMixin:
                 return node["id"]
         return None
 
-    def add_wire_by_drag(self, source_id, target_id, notify=True):
+    def add_wire_by_drag(self, source_id, target_id, notify=True, record=None):
         """A wire drawn from source to target.
 
         Target is a FUNCTION node (it defines a function named like itself): insert a func_call
@@ -1064,13 +1084,18 @@ class CanvasMixin:
         Target is an ordinary node (a chunk of code, nothing to call): a call would be a NameError,
         so the wire only means "run after": target gets the run order right after source.
         Everything drawn afterwards is still derived from the code, same as ever.
-        notify=False for a node that was just created for the wire (nothing surprising to explain)."""
+        notify=False for a node that was just created for the wire (nothing surprising to explain).
+        notify=True also says what was done, with an Undo button (the change is easy to miss: it is a call block
+        added to the source node's code). `record` (default: as notify) makes it one Undo step. True when changed."""
         tab = self.tabs[self.active_tab_index]
         source = find_node_by_id(tab["nodes"], source_id)
         target = find_node_by_id(tab["nodes"], target_id)
         if source is None or target is None or source is target:
-            return
+            return False
+        record = notify if record is None else record
         if target.get("kind", "function") == "function" and not node_ports.has_function(target):
+            if record:
+                self.record_project_undo("Connect nodes")
             if nodes_model.run_after(tab["nodes"], target, source):
                 self.mark_active_tab_dirty()
                 self.refresh_workspace()
@@ -1080,16 +1105,26 @@ class CanvasMixin:
                         f"\u2018{target['name']}\u2019 is not a function, so it can't be called. "
                         f"It now runs right after \u2018{source['name']}\u2019 instead (run order {target['order']}).",
                     )
-            else:
-                messagebox.showinfo(
-                    "Run order",
-                    f"\u2018{source['name']}\u2019 is not set to run, so \u2018{target['name']}\u2019 "
-                    "can't be placed after it. Give it a run order number first.",
-                )
-            return
+                return True
+            if record:
+                self.drop_project_undo()
+            messagebox.showinfo(
+                "Run order",
+                f"\u2018{source['name']}\u2019 is not set to run, so \u2018{target['name']}\u2019 "
+                "can't be placed after it. Give it a run order number first.",
+            )
+            return False
+        if record:
+            self.record_project_undo("Connect nodes")
         source["blocks"].append(("func_call", {"name": target["name"], "args": ""}))
         self.mark_active_tab_dirty()
         self.refresh_workspace()
+        if notify:
+            self.show_change_bar(
+                f"\u2018{source['name']}\u2019 now calls \u2018{target['name']}()\u2019 "
+                f"(a call block added at the end of \u2018{source['name']}\u2019). Drag the wire's end away to remove it."
+            )
+        return True
 
     def draw_wires(self):
         """Redraw every wire (a derived call-graph edge between two
@@ -1179,6 +1214,7 @@ class CanvasMixin:
                     data_edges.append((use["id"], node["id"], use["vars"]))
         for source_id, target_id in edges:
             self.workspace_canvas.delete(f"wire_{source_id}_{target_id}")
+            self.workspace_canvas.delete(f"wire_{source_id}_{target_id}_end")
         for source_id, target_id, _v in data_edges:
             self.workspace_canvas.delete(f"dwire_{source_id}_{target_id}")
         for source_id, target_id in edges:
@@ -1332,9 +1368,22 @@ class CanvasMixin:
                 font=("TkDefaultFont", max(7, int(9 * z)), "italic"),
                 tags=("fileview", "wire", tag),
             )
-        self.workspace_canvas.create_oval(x1 - 4, y1 - 4, x1 + 4, y1 + 4, fill=color, outline="", tags=("fileview", "wire", tag))
-        self.workspace_canvas.tag_bind(tag, "<Button-1>", lambda e, s=source_id, t=target_id: self.select_wire(s, t))
-        self.workspace_canvas.tag_bind(tag, "<Double-Button-1>", lambda e, s=source_id, t=target_id: self.delete_wire(s, t))
+        # The dot where the wire meets its box is a handle: drag it off to take the wire away, onto another node to move
+        # it (ui_wirepick). It sits just outside the box (the box covers whatever is under it) and has its own tag, so
+        # that pressing it does not select the wire, which redraws every wire, before the drag starts.
+        end_tag = tag + "_end"
+        c = self.workspace_canvas
+        c.create_oval(x1 - 9, y1 - 5, x1 + 1, y1 + 5, fill=color, outline="", tags=("fileview", "wire", end_tag))
+        c.tag_bind(tag, "<Button-1>", lambda e, s=source_id, t=target_id: self.select_wire(s, t))
+        c.tag_bind(tag, "<Double-Button-1>", lambda e, s=source_id, t=target_id: self.delete_wire(s, t))
+        c.tag_bind(
+            end_tag,
+            "<ButtonPress-1>",
+            lambda e, s=source_id, t=target_id: self.wire_pick_press(e, s, t, click=lambda: self.select_wire(s, t)),
+        )
+        c.tag_bind(end_tag, "<Double-Button-1>", lambda e, s=source_id, t=target_id: self.delete_wire(s, t))
+        c.tag_bind(end_tag, "<Enter>", lambda e: c.configure(cursor="hand2"))
+        c.tag_bind(end_tag, "<Leave>", lambda e: c.configure(cursor=""))
 
     def _bezier_points(self, p0, p1, p2, p3, segments=24):
         """Flatten a cubic bezier into a polyline for Canvas's own
@@ -1368,11 +1417,15 @@ class CanvasMixin:
         target = find_node_by_id(tab["nodes"], target_id)
         if not source or not target:
             return
-        removed = self.remove_first_func_call_targeting(source["blocks"], target["name"])
-        if removed:
-            self._fileview_selected_wire = None
-            self.mark_active_tab_dirty()
-            self.refresh_workspace()
+        if not self._calls_removable(source, target):
+            self._say_not_removable(source, target)
+            return
+        self.record_project_undo("Remove wire")
+        self.remove_first_func_call_targeting(source["blocks"], target["name"])
+        self._fileview_selected_wire = None
+        self.mark_active_tab_dirty()
+        self.refresh_workspace()
+        self.show_change_bar(f"\u2018{source['name']}\u2019 no longer calls \u2018{target['name']}\u2019.")
 
     def remove_first_func_call_targeting(self, block_list, target_name):
         """Recursively find and remove the first func_call block (at
@@ -1447,6 +1500,8 @@ class CanvasMixin:
             w.bind("<ButtonPress-1>", self._pan_press, add="+")
             w.bind("<B1-Motion>", self._pan_motion, add="+")
             w.bind("<ButtonRelease-1>", self._pan_release, add="+")
+        c.bind("<B1-Motion>", self.wire_pick_motion, add="+")  # a wire carried off by its end (ui_wirepick)
+        c.bind("<ButtonRelease-1>", self.wire_pick_release, add="+")
 
     def _on_any_press(self, e):  # noqa: D401
         """Click-away closes the wire-drop menu - but a click ON the menu

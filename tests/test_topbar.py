@@ -58,6 +58,7 @@ def main():
                 "Save As...",
                 "Open Project...",
                 "Import Code...",
+                "Import Files...",
                 "Import Folder...",
                 "Import GitHub Workflow...",
                 "Apply AI Changes...",

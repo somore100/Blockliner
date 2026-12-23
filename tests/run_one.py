@@ -33,6 +33,7 @@ def stub_dialogs():
 
     for name in ("askopenfilename", "asksaveasfilename", "askdirectory"):
         setattr(ui_filepicker, name, lambda *a, **k: "")
+    ui_filepicker.askopenfilenames = lambda *a, **k: ()
 
 
 def main():

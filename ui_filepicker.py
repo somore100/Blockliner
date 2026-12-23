@@ -37,6 +37,11 @@ def askopenfilename(**options):
     return _run("open", options) if themed() else system_dialogs.askopenfilename(**options)
 
 
+def askopenfilenames(**options):
+    """Several files at once: a tuple of paths (empty when cancelled)."""
+    return _run("open_many", options) if themed() else tuple(system_dialogs.askopenfilenames(**options))
+
+
 def asksaveasfilename(**options):
     return _run("save", options) if themed() else system_dialogs.asksaveasfilename(**options)
 
@@ -67,12 +72,12 @@ def _places(start):
 
 class FilePicker:
     def __init__(self, parent, mode, title="", filetypes=(), initialdir=None, initialfile="", defaultextension="", **_):
-        self.mode, self.result, self.extension = mode, "", defaultextension
+        self.mode, self.result, self.extension = mode, (() if mode == "open_many" else ""), defaultextension
         self.types = [(label, F.patterns_of(spec)) for label, spec in filetypes] or [("All files", [])]
         start = initialdir if initialdir and os.path.isdir(initialdir) else _last_folder
         self.folder = os.path.abspath(start if start and os.path.isdir(start) else os.path.expanduser("~"))
         self.rows, self.job, self.found = {}, None, None
-        title = title or {"open": "Open", "save": "Save", "folder": "Choose a folder"}[mode]
+        title = title or {"open": "Open", "open_many": "Open files", "save": "Save", "folder": "Choose a folder"}[mode]
 
         win = self.win = tk.Toplevel(parent)
         win.title(title)
@@ -125,7 +130,7 @@ class FilePicker:
 
         bottom = tk.Frame(win, bg=DARK_PANEL)
         bottom.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=(4, 10))  # packed first: never clipped
-        ok_text = {"open": "Open", "save": "Save", "folder": "Choose this folder"}[mode]
+        ok_text = {"open": "Open", "open_many": "Open", "save": "Save", "folder": "Choose this folder"}[mode]
         tk.Button(bottom, text=ok_text, command=self.accept, **dict(flat, bg=DARK_ACCENT, fg="white")).pack(side=tk.RIGHT)
         tk.Button(bottom, text="Cancel", command=win.destroy, **flat).pack(side=tk.RIGHT, padx=8)
         self.status = tk.Label(bottom, text="", bg=DARK_PANEL, fg="#888888", font=("Segoe UI", 8), anchor="w")
@@ -155,7 +160,11 @@ class FilePicker:
         bar = ttk.Scrollbar(middle, orient=tk.VERTICAL)
         bar.pack(side=tk.RIGHT, fill=tk.Y)
         tree = self.tree = ttk.Treeview(
-            middle, columns=("size", "when"), style="Picker.Treeview", selectmode="browse", yscrollcommand=bar.set
+            middle,
+            columns=("size", "when"),
+            style="Picker.Treeview",
+            selectmode="extended" if mode == "open_many" else "browse",
+            yscrollcommand=bar.set,
         )
         tree.heading("#0", text="Name", anchor="w")
         tree.heading("size", text="Size", anchor="e")
@@ -343,6 +352,10 @@ class FilePicker:
     def activate(self, first=False):
         """Double-click or Enter: into a folder, or choose a file. first: Enter in the search box takes the top row."""
         e = self.selected()
+        if self.mode == "open_many":
+            files = [self.rows[i]["path"] for i in self.tree.selection() if not self.rows[i]["is_dir"]]
+            if len(files) > 1 or (files and (e is None or not e["is_dir"])):
+                return self.choose_many(files)
         if e is None and first and self.tree.get_children():
             e = self.rows[self.tree.get_children()[0]]
         if e is None:
@@ -356,7 +369,7 @@ class FilePicker:
         e = self.selected()
         if self.mode == "folder":
             self.choose(e["path"] if e else self.folder)
-        elif self.mode == "open":
+        elif self.mode in ("open", "open_many"):
             self.activate(first=bool(self.search_var.get().strip()))
         else:
             name = os.path.expanduser(self.name_var.get().strip())
@@ -373,8 +386,16 @@ class FilePicker:
                 return
             self.choose(os.path.abspath(F.with_extension(path, self.extension)))
 
+    def choose_many(self, paths):
+        global _last_folder
+        _last_folder = os.path.dirname(paths[0])
+        self.result = tuple(paths)
+        self.win.destroy()
+
     def choose(self, path):
         global _last_folder
+        if self.mode == "open_many":  # a path typed in the box: the one file
+            return self.choose_many([path])
         if self.mode == "save" and os.path.exists(path):
             if not messagebox.askyesno("Replace the file?", f"{os.path.basename(path)} already exists. Replace it?", parent=self.win):
                 return

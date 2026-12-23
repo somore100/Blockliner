@@ -81,6 +81,30 @@ def window():
         check("Save asks before replacing, and No keeps the window", asked and p.result == "" and p.win.winfo_exists())
         p.win.destroy()
 
+        p = P.FilePicker(app, "open_many", filetypes=[("All files", "*.*")], initialdir=root)
+        app.update()
+        check("choosing several: nothing chosen yet means an empty tuple", p.result == ())
+        files = [i for i in p.tree.get_children() if not p.rows[i]["is_dir"]]
+        p.tree.selection_set(files)
+        p.accept()
+        check(
+            "several files are chosen at once",
+            p.result == (os.path.join(root, "a.md"), os.path.join(root, "b.py")) and not p.win.winfo_exists(),
+        )
+        p = P.FilePicker(app, "open_many", filetypes=[("All files", "*.*")], initialdir=root)
+        app.update()
+        folder = [i for i in p.tree.get_children() if p.rows[i]["name"] == "src"][0]
+        p.tree.selection_set(folder)
+        p.accept()
+        app.update()
+        check("a folder is entered, not chosen", p.win.winfo_exists() and p.folder == os.path.join(root, "src") and p.result == ())
+        p.path_var.set(os.path.join(root, "b.py"))
+        p.go_typed()
+        check("a typed path is one file, still a tuple", p.result == (os.path.join(root, "b.py"),))
+        p = P.FilePicker(app, "open_many", initialdir=root)
+        p.win.destroy()
+        check("closing it chooses nothing", p.result == ())
+
         P.configure("system")
         check("the setting can switch to the system's windows", not P.themed())
         P.configure("blockliner")

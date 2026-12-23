@@ -69,6 +69,7 @@ from ui_tour import TourMixin
 from ui_structure import StructureMixin
 from ui_zoompreview import ZoomPreviewMixin
 from ui_wirepick import WirePickMixin
+from ui_importfiles import ImportFilesMixin
 from ui_autosave import AutosaveMixin
 from editors import EditorRegistry
 
@@ -145,6 +146,7 @@ class BlocklinerUI(
     AutosaveMixin,
     ZoomPreviewMixin,
     WirePickMixin,
+    ImportFilesMixin,
     tk.Tk,
 ):
     def set_app_icon(self):

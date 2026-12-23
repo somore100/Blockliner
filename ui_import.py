@@ -575,6 +575,16 @@ class ImportMixin:
             header, text="\U0001f4c4 Choose File...", bg="#3a3a3a", fg=DARK_FG, relief=tk.FLAT, cursor="hand2", font=("Segoe UI", 9)
         )
         choose_btn.pack(side=tk.LEFT)
+        tk.Button(
+            header,
+            text="\U0001f4da Several files...",
+            bg="#3a3a3a",
+            fg=DARK_FG,
+            relief=tk.FLAT,
+            cursor="hand2",
+            font=("Segoe UI", 9),
+            command=lambda: (dialog.destroy(), self.import_files_choose()),
+        ).pack(side=tk.LEFT, padx=(6, 0))
         tk.Label(header, text="or paste code below, then pick how to import it.", bg=DARK_BG, fg="#888888", font=("Segoe UI", 9)).pack(
             side=tk.LEFT, padx=(8, 0)
         )
@@ -716,18 +726,23 @@ class ImportMixin:
         notes = [f"Opened as nodes (split {how}) - names come from the text; layout is a default grid."] + (notes or [])
         messagebox.showinfo("Opened with notes", "\n".join("\u2022 " + n for n in notes[:12]))
 
-    def add_text_as_nodes(self, content):
+    def add_text_as_nodes(self, content, marked=None, quiet=False):
         """Put plain code into the CURRENT file as nodes (split like "new tab"), below the ones that are there, as one
-        step Undo takes back. A file that still has only its empty first node loses it. Returns the new nodes."""
+        step Undo takes back. A file that still has only its empty first node loses it. Returns the new nodes.
+        `marked`: node-marker text already made (the Import files window); `quiet`: no Undo step and no bar, the caller
+        makes one for several files."""
         self.sync_active_tab_state()
         tab = self.tabs[self.active_tab_index]
         lang = tab["language"]
         token = self.get_comment_token(lang) or "#"
-        chunks = portable.split_for_language(content, lang) or [("main", content)]
-        nodes, _active, _notes = self.nodes_from_portable_text(portable.wrap_with_classes(chunks, token, lang), lang)
+        if marked is None:
+            chunks = portable.split_for_language(content, lang) or [("main", content)]
+            marked = portable.wrap_with_classes(chunks, token, lang)
+        nodes, _active, _notes = self.nodes_from_portable_text(marked, lang)
         if not nodes:
             return []
-        self.record_project_undo("Add imported code")
+        if not quiet:
+            self.record_project_undo("Add imported code")
         first = tab["nodes"][0] if len(tab["nodes"]) == 1 else None
         if first and first.get("kind", "function") == "function" and not first["blocks"] and not first.get("ui"):
             tab["nodes"].clear()
@@ -751,7 +766,8 @@ class ImportMixin:
         self.mark_active_tab_dirty()
         self.refresh_workspace()
         self.update_generated_code()
-        self.show_change_bar(f"Added {len(nodes)} node(s) from the code")
+        if not quiet:
+            self.show_change_bar(f"Added {len(nodes)} node(s) from the code")
         return nodes
 
     def _give_new_ids(self, node):

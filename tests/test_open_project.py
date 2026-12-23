@@ -6,9 +6,7 @@
 import os, sys, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import tkinter as tk
-from tkinter import messagebox
-import portable, project_scan
+import import_plan, portable, project_scan
 from ui_common import LANGUAGE_EXTENSIONS
 from ui import BlocklinerUI
 
@@ -27,15 +25,6 @@ def names(text):
 
 def lossless(text):
     return "".join(c for _, c in portable.split_top_level(text)) == text
-
-
-def widgets(w, cls):
-    out = []
-    for ch in w.winfo_children():
-        if isinstance(ch, cls):
-            out.append(ch)
-        out += widgets(ch, cls)
-    return out
 
 
 PY = "import os\nimport sys\n\nclass A(B):\n    def f(self):\n        pass\n\n    x = 1\n\nA.go()\nprint(1)\n\n@dec\ndef g():\n    return 1\n\nif __name__ == '__main__':\n    g()\n"
@@ -104,16 +93,12 @@ def main():
     check("max_files truncates and says so", len(e2) == 2 and t2)
     check("missing folder never raises", project_scan.scan_folder(os.path.join(root, "nope"), LANGUAGE_EXTENSIONS) == ([], False))
 
-    # ---- UI import
+    # ---- UI import (the window itself is tested in test_import_files.py)
     app = BlocklinerUI(initial_lang="python", languages_path="languages")
     app.save_app_settings = lambda: None
     app.maybe_notify = lambda *a, **k: None
     app.geometry("1300x800")
     app.update()
-    answers, tokens = [], []
-    _wrap = portable.wrap_with_markers
-    portable.wrap_with_markers = lambda chunks, token="#": (tokens.append(token), _wrap(chunks, token))[1]
-    messagebox.askyesno = lambda *a, **k: answers.append(a[0]) or True
     check(
         "File menu has Open Project",
         any(l == "Import Folder..." for t, es in app.topbar_menu_spec() for l, _ in [e for e in es if e]),
@@ -121,71 +106,54 @@ def main():
     n0 = len(app.tabs)
     dlg = app.open_project_dialog(folder=root)
     app.update()
-    btns = [b for b in widgets(dlg, tk.Button)]
-    arrows = [b for b in btns if b.cget("text") == "↑"]
-    check("one arrow button per file", len(arrows) == len(entries))
-    check("arrows disabled for unsupported files", sum(1 for b in arrows if str(b.cget("state")) == "disabled") == 3)
-    check("import-all shows the count", any(b.cget("text") == f"↑ Import all ({sum(e['ok'] for e in entries)})" for b in btns))
-
-    row = dict(zip([e["rel"] for e in entries], arrows))
-    row["main.py"].invoke()
+    ok_rels = [e["rel"] for e in entries if e["ok"]]
+    check("the folder's importable files are listed", [p.rel for p in dlg.plans] == ok_rels)
+    check(
+        "the others are listed as skipped",
+        sorted(e["rel"] for e in dlg.skipped) == sorted(e["rel"] for e in entries if not e["ok"] and e["language"]),
+    )
+    files, nodes = dlg.create()
     app.update()
     app.update()
-    check("asked once whether to split", answers == ["Split into nodes?"])
-    check("one file tab added", len(app.tabs) == n0 + 1)
-    tab = app.tabs[-1]
-    check("tab named after the file, python", tab["title"] == "main.py" and tab["language"] == "python")
-    top_names = [n["name"] for n in tab["nodes"]]
+    check("create makes one file tab per file", files == len(ok_rels) and len(app.tabs) == n0 + files)
+    check("ends on the Files layer", app.view_mode == "files")
+    tabs = {t["title"]: t for t in app.tabs[n0:]}
+    py = tabs["main.py"]
+    check("tab named after the file, python", py["language"] == "python")
+    top_names = [n["name"] for n in py["nodes"]]
     print("   node names:", top_names)
     check(
         "split into nodes by top-level code (unique names)",
         len(top_names) == 5 and len(set(top_names)) == 5 and top_names[1] == "A" and top_names[3] == "g",
     )
-    check("imported arrow turns into a tick", row["main.py"].cget("text") == "✓")
-    code = app.generate_code_for_tab(tab, "python")
+    rs = tabs["lib.rs"]
+    check("other language gets its own language pack", rs["language"] == "rust")
+    check("rust split by the same rule", [n["name"] for n in rs["nodes"]] == ["imports", "P", "P_2", "main"])
+    app.switch_to_tab(app.tabs.index(py))
+    code = app.generate_code_for_tab(py, "python")
     check(
         "original code survives the round trip",
         "class A(B):" in code and "def g():" in code and "print(1)" in code and "import sys" in code,
     )
-
-    row["src/lib.rs"].invoke()
-    app.update()
-    app.update()
-    check("answer remembered (not asked again)", answers == ["Split into nodes?"])
-    rs = app.tabs[-1]
-    rs = app.tabs[-1]
-    print("   rust tab:", rs["language"], rs["title"], [n["name"] for n in rs["nodes"]])
-    check("other language gets its own language pack", rs["language"] == "rust" and rs["title"] == "lib.rs")
-    check("rust split by the same rule", [n["name"] for n in rs["nodes"]] == ["imports", "P", "P_2", "main"])
+    app.switch_to_tab(app.tabs.index(rs))
     check("rust code survives", "struct P" in app.generate_code_for_tab(rs, "rust"))
 
-    check("markers use each language's comment token", tokens[:2] == ["#", "//"])
-    nt = len(app.tabs)
-    dlg._import_all_btn.invoke()
-    app.update()
-    app.update()
-    check("import all opens only what is left", len(app.tabs) == nt + 2)
-    check("ends on the Files layer", app.view_mode == "files")
-    dlg._import_all_btn.invoke()
-    app.update()
-    check("nothing is imported twice", len(app.tabs) == nt + 2)
-    dlg.destroy()
-
-    # no-split answer = one node per file
-    messagebox.askyesno = lambda *a, **k: False
+    # one node per file = no mapping
     dlg2 = app.open_project_dialog(folder=root)
     app.update()
-    arr2 = dict(zip([e["rel"] for e in entries], [b for b in widgets(dlg2, tk.Button) if b.cget("text") == "↑"]))
-    arr2["main.py"].invoke()
-    app.update()
-    app.update()
-    one = app.tabs[-1]
-    check("No = one node for the whole file", len(one["nodes"]) == 1 and one["nodes"][0]["name"] == "main")
-    dlg2.destroy()
+    dlg2.strategy_var.set(dict(import_plan.STRATEGIES)["file"])
+    dlg2.change_strategy()
+    check("One node per file: a node per plan", all(len(p.nodes) == 1 for p in dlg2.plans))
+    dlg2.win.destroy()
 
-    # unsupported / missing language never crash
-    check("unsupported entry imports nothing", app.import_project_file(by["data.bin"], True) is None)
-    check("cancelled folder dialog does nothing", (setattr(app, "x", 0) or True) and app.open_project_dialog(folder="") is None)
+    check("cancelled folder dialog does nothing", app.open_project_dialog(folder="") is None)
+    bad = next(e for e in entries if not e["ok"])
+    check("an entry that cannot be imported imports nothing", app.import_project_file(bad, True) is None)
+    n1 = len(app.tabs)
+    check(
+        "a file can still be opened at once, without the window",
+        app.import_project_file(next(e for e in entries if e["ok"]), True) is not None and len(app.tabs) == n1 + 1,
+    )
     app.destroy()
     print("\nFAILURES:", FAILURES if FAILURES else "none")
     sys.exit(1 if FAILURES else 0)

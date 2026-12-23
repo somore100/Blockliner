@@ -9,7 +9,7 @@ tag (without the leading "v"), then commit.
 
 import os
 
-APP_VERSION = "2.9.5"
+APP_VERSION = "2.9.6"
 BUILD_NUMBER = 1  # bump by hand for a meaningfully new build (shown in About)
 
 APP_NAME = "Blockliner"

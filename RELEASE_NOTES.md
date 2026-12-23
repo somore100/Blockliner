@@ -1,4 +1,4 @@
-## What's new in 2.9.5
+## What's new in 2.9.6
 - **Import files, with a preview:** *File > Import Files...* (also *Several files...* in the Import Code window, and *Import Folder...*, which now opens the same window) takes many files at once and shows the nodes each would become before anything is made. Tick nodes off, rename them, merge a node with the next, choose how the code is cut (a node per function or class with a class's methods apart, a class kept whole, or one node per file with no mapping) and where it goes (a new tab for each file, or into the open file). Create is one Undo step. Folders are scanned for known file types; empty, binary or too big files are listed as skipped, with the reason.
 - **Wires:** drag the dot at the end of a wire (or an input dot of the node it ends at) away to take the connection out: a red dashed line shows it will be removed when you let go over empty canvas. Let go over another function node and the call moves there. One Undo step either way. A plain click on an input dot still opens its colour menu, but only when you let go, so you can now drag from it.
 - **Wires:** connecting two nodes with the black dot now says what it did (a call block was added to the first node) with an Undo button, and double-clicking a wire to remove it is an Undo step too.
@@ -6,6 +6,8 @@
 - **Zoomed-out boxes, automatic (optional):** Settings > Canvas has a new checkbox, off by default: boxes stay full when you zoom out, and become title strips only where they would run into each other. A spread-out project keeps its full boxes all the way out. Left off, boxes use the usual rule (strips below 60%). *Show all details* still never switches.
 - Zooming the Files and Nodes layers: the flat shapes shown while zooming now end at exactly the size of the real boxes (the real boxes are resized out of sight first, and the shapes ease to that size), also in the *Show all details* look, and past the zoomed-out limit where a box becomes only its title strip. Before, the boxes jumped, and flashed blank, when the zoom stopped. Zooming in from far out in that look no longer shows shapes much bigger than the boxes.
 - **Node boxes:** right-click > *Color...* gives a node its own colour (*Default color* takes it back) and *Description...* adds a note that is shown on the box. The box also lists the variables its code sets, and the id is easier to read; click it to copy it.
+
+## What's new in 2.9.5
 - Fixed: scrolling with two fingers on a touchpad could make the list jump up and down (sideways movement was read as scrolling).
 - Fixed: code generated from imported files could put functions above the imports they need. A function now moves up only when code before it uses it.
 - Fixed: a function that returns something or `return None` no longer shows an extra output port named None.

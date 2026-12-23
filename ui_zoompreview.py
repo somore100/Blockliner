@@ -80,9 +80,11 @@ class ZoomPreviewMixin:
             else:
                 mw, full_h = w / rz, h / rz
                 heights[(self.view_mode, key)] = full_h
-            frame = c.create_rectangle(0, 0, 1, 1, fill=body, outline=edge, width=2, tags=("zprev",))
-            band = c.create_rectangle(0, 0, 1, 1, fill=strip, outline="", tags=("zprev",))
-            name = c.create_text(0, 0, text=title, anchor="w", fill="#ffffff", tags=("zprev",))
+            # Hidden until placed (_place_stand_ins): at (0, 0) they would show for as long as the screen is redrawn
+            # before that, a lone title at the canvas origin.
+            frame = c.create_rectangle(0, 0, 1, 1, fill=body, outline=edge, width=2, tags=("zprev",), state="hidden")
+            band = c.create_rectangle(0, 0, 1, 1, fill=strip, outline="", tags=("zprev",), state="hidden")
+            name = c.create_text(0, 0, text=title, anchor="w", fill="#ffffff", tags=("zprev",), state="hidden")
             c.itemconfigure(win, state="hidden")
             entries.append(
                 {
@@ -100,26 +102,48 @@ class ZoomPreviewMixin:
                     "name": name,
                 }
             )
-        if not compact_now and rz < LINEAR_FROM:
-            self._measure_model_sizes(entries, heights)
         self._zprev = {"entries": entries, "zoom": rz}
+        if not compact_now and rz < LINEAR_FROM:
+            # Measuring redraws the screen, and the real boxes are hidden by now: the stand-ins go where they were, at
+            # the size they had, so that redraw shows no change.
+            self._place_stand_ins(rz, 0.0)
+            self._measure_model_sizes(entries, heights)
+
+    def _size_key(self, e):
+        """What a box's size at zoom 1 depends on: which box it is (rebuilt boxes are new widgets), and, on the Nodes
+        layer, the size the node was given."""
+        extra = None
+        if self.view_mode != "files":
+            try:
+                extra = self._node_size(e["key"])
+            except (AttributeError, KeyError, TypeError):
+                pass
+        return (self.view_mode, str(e["box"]), extra)
 
     def _measure_model_sizes(self, entries, heights):
         """Where boxes were drawn small, their size is not the model size times the zoom (the text has stopped
         shrinking), and scaling that up would give shapes far bigger than the real boxes. So read each box's size at
-        zoom 1 instead: resize the hidden boxes to it, read it, and leave them for zoom_preview_fit / apply_zoom."""
-        target, self.canvas_zoom = self.canvas_zoom, 1.0
-        try:
-            self._resize_boxes_now()
-            for e in entries:
-                try:
-                    e["w"], e["h"] = float(e["box"].winfo_reqwidth()), float(e["box"].winfo_reqheight())
-                except tk.TclError:
-                    continue
-        finally:
-            self.canvas_zoom = target
-        for e in entries:
-            heights[(self.view_mode, e["key"])] = e["h"]
+        zoom 1 instead: resize the hidden boxes to it, read it, and leave them for zoom_preview_fit / apply_zoom.
+        The sizes are kept per box (_size_key), so only the first zoom after the boxes were built pays for it."""
+        cache = self.__dict__.setdefault("_model_size_cache", {})
+        keys = [self._size_key(e) for e in entries]
+        if not all(k in cache for k in keys):
+            target, self.canvas_zoom = self.canvas_zoom, 1.0
+            try:
+                self._resize_boxes_now()
+                for e, k in zip(entries, keys):
+                    try:
+                        cache[k] = (float(e["box"].winfo_reqwidth()), float(e["box"].winfo_reqheight()))
+                    except tk.TclError:
+                        cache.pop(k, None)
+            finally:
+                self.canvas_zoom = target
+            for old in set(cache) - set(keys):  # boxes that no longer exist
+                del cache[old]
+        for e, k in zip(entries, keys):
+            if k in cache:
+                e["w"], e["h"] = cache[k]
+                heights[(self.view_mode, e["key"])] = e["h"]
 
     def _resize_boxes_now(self):
         """The fonts and sizes of the real boxes at self.canvas_zoom (they are hidden), laid out."""
@@ -174,6 +198,10 @@ class ZoomPreviewMixin:
             c.coords(e["frame"], x0, y0, x0 + w, y0 + h)
             c.coords(e["band"], x0, y0, x0 + w, y0 + band_h)
             c.coords(e["name"], x0 + 8 * z, y0 + band_h / 2)
+            if not e.get("shown"):  # created hidden: only now are they where they belong
+                c.itemconfigure(e["frame"], state="normal")
+                c.itemconfigure(e["band"], state="normal")
+                e["shown"] = True
             c.itemconfigure(e["band"], fill="#5a5a5a" if look == "gray" else e["strip"])
             c.itemconfigure(e["name"], font=("Segoe UI", size, "bold"), state="normal" if size >= 6 and look != "gray" else "hidden")
 

@@ -10,6 +10,7 @@ from tkinter import messagebox
 
 import app_paths
 import dep_install
+import error_locations
 import program_runner
 from ui_common import DARK_ACCENT, DARK_BG, DARK_FG, DARK_PANEL
 
@@ -38,6 +39,7 @@ class RunView:
         self.status_text = ""
         self.job = None
         self.err_text = ""
+        self.ran_code, self.ran_files, self.ran_tabs = None, None, {}  # what ran, and from which tabs (errors point back)
         self.tried = []  # packages already installed (or refused) during this Run
         self._install = None
         self.win = tk.Toplevel(app)
@@ -106,6 +108,7 @@ class RunView:
         self.text.tag_config("err", foreground="#ff5555")
         self.text.tag_config("typed", foreground="#9cdcfe")
         self.text.tag_config("note", foreground="#888888")
+        self.text.tag_config("place", foreground="#6cb6ff", underline=True)
         self.begin()
 
     def _title(self):
@@ -150,6 +153,7 @@ class RunView:
         self.hide_ai()
         self.got_output = False
         self.ran_code = None
+        self.ran_files, self.ran_tabs = None, {}
         if spec is None:
             self._add(f"❌ {why}\n", "err")
             self._state(False, "Could not start")
@@ -185,6 +189,13 @@ class RunView:
         self.hide_ai()
         self.got_output = False
         self.ran_code = None if files else code
+        self.ran_files = files
+        # which tab each file came from, as it was when the run started (errors are pointed at these, ui_errorpoint)
+        if files:
+            self.ran_tabs = dict(getattr(self.app, "_last_run_tabs", {}))
+        else:
+            tabs = getattr(self.app, "tabs", None)
+            self.ran_tabs = {program_runner.PROGRAM_NAME: tabs[self.app.active_tab_index]} if tabs else {}
         if not code:
             self._add("Nothing to run: generate some code first.\n", "note")
             self._state(False, "")
@@ -271,11 +282,37 @@ class RunView:
         run.cleanup()
         self.run = None
         self._state(False, label)
+        if code != 0 and not run.stopped and self.get_command is None:
+            self.link_errors()
         if code != 0 and not run.stopped:
             self.offer_ai()
         if code != 0 and not run.stopped and self.get_command is None:
             if not self.offer_install():
                 self.offer_syntax_fix()
+
+    # ---- errors that point back at the blocks -----------------------------------------------------
+    def link_errors(self):
+        """Make each `File "...", line N` of the program's own code clickable (it goes to that node and block), and end
+        with a line that goes to the last of them: where the program stopped."""
+        if not self.ran_tabs or not hasattr(self.app, "point_at_error"):
+            return
+        text = self.text.get("1.0", "end-1c")
+        hits = error_locations.own(error_locations.find(text), self.ran_tabs)
+        for i, hit in enumerate(hits):
+            self._make_link(f"place{i}", f"1.0 + {hit.start} chars", f"1.0 + {hit.end} chars", hit.file, hit.line)
+        if hits:
+            last = hits[-1]
+            where = "" if len(self.ran_tabs) == 1 else f"{last.file}, "
+            start = self.text.index("end-1c")
+            self._add(f"\n\U0001f4cd Show where it stopped: {where}line {last.line}\n", "note")
+            self._make_link("place_last", f"{start} + 1 chars", "end-1c", last.file, last.line)
+
+    def _make_link(self, tag, start, end, file, line):
+        self.text.tag_add(tag, start, end)
+        self.text.tag_add("place", start, end)
+        self.text.tag_bind(tag, "<Button-1>", lambda _e, f=file, n=line: self.app.point_at_error(self, f, n))
+        self.text.tag_bind(tag, "<Enter>", lambda _e: self.text.config(cursor="hand2"))
+        self.text.tag_bind(tag, "<Leave>", lambda _e: self.text.config(cursor=""))
 
     # ---- ask the AI Companion -------------------------------------------------------------
     def offer_ai(self):
@@ -522,7 +559,8 @@ class RunWindowMixin:
                 with self._language_scope("python"):
                     code = portable.strip_portable(self.generate_code_for_tab(tab, "python")).strip()
             infos.append({"title": tab.get("title"), "followed": tab.get("followed"), "language": tab.get("language"), "code": code})
-        files, entry, _notes = project_files.plan(infos, self.active_tab_index)
+        files, entry, _notes, chosen = project_files.plan_with_tabs(infos, self.active_tab_index)
+        self._last_run_tabs = {name: self.tabs[i] for name, i in chosen.items()}  # for pointing at errors (ui_errorpoint)
         return files, entry
 
     def run_project(self):

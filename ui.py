@@ -30,6 +30,7 @@ from ui_menus import MenusMixin
 from ui_canvas import CanvasMixin
 from ui_codegen import CodegenMixin
 from ui_sourcemap import SourceMapMixin
+from ui_errorpoint import ErrorPointMixin
 from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
 from ui_runconfig import RunConfigMixin
@@ -113,6 +114,7 @@ class BlocklinerUI(
     CanvasMixin,
     CodegenMixin,
     SourceMapMixin,
+    ErrorPointMixin,
     RunWindowMixin,
     RequirementsMixin,
     SyntaxFixMixin,

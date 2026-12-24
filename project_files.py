@@ -33,6 +33,12 @@ def _safe_rel(rel):
 def plan(tabs, active_index):
     """(files, entry, notes) for tabs = [{"title", "followed", "language", "code"}].
     files = {relative path: code}; entry = the path to start, or None when there is nothing to run."""
+    files, entry, notes, _chosen = plan_with_tabs(tabs, active_index)
+    return files, entry, notes
+
+
+def plan_with_tabs(tabs, active_index):
+    """plan() and, as a fourth value, {relative path: index in `tabs`} (which tab each file was made from)."""
     files, entry, notes, chosen = {}, None, [], {}
     for index, tab in enumerate(tabs):
         code = (tab.get("code") or "").strip()
@@ -57,4 +63,4 @@ def plan(tabs, active_index):
                 f"The open file can't run ({'not Python' if (tabs[active_index].get('language') != 'python') else 'no code'}), "
                 f"so '{entry}' starts."
             )
-    return files, entry, notes
+    return files, entry, notes, {name: index for index, name in chosen.items()}

@@ -29,6 +29,7 @@ from ui_nodeops import NodeOpsMixin
 from ui_menus import MenusMixin
 from ui_canvas import CanvasMixin
 from ui_codegen import CodegenMixin
+from ui_sourcemap import SourceMapMixin
 from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
 from ui_runconfig import RunConfigMixin
@@ -111,6 +112,7 @@ class BlocklinerUI(
     MenusMixin,
     CanvasMixin,
     CodegenMixin,
+    SourceMapMixin,
     RunWindowMixin,
     RequirementsMixin,
     SyntaxFixMixin,

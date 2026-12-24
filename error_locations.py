@@ -11,6 +11,9 @@ import re
 from typing import NamedTuple
 
 PLACE = re.compile(r'File "(?P<file>[^"\n]+)", line (?P<line>\d+)')
+# `name:12: message` at the start of a line: Python warnings ("your program:3: UserWarning: ...") and most compilers and
+# linters. Only names the caller knows are kept (own()), so other colon-and-number lines are never taken for places.
+LINE_PLACE = re.compile(r"^(?P<file>[^\s\"':][^\n\"':]*?):(?P<line>\d+):", re.MULTILINE)
 
 
 class Hit(NamedTuple):
@@ -21,9 +24,15 @@ class Hit(NamedTuple):
 
 
 def find(text):
-    """Every `File "x", line N` in the text, in order."""
+    """Every `File "x", line N` and every line starting `x:N:` in the text, in order."""
     # (a Windows traceback separates folders with backslashes; the program's file names use "/")
-    return [Hit(m.start(), m.end(), m["file"].replace("\\", "/"), int(m["line"])) for m in PLACE.finditer(text or "")]
+    text = text or ""
+    hits = [
+        Hit(m.start(), m.end(), m["file"].replace("\\", "/"), int(m["line"]))
+        for pattern in (PLACE, LINE_PLACE)
+        for m in pattern.finditer(text)
+    ]
+    return sorted(hits, key=lambda h: h.start)
 
 
 def own(hits, files):

@@ -816,7 +816,9 @@ class LayersMixin:
         if getattr(self, "_code_full", None) and self.view_mode != "node":
             self.exit_code_fullscreen()  # the other layers have no code panel to fill the window
         if not getattr(self, "_code_full", None):
-            self.panels.set_visible("code", self.view_mode == "node" and not getattr(self, "_code_panel_user_hidden", False))
+            # (the Nodes layer shows it too while the eyedropper is on: that is where it tints the lines of what you point at)
+            shows = self.view_mode == "node" or (self.view_mode == "file" and self.eyedropper_on())
+            self.panels.set_visible("code", shows and not getattr(self, "_code_panel_user_hidden", False))
         self._sync_code_strip()
         self._sync_palette_for_layer()
 

@@ -71,6 +71,14 @@ def pure():
     check("no own place gives None", el.last_own(hits, ["other.py"]) is None and el.last_own([], ["x"]) is None)
     check("a SyntaxError place is found too", el.find('  File "your program", line 2\n    x = (\n')[0].line == 2)
     check("backslashes in a Windows path are normalised", el.find('File "sub\\mod.py", line 4')[0].file == "sub/mod.py")
+    warn = 'your program:3: UserWarning: careful\n  warnings.warn("careful")\nhelper.py:12:5: error: x\nTime: 12:30:45 ok\n'
+    wh = el.find(warn)
+    check("a warning place is found", [(h.file, h.line) for h in wh][:2] == [("your program", 3), ("helper.py", 12)])
+    check(
+        "a clock time is found but not taken for the program's",
+        [h.file for h in el.own(wh, ["your program", "helper.py"])] == ["your program", "helper.py"],
+    )
+    check("both kinds come out in text order", [h.start for h in el.find(tb + warn)] == sorted(h.start for h in el.find(tb + warn)))
     check("nothing found in plain output", el.find("hello\nworld") == [] and el.find(None) == [])
 
 
@@ -108,7 +116,7 @@ def main():
         check("the run ends with an error", wait(app, lambda: view.status_text.startswith("Exit code")))
         text = view.contents()
         check("the traceback names the program", 'File "your program", line 4' in text and "ZeroDivisionError" in text)
-        check("the place is a link", bool(view.text.tag_ranges("place0")))
+        check("the place is a link", bool(view.text.tag_ranges("place1")))
         check("a line that shows where it stopped was added", bool(view.text.tag_ranges("place_last")) and "Show where it stopped" in text)
 
         # a click goes to the node and outlines the failing block (the assignment, child 1 of the if)
@@ -140,6 +148,38 @@ def main():
         # an unknown file
         bars.clear()
         check("a file that was not run is refused", app.point_at_error(view, "other.py", 1) is False and bool(bars))
+        view.close()
+
+        # the failing line itself is tinted in the Code panel, also inside a Custom Code block
+        raw = app.get_raw_code_block_id("python")
+        node["blocks"][:] = [(raw, {"code": "a = 1\nb = 2\nc = 1 / 0\nd = 4"}), ("print_output", {"value": "'x'"})]
+        app.refresh_workspace()
+        app.update_generated_code()
+        settle(app)
+        view = app.run_code()
+        check("the Custom Code run fails", wait(app, lambda: view.status_text.startswith("Exit code")))
+        check("the traceback says line 3", 'line 3, in <module>' in view.contents())
+        click(app, view.text, view.text.tag_ranges("place_last")[0])
+        r = app.code_text.tag_ranges("errline")
+        shown = app.code_text.get(r[0], r[1]).rstrip("\n") if r else None
+        check("only line 3 of the Custom Code block is tinted in the Code panel", shown == "c = 1 / 0")
+        wait(app, lambda: not app.code_text.tag_ranges("errline"), seconds=6)
+        check("and the tint goes away again", not app.code_text.tag_ranges("errline"))
+        view.close()
+
+        # a warning (the program still ends well) gets links too, and a second run links only its own output
+        node["blocks"][:] = [(raw, {"code": "import warnings\nx = 1\nwarnings.warn('careful')\nprint('done')"})]
+        app.refresh_workspace()
+        app.update_generated_code()
+        settle(app)
+        view = app.run_code()
+        check("the warning run finishes", wait(app, lambda: view.status_text == "Finished"))
+        check("the warning's place is a link", "your program:3: UserWarning" in view.contents() and bool(view.text.tag_ranges("place1")))
+        check("no 'where it stopped' line when it did not stop", not view.text.tag_ranges("place_last"))
+        n_before = view.link_count
+        view.again()
+        wait(app, lambda: view.status_text == "Finished" and view.link_count > n_before)
+        check("a second run adds one link, not two", view.link_count == n_before + 1)
         view.close()
 
         # a project run: the failing line is in another file

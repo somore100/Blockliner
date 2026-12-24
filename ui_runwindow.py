@@ -39,6 +39,7 @@ class RunView:
         self.status_text = ""
         self.job = None
         self.err_text = ""
+        self.run_from, self.link_count = "1.0", 0  # where this run's output starts; how many places were made links
         self.ran_code, self.ran_files, self.ran_tabs = None, None, {}  # what ran, and from which tabs (errors point back)
         self.tried = []  # packages already installed (or refused) during this Run
         self._install = None
@@ -154,6 +155,7 @@ class RunView:
         self.got_output = False
         self.ran_code = None
         self.ran_files, self.ran_tabs = None, {}
+        self.run_from = self.text.index("end-1c")
         if spec is None:
             self._add(f"❌ {why}\n", "err")
             self._state(False, "Could not start")
@@ -188,6 +190,7 @@ class RunView:
         self.err_text = ""
         self.hide_ai()
         self.got_output = False
+        self.run_from = self.text.index("end-1c")
         self.ran_code = None if files else code
         self.ran_files = files
         # which tab each file came from, as it was when the run started (errors are pointed at these, ui_errorpoint)
@@ -282,8 +285,8 @@ class RunView:
         run.cleanup()
         self.run = None
         self._state(False, label)
-        if code != 0 and not run.stopped and self.get_command is None:
-            self.link_errors()
+        if (code != 0 or self.err_text) and not run.stopped and self.get_command is None:
+            self.link_errors(stopped=code != 0)
         if code != 0 and not run.stopped:
             self.offer_ai()
         if code != 0 and not run.stopped and self.get_command is None:
@@ -291,20 +294,24 @@ class RunView:
                 self.offer_syntax_fix()
 
     # ---- errors that point back at the blocks -----------------------------------------------------
-    def link_errors(self):
-        """Make each `File "...", line N` of the program's own code clickable (it goes to that node and block), and end
-        with a line that goes to the last of them: where the program stopped."""
+    def link_errors(self, stopped=True):
+        """Make each place of the program's own code in the output clickable (`File "...", line N` of a traceback,
+        `name:N:` of a warning); it goes to that node and block. When the program stopped, end with a line that goes to
+        the last of them: where it stopped."""
         if not self.ran_tabs or not hasattr(self.app, "point_at_error"):
             return
-        text = self.text.get("1.0", "end-1c")
+        base = self.run_from  # only this run's output: an earlier run's places already are links
+        text = self.text.get(base, "end-1c")
         hits = error_locations.own(error_locations.find(text), self.ran_tabs)
-        for i, hit in enumerate(hits):
-            self._make_link(f"place{i}", f"1.0 + {hit.start} chars", f"1.0 + {hit.end} chars", hit.file, hit.line)
-        if hits:
+        for hit in hits:
+            self.link_count += 1
+            self._make_link(f"place{self.link_count}", f"{base} + {hit.start} chars", f"{base} + {hit.end} chars", hit.file, hit.line)
+        if hits and stopped:
             last = hits[-1]
             where = "" if len(self.ran_tabs) == 1 else f"{last.file}, "
             start = self.text.index("end-1c")
             self._add(f"\n\U0001f4cd Show where it stopped: {where}line {last.line}\n", "note")
+            self.text.tag_delete("place_last")  # (and its click binding: an earlier run's line)
             self._make_link("place_last", f"{start} + 1 chars", "end-1c", last.file, last.line)
 
     def _make_link(self, tag, start, end, file, line):

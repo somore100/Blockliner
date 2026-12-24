@@ -70,10 +70,10 @@ def main():
         check("the markers are shown in the panel", "$$$blockliner:node:" in app.code_text.get("1.0", "end"))
 
         # the mode
-        app.goto_layer("nodes")
+        app.goto_layer("files")
         settle(app)
         check(
-            "refused outside the Blocks layer", app.set_eyedropper(True) is False and not app.eyedropper_on() and "Blocks layer" in bars[-1]
+            "refused in the Files layer", app.set_eyedropper(True) is False and not app.eyedropper_on() and "Blocks and Nodes" in bars[-1]
         )
         app.open_node(first["id"])
         app.refresh_workspace()
@@ -148,6 +148,71 @@ def main():
             app._block_widget_at((1,)) is not None and app._block_widget_at((1,)).mark_color == "#ffb000",
         )
 
+        # a Custom Code block holds many lines: only the line pointed at is tinted
+        raw = app.get_raw_code_block_id("python")
+        helper["blocks"][:] = [(raw, {"code": "a = 1\nb = 2\nc = 3"}), ("print_output", {"value": "'after'"})]
+        app.refresh_workspace()
+        app.update_generated_code()
+        settle(app)
+        app._eye_from_code(*xy_of("b = 2"))
+        check("over a Custom Code line, that line only", tinted(app) == "b = 2")
+        check("and the block is outlined", app._block_widget_at((0,)).mark_color == "#ffb000")
+        w_raw = app._block_widget_at((0,))
+        app._eye_from_block(w_raw)
+        check("over the Custom Code block itself, all its lines", tinted(app).splitlines() == ["a = 1", "b = 2", "c = 3"])
+
+        # Nodes layer
+        first["blocks"].append(("func_call", {"name": "helper"}))
+        app.goto_layer("nodes")
+        app.refresh_workspace()
+        settle(app)
+        check("the mode stays on in the Nodes layer", app.eyedropper_on() and app.view_mode == "file")
+        check("and the Code panel is shown there", app.panels.is_visible("code"))
+        box = app._fileview_boxes[first["id"]][1]
+        app._eye_from_nodes_layer(box, 0, 0)
+        check("over a node box, the node's lines", tinted(app) is not None and "x = 5" in tinted(app) and "helper()" in tinted(app))
+        inner = box.winfo_children()[0]
+        check("a widget inside the box counts as the box", app._eye_node_at(inner) == first["id"])
+        app._eye_from_nodes_layer(box, 0, 0)
+        hbox = app._fileview_boxes["helper"][1]
+        app._eye_from_nodes_layer(hbox, 0, 0)
+        check("another box, its own lines", "a = 1" in tinted(app) and "x = 5" not in tinted(app))
+        check(
+            "wire tags are read",
+            app._eye_wire_ends("wire_main_helper") == ("main", "helper")
+            and app._eye_wire_ends("wire_main_helper_end") == ("main", "helper"),
+        )
+        check(
+            "also data and rolled wires",
+            app._eye_wire_ends("dwire_main_helper") == ("main", "helper")
+            and app._eye_wire_ends("rwire_main_helper_call") == ("main", "helper"),
+        )
+        check(
+            "a tag with unknown ids is not a wire", app._eye_wire_ends("wire_nope_zip") is None and app._eye_wire_ends("something") is None
+        )
+        tag = "wire_main_helper"
+        items = app.workspace_canvas.find_withtag(tag)
+        check("the call wire is drawn", bool(items))
+        smap = app.active_source_map()
+        spans = app._eye_wire_spans(smap, tab, tag, ("main", "helper"))
+        check("a call wire points at the call block", len(spans) == 1 and spans[0].kind == "block")
+        app._eye_tint(smap, spans, scroll=False)
+        check("its line is helper()", tinted(app).strip() == "helper()")
+        coords = app.workspace_canvas.coords(items[0])
+        mid = len(coords) // 4 * 2
+        cx, cy = coords[mid], coords[mid + 1]
+        rx = app.workspace_canvas.winfo_rootx() + int(cx - app.workspace_canvas.canvasx(0))
+        ry = app.workspace_canvas.winfo_rooty() + int(cy - app.workspace_canvas.canvasy(0))
+        hit = app._eye_wire_at(rx, ry)
+        check("a pointer on the wire finds it", hit is not None and hit[1] == ("main", "helper"))
+        app._eye_clear()
+        app._eye_from_nodes_layer(app.workspace_canvas, rx, ry)
+        check("and tints the call", tinted(app) is not None and tinted(app).strip() == "helper()")
+        app._eye_from_nodes_layer(app.workspace_canvas, 1, 1)
+        check("over nothing, nothing is tinted", tinted(app) is None)
+        app.open_node(helper["id"])
+        settle(app)
+
         # leaving
         app.event_generate("<Escape>")
         settle(app)
@@ -161,10 +226,13 @@ def main():
         app.toggle_eyedropper()
         check("the button toggles", not app.eyedropper_on() and app.eye_btn.cget("bg") != "#c58a00")
         app.set_eyedropper(True)
-        app.goto_layer("nodes")
+        app.goto_layer("files")
         settle(app)
         app._eye_run()
         check("it switches itself off when the layer changes", not app.eyedropper_on())
+        app.goto_layer("nodes")
+        settle(app)
+        check("the Code panel goes away again in the Nodes layer", not app.panels.is_visible("code"))
         cmds = [c.id for c in app.commands.all()] if hasattr(app, "commands") and hasattr(app.commands, "all") else ["tools.eyedropper"]
         check("the command exists", "tools.eyedropper" in cmds)
     finally:

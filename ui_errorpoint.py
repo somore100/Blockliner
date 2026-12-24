@@ -35,9 +35,10 @@ class ErrorPointMixin:
             return None, "This code could not be matched to its blocks."
         leading = code[: len(code) - len(code.lstrip())].count("\n")  # blank lines the run text started without
         at = line + leading
+        panel_line = smap.shown_line(at) if self.show_markers_setting() else at  # where it is in the Code panel text
         spans = smap.at_line(at)
         if not spans:
-            return {"tab": tab, "node_id": None, "path": (), "line": at, "line_in_node": None}, ""
+            return {"tab": tab, "node_id": None, "path": (), "line": at, "line_in_node": None, "panel_line": panel_line}, ""
         node, inner = spans[0], spans[-1]
         return {
             "tab": tab,
@@ -45,6 +46,7 @@ class ErrorPointMixin:
             "path": inner.path if inner.kind == "block" else (),
             "line": at,
             "line_in_node": at - node.start + 1,
+            "panel_line": panel_line,
         }, ""
 
     def point_at_error(self, view, file, line):
@@ -69,6 +71,7 @@ class ErrorPointMixin:
             )
             return True
         widget = self.open_block(node["id"], where["path"])
+        self._tint_error_line(where["panel_line"])
         what = ""
         if widget is not None:
             self._flash_block(widget)
@@ -84,6 +87,16 @@ class ErrorPointMixin:
             self.refresh_workspace()
         self.update_idletasks()
         return self._block_widget_at(path)
+
+    def _tint_error_line(self, panel_line):
+        """The exact line, in the Code panel (a block that holds many lines, like Custom Code, shows only its first one)."""
+        text = self.code_text
+        text.tag_config("errline", background="#5a1f1f")
+        text.tag_remove("errline", "1.0", "end")
+        text.tag_add("errline", f"{panel_line}.0", f"{panel_line}.end + 1 chars")
+        text.tag_lower("errline", "sel")
+        text.see(f"{panel_line}.0")
+        self.after(FLASH_MS, lambda: text.winfo_exists() and text.tag_remove("errline", "1.0", "end"))
 
     # ---- finding and outlining the block widget ------------------------------------------------------
     def _block_widget_at(self, path):

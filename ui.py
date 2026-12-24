@@ -31,6 +31,7 @@ from ui_canvas import CanvasMixin
 from ui_codegen import CodegenMixin
 from ui_sourcemap import SourceMapMixin
 from ui_errorpoint import ErrorPointMixin
+from ui_eyedropper import EyedropperMixin
 from ui_runwindow import RunWindowMixin
 from ui_requirements import RequirementsMixin
 from ui_runconfig import RunConfigMixin
@@ -115,6 +116,7 @@ class BlocklinerUI(
     CodegenMixin,
     SourceMapMixin,
     ErrorPointMixin,
+    EyedropperMixin,
     RunWindowMixin,
     RequirementsMixin,
     SyntaxFixMixin,
@@ -732,6 +734,7 @@ class BlocklinerUI(
         self.install_code_guard()
         self.attach_autoclose(self.code_text)
         self.build_code_options_row(code_header, lang_frame)
+        self.install_eyedropper()
         self.install_code_sync()
         self.install_line_check()
         self.install_project_undo()

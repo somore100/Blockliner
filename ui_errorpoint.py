@@ -68,19 +68,22 @@ class ErrorPointMixin:
                 f"Line {where['line']} is outside the nodes (the imports or the wrapper), so there is no block to show.", undo=False
             )
             return True
-        self.open_node(node["id"])
-        path = where["path"]
-        if path:
-            self.reveal_block(path[0])
-            self.refresh_workspace()
-        self.update_idletasks()
-        widget = self._block_widget_at(path)
+        widget = self.open_block(node["id"], where["path"])
         what = ""
         if widget is not None:
             self._flash_block(widget)
             what = f", block '{get_block_attr(widget.block_module, 'display_name', widget.block_id)}'"
         self.show_change_bar(f"Error in '{node.get('name') or node['id']}', line {where['line_in_node']}{what}", undo=False)
         return True
+
+    def open_block(self, node_id, path):
+        """Open the node in the Blocks layer with the block at `path` built and in view; its widget (or None)."""
+        self.open_node(node_id)
+        if path:
+            self.reveal_block(path[0])
+            self.refresh_workspace()
+        self.update_idletasks()
+        return self._block_widget_at(path)
 
     # ---- finding and outlining the block widget ------------------------------------------------------
     def _block_widget_at(self, path):
@@ -110,7 +113,7 @@ class ErrorPointMixin:
     def _flash_block(self, widget):
         """Outline the block in red for a few seconds and bring it into view."""
         try:
-            widget.error_outline = True
+            widget.mark_color = FLASH
             widget.configure(highlightbackground=FLASH)
             canvas, frame = self.workspace_canvas, self.workspace_frame
             total = max(frame.winfo_height(), 1)
@@ -123,8 +126,8 @@ class ErrorPointMixin:
     @staticmethod
     def _unflash_block(widget):
         try:
-            if widget.winfo_exists():
-                widget.error_outline = False
+            if widget.winfo_exists() and widget.mark_color == FLASH:
+                widget.mark_color = None
                 widget.refresh_selection_border()
         except tk.TclError:
             pass

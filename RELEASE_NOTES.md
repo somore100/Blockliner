@@ -1,5 +1,6 @@
 ## Coming next (not released yet)
 - **Errors point at the blocks:** when a program run from Blockliner stops with an error, each `File "...", line N` of your own code in the Program Output window is a link, and a *Show where it stopped* line follows the error. Clicking one goes to that file, opens the node in the Blocks layer and outlines the failing block in red for a few seconds (the outline stays through hover). It works for a single file and for *Run Whole Project*, and says so when the blocks were changed since the run (the line numbers would no longer match).
+- **Eyedropper (Blocks layer):** the target button in the Code panel (or *Tools > Eyedropper*) turns on a mode that only follows the pointer, so nothing is clicked by accident. Over a block, the lines it wrote are tinted in the Code panel and scrolled into view; over a line of code, the block that wrote it gets an amber outline. A click on a line goes to its block, also when it is in another node. Esc or the button turns it off; it switches itself off when you leave the Blocks layer.
 - Under the hood: a source map of the generated code (which lines came from which node and block, also in the Code panel with node markers). Nothing to see yet; the pointer features are built on it.
 
 ## What's new in 2.9.6

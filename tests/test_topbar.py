@@ -95,6 +95,7 @@ def main():
                 "Project Needs...",
                 "AI Companion...",
                 "AI tools connection...",
+                "Eyedropper (blocks and code)",
                 "Settings",
                 "Command palette...",
             ],

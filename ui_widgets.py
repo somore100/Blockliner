@@ -210,7 +210,9 @@ class BlockWidget(tk.Frame):
         self.index = index
         self.container_list = container_list
         self.app = app
-        self.error_outline = False  # red while an error points at this block (ui_errorpoint); hover and selection keep it
+        self.mark_color = (
+            None  # an outline colour set from outside (red for an error, amber for the eyedropper); hover and selection keep it
+        )
 
         self.is_container = get_block_attr(block_module, "is_container", False)
         self.is_collapsed = bool(self.params.get("_collapsed", False))
@@ -507,7 +509,7 @@ class BlockWidget(tk.Frame):
         self.app.move_block_down(self.index, self.container_list)
 
     def on_hover(self, event):
-        outline = "#ff5555" if self.error_outline else "#ffffff" if block_look.colorful() else self.category_color
+        outline = self.mark_color or "#ffffff" if block_look.colorful() else self.category_color
         self.configure(bg=self.hover_bg, highlightbackground=outline, highlightthickness=3)
         schedule = getattr(self.app, "schedule_block_hover", None)
         if schedule:
@@ -524,8 +526,8 @@ class BlockWidget(tk.Frame):
         """Cyan outline while this block is the selected one."""
         self.sync_tools()
         selected = getattr(self.app, "is_block_selected", None)
-        if self.error_outline:
-            self.configure(highlightbackground="#ff5555", highlightthickness=3)
+        if self.mark_color:
+            self.configure(highlightbackground=self.mark_color, highlightthickness=3)
         elif selected and selected(self.index, self.container_list):
             self.configure(highlightbackground="#00e5ff", highlightthickness=3)
         else:

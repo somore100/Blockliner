@@ -333,6 +333,9 @@ class CodegenMixin:
         self.line_count_label.pack(side=tk.RIGHT, padx=5)
         tools = tk.Frame(lang_row.master, bg=DARK_PANEL)
         tk.Button(tools, text="\U0001f504 Sync", command=self.sync_code_now, **flat).pack(side=tk.RIGHT, padx=2)
+        self.eye_btn = tk.Button(tools, text="\U0001f3af", command=self.toggle_eyedropper, **flat)
+        self.eye_btn.default_bg, self.eye_btn.default_fg = flat["bg"], flat["fg"]
+        self.eye_btn.pack(side=tk.RIGHT, padx=2)
         options = tk.Menubutton(tools, text="\u22ef Options", **flat)
         menu = tk.Menu(options, tearoff=0, bg=DARK_PANEL, fg=DARK_FG, activebackground=DARK_HOVER, selectcolor=DARK_ACCENT)
         for text, var, cmd in (
@@ -671,6 +674,7 @@ class CodegenMixin:
         and write it into the right-hand code panel. Delegates the
         actual generation to generate_code_for_tab() (Files-layer code
         view reuses that same logic for other tabs)."""
+        self.__dict__["_eye_map"] = None  # the eyedropper's source map is of the code that was here before
         lang = self.lang_var.get()
         tab = self.tabs[self.active_tab_index] if getattr(self, "tabs", None) else None
         code = (
